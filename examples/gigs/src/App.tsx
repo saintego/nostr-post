@@ -3,6 +3,7 @@
  * shows. Test mode signs events but publishes nothing (the signer's dry run).
  */
 
+import { startOfflineCache } from '@nostr-post/local/idb';
 import { ensureOutboxRunner } from '@nostr-post/local/web';
 import { setEntityPageHref } from '@nostr-post/plugin-wiki-entity';
 import { setDryRun } from '@nostr-post/signer';
@@ -24,6 +25,8 @@ import { Outbox } from './pages/Outbox';
 
 // Timed posts and photos waiting for wifi go while the app is open, whatever page it shows
 ensureOutboxRunner();
+// The user's own events and the authors they follow read offline too
+startOfflineCache();
 // Every composer, also an event's "Add: Photos and videos", offers Upload later and Publish at;
 // Save draft only the gig's (the outbox opens drafts in Add a gig)
 setComposerDefaults({ schedule: true, uploadLater: true });

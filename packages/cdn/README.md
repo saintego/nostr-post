@@ -269,6 +269,10 @@ The bundle re-exports utilities for advanced usage:
   asks beside the relays (offline: alone) and that keeps what relays return and the user
   publishes; `sourcesFoundIn(id)` names the sources an event came from. `@nostr-post/local`'s
   `readThrough(store)` adds an event store this way
+- Offline cache: `startOfflineCache({ plan?, precache?, name? })` keeps the signed-in user's
+  events, the authors they follow and open conversations in IndexedDB, and every read goes
+  through it (offline too); `{ store, stop }`. Also `cacheStore`, `indexedDbCache`,
+  `precacheOwnEvents`, `KeepPlan` (see `@nostr-post/local`)
 - `getUserRelays`, `getDefaultRelays`
 - `setDryRun(on)`, `isDryRun()`: test mode. Events are still signed, but publishing only logs them
   (every relay reports success), and reads (`fetchEvents`, feeds, pickers) also return logged

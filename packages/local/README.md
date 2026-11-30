@@ -8,7 +8,8 @@ aren't published at once, in one queue ([#268](https://github.com/saintego/nostr
 - **Timed posts:** signed now, sent at a set time.
 - **Upload later:** photos uploaded on wifi or on request, and the post published after.
 
-It depends only on `@nostr-post/signer`. The main entry has no browser dependencies: it works
+It depends only on `@nostr-post/signer` (and nostr-tools, loaded only to check signatures of
+events it caches). The main entry has no browser dependencies: it works
 against a storage interface; `/web` keeps it in the browser and shows the queue.
 
 ## Event stores
@@ -44,6 +45,38 @@ Using them:
   `createOutbox(storage, { publish: publishTo(store) })`.
 - `selectEvents(events, filters)`: the events matching the filters, newest first, each `limit`
   applied (for writing a store).
+
+## Offline cache
+
+`cacheStore(backend, { plan, verify?, now? })`: the event store that keeps events on the device
+([#453](https://github.com/saintego/nostr-post/issues/453)). It keeps only what its **keep plan**
+names, and only events whose signature checks (nostr-tools' `verifyEvent`, loaded on first use;
+`publish` fails with `Invalid signature` otherwise). With `readThrough(store)` every read answers
+from it too, offline alone.
+
+- `KeepPlan`: `{ pubkey?, follows?, conversations?, seen? }`. The user's own events, the authors
+  they follow (default: from the user's follow list once it's cached), open conversations (the
+  root ids: the root and every reply), and with `seen` every other event read. A function
+  `() => KeepPlan` follows the signed-in user.
+- `keepCategory(event, plan)`: `'own'`, `'followed'`, `'conversation'`, `'seen'` or undefined
+  (not kept); `followsIn(followList)`.
+- Each record (`CachedRecord`) notes its `category`, `size`, `storedAt` and `usedAt` (updated on
+  every read), for the storage budget.
+- `CacheBackend`: `candidates(filter)` (records that may match; the store filters exactly),
+  `get`, `put`, `remove(keys)`, `all()`, `touch(keys, at)`. `memoryCacheBackend()` for tests;
+  IndexedDB in `/idb`.
+- `remove(ids)` removes events.
+- `precacheOwnEvents(store, pubkey, { relays?, pageSize?, pages? })`: loads the user's own
+  events page by page (default 5 pages of 500, from their NIP-65 relays).
+
+## `/idb`
+
+- `startOfflineCache({ name?, plan?, precache? })`: turns the offline cache on in the browser:
+  an IndexedDB cache (`nostr-post-cache`) that every read goes through, keeping the signed-in
+  user's events (`knownPublicKey`), their follows and what `plan` adds; it loads the user's own
+  events when they sign in (`precache: false` turns that off). Returns `{ store, stop }`; `stop()`
+  stops reading through it, the data stays.
+- `indexedDbCache(name?)`: the `CacheBackend` in IndexedDB (indexes on id, author and kind).
 
 ## Items
 

@@ -2,12 +2,23 @@
  * @nostr-post/local
  *
  * Events on the device beside the relays. Event stores (`EventStore`): the relays
- * (`relayStore`), a store in memory, and `readThrough` to make a store answer every read.
+ * (`relayStore`), the offline cache (`cacheStore`, its keep plan), a store in memory, and
+ * `readThrough` to make a store answer every read.
  * The outbox: posts that aren't published at once: drafts, timed posts and upload later (signed now,
  * uploaded on wifi or on request, published after). The logic without a browser: items and
  * their states, a storage interface, capturing a publish, running items.
  */
 
+export {
+  type CacheBackend,
+  type CachedRecord,
+  type CacheStore,
+  type CacheStoreOptions,
+  cacheStore,
+  memoryCacheBackend,
+  type PrecacheOptions,
+  precacheOwnEvents,
+} from './cacheStore';
 export { captureEvents } from './capture';
 export {
   type DeferredUpload,

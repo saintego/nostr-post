@@ -87,6 +87,13 @@ export {
   waitingFor,
   withState,
 } from '@nostr-post/local';
+// The offline cache in IndexedDB: every read goes through it once started
+export {
+  indexedDbCache,
+  type OfflineCache,
+  type OfflineCacheOptions,
+  startOfflineCache,
+} from '@nostr-post/local/idb';
 export {
   browserOutbox,
   connectionConditions,
