@@ -88,3 +88,39 @@ export {
   type StorePublishOptions,
   type StoreQueryOptions,
 } from './store';
+export {
+  publishedEnough,
+  publishSpaced,
+  type SpacedOptions,
+  type SpacedResult,
+  type SpacedStatus,
+} from './relays/publishSpaced';
+export {
+  firstAnswers,
+  MIN_EMPTY_ANSWERS,
+  QUERY_QUORUM,
+  QUERY_WAIT_MS,
+  queryEach,
+  queryOne,
+  queryRelays,
+  readAnswers,
+} from './relays/quorum';
+export {
+  RELAY_FINDINGS,
+  type RelayFinding,
+  type RelayVerdict,
+  relayFinding,
+} from './relays/relayFindings';
+export {
+  addressFilter,
+  checkItems,
+  type NewerState,
+  newerState,
+  newestPerAddress,
+  type RepublishItem,
+  type RepublishKind,
+  republishItems,
+  republishKind,
+  tickedByDefault,
+  writeRelaysOf,
+} from './relays/republish';

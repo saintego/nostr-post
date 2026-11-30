@@ -69,6 +69,35 @@ from it too, offline alone.
 - `precacheOwnEvents(store, pubkey, { relays?, pageSize?, pages? })`: loads the user's own
   events page by page (default 5 pages of 500, from their NIP-65 relays).
 
+## Relay helpers
+
+Pure functions for reading and writing several relays carefully
+([#469](https://github.com/saintego/nostr-post/issues/469)), ported from
+[nostr-shard-signer](https://github.com/saintego/nostr-shard-signer) (`bunker/src/lib`) so both
+projects share one copy.
+
+- **Quorum reads:** `queryRelays(filters, relays, { all?, maxMs? })` answers once
+  `QUERY_QUORUM` (3) relays answered and one holds an event, or what answered within
+  `QUERY_WAIT_MS` (4 s); "nothing there" (`[]`) only when at least `MIN_EMPTY_ANSWERS` (2) relays
+  answered empty, else `null` (can't say: don't create what isn't found). `all` waits for every
+  relay. Built from `firstAnswers(tasks, quorum, maxMs, found?)`, `readAnswers`, `queryEach`
+  (with your own per-relay answer) and `queryOne(relay, filters)`, which rejects when a relay
+  refuses or fails, so a refusal never counts as "nothing there".
+- **Republish rule:** before sending a signed copy again, read every relay and skip anything with
+  a newer version anywhere, so an old copy never rolls back a replaceable event.
+  `republishItems(events, appRelays)` (newest per address, with the author's NIP-65 write
+  relays), `checkItems(items, query)` → `'none' | 'newer' | 'unknown'` per item,
+  `tickedByDefault(kind, state)` (only `'none'`, and never profiles, follow lists and relay
+  lists: the user ticks those), `newestPerAddress`, `addressFilter`, `newerState`, `writeRelaysOf`.
+  Pass verified events (the offline cache keeps only those).
+- **Spaced publishing:** `publishSpaced(events, relays, { publishOne?, spacingMs?, retries? })`:
+  relays in parallel, events to one relay spaced out (1.5 s), retried with backoff after a rate
+  limit; `duplicate:` counts as sent and "have newer" as `newer`. One result per event and relay,
+  never throws; `publishedEnough(results, id, atLeast = 2)`.
+- **Relay findings:** `RELAY_FINDINGS` and `relayFinding(url)`: which public relays kept, dropped,
+  refused or rate-limited events in the signer's tests (`keeps`, `drops`, `refuses`,
+  `rate-limits`, with a note and the source).
+
 ## `/idb`
 
 - `startOfflineCache({ name?, plan?, precache? })`: turns the offline cache on in the browser:
