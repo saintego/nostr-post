@@ -4,7 +4,7 @@
  * in the Add a gig page.
  */
 
-import '@nostr-post/outbox/web';
+import '@nostr-post/local/web';
 import { draftLink } from '../lib/routes';
 
 export function Outbox() {

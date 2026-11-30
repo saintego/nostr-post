@@ -1,14 +1,14 @@
 /**
  * @nostr-post/react - NostrPostOutbox component
  *
- * React wrapper around <nostr-post-outbox> (@nostr-post/outbox/web): the queue of posts that
+ * React wrapper around <nostr-post-outbox> (@nostr-post/local/web): the queue of posts that
  * aren't published yet (drafts, timed posts, photos to upload later). `onEdit` gets a draft the
  * user wants to edit: `openDraft(item)` (@nostr-post/web) gives the composer's props.
  */
 
-import type { Outbox, OutboxItem } from '@nostr-post/outbox';
-import type { OutboxMessages } from '@nostr-post/outbox/web';
-import '@nostr-post/outbox/web'; // Register <nostr-post-outbox>
+import type { Outbox, OutboxItem } from '@nostr-post/local';
+import type { OutboxMessages } from '@nostr-post/local/web';
+import '@nostr-post/local/web'; // Register <nostr-post-outbox>
 import { useEffect, useRef } from 'react';
 
 interface NostrPostOutboxElement extends HTMLElement {

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/outbox
+ * @nostr-post/local
  *
  * Posts that aren't published at once: drafts, timed posts and upload later (signed now,
  * uploaded on wifi or on request, published after). The logic without a browser: items and

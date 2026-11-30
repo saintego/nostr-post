@@ -1,5 +1,5 @@
 /**
- * @nostr-post/outbox - Items and their states
+ * @nostr-post/local - Items and their states
  *
  * An item is a post that isn't published at once: a draft (unsigned form data), or signed
  * events waiting to go out, maybe after their files are uploaded (upload later) or at a set

@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/outbox",
-  "version": "0.1.0",
-  "description": "Posts that aren't published at once: drafts, timed posts and upload later (signed now, uploaded on wifi or on request, published after)",
+  "name": "@nostr-post/local",
+  "version": "0.2.0",
+  "description": "Events on the device beside the relays. The outbox: posts that aren't published at once: drafts, timed posts and upload later (signed now, uploaded on wifi or on request, published after)",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -26,6 +26,7 @@
   "keywords": [
     "nostr",
     "outbox",
+    "local-first",
     "drafts",
     "offline",
     "blossom"

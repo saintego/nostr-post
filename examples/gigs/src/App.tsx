@@ -3,7 +3,7 @@
  * shows. Test mode signs events but publishes nothing (the signer's dry run).
  */
 
-import { ensureOutboxRunner } from '@nostr-post/outbox/web';
+import { ensureOutboxRunner } from '@nostr-post/local/web';
 import { setEntityPageHref } from '@nostr-post/plugin-wiki-entity';
 import { setDryRun } from '@nostr-post/signer';
 import { type ColorScheme, colorSchemes, parseColorScheme } from '@nostr-post/ui';

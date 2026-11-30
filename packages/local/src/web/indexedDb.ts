@@ -1,5 +1,5 @@
 /**
- * @nostr-post/outbox/web - The outbox in the browser's IndexedDB
+ * @nostr-post/local/web - The outbox in the browser's IndexedDB
  *
  * Items and their files (photos are far too big for localStorage). Browsers may still clear
  * a site's data: `requestPersistentStorage` asks to keep it, and Safari clears it after 7 days

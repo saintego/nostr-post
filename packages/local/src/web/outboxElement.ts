@@ -1,5 +1,5 @@
 /**
- * @nostr-post/outbox/web - <nostr-post-outbox>: the queue
+ * @nostr-post/local/web - <nostr-post-outbox>: the queue
  *
  * Each item with its thumbnail, title, state, size to upload, how long it has waited, its
  * time (timed posts), the reason it failed, and its actions: Upload now, Send now, Retry, Cancel

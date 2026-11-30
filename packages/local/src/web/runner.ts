@@ -1,5 +1,5 @@
 /**
- * @nostr-post/outbox/web - The browser's outbox and running it
+ * @nostr-post/local/web - The browser's outbox and running it
  *
  * `browserOutbox()` is the page's one outbox, in IndexedDB, with the jobs packages register
  * (`registerOutboxJobs`, e.g. plugin-media's upload). `startOutboxRunner` sends what's due:

@@ -32,7 +32,7 @@ players, RSVP, `.ics` import and export.
   ones you're going to, from your RSVPs (`fetchRsvpsBy`, `answersByAddress`, the agenda's
   `addresses`): Going and maybe, Going only, or Maybe only.
 - **Outbox** (`#/outbox`): gigs not published yet, kept in this browser (`<nostr-post-outbox>`,
-  `@nostr-post/outbox`): drafts ("Save draft" in the composer), gigs to publish at a set time
+  `@nostr-post/local`): drafts ("Save draft" in the composer), gigs to publish at a set time
   ("Publish at"), and gigs whose poster uploads later ("Upload later, on wifi"). Edit opens a
   draft in Add a gig (`#/add?draft=<id>`, `openDraft`). The app runs the outbox on every page
   (`ensureOutboxRunner`).

@@ -8,7 +8,7 @@
  */
 
 import '@nostr-post/web';
-import '@nostr-post/outbox/web';
+import '@nostr-post/local/web';
 // Shared components pages use directly: a button opening its content in a dialog, a ⋯ menu
 import '@nostr-post/ui/web/dialog-button';
 import '@nostr-post/ui/web/menu-button';
@@ -51,7 +51,7 @@ export {
   sourceUrl,
 } from '@nostr-post/core/proxy';
 export type { PostSection } from '@nostr-post/core/types';
-// Posts published later: drafts, timed posts, upload later (@nostr-post/outbox)
+// Posts published later: drafts, timed posts, upload later (@nostr-post/local)
 export {
   CANCELLED,
   captureEvents,
@@ -80,7 +80,7 @@ export {
   signedItem,
   waitingFor,
   withState,
-} from '@nostr-post/outbox';
+} from '@nostr-post/local';
 export {
   browserOutbox,
   connectionConditions,
@@ -92,7 +92,7 @@ export {
   requestPersistentStorage,
   setBrowserOutboxItems,
   startOutboxRunner,
-} from '@nostr-post/outbox/web';
+} from '@nostr-post/local/web';
 // Background work (uploads, relay sends) shown by <np-activity> in a corner of the page
 export {
   type Activity,

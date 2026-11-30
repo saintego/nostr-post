@@ -1,5 +1,5 @@
 /**
- * @nostr-post/outbox - Where items and their files are kept
+ * @nostr-post/local - Where items and their files are kept
  *
  * The outbox works against these interfaces, so it doesn't depend on a browser: `/web` has the
  * IndexedDB storage (#281), `memoryStorage` keeps everything in memory (tests, servers).

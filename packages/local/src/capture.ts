@@ -1,5 +1,5 @@
 /**
- * @nostr-post/outbox - Capturing a publish
+ * @nostr-post/local - Capturing a publish
  *
  * Runs an app's usual publish (e.g. the composer's, with its publish hooks), but every event it
  * would send goes into a list instead of to the relays (signer's `setPublishCapture`). Pages the

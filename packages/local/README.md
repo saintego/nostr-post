@@ -1,6 +1,7 @@
-# @nostr-post/outbox
+# @nostr-post/local
 
-Posts that aren't published at once, in one queue ([#268](https://github.com/saintego/nostr-post/issues/268)):
+Events that live on the device beside the relays ([#460](https://github.com/saintego/nostr-post/issues/460)).
+For now that is the **outbox**: posts that aren't published at once, in one queue ([#268](https://github.com/saintego/nostr-post/issues/268)):
 
 - **Drafts:** a post the user is still working on, unsigned and editable.
 - **Timed posts:** signed now, sent at a set time.
@@ -40,7 +41,7 @@ pages the venue hub creates and plugins' events are signed now too, and nothing 
 later:
 
 ```ts
-import { captureEvents, createOutbox, memoryStorage, signedItem } from '@nostr-post/outbox';
+import { captureEvents, createOutbox, memoryStorage, signedItem } from '@nostr-post/local';
 
 const outbox = createOutbox(memoryStorage());
 const { events } = await captureEvents(() => publishMyPost());

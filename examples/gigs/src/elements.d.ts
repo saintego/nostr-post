@@ -5,7 +5,7 @@
  * (`HTMLElementTagNameMap`).
  */
 
-import type {} from '@nostr-post/outbox/web';
+import type {} from '@nostr-post/local/web';
 import type { HTMLAttributes, Ref } from 'react';
 
 type ElementProps<E extends HTMLElement> = Partial<Omit<E, keyof HTMLElement>> &

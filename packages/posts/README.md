@@ -78,8 +78,8 @@ const { events } = await publishWithHooks({
 
 ## Posts that wait in an outbox
 
-With `@nostr-post/outbox`; the outbox is passed in (in a browser `browserOutbox()` of
-`@nostr-post/outbox/web`, which `@nostr-post/web`'s composer uses).
+With `@nostr-post/local`; the outbox is passed in (in a browser `browserOutbox()` of
+`@nostr-post/local/web`, which `@nostr-post/web`'s composer uses).
 
 | Function | What it does |
 | --- | --- |

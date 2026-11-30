@@ -1,5 +1,5 @@
 /**
- * @nostr-post/outbox - The outbox: adding, listing, running and removing items
+ * @nostr-post/local - The outbox: adding, listing, running and removing items
  *
  * `createOutbox(storage, jobs)` keeps items in `storage` and runs them: uploads their files
  * (the `upload` job, e.g. plugin-media's Blossom upload with the authorization signed at

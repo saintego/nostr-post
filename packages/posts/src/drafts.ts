@@ -1,9 +1,9 @@
 /**
- * @nostr-post/posts - Drafts in an outbox (@nostr-post/outbox)
+ * @nostr-post/posts - Drafts in an outbox (@nostr-post/local)
  *
  * A draft is a form, unsigned, with its manifest: saved, reopened in a composer, removed once
  * published. Its photos prepared to upload later are kept with it, so reopening it restores
- * them. The outbox is passed in (in a browser `browserOutbox()` of @nostr-post/outbox/web).
+ * them. The outbox is passed in (in a browser `browserOutbox()` of @nostr-post/local/web).
  */
 
 import type { NostrPostManifest } from '@nostr-post/core/types';
@@ -14,7 +14,7 @@ import {
   nowSeconds,
   type Outbox,
   type OutboxItem,
-} from '@nostr-post/outbox';
+} from '@nostr-post/local';
 
 /** A draft's name: the form's first text */
 export const draftTitle = (formData: Record<string, unknown>, maxLength = 60): string => {

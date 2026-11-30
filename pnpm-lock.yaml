@@ -60,9 +60,9 @@ importers:
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@nostr-post/outbox':
+      '@nostr-post/local':
         specifier: workspace:*
-        version: link:../../packages/outbox
+        version: link:../../packages/local
       '@nostr-post/plugin-date':
         specifier: workspace:*
         version: link:../../packages/plugin-date
@@ -272,9 +272,9 @@ importers:
       '@nostr-post/list':
         specifier: workspace:*
         version: link:../list
-      '@nostr-post/outbox':
+      '@nostr-post/local':
         specifier: workspace:*
-        version: link:../outbox
+        version: link:../local
       '@nostr-post/plugin-date':
         specifier: workspace:*
         version: link:../plugin-date
@@ -371,7 +371,7 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))
 
-  packages/outbox:
+  packages/local:
     dependencies:
       '@nostr-post/signer':
         specifier: workspace:*
@@ -515,9 +515,9 @@ importers:
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/outbox':
+      '@nostr-post/local':
         specifier: workspace:*
-        version: link:../outbox
+        version: link:../local
       '@nostr-post/plugins':
         specifier: workspace:*
         version: link:../plugins
@@ -716,9 +716,9 @@ importers:
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/outbox':
+      '@nostr-post/local':
         specifier: workspace:*
-        version: link:../outbox
+        version: link:../local
       '@nostr-post/plugins':
         specifier: workspace:*
         version: link:../plugins
@@ -741,9 +741,9 @@ importers:
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/outbox':
+      '@nostr-post/local':
         specifier: workspace:*
-        version: link:../outbox
+        version: link:../local
       '@nostr-post/posts':
         specifier: workspace:*
         version: link:../posts
@@ -804,9 +804,9 @@ importers:
       '@nostr-post/list':
         specifier: workspace:*
         version: link:../list
-      '@nostr-post/outbox':
+      '@nostr-post/local':
         specifier: workspace:*
-        version: link:../outbox
+        version: link:../local
       '@nostr-post/plugin-date':
         specifier: workspace:*
         version: link:../plugin-date

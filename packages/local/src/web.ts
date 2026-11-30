@@ -1,5 +1,5 @@
 /**
- * @nostr-post/outbox/web - The outbox in the browser: IndexedDB storage, the page's outbox and
+ * @nostr-post/local/web - The outbox in the browser: IndexedDB storage, the page's outbox and
  * its runner, and the queue element <nostr-post-outbox>
  */
 

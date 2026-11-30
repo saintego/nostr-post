@@ -149,7 +149,7 @@ export {
   sectionTarget,
 } from './sections';
 
-// Posts that wait in an outbox (@nostr-post/outbox): queued, signed later, drafts
+// Posts that wait in an outbox (@nostr-post/local): queued, signed later, drafts
 export {
   type CoordinateOptions,
   type QueuePostResult,
