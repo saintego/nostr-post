@@ -54,6 +54,7 @@ export type { PostSection } from '@nostr-post/core/types';
 // Event stores and posts published later: drafts, timed posts, upload later (@nostr-post/local)
 export {
   CANCELLED,
+  cacheStore,
   captureEvents,
   combineStorage,
   createOutbox,
@@ -63,6 +64,7 @@ export {
   isInterrupted,
   isLate,
   itemActions,
+  type KeepPlan,
   memoryStorage,
   memoryStore,
   nextStep,
@@ -78,6 +80,7 @@ export {
   type OutboxStorage,
   type OutboxUpload,
   pendingBytes,
+  precacheOwnEvents,
   publishTo,
   type RunConditions,
   readThrough,
