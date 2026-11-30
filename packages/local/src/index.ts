@@ -1,7 +1,9 @@
 /**
  * @nostr-post/local
  *
- * Posts that aren't published at once: drafts, timed posts and upload later (signed now,
+ * Events on the device beside the relays. Event stores (`EventStore`): the relays
+ * (`relayStore`), a store in memory, and `readThrough` to make a store answer every read.
+ * The outbox: posts that aren't published at once: drafts, timed posts and upload later (signed now,
  * uploaded on wifi or on request, published after). The logic without a browser: items and
  * their states, a storage interface, capturing a publish, running items.
  */
@@ -53,3 +55,25 @@ export {
   type OutboxItemStore,
   type OutboxStorage,
 } from './storage';
+export {
+  isEphemeral,
+  isNewerVersion,
+  type MemoryStore,
+  memoryStore,
+  versionKey,
+} from './memoryStore';
+export { type RelayStoreOptions, relayStore } from './relayStore';
+export {
+  type EventStore,
+  fail,
+  ok,
+  publishTo,
+  type ReadThroughOptions,
+  type Result,
+  readThrough,
+  selectEvents,
+  type StoreCapabilities,
+  type StorePublished,
+  type StorePublishOptions,
+  type StoreQueryOptions,
+} from './store';

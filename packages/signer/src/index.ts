@@ -10,6 +10,7 @@ import { publishCapture } from './publishSigned';
 import { DEFAULT_RELAYS } from './fetch';
 import { setKnownPublicKey } from './knownPubkey';
 import { getPublishRelays } from './relays';
+import { keepEvent } from './readSources';
 
 /** Signed Nostr event with id and sig */
 export interface SignedEvent extends UnsignedNostrEvent {
@@ -320,7 +321,10 @@ export async function publishToRelays(
   });
   const all = Promise.all(sends).then(summary);
   await Promise.race([firstAccepted, all]);
-  return { ...summary(), all };
+  const sent = summary();
+  // The read sources keep what the user published (an offline cache, own events)
+  if (sent.success > 0) keepEvent(event, 'publish');
+  return { ...sent, all };
 }
 
 /**
@@ -362,6 +366,15 @@ export interface FetchFilter {
  */
 export { fetchBlossomServers, newestBlossomServers } from './blossomServers';
 export { cachedEvents, clearEventCache } from './eventCache';
+export {
+  addReadSource,
+  keepEvent,
+  querySources,
+  type ReadSource,
+  readSources,
+  sourcesFoundIn,
+} from './readSources';
+export { type SubscriptionHandlers, subscribe as subscribeToRelay } from './relayPool';
 export {
   KNOWN_PUBKEY_EVENT,
   knownPublicKey,

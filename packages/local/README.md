@@ -1,7 +1,8 @@
 # @nostr-post/local
 
-Events that live on the device beside the relays ([#460](https://github.com/saintego/nostr-post/issues/460)).
-For now that is the **outbox**: posts that aren't published at once, in one queue ([#268](https://github.com/saintego/nostr-post/issues/268)):
+Events that live on the device beside the relays ([#460](https://github.com/saintego/nostr-post/issues/460)):
+**event stores** (where events are read from and published to) and the **outbox**: posts that
+aren't published at once, in one queue ([#268](https://github.com/saintego/nostr-post/issues/268)):
 
 - **Drafts:** a post the user is still working on, unsigned and editable.
 - **Timed posts:** signed now, sent at a set time.
@@ -9,6 +10,40 @@ For now that is the **outbox**: posts that aren't published at once, in one queu
 
 It depends only on `@nostr-post/signer`. The main entry has no browser dependencies: it works
 against a storage interface; `/web` keeps it in the browser and shows the queue.
+
+## Event stores
+
+An `EventStore` is where events are read from and published to. The relays are the default;
+an offline cache and private stores implement the same interface, so views, composers and the
+outbox work with any of them.
+
+- `query(filters, { onUpdate?, waitForAll? })`: its events matching any filter, newest first, as
+  a `Result`
+- `subscribe(filters, onEvent)`: each new matching event, until the returned function is called
+- `publish(event, { relays? })`: keeps or sends a signed event; `Result` of `{ store, accepted? }`
+- `name` (shown where an event came from) and `capabilities`: `{ deletion, private, offline }`.
+  A `private` store's events must never be reposted to a public one.
+
+Stores:
+
+- `relayStore({ relays?, publishRelays? })`: today's behaviour. Reads through `fetchEvents`,
+  subscribes over the shared relay connections, publishes to the author's write relays (or the
+  event's `relays`).
+- `memoryStore(name?)`: in memory, for tests and servers; `remove(ids)`. It follows the rules of
+  every local store: a newer version of a replaceable or addressable event replaces the older one
+  (`versionKey`, `isNewerVersion`), ephemeral events aren't kept.
+
+Using them:
+
+- `readThrough(store, { keep? })`: every read in nostr-post (`fetchEvents`: feeds, views,
+  domains) also asks the store, which answers offline when no relay does, and the store keeps
+  what relays return and what the user publishes (`keep(event, from)` chooses; `from` is the relay
+  or `publish`). Returns the function that stops it. Built on `@nostr-post/signer`'s
+  `addReadSource`; `sourcesFoundIn(id)` there says which stores an event came from.
+- `publishTo(store)`: the outbox's `publish` job sending to a store instead of the relays:
+  `createOutbox(storage, { publish: publishTo(store) })`.
+- `selectEvents(events, filters)`: the events matching the filters, newest first, each `limit`
+  applied (for writing a store).
 
 ## Items
 

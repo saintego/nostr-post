@@ -265,6 +265,10 @@ The bundle re-exports utilities for advanced usage:
   still asks the relays (newer and more events follow through `onUpdate`); `waitForAll` ends when every
   relay answered or `settleMs` (2.5 s) after the first did, `complete: true` waits for every relay
   (for reads a write builds on, e.g. a list or a page's newest version)
+- Read sources: `addReadSource({ name, query, keep? })` adds a store every `fetchEvents` also
+  asks beside the relays (offline: alone) and that keeps what relays return and the user
+  publishes; `sourcesFoundIn(id)` names the sources an event came from. `@nostr-post/local`'s
+  `readThrough(store)` adds an event store this way
 - `getUserRelays`, `getDefaultRelays`
 - `setDryRun(on)`, `isDryRun()`: test mode. Events are still signed, but publishing only logs them
   (every relay reports success), and reads (`fetchEvents`, feeds, pickers) also return logged

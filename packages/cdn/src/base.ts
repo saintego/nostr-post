@@ -51,18 +51,20 @@ export {
   sourceUrl,
 } from '@nostr-post/core/proxy';
 export type { PostSection } from '@nostr-post/core/types';
-// Posts published later: drafts, timed posts, upload later (@nostr-post/local)
+// Event stores and posts published later: drafts, timed posts, upload later (@nostr-post/local)
 export {
   CANCELLED,
   captureEvents,
   combineStorage,
   createOutbox,
   draftItem,
+  type EventStore,
   INTERRUPTED_AFTER_SECONDS,
   isInterrupted,
   isLate,
   itemActions,
   memoryStorage,
+  memoryStore,
   nextStep,
   type Outbox,
   type OutboxAction,
@@ -76,7 +78,11 @@ export {
   type OutboxStorage,
   type OutboxUpload,
   pendingBytes,
+  publishTo,
   type RunConditions,
+  readThrough,
+  relayStore,
+  type StoreCapabilities,
   signedItem,
   waitingFor,
   withState,
@@ -168,6 +174,7 @@ export {
 } from '@nostr-post/posts';
 // Signing & relay utilities
 export {
+  addReadSource,
   cachedEvents,
   clearDryRunEntries,
   clearEventCache,
@@ -211,6 +218,7 @@ export {
   publishToRelay,
   publishToRelays,
   RELAYS_PENDING_EVENT,
+  type ReadSource,
   type RelaysPendingDetail,
   relaysSeenOn,
   removeDryRunEntries,
@@ -223,6 +231,7 @@ export {
   setPublishCapture,
   signAndPublish,
   signEvent,
+  sourcesFoundIn,
 } from '@nostr-post/signer';
 // Design system (@nostr-post/ui): tokens, primitives and style overrides
 export {
