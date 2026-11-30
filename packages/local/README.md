@@ -98,6 +98,22 @@ projects share one copy.
   refused or rate-limited events in the signer's tests (`keeps`, `drops`, `refuses`,
   `rate-limits`, with a note and the source).
 
+## Storage budget
+
+How much each category of the offline cache may take
+([#455](https://github.com/saintego/nostr-post/issues/455)). Over budget, the least recently read
+events go first. The user's own events are never evicted (`PROTECTED_CATEGORIES`); drafts and the
+outbox live in their own storage and aren't touched.
+
+- `StorageBudget`: bytes per category (`followed`, `conversation`, `seen`); `DEFAULT_BUDGET` is
+  20 MB, 10 MB and 20 MB.
+- `applyBudget(store, budget?)`: makes the cache fit; returns `{ count, bytes }` freed.
+  `startOfflineCache` applies it at start and after loading own events (`budget` option, `false`
+  for none).
+- `usageByCategory(records)`: `{ count, bytes }` per category; `evictionPlan(records, budget)`: the
+  records to evict; `recordsIn(records, category)` and `evict(store, records)` for "free space"
+  actions the user confirms.
+
 ## Relay health
 
 Which of the user's own events their relays dropped, and sending the signed copies again (no key
@@ -220,6 +236,13 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
   reason it failed, and its actions; "Send all now". Edit fires `outbox-edit` with the item.
   Properties: `outbox` (default `browserOutbox()`), `pubkey` (default the signer's), `messages`
   (`DEFAULT_OUTBOX_MESSAGES`). Dark theme with a `dark` class on an ancestor.
+- `<nostr-post-storage>`: the storage manager. Space used and available (`storageEstimate()`:
+  `navigator.storage`), whether the browser keeps the data, with "Keep data on this device"
+  (`requestPersistentStorage`) and the browsers' eviction rules (Safari) when it doesn't; the offline
+  cache's categories with their size, and "Free space" per category after the user confirms; the
+  outbox. The user's own events and the outbox are always kept. Properties: `store` (the offline
+  cache), `outbox` (default `browserOutbox()`), `messages` (`DEFAULT_STORAGE_MESSAGES`). Parts:
+  `container`, `title`, `content`, `card`, `label`, `hint`, `badge`, `actions`, `button`, `primary`.
 - `<nostr-post-relay-health>`: the notice when relays dropped some of the user's events. With
   `.store` (the offline cache, e.g. `startOfflineCache().store`) it runs `runRelayHealth` when due
   (last check per user in localStorage), or shows a given `.report`. Per relay: "Send them again"

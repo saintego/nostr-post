@@ -63,6 +63,7 @@ Loading the bundle automatically registers every custom element:
 | Feed      | `<nostr-post-feed>`     |
 | Post menu | `<nostr-post-menu>` (the "⋯" menu of every post; `hide-menu` on the view or feed turns it off; a post in the test-mode log also gets "Publish for real…") |
 | Outbox | `<nostr-post-outbox>` (posts published later: drafts, timed posts, upload later; see [@nostr-post/local](../local/README.md)) |
+| Storage | `<nostr-post-storage>` (what is kept on the device and how much space is left; free space; see [@nostr-post/local](../local/README.md)) |
 | Relay health | `<nostr-post-relay-health>` (relays that dropped the user's events: send them again, use another relay; see [@nostr-post/local](../local/README.md)) |
 | Publish a test post | `<nostr-dry-run-publish event-id="…">` (a post from the test-mode log with the logged events it links, e.g. the pages it created: lists them, sends them for real, fires `dry-run-published`; `messages`: `DEFAULT_DRY_RUN_PUBLISH_MESSAGES`) |
 
@@ -274,6 +275,8 @@ The bundle re-exports utilities for advanced usage:
   events, the authors they follow and open conversations in IndexedDB, and every read goes
   through it (offline too); `{ store, stop }`. Also `cacheStore`, `indexedDbCache`,
   `precacheOwnEvents`, `KeepPlan` (see `@nostr-post/local`)
+- Storage budget: `applyBudget(store, budget?)`, `DEFAULT_BUDGET`, `usageByCategory(records)`
+  (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows it)
 - Relay health: `runRelayHealth(store, pubkey)`, `healthCheckDue`, `planReupload(report, { relays? })`,
   `reupload(plan)` (shown by `<nostr-post-relay-health>`)
 - `getUserRelays`, `getDefaultRelays`

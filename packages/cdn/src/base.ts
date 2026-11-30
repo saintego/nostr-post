@@ -53,11 +53,13 @@ export {
 export type { PostSection } from '@nostr-post/core/types';
 // Event stores and posts published later: drafts, timed posts, upload later (@nostr-post/local)
 export {
+  applyBudget,
   CANCELLED,
   cacheStore,
   captureEvents,
   combineStorage,
   createOutbox,
+  DEFAULT_BUDGET,
   draftItem,
   type EventStore,
   type HealthReport,
@@ -90,8 +92,10 @@ export {
   relayStore,
   reupload,
   runRelayHealth,
+  type StorageBudget,
   type StoreCapabilities,
   signedItem,
+  usageByCategory,
   waitingFor,
   withState,
 } from '@nostr-post/local';

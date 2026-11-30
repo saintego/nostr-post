@@ -10,6 +10,18 @@
  */
 
 export {
+  applyBudget,
+  type CategoryUsage,
+  DEFAULT_BUDGET,
+  evict,
+  evictionPlan,
+  type Freed,
+  PROTECTED_CATEGORIES,
+  recordsIn,
+  type StorageBudget,
+  usageByCategory,
+} from './budget';
+export {
   type CacheBackend,
   type CachedRecord,
   type CacheStore,
