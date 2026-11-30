@@ -98,6 +98,29 @@ projects share one copy.
   refused or rate-limited events in the signer's tests (`keeps`, `drops`, `refuses`,
   `rate-limits`, with a note and the source).
 
+## Relay health
+
+Which of the user's own events their relays dropped, and sending the signed copies again (no key
+needed) ([#454](https://github.com/saintego/nostr-post/issues/454)). It reports and re-sends on
+request; it never picks or pays for a relay.
+
+- `runRelayHealth(store, pubkey, { relays?, minAgeSeconds?, max? })`: checks the own events in
+  the offline cache against the user's write relays (their cached NIP-65 list, else
+  `getPublishRelays`). Run it on app open when `healthCheckDue(lastCheckedAt, now, every?)` (once
+  a day by default, `HEALTH_INTERVAL_SECONDS`).
+- `HealthReport`: `{ checkedAt, relays: RelayReport[] }`; a `RelayReport` is `{ relay, answered,
+  checked, missing, finding? }`. `answered: false` means the relay refused or failed: nothing is
+  known, so nothing counts as missing. A newer version on the relay isn't missing.
+- `ownEventsToCheck(records, pubkey, { minAgeSeconds = 600, max = 200 })`: the user's settled
+  events, newest version per address, no deletions, ephemeral or NIP-70 protected events.
+- `checkRelayHealth(events, relays, { answerOf?, batch? })`: reads each relay by ids (100 per
+  read, one read at a time per relay), then by address for those not found.
+- `planReupload(report, { relays? })`: the events to send again, back to the relays that dropped
+  them or to `relays` the user chose. Every relay is read first (the republish rule): anything with
+  a newer version anywhere is left out, and profiles, follow lists and relay lists aren't ticked
+  unless the user ticks them (`ticked`). `reupload(plan)` sends the ticked ones, spaced out
+  (`publishSpaced`).
+
 ## `/idb`
 
 - `startOfflineCache({ name?, plan?, precache? })`: turns the offline cache on in the browser:
@@ -197,6 +220,15 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
   reason it failed, and its actions; "Send all now". Edit fires `outbox-edit` with the item.
   Properties: `outbox` (default `browserOutbox()`), `pubkey` (default the signer's), `messages`
   (`DEFAULT_OUTBOX_MESSAGES`). Dark theme with a `dark` class on an ancestor.
+- `<nostr-post-relay-health>`: the notice when relays dropped some of the user's events. With
+  `.store` (the offline cache, e.g. `startOfflineCache().store`) it runs `runRelayHealth` when due
+  (last check per user in localStorage), or shows a given `.report`. Per relay: "Send them again"
+  (asks before sending a profile, follow list or relay list), "Use another relay" (fires
+  `relay-health-other` with `{ relay, missing }`: the app picks a relay, then
+  `planReupload(report, { relays })`), "Find a relay" linking to `relay-page` (e.g. a paid relay's
+  page), Dismiss. Properties: `store`, `report`, `pubkey` (default the signed-in user), `relay-page`,
+  `every` (seconds between checks), `messages` (`DEFAULT_RELAY_HEALTH_MESSAGES`). Parts:
+  `container`, `card`, `title`, `hint`, `content`, `label`, `actions`, `button`, `primary`.
 
 Browsers may clear a site's data: Safari after 7 days without use unless the app is installed on
 the home screen. The queue warns when items have waited for days.

@@ -73,6 +73,21 @@ export {
   memoryStore,
   versionKey,
 } from './memoryStore';
+export {
+  type CheckOptions,
+  checkRelayHealth,
+  HEALTH_INTERVAL_SECONDS,
+  type HealthReport,
+  healthCheckDue,
+  type OwnEventsOptions,
+  ownEventsToCheck,
+  ownWriteRelays,
+  planReupload,
+  type RelayReport,
+  type ReuploadPlan,
+  reupload,
+  runRelayHealth,
+} from './relayHealth';
 export { type RelayStoreOptions, relayStore } from './relayStore';
 export {
   type EventStore,

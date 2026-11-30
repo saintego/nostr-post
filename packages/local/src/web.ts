@@ -1,6 +1,7 @@
 /**
  * @nostr-post/local/web - The outbox in the browser: IndexedDB storage, the page's outbox and
- * its runner, and the queue element <nostr-post-outbox>
+ * its runner, and the queue element <nostr-post-outbox>; the relay health notice
+ * <nostr-post-relay-health>
  */
 
 export { indexedDbStorage, requestPersistentStorage } from './web/indexedDb';
@@ -15,3 +16,11 @@ export {
   setBrowserOutboxItems,
   startOutboxRunner,
 } from './web/runner';
+export {
+  NostrPostRelayHealth,
+  type RelayHealthOtherDetail,
+} from './web/relayHealthElement';
+export {
+  DEFAULT_RELAY_HEALTH_MESSAGES,
+  type RelayHealthMessages,
+} from './web/relayHealthMessages';
