@@ -6,6 +6,7 @@
 
 import { getActiveKinds, getSelectablePublishFormats } from '@nostr-post/core/manifestMappings';
 import { type NostrPostManifest, STANDARD_KIND1_POST_MANIFEST } from '@nostr-post/core/types';
+import { missingUploadsIn } from '@nostr-post/local';
 import {
   buildInitialFormData,
   type CoordinateOptions,
@@ -315,6 +316,8 @@ export class NostrPostComposer extends NostrPostElement {
       const outcome = this._coordinate(manifest, this._formData, pubkey);
       if ('validationError' in outcome) return this.applyValidationError(outcome.validationError);
 
+      // A synced draft's photos on another device: publishing would link files never uploaded
+      if (missingUploadsIn(this._formData).length) return this.showError(this._m.filesElsewhere);
       const { bundle, addressableDTag } = outcome;
       if (this.autoPublish) {
         await this._publishOrQueue(manifest, pubkey);

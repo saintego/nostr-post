@@ -31,7 +31,7 @@
   "license": "MIT",
   "dependencies": {
     "@nostr-post/core": "workspace:*",
-    "@nostr-post/outbox": "workspace:*",
+    "@nostr-post/local": "workspace:*",
     "@nostr-post/plugins": "workspace:*",
     "@nostr-post/signer": "workspace:*"
   },

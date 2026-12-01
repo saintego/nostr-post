@@ -1,0 +1,73 @@
+/**
+ * User-facing text of <nostr-post-sync>, with English defaults. Apps override any of it through
+ * its `messages` property (e.g. translations).
+ */
+
+import type { SyncState, VaultChoice } from '../evolustr/evolustrSync';
+
+type NeedsAction = Extract<SyncState, { state: 'needsUserAction' }>['action'];
+type ChangeReason = Extract<SyncState, { state: 'vaultChanged' }>['reason'];
+
+export interface SyncMessages {
+  heading: string;
+  /** Sync is off: what turning it on does */
+  off: string;
+  turnOn: string;
+  connecting: string;
+  /** Sync runs in another tab; this one takes over when that closes */
+  otherTab: string;
+  /** Synced; `strong`: only the user can read it (strict mode) */
+  ready: (strong: boolean) => string;
+  turnOff: string;
+  /** Above the parts the user can switch off */
+  partsHeading: string;
+  /** What the user is asked to do */
+  actions: Record<NeedsAction, string>;
+  unlock: string;
+  phraseLabel: string;
+  reasons: Record<ChangeReason, string>;
+  /** Nothing on this device can restore it: use a device still signed in */
+  useAnotherDevice: string;
+  choices: Record<VaultChoice, string>;
+  retry: string;
+}
+
+export const DEFAULT_SYNC_MESSAGES: SyncMessages = {
+  heading: 'Sync between your devices',
+  off: 'Drafts and settings stay on this device. Turn sync on to have them on every device you sign in on (photos stay where they were added).',
+  turnOn: 'Turn sync on',
+  connecting: 'Connecting…',
+  otherTab: 'Sync is on in another tab of this app. It continues here when you close that tab.',
+  ready: (strong) =>
+    strong
+      ? 'Synced. Only you can read it.'
+      : 'Synced. As private as your Nostr direct messages: apps you let decrypt can read it.',
+  turnOff: 'Turn sync off on this device',
+  partsHeading: 'What syncs',
+  actions: {
+    confirmWeak:
+      'First time on this device: your data opens through your Nostr signer. If you made it strict on another device, use your passkey or recovery phrase instead.',
+    signerUnlock: 'Your signer opens your synced data.',
+    passkey: 'Use your passkey to open your synced data.',
+    recoveryPhrase: 'Enter your recovery phrase to open your synced data on this device.',
+    setupStrong: 'Set up a passkey or recovery phrase to continue.',
+  },
+  unlock: 'Unlock',
+  phraseLabel: 'Recovery phrase (12 words)',
+  reasons: {
+    replaced:
+      "Your synced data's key on the relays was replaced by something this device doesn't trust.",
+    ambiguous:
+      "Your synced data's key on the relays changed, and this device can't verify the change.",
+    missing: "Your synced data's key wasn't found, or not every relay answered.",
+  },
+  useAnotherDevice:
+    'Open the app on a device that is still signed in: it restores the key. Then sign in here again.',
+  choices: {
+    republishCopy: "Restore this device's copy",
+    followRelay: 'Use the version on the relays',
+    restorePhrase: 'Use recovery phrase',
+    startNew: 'Start over (empty)',
+  },
+  retry: 'Try again',
+};

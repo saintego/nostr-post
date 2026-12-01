@@ -4,13 +4,13 @@
  * and the outbox's `sign` job for posts signed later.
  */
 
-import type { OutboxItem } from '@nostr-post/outbox';
+import type { OutboxItem } from '@nostr-post/local';
 import {
   browserOutbox,
   connectionConditions,
   ensureOutboxRunner,
   registerOutboxJobs,
-} from '@nostr-post/outbox/web';
+} from '@nostr-post/local/web';
 import {
   draftForComposer,
   type OpenedDraft,

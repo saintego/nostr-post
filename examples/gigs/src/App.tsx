@@ -3,7 +3,8 @@
  * shows. Test mode signs events but publishes nothing (the signer's dry run).
  */
 
-import { ensureOutboxRunner } from '@nostr-post/outbox/web';
+import '@nostr-post/local/web/relay-health';
+import { ensureOutboxRunner } from '@nostr-post/local/web';
 import { setEntityPageHref } from '@nostr-post/plugin-wiki-entity';
 import { setDryRun } from '@nostr-post/signer';
 import { type ColorScheme, colorSchemes, parseColorScheme } from '@nostr-post/ui';
@@ -11,6 +12,9 @@ import { followColorScheme } from '@nostr-post/ui/web';
 import { setComposerDefaults } from '@nostr-post/web';
 import { useEffect, useState } from 'react';
 import { ARTIST_MANIFEST } from './lib/manifests';
+import { offlineCache } from './lib/offlineCache';
+// Before the outbox is used: drafts sync once the user turns sync on
+import './lib/sync';
 import { artistLink, routeOf } from './lib/routes';
 import { store } from './lib/store';
 import { AddGig } from './pages/AddGig';
@@ -133,6 +137,8 @@ export function App() {
           nothing is sent to relays. Turn it off to publish.
         </div>
       )}
+      {/* Relays that dropped the user's events: checked once a day on wifi */}
+      <nostr-post-relay-health store={offlineCache.store} referenced />
       <main>
         {/* A new page for each link: pages keep no state across links */}
         <Page key={hash.split('?')[0]} hash={hash} />

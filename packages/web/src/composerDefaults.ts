@@ -1,5 +1,5 @@
 /**
- * What every <nostr-post-composer> of the page offers from the outbox (@nostr-post/outbox),
+ * What every <nostr-post-composer> of the page offers from the outbox (@nostr-post/local),
  * also those packages open themselves (e.g. a section's "Add" dialog). All off by default: a
  * page that doesn't turn them on never queues anything.
  */

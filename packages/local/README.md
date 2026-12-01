@@ -1,0 +1,451 @@
+# @nostr-post/local
+
+Events that live on the device beside the relays ([#460](https://github.com/saintego/nostr-post/issues/460)):
+**event stores** (where events are read from and published to) and the **outbox**: posts that
+aren't published at once, in one queue ([#268](https://github.com/saintego/nostr-post/issues/268)):
+
+- **Drafts:** a post the user is still working on, unsigned and editable.
+- **Timed posts:** signed now, sent at a set time.
+- **Upload later:** photos uploaded on wifi or on request, and the post published after.
+
+It depends only on `@nostr-post/signer` (and nostr-tools, loaded only to check signatures of
+events it caches). The main entry has no browser dependencies: it works
+against a storage interface; `/web` keeps it in the browser and shows the queue.
+
+## Event stores
+
+An `EventStore` is where events are read from and published to. The relays are the default;
+an offline cache and private stores implement the same interface, so views, composers and the
+outbox work with any of them.
+
+- `query(filters, { onUpdate?, waitForAll? })`: its events matching any filter, newest first, as
+  a `Result`
+- `subscribe(filters, onEvent)`: each new matching event, until the returned function is called
+- `publish(event, { relays? })`: keeps or sends a signed event; `Result` of `{ store, accepted? }`
+- `name` (shown where an event came from) and `capabilities`: `{ deletion, private, offline }`.
+  A `private` store's events must never be reposted to a public one.
+
+Stores:
+
+- `relayStore({ relays?, publishRelays? })`: today's behaviour. Reads through `fetchEvents`,
+  subscribes over the shared relay connections, publishes to the author's write relays (or the
+  event's `relays`).
+- `memoryStore(name?)`: in memory, for tests and servers; `remove(ids)`. It follows the rules of
+  every local store: a newer version of a replaceable or addressable event replaces the older one
+  (`versionKey`, `isNewerVersion`), ephemeral events aren't kept.
+
+Using them:
+
+- `readThrough(store, { keep? })`: every read in nostr-post (`fetchEvents`: feeds, views,
+  domains) also asks the store, which answers offline when no relay does, and the store keeps
+  what relays return and what the user publishes (`keep(event, from)` chooses; `from` is the relay
+  or `publish`). Returns the function that stops it. Built on `@nostr-post/signer`'s
+  `addReadSource`; `sourcesFoundIn(id)` there says which stores an event came from.
+- `publishTo(store)`: the outbox's `publish` job sending to a store instead of the relays:
+  `createOutbox(storage, { publish: publishTo(store) })`.
+- `selectEvents(events, filters)`: the events matching the filters, newest first, each `limit`
+  applied (for writing a store).
+
+## Offline cache
+
+`cacheStore(backend, { plan, verify?, now? })`: the event store that keeps events on the device
+([#453](https://github.com/saintego/nostr-post/issues/453)). With `readThrough(store)` every read
+answers from it too, offline alone, and it keeps **what the user reads anyway**: no extra download.
+Of those events it keeps only what its **keep plan** names, and only events whose signature
+checks (nostr-tools' `verifyEvent`, loaded on first use; `publish` fails with `Invalid signature`
+otherwise). Loading events ahead costs a download, so it's the app's choice (`precacheOwnEvents`,
+`startOfflineCache({ precache })`).
+
+- `KeepPlan`: `{ pubkey?, kinds?, references?, follows?, conversations?, seen? }`.
+  - `kinds`: only these kinds, the app's (e.g. a calendar app keeps events and answers, not
+    notes). The user's profile, follow list and relay list are kept anyway (`ALWAYS_KEPT_KINDS`).
+  - The user's own events (`own`).
+  - What the user's own events point to (`referenced`, on unless `references: false`): an event
+    they answered (`a` tags), a post they replied to or quoted (`e`, `q`). The cache collects the
+    references from the own events it holds.
+  - The authors they follow (`followed`; default from the user's follow list once it's cached).
+  - Open conversations (`conversation`: the root ids; the root and every reply).
+  - With `seen`, every other event read (`seen`).
+  - A function `() => KeepPlan` follows the signed-in user.
+- `keepCategory(event, plan, refs?)`, `KEEP_CATEGORIES`, `referencesIn(event)`, `addressOf(event)`,
+  `followsIn(followList)`.
+- Each record (`CachedRecord`) notes its `category`, `size`, `storedAt`, `usedAt` (updated on
+  every read) and, for own and referenced events, `seenOn`: the relays known to hold it (seen
+  there on a read, or by relay health; `noteRelay(ids, relay, has)`).
+- `CacheBackend`, the interface every backend implements (IndexedDB in `/idb`, a private Evolu
+  store later): `candidates(filter)` (records that may match; the store filters exactly), `get`,
+  `put`, `remove(keys)`, `usage()` (count and bytes per category, without returning records),
+  `leastRecentlyUsed(category)`, `touch(keys, at)`. `memoryCacheBackend()` for tests and servers.
+- `remove(ids)` removes events.
+- `precacheOwnEvents(store, pubkey, { kinds?, relays?, pageSize?, pages?, coverage? })`: loads the
+  user's own events from their NIP-65 relays, newest first (default at most 3 pages of 200).
+  Returns `{ loaded, coverage }`: the span (`PrecacheCoverage`, `{ from, to }`) loaded completely.
+  Pass it to the next run, which loads from now back to its end, reaching back
+  `PRECACHE_OVERLAP_SECONDS` (2 days) for events signed earlier and sent later (the outbox, another
+  device offline). The span is not the newest event cached: one posted today and cached on publish
+  would hide everything before it. A run that stops early (too few relays answered, the page limit)
+  doesn't move it, so the next run tries the same stretch again. Relays only, not the cache: a
+  read the cache answered can't say "nothing older".
+
+## Relay helpers
+
+Pure functions for reading and writing several relays carefully
+([#469](https://github.com/saintego/nostr-post/issues/469)), ported from
+[nostr-shard-signer](https://github.com/saintego/nostr-shard-signer) (`bunker/src/lib`) so both
+projects share one copy.
+
+- **Quorum reads:** `queryRelays(filters, relays, { all?, maxMs? })` answers once
+  `QUERY_QUORUM` (3) relays answered and one holds an event, or what answered within
+  `QUERY_WAIT_MS` (4 s); "nothing there" (`[]`) only when at least `MIN_EMPTY_ANSWERS` (2) relays
+  answered empty, else `null` (can't say: don't create what isn't found). `all` waits for every
+  relay. Built from `firstAnswers(tasks, quorum, maxMs, found?)`, `readAnswers`, `queryEach`
+  (with your own per-relay answer) and `queryOne(relay, filters)`, which rejects when a relay
+  refuses or fails, so a refusal never counts as "nothing there".
+- **Republish rule:** before sending a signed copy again, read every relay and skip anything with
+  a newer version anywhere, so an old copy never rolls back a replaceable event.
+  `republishItems(events, appRelays)` (newest per address, with the author's NIP-65 write
+  relays), `checkItems(items, query)` → `'none' | 'newer' | 'unknown'` per item,
+  `tickedByDefault(kind, state)` (only `'none'`, and never profiles, follow lists and relay
+  lists: the user ticks those), `newestPerAddress`, `addressFilter`, `newerState`, `writeRelaysOf`.
+  Pass verified events (the offline cache keeps only those).
+- **Spaced publishing:** `publishSpaced(events, relays, { publishOne?, spacingMs?, retries? })`:
+  relays in parallel, events to one relay spaced out (1.5 s), retried with backoff after a rate
+  limit; `duplicate:` counts as sent and "have newer" as `newer`. One result per event and relay,
+  never throws; `publishedEnough(results, id, atLeast = 2)`.
+
+## Storage budget
+
+How much each category of the offline cache may take
+([#455](https://github.com/saintego/nostr-post/issues/455)). Over budget, the least recently read
+events go first. Own and referenced events go only once at least `MIN_COPIES` (2) relays are known
+to hold them (`isEvictable`): this device may have the only copy. Drafts and the outbox live in
+their own storage and aren't touched.
+
+- `StorageBudget`: bytes per category.
+- `budgetFromQuota(quota, { share?, min?, max? })`: the default. A share (10 %) of what the browser
+  lets the site store (`navigator.storage.estimate().quota`), kept between 20 MB and 200 MB (50 MB
+  when the browser doesn't say), split by `BUDGET_SHARES`: own 30 %, followed 25 %, other events
+  read 20 %, referenced 15 %, conversations 10 %. The rest of the quota is the app's (outbox
+  photos, its own data).
+- `applyBudget(store, budget)`: makes the cache fit; returns `{ count, bytes }` freed.
+  `overBudget(usage, budget)`, `evictionPlan(lru, usage, limit)`, `evictableIn(lru)` and
+  `evict(store, records)` for "free space" actions the user confirms.
+
+## Relay health
+
+Which of the user's events their relays dropped, and sending the signed copies again (no key
+needed) ([#454](https://github.com/saintego/nostr-post/issues/454)). The relays are compared with
+each other and with the offline cache: an event one relay (or the cache) has and another lacks is
+missing there, so it works on a new device too. It reports and re-sends on request; when it runs
+is the app's choice (`<nostr-post-relay-health>`: once a day on wifi, and "Check now"). It never
+picks or pays for a relay.
+
+- `runRelayHealth(store, pubkey, { relays?, since?, sample?, referenced?, minAgeSeconds? })`:
+  1. looks on every relay for the user's events since the last check (`since`; the first time a
+     month back, at most 200 per relay) and keeps the ones the cache lacks;
+  2. checks the events new since the last check plus `sample` (20) older ones, a different slice
+     each day (`checkWindow`), so every event gets checked over time without re-reading all;
+  3. notes in the cache which relays hold what (`seenOn`, used by the storage budget).
+
+  `referenced: true` also checks the events the user's events point to (an event they answered),
+  so they can be sent again to the user's relays. Relays: the user's write relays (their cached
+  NIP-65 list, else `getPublishRelays`: `ownWriteRelays`).
+- `HealthReport`: `{ checkedAt, relays: RelayReport[] }`; a `RelayReport` is `{ relay, answered,
+  checked, missing }`. `answered: false` means the relay refused or failed: nothing is known, so
+  nothing counts as missing. A newer version on the relay isn't missing.
+- `healthCheckDue(lastCheckedAt, now, every?)`: once a day by default (`HEALTH_INTERVAL_SECONDS`).
+- `checkable(events)`: settled events (10 minutes), newest version per address, no deletions,
+  ephemeral or NIP-70 protected events. `checkRelayHealth(events, relays, { answerOf?, batch? })`:
+  reads each relay by ids (100 per read, one read at a time per relay), then by address for those
+  not found.
+- `planReupload(report, { relays? })`: the events to send again, back to the relays that dropped
+  them or to `relays` the user chose. Every relay is read first (the republish rule): anything with
+  a newer version anywhere is left out, and profiles, follow lists and relay lists aren't ticked
+  unless the user ticks them (`ticked`). `reupload(plan)` sends the ticked ones, spaced out
+  (`publishSpaced`).
+
+## Sync between the user's devices
+
+Drafts and settings can follow the user to their other devices
+([#466](https://github.com/saintego/nostr-post/issues/466)). The app decides what syncs and what
+stays on the device; files never sync. The synced side is any store (`/evolustr`: an Evolu
+database through evolustr).
+
+- `splitItemStore(local, synced, { device, syncs? })`: one outbox item store over a local and a
+  synced one. `syncs(item)` (default `syncsDrafts`: drafts only) picks what goes to the synced
+  store; the rest stays local, and an item moves when that changes (a draft queued for upload moves
+  to the device holding its files, so no other device runs it). A write the synced store refuses
+  (too big, not unlocked) stays local. Items note `device` (where their files are) and
+  `updatedOn` (the device that changed them last). `mergeItems` lists each item once, the newest.
+- `filesElsewhere(item, device)`: its photos are on another device (listed, not uploadable here);
+  `changedElsewhere(item, device)`: another device changed it last.
+- Conflicts: the last write wins, per item.
+- **Parts** (`SyncParts`): what syncs, named, so the user can switch parts off (or on) instead
+  of all or nothing. Each `SyncPart` is `{ label, items?, settings?, on? }`: the outbox items and
+  settings it covers, on unless `on: false`. `DEFAULT_SYNC_PARTS` is drafts only.
+  `syncRules(parts, choices)` gives the item and setting rules from the parts on;
+  `partList(parts, choices)`, `isPartOn`.
+- `SettingsStore` (`get`, `all`, `set`, `remove`, `subscribe`), `memorySettings()`, and
+  `splitSettings(local, synced, syncs)`: settings the app names (`syncs(name)`) go to the synced
+  store, the others stay local. Keys and secrets never sync: `set` fails for a name like a key,
+  token or password, or a value holding `nsec1…` (`isSafeSetting`).
+
+## `/evolustr`
+
+Needs `@evolustr/client`, `@evolustr/core`, `@evolu/common` and `@evolu/web` (optional peer
+dependencies, installed by apps that sync). They load only when the user turns sync on.
+
+- `startEvolustrSync({ parts?, autoStart?, appSchema?, appId?, gateways?, relayUrls?,
+  passkeyName?, outbox?, signer?, relays?, cache?, evolu? })`: call it at app start, before the
+  outbox is first used.
+  - `autoStart`: sync from the start, without the user turning it on (once signed in, the signer
+    is asked to open the synced data, or the first time anywhere to create it); default off until
+    the user turns it on (`turnOn()`, `<nostr-post-sync>`). The user's choice, on or off, is
+    remembered on the device and wins over `autoStart`; once unlocked, later starts don't prompt
+    (the database secret is cached there).
+  - `parts`: what syncs (default `DEFAULT_SYNC_PARTS`, drafts). `parts()` lists them with whether
+    each is on, and `setPart(name, on)` switches one (remembered): what it covers moves to the
+    synced database or back to the device.
+  - `appSchema`: the app's own Evolu tables, so an app that keeps its data in evolustr has one
+    database with the sync tables (`localSyncSchema`: `npOutboxItem`, `npSetting`).
+  - The signer is the user's NIP-07 one by default; `signer`, `relays`, `cache` and `evolu`
+    (Evolu's config, e.g. `transports`) are for other signers (NIP-46) and tests.
+
+  Returns `{ state(), subscribe(listener), turnOn(), parts(), setPart(name, on), unlock(recoveryPhrase?),
+  resolveVaultChange(choice, recoveryPhrase?), turnOff(deleteLocalData?), items, settings, client(),
+  evolu() }`. `state()` is `off`, `connecting` (`otherTab`: waiting while sync runs in another tab of the
+  app that doesn't share its worker, from the CDN; it takes over when that closes), `ready` (with evolustr's `status`), `needsUserAction`
+  (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
+  `reason` and the user's `options`) or `error`. `items` is the outbox's item store (set as the
+  browser outbox's, unless `outbox: false`); `settings` the app's settings, synced and local. What
+  was kept here while sync was off moves over when it's ready; turning it off keeps the synced
+  items on the device, local only.
+- `evoluItemStore(evolu)`, `evoluSettingsStore(evolu)`: the stores over any Evolu database whose
+  schema includes `localSyncSchema`. Settings follow the shard signer's model: a row per setting,
+  its name and JSON value.
+
+## `/idb`
+
+- `startOfflineCache({ name?, plan?, precache?, budget? })`: turns the offline cache on in the
+  browser: an IndexedDB cache (`nostr-post-cache`) that every read goes through, keeping what
+  `plan` names of what the user reads (the signed-in user is `knownPublicKey`).
+  - `precache`: load the user's own events ahead when they sign in, off by default;
+    `{ kinds?, when? }`, `when` `'wifi'` (default: not on mobile data or with data saving on),
+    `'always'` or the app's own check (e.g. a user setting). The plan's `kinds` apply unless
+    `kinds` is given.
+  - `budget`: default the user's saved budget (`savedBudget(name?)`), else `budgetFromQuota`;
+    applied at start and after loading; `false` for none.
+
+  Returns `{ store, budget(), setBudget(budget), precache(), forgetCoverage(), stop() }`:
+  `setBudget` saves the user's budget in this browser and applies it; `precache()` loads now, on
+  any connection (the user asked), from where the last complete load ended (the coverage is
+  kept per user and kinds in localStorage); `forgetCoverage()` makes the next load fetch it all
+  again (after the user removed their own events); `stop()` stops reading through the cache, the
+  data stays.
+- `indexedDbCache(name?)`: the `CacheBackend` in IndexedDB (indexes on id, author, kind, and
+  category with last use).
+
+## Items
+
+An `OutboxItem` holds signed events (`events`, the post first, then the events it links, e.g.
+the pages it created), the files to upload first (`uploads`), or, for a draft, unsigned form
+data (`draft`). Its `state`:
+
+`draft` → `waiting` → `uploading` → `publishing` → `published` (it leaves the outbox), or `failed`
+with the reason in `error` (`attempts` counts them). An item still `uploading` or `publishing`
+after `INTERRUPTED_AFTER_SECONDS` (10 minutes) was interrupted (the page closed or was suspended
+while it ran, or the signer never answered): `isInterrupted(item)`; it runs again from where it
+stopped, files already uploaded stay uploaded. Also in the same page: a run hanging that long is
+taken over by the next one, and stops without saving or sending if it ever goes on.
+
+- `signedItem({ pubkey, events, uploads?, title?, sendAt?, wifiOnly? })`, `draftItem({ pubkey, draft, title? })`
+- `nextStep(item, { now?, wifi?, force? })`: `'upload'`, `'publish'`, `'wait'` (a timed post's
+  time hasn't come, or its files wait for wifi) or `'none'` (a draft, running, failed). `force`
+  is the user asking: upload now, retry, send now.
+- `withState(item, state, { error? })`, `isLate(item)` (a timed post past its time),
+  `waitingFor(item)` (seconds), `titleOf(event)`
+
+Items belong to a pubkey: list and run them per signed-in user, so another signer in the same
+browser doesn't see or send them.
+
+## Capturing a publish
+
+`captureEvents(publish)` runs the app's usual publish (e.g. the composer's, with its publish
+hooks), but every event it would send is collected instead (signer's `setPublishCapture`). So
+pages the venue hub creates and plugins' events are signed now too, and nothing needs the signer
+later:
+
+```ts
+import { captureEvents, createOutbox, memoryStorage, signedItem } from '@nostr-post/local';
+
+const outbox = createOutbox(memoryStorage());
+const { events } = await captureEvents(() => publishMyPost());
+await outbox.add(signedItem({ pubkey, events }));
+// later
+await outbox.runAll(pubkey);
+```
+
+## The outbox
+
+`createOutbox(storage, jobs?)` returns:
+
+- `list(pubkey?)`, `add(item, files?)` (files by `fileKey`), `update(item)`, `remove(id)` (with its files)
+- `run(id, conditions?)`: uploads the item's files (`jobs.upload(upload, file, { signal })`, with the
+  authorization signed at capture), then sends its events (`jobs.publish`, default the signer's
+  `publishSignedEvents`; in test mode only logged). A published item is removed. A failed one
+  keeps the reason and only the events not sent yet, for a retry (`force: true`).
+- `cancel(id)`: stops an item uploading or publishing (a hanging upload or signer): the upload's
+  `signal` aborts, and the item fails with `CANCELLED` as its error, to retry (files uploaded so
+  far stay) or remove
+- `runAll(pubkey, conditions?)`: every item with a step to take now
+- `subscribe(listener)`: `{ type: 'added' | 'updated' | 'removed', item }` on every change
+
+## Storage
+
+Items and files are kept apart: items are small records that could sync between devices,
+files are photos that stay on the device.
+
+- `OutboxItemStore`: `items(pubkey?)`, `putItem`, `removeItem`
+- `OutboxFileStore`: `putFile(key, blob)`, `file(key)`, `removeFile`
+- `OutboxStorage` is both; `combineStorage(items, files)` makes one from the two, e.g. synced
+  items with local files. `memoryStorage()` keeps everything in memory (tests, servers).
+
+## Actions
+
+`itemActions(item)`: what the user can do with it: `'edit'` (a draft), `'upload-now'` (files
+waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (failed or interrupted), `'cancel'` (running), `'remove'` (not while running).
+`pendingBytes(item)`: bytes still to upload.
+
+## `/web`
+
+- `indexedDbStorage(name?)`: items and their files in IndexedDB (photos are far too big for
+  localStorage). `requestPersistentStorage()` asks the browser to keep the site's data.
+- `browserOutbox()`: the page's one outbox, in IndexedDB, with the jobs packages register
+  (`registerOutboxJobs({ upload })`, e.g. plugin-media's upload). `setBrowserOutboxItems(store)`,
+  before it's first used, keeps its items in another store (e.g. synced); files stay in IndexedDB.
+- `startOutboxRunner(outbox?, { pubkey?, intervalMs? })`: runs due items now, every 30 s (timed
+  posts), when the browser comes online and when the connection changes; returns `stop()`.
+  `ensureOutboxRunner()` starts it once for the browser outbox: the queue element and the composer
+  call it; call it at app start so timed posts and waiting uploads go before either is shown.
+- `mayDownload()`: whether work that costs a download may run now (not on mobile data or with data
+  saving on; yes where the browser can't tell). `connectionConditions()`: `{ wifi }` from the Network Information API: true on wifi or
+  ethernet, false on mobile data or with data saving on, unknown elsewhere (Safari, Firefox,
+  desktop Chrome). Items with `wifiOnly` then wait for "Upload now".
+- `<nostr-post-outbox>`: the queue. Each item with its thumbnail, title, state, size to upload,
+  how long it has waited, a timed post's time (and "late" when the app was closed then), the
+  reason it failed, and its actions; "Send all now". Edit fires `outbox-edit` with the item.
+  Synced items say "photos on another device" and "changed on another device". It reloads on
+  `OUTBOX_CHANGED_EVENT` (sync starting, another device's change).
+  Properties: `outbox` (default `browserOutbox()`), `pubkey` (default the signer's), `messages`
+  (`DEFAULT_OUTBOX_MESSAGES`). Dark theme with a `dark` class on an ancestor.
+- `deviceId()`: this browser as one of the user's devices (random, in localStorage);
+  `notifyOutboxChanged()` fires `OUTBOX_CHANGED_EVENT`. `localStorageSettings(prefix?)`: a
+  `SettingsStore` in this browser.
+
+
+## `/web/sync`
+
+- `<nostr-post-sync>` (`@nostr-post/local/web/sync`): syncing drafts and settings between the
+  user's devices. Give it `.sync` from `startEvolustrSync()`. It shows where sync is and asks what
+  evolustr needs: "Turn sync on", the first-time confirmation on a device, Unlock (signer, passkey,
+  or the recovery phrase it asks for), the choices when the vault on the relays changed (restore
+  this device's copy, use the relays' version, recovery phrase, start over), "Turn sync off on this
+  device", and, when the app has more than one part (or one is off), "What syncs" with a checkbox per
+  part. Properties: `sync`, `messages` (`DEFAULT_SYNC_MESSAGES`). Parts: `container`, `title`,
+  `label`, `input`, `hint`, `error`, `actions`, `button`, `primary`.
+
+## `/web/relay-health` and `/web/storage`
+
+Each element on its own subpath, so an app loads only what it shows. Both build only on the main
+entry: an app can make its own UI from the same functions.
+
+- `<nostr-post-relay-health>` (`@nostr-post/local/web/relay-health`): the notice when relays
+  dropped some of the user's events. With `.store` (the offline cache, `startOfflineCache().store`)
+  it checks when a check is due (once a day, `every` seconds) and `mayDownload()` allows it, or
+  when the user asks (`check()`, or "Check now" with `show-status`, which also shows the last
+  check); or it shows a given `.report`. Per relay: "Send them again" (asks before sending a
+  profile, follow list or relay list), "Use another relay" (fires `relay-health-other` with
+  `{ relay, missing }`: the app picks a relay, then `planReupload(report, { relays })`), "Find a
+  relay" linking to `relay-page` (e.g. a paid relay's page), Dismiss (remembered until something
+  else goes missing) and "Stop checking this relay" (remembered). Remembered per user in
+  localStorage. Properties: `store`, `report`, `pubkey` (default the signed-in user), `relay-page`,
+  `every`, `show-status`, `referenced` (also check what the user's events point to), `messages`
+  (`DEFAULT_RELAY_HEALTH_MESSAGES`). Parts: `container`, `header`, `card`, `title`, `hint`,
+  `content`, `label`, `actions`, `button`, `primary`.
+- `<nostr-post-storage>` (`@nostr-post/local/web/storage`): the storage manager. Space used and
+  available (`storageEstimate()`: `navigator.storage`), whether the browser keeps the data, with
+  "Keep data on this device" (`requestPersistentStorage`) and the browsers' eviction rules
+  (Safari) when it doesn't; each category of the offline cache with its size and limit (editable
+  in MB with `.cache`, saved per browser), and "Free space" after the user confirms. For own and
+  referenced events the user chooses: "Remove those relays hold" (where two relays hold copies) or
+  "Remove all, also the only copies"; removing own events forgets the coverage, so a later load
+  fetches them again. The outbox is always kept. The browser itself never evicts single events: it
+  clears all of the site's data at once (cache, outbox, settings) when it wasn't asked to keep it,
+  which the element says next to "Keep data on this device". Properties:
+  `cache` (from `startOfflineCache()`) or `store`, `outbox` (default `browserOutbox()`), `messages`
+  (`DEFAULT_STORAGE_MESSAGES`). Parts: `container`, `title`, `content`, `card`, `label`, `hint`,
+  `input`, `badge`, `actions`, `button`, `primary`.
+
+Browsers may clear a site's data: Safari after 7 days without use unless the app is installed on
+the home screen. The queue warns when items have waited for days.
+
+## Upload later
+
+Off unless a page wants it: the composer's `upload-later` offers it in media fields (a field's
+`uploadLater: false` refuses it), like `drafts` and `schedule`; `setComposerDefaults` of
+`@nostr-post/web` turns them on for every composer of the page, also the "Add" dialogs packages
+open. A page without them never
+queues anything, and shows no outbox. A field prepares a file now and defers it (`deferUpload(upload, file)`): plugin-media shrinks
+and hashes the photo, signs its Blossom authorization (kind 24242, for 7 days) and knows its final
+URL (`<server>/<sha256>.<ext>`). The composer finds the deferred files its form data uses
+(`deferredUploadsIn(formData)`), captures the publish and queues the post with them, `wifiOnly`
+(`forgetDeferredUploads` once queued). The outbox uploads them with the upload job (plugin-media
+registers `uploadPrepared`), checks the server stored the same hash, and only then publishes:
+publishing first would show broken images. `deferredUpload(url)` gives a file not uploaded yet,
+e.g. for a preview.
+
+## Drafts
+
+The composer's `drafts` attribute adds "Save draft": `saveDraftItem(outbox, { pubkey, manifest,
+formData, dTag?, draftId? })` (`@nostr-post/posts`; `@nostr-post/web`'s `saveDraft` with the
+browser outbox) stores a `draft` item with the form data, unsigned, and
+the manifest (or a published manifest's address), with its photos to upload later (their files
+kept with it). `<nostr-post-outbox>` fires `outbox-edit` for a draft; `openDraft(item)` (`@nostr-post/web`; `draftForComposer(outbox, item)` in posts) gives what
+a composer needs (`manifest` or `manifestRef`, `prefill`, `dTag`, `draftId`) and defers its photos
+again, so publishing it queues them:
+
+```js
+outboxElement.addEventListener('outbox-edit', async (e) => {
+  Object.assign(composer, await openDraft(e.detail));
+});
+```
+
+Publishing the draft from the composer removes it. A draft and the post queued from it share
+their photos: removing an item keeps the files another item uses.
+
+A draft synced from another device (`/evolustr`) can be edited here, but its photos stay on the
+device where they were added: `openDraft` lists them in `missingFiles` and notes them
+(`missingUploadsIn(formData)`), and the composer refuses to publish while the form still uses them
+("publish it there, or remove those photos").
+
+## Timed posts
+
+The composer's `schedule` attribute adds "Publish at" (a date and time; empty for now). The post
+is signed now and queued with `sendAt` (`queuePost(outbox, formData, pubkey, publish, { sendAt })` in `@nostr-post/posts`):
+many relays refuse events dated in the future, so it keeps the signing date. The runner sends it
+at its time while the app is open; when the app was closed then, it's sent when it opens and the
+queue marks it late (`isLate`). "Send now" sends it before its time. Signing at the time itself
+(a NIP-46 remote signer, a server) is #122.
+
+## Sign later
+
+Without a Blossom server (e.g. nostr.build, which chooses the file's URL), the post can't be
+signed before the upload. plugin-media then gives the photo a placeholder URL
+(`pending:<sha256>.<ext>`) and signs nothing; the composer queues the form unsigned: a
+`signLater` item whose `draft` holds the form, the manifest, the composer's options
+(`publish`) and relays. When it runs, the outbox uploads the files (the upload job returns each
+URL, kept as `uploadedUrl`), then the `sign` job (`signQueuedPost` of `@nostr-post/posts`, registered by
+`@nostr-post/web` with its plugin autoload) puts the URLs in the form (`withUploadedUrls`), builds the post as the
+composer would, plugins' publish hooks included, and signs it: the signer is asked then, and
+must be the item's author. Then the events are sent. If signing fails, the uploaded files stay
+uploaded and a retry signs again.

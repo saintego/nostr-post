@@ -1,0 +1,92 @@
+{
+  "name": "@nostr-post/local",
+  "version": "0.2.0",
+  "description": "Events on the device beside the relays. The outbox: posts that aren't published at once: drafts, timed posts and upload later (signed now, uploaded on wifi or on request, published after)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./idb": {
+      "types": "./dist/idb.d.ts",
+      "import": "./dist/idb.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "import": "./dist/web.js"
+    },
+    "./web/relay-health": {
+      "types": "./dist/web/relayHealth.d.ts",
+      "import": "./dist/web/relayHealth.js"
+    },
+    "./web/storage": {
+      "types": "./dist/web/storage.d.ts",
+      "import": "./dist/web/storage.js"
+    },
+    "./evolustr": {
+      "types": "./dist/evolustr.d.ts",
+      "import": "./dist/evolustr.js"
+    },
+    "./web/sync": {
+      "types": "./dist/web/sync.d.ts",
+      "import": "./dist/web/sync.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --dir src",
+    "test:watch": "vitest --dir src",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "nostr",
+    "outbox",
+    "local-first",
+    "drafts",
+    "offline",
+    "blossom"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@nostr-post/signer": "workspace:*",
+    "@nostr-post/ui": "workspace:*",
+    "lit": "^3.3.3",
+    "nostr-tools": "^2.26.0"
+  },
+  "devDependencies": {
+    "@evolu/common": "^8.30.0",
+    "@evolu/web": "^3.9.1",
+    "@evolustr/client": "^0.1.1",
+    "@evolustr/core": "^0.1.1",
+    "@nostr-post/core": "workspace:*",
+    "fake-indexeddb": "^6.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "peerDependencies": {
+    "@evolu/common": "^8.30.0",
+    "@evolu/web": "^3.9.1",
+    "@evolustr/client": "^0.1.1",
+    "@evolustr/core": "^0.1.1"
+  },
+  "peerDependenciesMeta": {
+    "@evolu/common": {
+      "optional": true
+    },
+    "@evolu/web": {
+      "optional": true
+    },
+    "@evolustr/client": {
+      "optional": true
+    },
+    "@evolustr/core": {
+      "optional": true
+    }
+  }
+}

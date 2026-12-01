@@ -279,7 +279,7 @@ Create and publish Nostr posts.
 - `default-format-id`, `hide-publish-format-selector` - Publish format choice
 - `hide-header` - Leave out the manifest's name and description above the form (e.g. a reply box)
 - `reply-to-event-id`, `reply-to-pubkey`, `root-event-id`, `root-pubkey`, `root-address` (an addressable root: the reply is a NIP-22 comment, kind 1111), `show-reply-target`, `editable-reply-target` - Replies
-- `drafts` - Offer "Save draft": the form goes to the outbox (`@nostr-post/outbox`), unsigned, with its photos to upload later
+- `drafts` - Offer "Save draft": the form goes to the outbox (`@nostr-post/local`), unsigned, with its photos to upload later
 - `setComposerDefaults({ drafts?, schedule?, uploadLater? })` (`@nostr-post/web`) turns these on for every composer the page creates, also those packages open themselves (a section's "Add" dialog); a composer's own attributes still decide for it
 - `upload-later` - Offer "Upload later, on wifi" in media fields: the post waits in the outbox until its photos are up
 - `schedule` - Offer "Publish at": the post is signed now and waits in the outbox until then (sent while the app is open, else when it opens; `ensureOutboxRunner()` at app start)
@@ -982,7 +982,7 @@ function UserFeed({ pubkey }: { pubkey: string }) {
 
 #### `<NostrPostOutbox>`
 
-React wrapper for `<nostr-post-outbox>` (`@nostr-post/outbox/web`): posts not published yet
+React wrapper for `<nostr-post-outbox>` (`@nostr-post/local/web`): posts not published yet
 (drafts, timed posts, photos to upload later), kept in this browser. Props: `outbox?`, `pubkey?`
 (default the signer's), `messages?`, `onEdit?(item)` (a draft to edit: `openDraft(item)` gives
 the composer's `manifest`/`manifestRef`, `prefill`, `dTag` and `draftId`), `dark?`.
@@ -1410,7 +1410,7 @@ Upload and manage image and video files with array support.
 - Upload to the user's Blossom servers (kind 10063), then nostr.build (NIP-98)
 - `imeta` tags (NIP-92) with `imeta: true`, or mapped to the `imeta` tag (NIP-68 pictures)
 - Location and other metadata removed from JPEG photos (`keepMetadata: true` keeps them)
-- "Upload later, on wifi" (only in a composer with `upload-later`; a field's `uploadLater: false` refuses it): photos wait in the outbox (`@nostr-post/outbox`) with the post, and
+- "Upload later, on wifi" (only in a composer with `upload-later`; a field's `uploadLater: false` refuses it): photos wait in the outbox (`@nostr-post/local`) with the post, and
   upload on wifi or when the user asks; the post is published after. With a Blossom server the
   post is signed now; otherwise it's signed when the photos upload (the signer is asked then)
 - Image gallery with lightbox

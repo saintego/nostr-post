@@ -8,7 +8,9 @@
  */
 
 import '@nostr-post/web';
-import '@nostr-post/outbox/web';
+import '@nostr-post/local/web';
+import '@nostr-post/local/web/relay-health';
+import '@nostr-post/local/web/storage';
 // Shared components pages use directly: a button opening its content in a dialog, a ⋯ menu
 import '@nostr-post/ui/web/dialog-button';
 import '@nostr-post/ui/web/menu-button';
@@ -51,18 +53,26 @@ export {
   sourceUrl,
 } from '@nostr-post/core/proxy';
 export type { PostSection } from '@nostr-post/core/types';
-// Posts published later: drafts, timed posts, upload later (@nostr-post/outbox)
+// Event stores and posts published later: drafts, timed posts, upload later (@nostr-post/local)
 export {
+  applyBudget,
+  budgetFromQuota,
   CANCELLED,
+  cacheStore,
   captureEvents,
   combineStorage,
   createOutbox,
   draftItem,
+  type EventStore,
+  type HealthReport,
+  healthCheckDue,
   INTERRUPTED_AFTER_SECONDS,
   isInterrupted,
   isLate,
   itemActions,
+  type KeepPlan,
   memoryStorage,
+  memoryStore,
   nextStep,
   type Outbox,
   type OutboxAction,
@@ -76,11 +86,27 @@ export {
   type OutboxStorage,
   type OutboxUpload,
   pendingBytes,
+  planReupload,
+  precacheOwnEvents,
+  publishTo,
   type RunConditions,
+  readThrough,
+  relayStore,
+  reupload,
+  runRelayHealth,
+  type StorageBudget,
+  type StoreCapabilities,
   signedItem,
   waitingFor,
   withState,
-} from '@nostr-post/outbox';
+} from '@nostr-post/local';
+// The offline cache in IndexedDB: every read goes through it once started
+export {
+  indexedDbCache,
+  type OfflineCache,
+  type OfflineCacheOptions,
+  startOfflineCache,
+} from '@nostr-post/local/idb';
 export {
   browserOutbox,
   connectionConditions,
@@ -92,7 +118,7 @@ export {
   requestPersistentStorage,
   setBrowserOutboxItems,
   startOutboxRunner,
-} from '@nostr-post/outbox/web';
+} from '@nostr-post/local/web';
 // Background work (uploads, relay sends) shown by <np-activity> in a corner of the page
 export {
   type Activity,
@@ -168,6 +194,7 @@ export {
 } from '@nostr-post/posts';
 // Signing & relay utilities
 export {
+  addReadSource,
   cachedEvents,
   clearDryRunEntries,
   clearEventCache,
@@ -211,6 +238,7 @@ export {
   publishToRelay,
   publishToRelays,
   RELAYS_PENDING_EVENT,
+  type ReadSource,
   type RelaysPendingDetail,
   relaysSeenOn,
   removeDryRunEntries,
@@ -223,6 +251,7 @@ export {
   setPublishCapture,
   signAndPublish,
   signEvent,
+  sourcesFoundIn,
 } from '@nostr-post/signer';
 // Design system (@nostr-post/ui): tokens, primitives and style overrides
 export {

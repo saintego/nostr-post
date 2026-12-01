@@ -1,6 +1,7 @@
 import { dryRunEventsForReads } from './dryRun';
 import { cachedEvents, cacheEvent } from './eventCache';
 import type { FetchFilter, SignedEvent } from './index';
+import { keepEvent, querySources } from './readSources';
 import { subscribe } from './relayPool';
 /** Default relays to publish to */
 export const DEFAULT_RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
@@ -78,6 +79,7 @@ export function fetchEventsFromRelay(
       if (fromRelay) {
         noteSeenOn(ev.id, relayUrl);
         cacheEvent(ev);
+        keepEvent(ev, relayUrl);
       }
       events.push(ev);
       // Notify progressive listeners
@@ -133,8 +135,13 @@ const SETTLE_MS = 2500;
  *   query for particular events (by id, an author's addressable or replaceable events) resolves
  *   with them right away. The relays are asked all the same: newer and more events follow
  *   through `onUpdate` (and are cached for the next query).
- * - Otherwise it resolves with the first relay that returns events (or once all replied empty);
- *   the other relays keep going in the background, through `onUpdate`.
+ * - The read sources (`addReadSource`, e.g. `@nostr-post/local`'s offline cache) are asked
+ *   beside the relays: their events are shown as they come (`onUpdate`) and are part of the
+ *   answer; particular events a source has answer at once, like the session cache's. Offline,
+ *   when no relay answers, the sources' events are the answer.
+ * - Otherwise it resolves with the first relay that returns events (or once all replied empty
+ *   and the sources answered); the other relays keep going in the background, through
+ *   `onUpdate`.
  * - `waitForAll`: for callers that need everything (a slug's availability, a page's newest
  *   version): resolves once every relay finished (EOSE, CLOSED, error or its timeout), or
  *   `settleMs` (default 2.5 s) after the first relay finished, so one slow relay doesn't hold it.
@@ -190,20 +197,38 @@ export const fetchEvents = (
       relayTimeoutMs: options?.relayTimeoutMs,
     })
   );
+  // The read sources, beside the relays: their events show as they come
+  const fromSources = querySources(filters, (batch) => {
+    for (const ev of batch) onEvent(ev);
+  });
 
-  if (options?.waitForAll) return waitForRelays(relayPromises, allEvents, addEvent, options);
+  if (options?.waitForAll) {
+    return Promise.all([
+      waitForRelays(relayPromises, allEvents, addEvent, options),
+      fromSources,
+    ]).then(() => [...allEvents]);
+  }
 
   // Particular events the cache has: answered now, the relays go on in the background
-  if (cached.length > 0 && asksForParticularEvents(filters)) {
+  const particular = asksForParticularEvents(filters);
+  if (cached.length > 0 && particular) {
     for (const promise of relayPromises) promise.catch(() => {});
     return Promise.resolve([...allEvents]);
   }
 
-  // Resolve with the first relay that returns events; an empty answer from a
-  // fast relay must not hide events another relay has. Empty if all are empty.
+  // Resolve with the first relay that returns events, or particular events a source has; an
+  // empty answer from a fast relay must not hide events another relay has. Empty if all are
+  // empty (offline: what the sources have).
   return new Promise<SignedEvent[]>((resolve) => {
-    let pending = relayPromises.length;
-    if (pending === 0) resolve([...allEvents]);
+    let pending = relayPromises.length + 1;
+    fromSources
+      .then((batch) => {
+        if (particular && batch.length > 0) resolve([...allEvents]);
+      })
+      .finally(() => {
+        pending--;
+        if (pending === 0) resolve([...allEvents]);
+      });
     for (const promise of relayPromises) {
       promise
         .then((batch) => {

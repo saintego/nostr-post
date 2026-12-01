@@ -1,5 +1,5 @@
 /**
- * @nostr-post/posts - Posts that wait in an outbox (@nostr-post/outbox)
+ * @nostr-post/posts - Posts that wait in an outbox (@nostr-post/local)
  *
  * A post whose files upload later, or a timed post, isn't published at once:
  *
@@ -10,7 +10,7 @@
  *   later), with what's needed to publish it. Once the files are up, `signQueuedPost` (the
  *   outbox's `sign` job) builds the post with their URLs and signs it, the signer asked then.
  *
- * The outbox is passed in (in a browser `browserOutbox()` of @nostr-post/outbox/web), so this
+ * The outbox is passed in (in a browser `browserOutbox()` of @nostr-post/local/web), so this
  * stays free of UI and storage.
  */
 
@@ -25,7 +25,7 @@ import {
   type OutboxItem,
   signedItem,
   withUploadedUrls,
-} from '@nostr-post/outbox';
+} from '@nostr-post/local';
 import { fetchManifestByATag, getPublicKey, type SignedEntry } from '@nostr-post/signer';
 import { draftTitle } from './drafts';
 import { type PublishWithHooksResult, publishWithHooks, validateAndCoordinate } from './publish';

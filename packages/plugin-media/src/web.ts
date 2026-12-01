@@ -10,7 +10,7 @@
  *   // Now media plugin is available in composer/view automatically
  */
 
-import { registerOutboxJobs } from '@nostr-post/outbox/web';
+import { registerOutboxJobs } from '@nostr-post/local/web';
 import { registerSectionView } from '@nostr-post/plugins/entities';
 import { pluginRegistry } from '@nostr-post/plugins/registry';
 import {

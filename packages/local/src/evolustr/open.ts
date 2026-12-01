@@ -1,0 +1,100 @@
+/**
+ * Opening evolustr and the app's Evolu database: loaded only when the user turns sync on
+ * (`startEvolustrSync`), so apps that start sync off don't load Evolu or evolustr before.
+ */
+
+import { AppName, createEvolu, type EvoluSchema } from '@evolu/common';
+import { createEvoluDeps, createRun } from '@evolu/web';
+import {
+  createEvolustr,
+  detectCapableSigner,
+  type Evolustr,
+  evoluDatabases,
+  type SecretCache,
+  webSecretCache,
+} from '@evolustr/client';
+import {
+  appIdFromOrigin,
+  type Nip07,
+  nip07Signer,
+  poolRelays,
+  type Relays,
+  type Signer,
+  webauthnPasskeys,
+} from '@evolustr/core';
+import { evoluItemStore, evoluSettingsStore, type SyncEvolu } from './evoluStores';
+import { type LocalSyncSchema, localSyncSchema } from './schema';
+
+export { evoluItemStore, evoluSettingsStore };
+
+export interface OpenOptions {
+  appId?: string;
+  gateways?: string[];
+  relayUrls: string[];
+  appSchema?: EvoluSchema;
+  passkeyName?: string;
+  signer?: Signer;
+  relays?: Relays;
+  cache?: SecretCache;
+  evolu?: Omit<Parameters<typeof createEvolu>[1], 'appName' | 'appOwner'>;
+}
+
+export type Opened =
+  | {
+      ok: true;
+      client: Evolustr;
+      evolu: () => SyncEvolu | null;
+      /**
+       * Calls `listener` with whether this tab waits for another tab holding the database (Evolu's
+       * OtherBuildRunningError: from the CDN, each tab has its own worker, so one tab syncs at a
+       * time and the next takes over when it closes)
+       */
+      onOtherTab: (listener: (waiting: boolean) => void) => () => void;
+    }
+  | { ok: false; message: string };
+
+/** The evolustr client over the app's database (its tables and the sync tables) */
+export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Opened {
+  const signer = options.signer ?? (nip07 ? nip07Signer(nip07) : undefined);
+  if (!signer) return { ok: false, message: 'Sign in first' };
+  const found = options.appId
+    ? { ok: true as const, value: options.appId }
+    : appIdFromOrigin(location.origin, options.gateways ?? []);
+  if (!found.ok) return { ok: false, message: found.error.message };
+  const deps = createEvoluDeps();
+  const run = createRun(deps);
+  const databases = evoluDatabases({
+    appId: found.value,
+    schema: { ...(options.appSchema ?? {}), ...localSyncSchema } as LocalSyncSchema,
+    createEvolu: async ({ schema, appOwner, appName }) =>
+      run.ok(
+        createEvolu(schema, {
+          ...options.evolu,
+          appName: AppName.orThrow(appName),
+          appOwner,
+          onDatabaseDeleted: () => {},
+        })
+      ),
+  });
+  const client = createEvolustr(
+    {
+      signer,
+      relays: options.relays ?? poolRelays(),
+      openDatabase: databases.open,
+      cache: options.cache ?? webSecretCache(),
+      passkeys: webauthnPasskeys({ rpName: options.passkeyName ?? location.hostname }),
+      ...(nip07 && !options.signer ? { capableSigner: detectCapableSigner(nip07) } : {}),
+    },
+    { appId: found.value, relayUrls: options.relayUrls }
+  );
+  return {
+    ok: true,
+    client,
+    // The open database, seen through its sync tables (the app's own are the app's)
+    evolu: () => (databases.current() as unknown as SyncEvolu | null) ?? null,
+    onOtherTab: (listener) =>
+      deps.evoluError.subscribe(() =>
+        listener(deps.evoluError.get()?.type === 'OtherBuildRunningError')
+      ),
+  };
+}

@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@nostr-post/core": "workspace:*",
-    "@nostr-post/outbox": "workspace:*",
+    "@nostr-post/local": "workspace:*",
     "@nostr-post/posts": "workspace:*",
     "@nostr-post/signer": "workspace:*",
     "@nostr-post/ui": "workspace:*",

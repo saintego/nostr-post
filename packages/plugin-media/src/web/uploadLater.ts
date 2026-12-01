@@ -4,7 +4,7 @@
  * Preparing (`prepareUploadLater`): its metadata removed, hashed, its Blossom authorization
  * (kind 24242, scoped to the hash) signed now and valid for a few days. A Blossom file's URL
  * is its hash, so the URL is final before the upload and the post can be signed with it. The
- * file is deferred (`deferUpload`, @nostr-post/outbox): the composer then queues the post with
+ * file is deferred (`deferUpload`, @nostr-post/local): the composer then queues the post with
  * it in the outbox.
  *
  * Without a Blossom server (nostr.build chooses the URL itself), the URL is a placeholder
@@ -18,7 +18,7 @@
 
 import { blobUrl, blossomUploadAuth, extensionOf } from '@nostr-post/core/blossom';
 import type { MediaFileInfo } from '@nostr-post/core/imeta';
-import { deferredUpload, deferUpload, type OutboxUpload } from '@nostr-post/outbox';
+import { deferredUpload, deferUpload, type OutboxUpload } from '@nostr-post/local';
 import type { MediaPluginConfig } from '../core';
 import { sha256Hex } from '../hash';
 import { rememberMediaFile } from '../mediaFiles';

@@ -5,7 +5,7 @@
  */
 
 import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { OutboxItem } from '@nostr-post/outbox';
+import type { OutboxItem } from '@nostr-post/local';
 import type { NostrPostSubmitDetail } from '@nostr-post/posts';
 import type { SignedEvent } from '@nostr-post/web';
 import '@nostr-post/web'; // Register web components
@@ -73,7 +73,7 @@ export interface NostrPostComposerProps {
   rootEventId?: string;
   /** Optional root author pubkey when replying inside an existing thread */
   rootPubkey?: string;
-  /** Offer "Save draft": the form goes to the outbox (`@nostr-post/outbox`), unsigned */
+  /** Offer "Save draft": the form goes to the outbox (`@nostr-post/local`), unsigned */
   drafts?: boolean;
   /** The draft being edited (`openDraft`): saving replaces it, publishing removes it */
   draftId?: string;
