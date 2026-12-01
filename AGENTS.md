@@ -200,6 +200,5 @@ updated anymore.
 
 ## Commits
 
-- Don't commit (or push) without the user's approval. Finish the change, show what changed and
-  how it was checked, and ask before running `git commit`. Approval covers that one commit, not
-  later ones.
+- Commit and push on a working branch without asking; never commit or push to `main`. Changes
+  reach `main` only through a pull request the user merges.
