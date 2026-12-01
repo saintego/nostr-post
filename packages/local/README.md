@@ -183,14 +183,18 @@ database through evolustr).
   `changedElsewhere(item, device)`: another device changed it last.
 - Conflicts: the last write wins, per item.
 - **Parts** (`SyncParts`): what syncs, named, so the user can switch parts off (or on) instead
-  of all or nothing. Each `SyncPart` is `{ label, items?, settings?, on? }`: the outbox items and
-  settings it covers, on unless `on: false`. `DEFAULT_SYNC_PARTS` is drafts only.
-  `syncRules(parts, choices)` gives the item and setting rules from the parts on;
-  `partList(parts, choices)`, `isPartOn`.
+  of all or nothing. Each `SyncPart` is `{ label, items?, settings?, secrets?, on? }`: the outbox
+  items and settings it covers, on unless `on: false`. `secrets`: its secret settings (API keys,
+  passwords) by name with their label: they sync like the others, with a warning, and the user can
+  keep each on this device. `DEFAULT_SYNC_PARTS` is drafts only. `syncRules(parts, choices,
+  localOnly?)` gives the item and setting rules from the parts on (without the settings kept on this
+  device); `partList(parts, choices)`, `isPartOn`, `secretLabel(parts, name)` (a secret's label, also
+  for one named like a secret).
 - `SettingsStore` (`get`, `all`, `set`, `remove`, `subscribe`), `memorySettings()`, and
   `splitSettings(local, synced, syncs)`: settings the app names (`syncs(name)`) go to the synced
-  store, the others stay local. Keys and secrets never sync: `set` fails for a name like a key,
-  token or password, or a value holding `nsec1…` (`isSafeSetting`).
+  store, the others stay local. A Nostr secret key never syncs: `set` fails for a value holding
+  `nsec1…` or `ncryptsec1…` (`isSafeSetting`; the signer keeps it). Settings named like a key,
+  token or password (`looksSecret`) sync, encrypted, and count as secrets.
 
 ## `/evolustr`
 
@@ -207,13 +211,16 @@ dependencies, installed by apps that sync). They load only when the user turns s
     (the database secret is cached there).
   - `parts`: what syncs (default `DEFAULT_SYNC_PARTS`, drafts). `parts()` lists them with whether
     each is on, and `setPart(name, on)` switches one (remembered): what it covers moves to the
-    synced database or back to the device.
+    synced database or back to the device. `secrets()` lists the secret settings there are, with
+    their label and whether they sync; `setSynced(name, false)` keeps one on this device
+    (remembered), `true` syncs it again.
   - `appSchema`: the app's own Evolu tables, so an app that keeps its data in evolustr has one
     database with the sync tables (`localSyncSchema`: `npOutboxItem`, `npSetting`).
   - The signer is the user's NIP-07 one by default; `signer`, `relays`, `cache` and `evolu`
     (Evolu's config, e.g. `transports`) are for other signers (NIP-46) and tests.
 
-  Returns `{ state(), subscribe(listener), turnOn(), parts(), setPart(name, on), unlock(recoveryPhrase?),
+  Returns `{ state(), subscribe(listener), turnOn(), parts(), setPart(name, on), secrets(),
+  setSynced(name, synced), unlock(recoveryPhrase?),
   resolveVaultChange(choice, recoveryPhrase?), turnOff(deleteLocalData?), items, settings, client(),
   evolu() }`. `state()` is `off`, `connecting` (`otherTab`: waiting while sync runs in another tab of the
   app that doesn't share its worker, from the CDN; it takes over when that closes), `ready` (with evolustr's `status`), `needsUserAction`
@@ -353,7 +360,9 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
   or the recovery phrase it asks for), the choices when the vault on the relays changed (restore
   this device's copy, use the relays' version, recovery phrase, start over), "Turn sync off on this
   device", and, when the app has more than one part (or one is off), "What syncs" with a checkbox per
-  part. Properties: `sync`, `messages` (`DEFAULT_SYNC_MESSAGES`). Parts: `container`, `title`,
+  part. Secret settings (API keys, passwords) are listed under "Keys and passwords" with what
+  syncing them means (in strict mode only the user can read them; otherwise anything with their
+  signer could), each with "This device" / "All devices". Properties: `sync`, `messages` (`DEFAULT_SYNC_MESSAGES`). Parts: `container`, `title`,
   `label`, `input`, `hint`, `error`, `actions`, `button`, `primary`.
 
 ## `/web/relay-health` and `/web/storage`

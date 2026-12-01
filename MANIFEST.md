@@ -216,6 +216,7 @@ Keys every field understands (`FieldMetadata`):
 | `label`       | Shown in composers and views; default: the field id                              |
 | `description` | What the field means and where its value comes from: help text and label tooltip |
 | `placeholder` | Example input shown in an empty input                                            |
+| `share`       | What shared into the app fills this field (a link, text or photo shared from another app, `@nostr-post/pwa`; post presets): `"text"` or `"url"`. Without it, shared text goes to a field with id `content` |
 
 Plugins read further keys from the same object.
 

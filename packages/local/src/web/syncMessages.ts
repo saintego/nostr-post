@@ -21,6 +21,12 @@ export interface SyncMessages {
   turnOff: string;
   /** Above the parts the user can switch off */
   partsHeading: string;
+  /** Above the secret settings (API keys, passwords), each synced or kept on this device */
+  secretsHeading: string;
+  /** What syncing a secret means; `strong`: strict mode (only the user can read it) */
+  secretsWarning: (strong: boolean) => string;
+  thisDevice: string;
+  allDevices: string;
   /** What the user is asked to do */
   actions: Record<NeedsAction, string>;
   unlock: string;
@@ -44,6 +50,13 @@ export const DEFAULT_SYNC_MESSAGES: SyncMessages = {
       : 'Synced. As private as your Nostr direct messages: apps you let decrypt can read it.',
   turnOff: 'Turn sync off on this device',
   partsHeading: 'What syncs',
+  secretsHeading: 'Keys and passwords',
+  secretsWarning: (strong) =>
+    strong
+      ? 'They sync encrypted: only you can read them. Keep one on this device if you never want it elsewhere.'
+      : 'They sync encrypted, readable with your Nostr sign-in: an app or device that has your signer could read them. Keep one on this device if that’s too much.',
+  thisDevice: 'This device',
+  allDevices: 'All devices',
   actions: {
     confirmWeak:
       'First time on this device: your data opens through your Nostr signer. If you made it strict on another device, use your passkey or recovery phrase instead.',

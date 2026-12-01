@@ -1,0 +1,243 @@
+/**
+ * Post presets (#427): a named way to post that the user picks, e.g. when something is shared
+ * into the app: a manifest (published, built in, or JSON never published), values filled in
+ * before the shared content (hashtags, links, a venue), and post settings (relays, kinds, test
+ * mode, the outbox mode). Kept in a `SettingsStore`, one setting per preset, so they stay on the
+ * device or sync between the user's devices like any setting (`presetSyncPart`; the last write
+ * wins per preset).
+ */
+
+import type { NostrPostManifest } from '@nostr-post/core/types';
+import {
+  fail,
+  ok,
+  type Result,
+  type SettingsStore,
+  type SettingValue,
+  type SyncPart,
+} from '@nostr-post/local';
+
+/** The manifest a preset posts with: a published one's address, a built-in id, or its JSON */
+export type PresetManifest = { address: string } | { id: string } | { json: NostrPostManifest };
+
+/** How a preset's post goes out: at once, kept as a draft, or uploads later (#268) */
+export type PresetOutboxMode = 'publish' | 'draft' | 'uploadLater';
+
+export interface PresetSettings {
+  /** The kinds to publish, where the manifest offers several */
+  kinds?: number[];
+  relays?: string[];
+  /** Sign but don't send (the signer's test mode) */
+  testMode?: boolean;
+  outbox?: PresetOutboxMode;
+}
+
+export interface PostPreset {
+  /** Stable across devices: made once, when the preset is created */
+  id: string;
+  name: string;
+  /** None: a plain note (kind 1) */
+  manifest?: PresetManifest;
+  /** Field values filled in before the shared content, by field id */
+  values: Record<string, unknown>;
+  settings: PresetSettings;
+  /** Unix seconds */
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Where presets are kept in a settings store; also what `presetSyncPart` syncs */
+export const PRESET_PREFIX = 'nostr-post:preset:';
+/** The preset used last (picked first next time) */
+export const LAST_PRESET_SETTING = 'nostr-post:preset-last';
+
+const now = () => Math.floor(Date.now() / 1000);
+const newId = () =>
+  globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36)}`;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isManifest = (value: unknown): value is PresetManifest =>
+  isRecord(value) &&
+  ((typeof value.address === 'string' && value.address.length > 0) ||
+    (typeof value.id === 'string' && value.id.length > 0) ||
+    (isRecord(value.json) && Array.isArray(value.json.fields)));
+
+const MODES: readonly PresetOutboxMode[] = ['publish', 'draft', 'uploadLater'];
+
+const isSettings = (value: unknown): value is PresetSettings =>
+  isRecord(value) &&
+  (value.kinds === undefined ||
+    (Array.isArray(value.kinds) && value.kinds.every((k) => Number.isInteger(k)))) &&
+  (value.relays === undefined ||
+    (Array.isArray(value.relays) && value.relays.every((r) => typeof r === 'string'))) &&
+  (value.testMode === undefined || typeof value.testMode === 'boolean') &&
+  (value.outbox === undefined || MODES.includes(value.outbox as PresetOutboxMode));
+
+/** A preset, if `value` is one (as kept, or from another device) */
+export function validatePreset(value: unknown): Result<PostPreset> {
+  if (!isRecord(value)) return fail('A preset is an object');
+  if (typeof value.id !== 'string' || !value.id) return fail('A preset needs an id');
+  if (typeof value.name !== 'string' || !value.name.trim()) return fail('A preset needs a name');
+  if (value.manifest !== undefined && !isManifest(value.manifest)) {
+    return fail('Its manifest is an address, an id, or manifest JSON with fields');
+  }
+  if (!isRecord(value.values)) return fail('Its values are an object of field values');
+  if (!isSettings(value.settings)) return fail('Its settings are not valid');
+  if (typeof value.createdAt !== 'number' || typeof value.updatedAt !== 'number') {
+    return fail('A preset needs its dates');
+  }
+  return ok(value as unknown as PostPreset);
+}
+
+/** A new preset (a new id) */
+export const newPreset = (
+  name: string,
+  from: Partial<Pick<PostPreset, 'manifest' | 'values' | 'settings'>> = {}
+): PostPreset => ({
+  id: newId(),
+  name: name.trim(),
+  ...(from.manifest ? { manifest: from.manifest } : {}),
+  values: from.values ?? {},
+  settings: from.settings ?? {},
+  createdAt: now(),
+  updatedAt: now(),
+});
+
+/** A copy under another name (a new id) */
+export const duplicatePreset = (preset: PostPreset, name: string): PostPreset =>
+  newPreset(name, preset);
+
+/**
+ * "Save as preset" from a form: its values, without the ones that came from a share (they change
+ * each time) or are empty
+ */
+export function presetFromForm(
+  name: string,
+  formData: Record<string, unknown>,
+  options: { manifest?: PresetManifest; settings?: PresetSettings; skip?: string[] } = {}
+): PostPreset {
+  const skip = new Set(options.skip ?? []);
+  const values = Object.fromEntries(
+    Object.entries(formData).filter(
+      ([field, value]) =>
+        !skip.has(field) &&
+        value !== undefined &&
+        value !== null &&
+        value !== '' &&
+        !(Array.isArray(value) && value.length === 0)
+    )
+  );
+  return newPreset(name, { manifest: options.manifest, values, settings: options.settings });
+}
+
+/** What was shared into the app, for a form: text and a link */
+export interface SharedContent {
+  text?: string;
+  url?: string;
+}
+
+/**
+ * The fields shared content goes in: those marked `share: 'text'` / `'url'` in the manifest
+ * (field metadata); without a text field, `content`. The url goes with the text when no field
+ * takes it.
+ */
+export function sharedFormData(
+  manifest: Pick<NostrPostManifest, 'fields'> | undefined,
+  shared: SharedContent
+): Record<string, unknown> {
+  const fields = manifest?.fields ?? [];
+  const marked = (kind: 'text' | 'url') =>
+    fields.find((field) => field.metadata?.share === kind)?.id;
+  const hasContent = fields.length === 0 || fields.some((field) => field.id === 'content');
+  const textField = marked('text') ?? (hasContent ? 'content' : undefined);
+  const urlField = marked('url');
+  // No field for the link: it goes with the text, unless the text has it already
+  const urlInText = !urlField && shared.url && !shared.text?.includes(shared.url);
+  const text = [shared.text, urlInText ? shared.url : undefined].filter(Boolean).join('\n');
+  return {
+    ...(textField && text ? { [textField]: text } : {}),
+    ...(urlField && shared.url ? { [urlField]: shared.url } : {}),
+  };
+}
+
+const isEmpty = (value: unknown) =>
+  value === undefined ||
+  value === null ||
+  value === '' ||
+  (Array.isArray(value) && value.length === 0);
+
+/**
+ * A form's starting values: the preset's values, then the shared content, then the user's edits
+ * (each wins over the one before, empty ones don't)
+ */
+export function presetFormData(
+  preset: Pick<PostPreset, 'values'> | undefined,
+  shared: Record<string, unknown> = {},
+  edits: Record<string, unknown> = {}
+): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...(preset?.values ?? {}) };
+  for (const layer of [shared, edits]) {
+    for (const [field, value] of Object.entries(layer)) if (!isEmpty(value)) merged[field] = value;
+  }
+  return merged;
+}
+
+export interface PresetStore {
+  /** By name */
+  list: () => Promise<PostPreset[]>;
+  get: (id: string) => Promise<PostPreset | undefined>;
+  /** Saves it (its `updatedAt` set now) */
+  put: (preset: PostPreset) => Promise<Result<PostPreset>>;
+  remove: (id: string) => Promise<void>;
+  /** The preset used last, and remembering it */
+  last: () => Promise<PostPreset | undefined>;
+  setLast: (id: string) => Promise<void>;
+  subscribe: (listener: () => void) => () => void;
+}
+
+/**
+ * Presets kept in a settings store, one setting each (`PRESET_PREFIX` + id): `localStorageSettings`
+ * keeps them on the device, `startEvolustrSync().settings` syncs them (with `presetSyncPart`)
+ */
+export function settingsPresetStore(settings: SettingsStore): PresetStore {
+  const get = async (id: string) => {
+    const found = validatePreset(await settings.get(PRESET_PREFIX + id));
+    return found.success ? found.data : undefined;
+  };
+  return {
+    list: async () =>
+      Object.entries(await settings.all())
+        .filter(([name]) => name.startsWith(PRESET_PREFIX))
+        .map(([, value]) => validatePreset(value))
+        .flatMap((found) => (found.success ? [found.data] : []))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    get,
+    put: async (preset) => {
+      const saved = { ...preset, updatedAt: now() };
+      const valid = validatePreset(saved);
+      if (!valid.success) return valid;
+      const stored = await settings.set(
+        PRESET_PREFIX + preset.id,
+        saved as unknown as SettingValue
+      );
+      return stored.success ? ok(saved) : fail(stored.error);
+    },
+    remove: (id) => settings.remove(PRESET_PREFIX + id),
+    last: async () => {
+      const id = await settings.get(LAST_PRESET_SETTING);
+      return typeof id === 'string' ? get(id) : undefined;
+    },
+    setLast: async (id) => {
+      await settings.set(LAST_PRESET_SETTING, id);
+    },
+    subscribe: (listener) => settings.subscribe(listener),
+  };
+}
+
+/** The sync part for presets (`startEvolustrSync({ parts })`) */
+export const presetSyncPart = (label = 'Post presets'): SyncPart => ({
+  label,
+  settings: (name) => name.startsWith(PRESET_PREFIX) || name === LAST_PRESET_SETTING,
+});

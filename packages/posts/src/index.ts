@@ -165,3 +165,23 @@ export {
   type SaveDraftOptions,
   saveDraftItem,
 } from './drafts';
+
+// Post presets (#427): a manifest, values and settings the user picks, kept or synced as settings
+export {
+  duplicatePreset,
+  LAST_PRESET_SETTING,
+  newPreset,
+  PRESET_PREFIX,
+  type PostPreset,
+  type PresetManifest,
+  type PresetOutboxMode,
+  type PresetSettings,
+  type PresetStore,
+  presetFormData,
+  presetFromForm,
+  presetSyncPart,
+  type SharedContent,
+  settingsPresetStore,
+  sharedFormData,
+  validatePreset,
+} from './presets';
