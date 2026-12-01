@@ -1,0 +1,2 @@
+# ui release snapshots: byte-exact, their SHA-256 sums must keep matching
+packages/ui/releases/** -text

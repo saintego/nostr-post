@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { checkReleases, RELEASES_DIR, releasedVersions } from '../packages/ui/scripts/releases.mjs';
 
 const root = process.cwd();
 const deployDir = join(root, '.pages-local');
@@ -58,8 +59,16 @@ mkdirSync(join(deployDir, 'examples'), { recursive: true });
 
 copyDir(join(root, 'packages/cdn/dist'), deployDir);
 cpSync(join(root, 'packages/cdn/index.html'), join(deployDir, 'index.html'));
-// The design system's stylesheet (np-button, np-input…) for the plain HTML examples
+// The design system's stylesheets (np-button, np-input…; the tokens alone), the latest, for the
+// plain HTML examples and other pages
 cpSync(join(root, 'packages/ui/dist/ui.css'), join(deployDir, 'ui.css'));
+cpSync(join(root, 'packages/ui/dist/tokens.css'), join(deployDir, 'tokens.css'));
+// …and each release, pinned at /ui/<version>/ with its sums (packages/ui/scripts/releases.mjs)
+const releaseProblems = checkReleases();
+if (releaseProblems.length > 0) throw new Error(`ui releases: ${releaseProblems.join('; ')}`);
+for (const version of releasedVersions()) {
+  copyDir(join(RELEASES_DIR, version), join(deployDir, 'ui', version));
+}
 cpSync(join(root, 'packages/cdn/examples-index.html'), join(deployDir, 'examples/index.html'));
 copyDir(join(root, 'examples/basic/dist'), join(deployDir, 'examples/basic'));
 cpSync(join(root, 'examples/pwa-share'), join(deployDir, 'examples/pwa-share'), {

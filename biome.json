@@ -17,7 +17,8 @@
       "!**/.next",
       "!**/out",
       "!**/*.config.js",
-      "!**/nostr-bridge.d.ts"
+      "!**/nostr-bridge.d.ts",
+      "!packages/ui/releases"
     ]
   },
   "formatter": {

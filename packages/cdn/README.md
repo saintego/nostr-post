@@ -97,6 +97,15 @@ Every component shares the look of `@nostr-post/ui` (Material 3 style tokens and
 follows the page's `--np-*` tokens, `::part()` rules and the `dark` class: see
 [packages/ui](../ui/README.md). For your own elements, load its stylesheet too:
 `<link rel="stylesheet" href="…/@nostr-post/ui/dist/ui.css">` gives `np-button`, `np-input`, ….
+This site serves it at `ui.css` (and the tokens alone at `tokens.css`), the latest, and each
+release pinned at `ui/<version>/ui.css` with its SHA-256 sums and SRI hashes:
+
+| File | SRI hash (`integrity`) |
+| --- | --- |
+| `ui/0.1.0/ui.css` | `sha384-U3qaZCw2hGtXjlNyEnIVrYL4Xi94O6W13jh25q+Z3dU9R5Rgi1jcRUAupr9jH43K` |
+| `ui/0.1.0/tokens.css` | `sha384-zG78LBMm/vHrpzhf/tP3cqtcHzaXeYexrjU8CWZ5OMON+T9MNVmXSk9ObzucQX9E` |
+
+See [Pinned stylesheets](../ui/README.md#pinned-stylesheets).
 
 The plugins and their UI elements are also registered:
 
