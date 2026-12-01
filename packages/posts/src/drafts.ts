@@ -11,9 +11,11 @@ import {
   deferredUploadsIn,
   deferUpload,
   draftItem,
+  markMissingUpload,
   nowSeconds,
   type Outbox,
   type OutboxItem,
+  type OutboxUpload,
 } from '@nostr-post/local';
 
 /** A draft's name: the form's first text */
@@ -64,6 +66,8 @@ export interface OpenedDraft {
   prefill: Record<string, unknown>;
   dTag?: string;
   draftId: string;
+  /** Its photos that are on another device (the draft synced from there): publish it there */
+  missingFiles: OutboxUpload[];
 }
 
 /**
@@ -71,9 +75,14 @@ export interface OpenedDraft {
  * to upload later are deferred again, so publishing queues them
  */
 export async function draftForComposer(outbox: Outbox, item: OutboxItem): Promise<OpenedDraft> {
+  const missingFiles: OutboxUpload[] = [];
   for (const upload of item.uploads) {
     const file = await outbox.file(upload.fileKey);
     if (file) deferUpload(upload, file);
+    else {
+      markMissingUpload(upload);
+      missingFiles.push(upload);
+    }
   }
   const manifest = item.draft?.manifest;
   return {
@@ -83,5 +92,6 @@ export async function draftForComposer(outbox: Outbox, item: OutboxItem): Promis
     prefill: { ...(item.draft?.formData ?? {}) },
     ...(item.draft?.dTag ? { dTag: item.draft.dTag } : {}),
     draftId: item.id,
+    missingFiles,
   };
 }

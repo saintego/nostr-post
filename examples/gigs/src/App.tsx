@@ -13,6 +13,8 @@ import { setComposerDefaults } from '@nostr-post/web';
 import { useEffect, useState } from 'react';
 import { ARTIST_MANIFEST } from './lib/manifests';
 import { offlineCache } from './lib/offlineCache';
+// Before the outbox is used: drafts sync once the user turns sync on
+import './lib/sync';
 import { artistLink, routeOf } from './lib/routes';
 import { store } from './lib/store';
 import { AddGig } from './pages/AddGig';

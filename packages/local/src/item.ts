@@ -85,6 +85,13 @@ export interface OutboxItem {
   /** Why the last attempt failed */
   error?: string;
   attempts: number;
+  /**
+   * The device holding its files (`uploads`), when items sync between the user's devices: the
+   * others list it but can't upload them
+   */
+  device?: string;
+  /** The device that changed it last, when items sync */
+  updatedOn?: string;
 }
 
 /** Unix seconds */

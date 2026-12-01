@@ -86,7 +86,7 @@ With `@nostr-post/local`; the outbox is passed in (in a browser `browserOutbox()
 | `queuePost(outbox, formData, pubkey, publish, { sendAt?, signLater? })` | Publishes, or queues the post: when the form uses files that upload later (`deferredUploadsIn`) or `sendAt` is later. Files with a final URL (Blossom): the publish is captured, hooks included, and queued signed. Files without one: the form is queued unsigned with `signLater` (`{ manifest, options, relays }`). Returns `{ published, queued? }`; the caller runs the item |
 | `signQueuedPost(item, { ensurePlugins?, messages? })` | The outbox's `sign` job: builds a sign-later post with its uploaded URLs as a composer would, publish hooks included, and signs it (the signer must be the item's author) |
 | `saveDraftItem(outbox, { pubkey, manifest, formData, dTag?, draftId? })` | Saves a form as a draft, unsigned, with its photos to upload later |
-| `draftForComposer(outbox, item)` | A draft's `manifest` or `manifestRef`, `prefill`, `dTag` and `draftId` for a composer; its photos deferred again |
+| `draftForComposer(outbox, item)` | A draft's `manifest` or `manifestRef`, `prefill`, `dTag` and `draftId` for a composer; its photos deferred again. `missingFiles`: photos that are on another device (a draft synced from there); they're noted (`missingUploadsIn`), so the composer refuses to publish while the form still uses them |
 | `draftTitle(formData)` | A draft's name: the form's first text |
 
 ## Editing with update comments

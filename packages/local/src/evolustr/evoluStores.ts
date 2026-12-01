@@ -1,0 +1,122 @@
+/**
+ * Outbox items and settings in an Evolu database whose schema includes `localSyncSchema`: the
+ * synced side of `splitItemStore` and `splitSettings`. Rows get ids from the item's id or the
+ * setting's name, so every device writes the same row (last write wins); removing marks the
+ * row deleted.
+ */
+
+import { createIdFromString, createQueryBuilder, type Evolu } from '@evolu/common';
+import type { OutboxItem } from '../item';
+import type { SettingsStore, SettingValue } from '../settings';
+import type { OutboxItemStore } from '../storage';
+import { ok } from '../store';
+import { type LocalSyncSchema, localSyncSchema } from './schema';
+
+const query = createQueryBuilder(localSyncSchema);
+
+const itemsQuery = query((db) =>
+  db.selectFrom('npOutboxItem').select(['itemId', 'pubkey', 'json']).where('isDeleted', 'is not', 1)
+);
+
+const settingsQuery = query((db) =>
+  db.selectFrom('npSetting').select(['name', 'value']).where('isDeleted', 'is not', 1)
+);
+
+/** Any Evolu database whose schema includes the sync tables (the app's own, merged) */
+export type SyncEvolu = Evolu<LocalSyncSchema>;
+
+const itemRowId = (id: string) => createIdFromString(`np-outbox:${id}`);
+const settingRowId = (name: string) => createIdFromString(`np-setting:${name}`);
+
+const parse = <T>(json: string | null): T | undefined => {
+  try {
+    return json === null ? undefined : (JSON.parse(json) as T);
+  } catch {
+    return undefined;
+  }
+};
+
+interface Done {
+  onSuccess: () => void;
+  onError: (error: unknown) => void;
+}
+
+/** Waits until Evolu stored the mutation; rejects with what Evolu refused (e.g. too big) */
+const saved = (mutate: (done: Done) => void): Promise<void> =>
+  new Promise((resolve, reject) => {
+    try {
+      mutate({ onSuccess: resolve, onError: reject });
+    } catch (error) {
+      reject(error);
+    }
+  });
+
+/** Outbox items in Evolu; `onChange` hears changes from any device */
+export function evoluItemStore(evolu: SyncEvolu): OutboxItemStore & {
+  onChange: (listener: () => void) => () => void;
+} {
+  return {
+    items: async (pubkey) => {
+      const rows = await evolu.loadQuery(itemsQuery);
+      return rows
+        .filter((r) => pubkey === undefined || r.pubkey === pubkey)
+        .map((r) => parse<OutboxItem>(r.json))
+        .filter((item): item is OutboxItem => item !== undefined)
+        .sort((a, b) => a.createdAt - b.createdAt);
+    },
+    putItem: (item) =>
+      saved((done) =>
+        evolu.upsert(
+          'npOutboxItem',
+          {
+            id: itemRowId(item.id) as never,
+            itemId: item.id as never,
+            pubkey: item.pubkey as never,
+            json: JSON.stringify(item),
+          },
+          done
+        )
+      ),
+    removeItem: (id) =>
+      saved((done) =>
+        evolu.update('npOutboxItem', { id: itemRowId(id) as never, isDeleted: 1 }, done)
+      ),
+    onChange: (listener) => evolu.subscribeQuery(itemsQuery)(listener),
+  };
+}
+
+/** Settings in Evolu (only those the app syncs: `splitSettings`) */
+export function evoluSettingsStore(evolu: SyncEvolu): SettingsStore {
+  const all = async (): Promise<Record<string, SettingValue>> => {
+    const rows = await evolu.loadQuery(settingsQuery);
+    const values: Record<string, SettingValue> = {};
+    for (const r of rows) {
+      const value = parse<SettingValue>(r.value);
+      if (r.name !== null && value !== undefined) values[r.name] = value;
+    }
+    return values;
+  };
+  return {
+    get: async (name) => (await all())[name],
+    all,
+    set: async (name, value) => {
+      await saved((done) =>
+        evolu.upsert(
+          'npSetting',
+          {
+            id: settingRowId(name) as never,
+            name: name as never,
+            value: JSON.stringify(value),
+          },
+          done
+        )
+      );
+      return ok(undefined);
+    },
+    remove: (name) =>
+      saved((done) =>
+        evolu.update('npSetting', { id: settingRowId(name) as never, isDeleted: 1 }, done)
+      ),
+    subscribe: (listener) => evolu.subscribeQuery(settingsQuery)(listener),
+  };
+}

@@ -59,6 +59,8 @@ export {
   deferredUploadsIn,
   deferUpload,
   forgetDeferredUploads,
+  markMissingUpload,
+  missingUploadsIn,
 } from './deferred';
 export {
   capturedEntries,
@@ -165,3 +167,20 @@ export {
   tickedByDefault,
   writeRelaysOf,
 } from './relays/republish';
+export {
+  isSafeSetting,
+  memorySettings,
+  type SettingsStore,
+  type SettingValue,
+  type SyncsSetting,
+  splitSettings,
+} from './settings';
+export {
+  changedElsewhere,
+  filesElsewhere,
+  mergeItems,
+  type SplitItemsOptions,
+  type SyncsItem,
+  splitItemStore,
+  syncsDrafts,
+} from './sync';

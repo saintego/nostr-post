@@ -35,7 +35,9 @@ players, RSVP, `.ics` import and export.
   `@nostr-post/local`): drafts ("Save draft" in the composer), gigs to publish at a set time
   ("Publish at"), and gigs whose poster uploads later ("Upload later, on wifi"). Edit opens a
   draft in Add a gig (`#/add?draft=<id>`, `openDraft`). The app runs the outbox on every page
-  (`ensureOutboxRunner`). Below the queue: the relays' health with "Check now"
+  (`ensureOutboxRunner`). Below the queue: syncing drafts between the user's devices
+  (`<nostr-post-sync>`, `src/lib/sync.ts`: `startEvolustrSync` from `@nostr-post/local/evolustr`;
+  only drafts sync, a gig waiting for its poster stays on the device with the poster), the relays' health with "Check now"
   (`<nostr-post-relay-health show-status>`) and what is kept on this device, with limits to change
   (`<nostr-post-storage>`).
 - **Offline** (`src/lib/offlineCache.ts`): the offline cache (`startOfflineCache` from

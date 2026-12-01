@@ -277,6 +277,9 @@ The bundle re-exports utilities for advanced usage:
   own events ahead is off unless `precache` asks (on wifi by default). Returns
   `{ store, budget, setBudget, precache, stop }`. Also `cacheStore`, `indexedDbCache`,
   `precacheOwnEvents`, `KeepPlan` (see `@nostr-post/local`)
+- Not in the bundle: drafts and settings synced between the user's devices
+  (`@nostr-post/local/evolustr`, `<nostr-post-sync>`): Evolu runs SQLite in a worker with a wasm
+  file, which a single-file bundle can't carry. Install it from npm.
 - Storage budget: `applyBudget(store, budget)`, `budgetFromQuota(quota)` (the default: a share of
   the browser's quota) (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows
   it and lets the user change it)

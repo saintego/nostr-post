@@ -24,7 +24,9 @@ import {
   waitingFor,
 } from '../item';
 import type { Outbox } from '../outbox';
+import { changedElsewhere, filesElsewhere } from '../sync';
 import { connectionConditions } from './connection';
+import { deviceId, OUTBOX_CHANGED_EVENT } from './device';
 import { DEFAULT_OUTBOX_MESSAGES, type OutboxMessages } from './outboxMessages';
 import { outboxStyles } from './outboxStyles';
 import { browserOutbox, ensureOutboxRunner } from './runner';
@@ -74,6 +76,7 @@ export class NostrPostOutbox extends NpElement {
     this._unsubscribe = this._box.subscribe(() => void this._load());
     document.addEventListener('nlAuth', this._reload);
     window.addEventListener('focus', this._reload);
+    window.addEventListener(OUTBOX_CHANGED_EVENT, this._reload);
     if (!this.outbox) ensureOutboxRunner();
     void this._load();
   }
@@ -82,6 +85,7 @@ export class NostrPostOutbox extends NpElement {
     this._unsubscribe?.();
     document.removeEventListener('nlAuth', this._reload);
     window.removeEventListener('focus', this._reload);
+    window.removeEventListener(OUTBOX_CHANGED_EVENT, this._reload);
     for (const url of this._thumbs.values()) URL.revokeObjectURL(url);
     this._thumbs = new Map();
     super.disconnectedCallback();
@@ -131,6 +135,9 @@ export class NostrPostOutbox extends NpElement {
     else if (item.state !== 'draft') parts.push(m.waited(waitingFor(item, now)));
     if (bytes > 0 && item.wifiOnly && item.state === 'waiting') parts.push(m.onWifi);
     if (item.signLater && item.events.length === 0) parts.push(m.signLater);
+    const device = deviceId();
+    if (filesElsewhere(item, device)) parts.push(m.filesElsewhere);
+    if (changedElsewhere(item, device)) parts.push(m.changedElsewhere);
     const [state, ...rest] = parts;
     return html`<div class="meta">
       <span class="np-badge ${STATE_TONE[item.state]}" part="badge">${state}</span>

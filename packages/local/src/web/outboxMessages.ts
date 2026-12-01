@@ -29,6 +29,10 @@ export interface OutboxMessages {
   /** Items waiting several days: browsers may clear them */
   oldWarning: string;
   untitled: string;
+  /** A synced item whose photos are on the device where they were added */
+  filesElsewhere: string;
+  /** A synced item another device changed last */
+  changedElsewhere: string;
 }
 
 const duration = (seconds: number): string => {
@@ -70,5 +74,7 @@ export const DEFAULT_OUTBOX_MESSAGES: OutboxMessages = {
   signLater: 'signed when sent',
   oldWarning:
     'Some items have waited for days: browsers may clear a site’s data after a week without use.',
+  filesElsewhere: 'photos on another device',
+  changedElsewhere: 'changed on another device',
   untitled: 'Untitled',
 };

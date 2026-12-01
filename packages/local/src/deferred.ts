@@ -35,3 +35,20 @@ export function deferredUploadsIn(value: unknown): DeferredUpload[] {
 export function forgetDeferredUploads(urls: string[]): void {
   for (const url of urls) deferred.delete(url);
 }
+
+// Module state: files a reopened draft points to that aren't on this device (synced from another)
+const missing = new Map<string, OutboxUpload>();
+
+/** Notes a draft's file that isn't on this device, so publishing it can be stopped */
+export function markMissingUpload(upload: OutboxUpload): void {
+  missing.set(upload.url, upload);
+}
+
+/**
+ * The files a value (form data) still points to that are on another device: publishing it would
+ * link files never uploaded. Removing them from the form, or publishing on that device, clears it.
+ */
+export function missingUploadsIn(value: unknown): OutboxUpload[] {
+  const text = typeof value === 'string' ? value : JSON.stringify(value ?? '');
+  return [...missing.values()].filter((upload) => text.includes(upload.url));
+}

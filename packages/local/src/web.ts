@@ -5,6 +5,8 @@
  */
 
 export { connectionConditions, mayDownload } from './web/connection';
+export { deviceId, notifyOutboxChanged, OUTBOX_CHANGED_EVENT } from './web/device';
+export { localStorageSettings } from './web/localSettings';
 export { indexedDbStorage, requestPersistentStorage } from './web/indexedDb';
 export { NostrPostOutbox } from './web/outboxElement';
 export { DEFAULT_OUTBOX_MESSAGES, type OutboxMessages } from './web/outboxMessages';

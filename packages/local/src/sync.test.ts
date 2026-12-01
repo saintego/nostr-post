@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { markMissingUpload, missingUploadsIn } from './deferred';
+import { draftItem, type OutboxItem, signedItem } from './item';
+import { isSafeSetting, memorySettings, splitSettings } from './settings';
+import { memoryStorage, type OutboxItemStore } from './storage';
+import { changedElsewhere, filesElsewhere, mergeItems, splitItemStore } from './sync';
+
+const draft = (id: string, updatedAt = 1): OutboxItem => ({
+  ...draftItem({ pubkey: 'me', draft: { manifest: 'm', formData: {} } }),
+  id,
+  updatedAt,
+});
+
+const upload = {
+  fileKey: 'f',
+  sha256: 'abc',
+  url: 'pending:abc',
+  server: '',
+  type: 'image/jpeg',
+  size: 10,
+};
+
+/** A synced store that refuses writes (too big, not unlocked) */
+const refusing = (): OutboxItemStore => ({
+  items: async () => [],
+  putItem: async () => {
+    throw new Error('refused');
+  },
+  removeItem: async () => {},
+});
+
+describe('splitItemStore', () => {
+  it('syncs drafts, keeps the rest on the device, and moves an item when that changes', async () => {
+    const local = memoryStorage();
+    const synced = memoryStorage();
+    const items = splitItemStore(local, synced, { device: 'phone' });
+    await items.putItem(draft('d'));
+    expect((await synced.items()).map((i) => i.id)).toEqual(['d']);
+    expect(await local.items()).toEqual([]);
+    const [stored] = await synced.items();
+    expect([stored?.device, stored?.updatedOn]).toEqual(['phone', 'phone']);
+
+    // Queued for upload: it moves to this device, which holds its files
+    const queued = { ...signedItem({ pubkey: 'me', events: [] }), id: 'd', device: 'phone' };
+    await items.putItem(queued);
+    expect((await local.items()).map((i) => i.id)).toEqual(['d']);
+    expect(await synced.items()).toEqual([]);
+    expect((await items.items('me')).map((i) => i.id)).toEqual(['d']);
+  });
+
+  it('lets the app choose what syncs, and keeps local what the synced store refuses', async () => {
+    const local = memoryStorage();
+    const none = splitItemStore(local, memoryStorage(), { device: 'a', syncs: () => false });
+    await none.putItem(draft('kept'));
+    expect((await local.items()).map((i) => i.id)).toEqual(['kept']);
+    const local2 = memoryStorage();
+    await splitItemStore(local2, refusing(), { device: 'a' }).putItem(draft('big'));
+    expect((await local2.items()).map((i) => i.id)).toEqual(['big']);
+  });
+
+  it('lists each item once, the newest version', () => {
+    expect(mergeItems([draft('x', 1)], [draft('x', 5)]).map((i) => i.updatedAt)).toEqual([5]);
+  });
+});
+
+describe('items from another device', () => {
+  it('know where their photos are and who changed them last', () => {
+    const item = { ...draft('d'), uploads: [upload], device: 'laptop', updatedOn: 'laptop' };
+    expect(filesElsewhere(item, 'phone')).toBe(true);
+    expect(filesElsewhere(item, 'laptop')).toBe(false);
+    expect(filesElsewhere({ ...item, uploads: [] }, 'phone')).toBe(false);
+    expect(changedElsewhere(item, 'phone')).toBe(true);
+    expect(changedElsewhere(item, 'laptop')).toBe(false);
+  });
+
+  it("stop a form from publishing photos that aren't on this device", () => {
+    markMissingUpload(upload);
+    expect(missingUploadsIn({ photo: 'pending:abc' })).toEqual([upload]);
+    expect(missingUploadsIn({ photo: '' })).toEqual([]);
+  });
+});
+
+describe('settings', () => {
+  it('sync what the app names, keep the rest local, never keys or secrets', async () => {
+    const local = memorySettings();
+    const synced = memorySettings();
+    const settings = splitSettings(local, synced, (name) => name.startsWith('preset.'));
+    await settings.set('preset.gig', { tags: ['live'] });
+    await settings.set('theme', 'dark');
+    expect(await synced.all()).toEqual({ 'preset.gig': { tags: ['live'] } });
+    expect(await local.all()).toEqual({ theme: 'dark' });
+    expect(await settings.all()).toEqual({ theme: 'dark', 'preset.gig': { tags: ['live'] } });
+    const refused = await settings.set('preset.nsec', 'x');
+    expect(refused.success).toBe(false);
+    expect(isSafeSetting('preset.note', 'my key is nsec1abcdef')).toBe(false);
+    expect(isSafeSetting('preset.relays', ['wss://a'])).toBe(true);
+  });
+});

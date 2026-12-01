@@ -37,6 +37,8 @@ export interface ComposerMessages extends PublishMessages {
   /** Shown at the button when fields failed validation; the field labels follow */
   invalidFields: string;
   unknownError: string;
+  /** Publishing a draft whose photos are on another device (synced drafts) */
+  filesElsewhere: string;
 }
 
 export const DEFAULT_COMPOSER_MESSAGES: ComposerMessages = {
@@ -61,4 +63,6 @@ export const DEFAULT_COMPOSER_MESSAGES: ComposerMessages = {
   signInToPublish: 'Sign in to publish: posts are signed with your Nostr key.',
   invalidFields: 'Please fix these fields:',
   unknownError: 'Unknown error occurred',
+  filesElsewhere:
+    'Photos of this draft are on another device: publish it there, or remove those photos to publish it here.',
 };

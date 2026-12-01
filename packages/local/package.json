@@ -25,6 +25,14 @@
     "./web/storage": {
       "types": "./dist/web/storage.d.ts",
       "import": "./dist/web/storage.js"
+    },
+    "./evolustr": {
+      "types": "./dist/evolustr.d.ts",
+      "import": "./dist/evolustr.js"
+    },
+    "./web/sync": {
+      "types": "./dist/web/sync.d.ts",
+      "import": "./dist/web/sync.js"
     }
   },
   "scripts": {
@@ -52,9 +60,33 @@
     "nostr-tools": "^2.26.0"
   },
   "devDependencies": {
+    "@evolu/common": "^8.30.0",
+    "@evolu/web": "^3.9.1",
+    "@evolustr/client": "^0.1.0",
+    "@evolustr/core": "^0.1.0",
     "@nostr-post/core": "workspace:*",
     "fake-indexeddb": "^6.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0"
+  },
+  "peerDependencies": {
+    "@evolu/common": "^8.30.0",
+    "@evolu/web": "^3.9.1",
+    "@evolustr/client": "^0.1.0",
+    "@evolustr/core": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@evolu/common": {
+      "optional": true
+    },
+    "@evolu/web": {
+      "optional": true
+    },
+    "@evolustr/client": {
+      "optional": true
+    },
+    "@evolustr/core": {
+      "optional": true
+    }
   }
 }

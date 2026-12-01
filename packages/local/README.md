@@ -164,6 +164,58 @@ picks or pays for a relay.
   unless the user ticks them (`ticked`). `reupload(plan)` sends the ticked ones, spaced out
   (`publishSpaced`).
 
+## Sync between the user's devices
+
+Drafts and settings can follow the user to their other devices
+([#466](https://github.com/saintego/nostr-post/issues/466)). The app decides what syncs and what
+stays on the device; files never sync. The synced side is any store (`/evolustr`: an Evolu
+database through evolustr).
+
+- `splitItemStore(local, synced, { device, syncs? })`: one outbox item store over a local and a
+  synced one. `syncs(item)` (default `syncsDrafts`: drafts only) picks what goes to the synced
+  store; the rest stays local, and an item moves when that changes (a draft queued for upload moves
+  to the device holding its files, so no other device runs it). A write the synced store refuses
+  (too big, not unlocked) stays local. Items note `device` (where their files are) and
+  `updatedOn` (the device that changed them last). `mergeItems` lists each item once, the newest.
+- `filesElsewhere(item, device)`: its photos are on another device (listed, not uploadable here);
+  `changedElsewhere(item, device)`: another device changed it last.
+- Conflicts: the last write wins, per item.
+- `SettingsStore` (`get`, `all`, `set`, `remove`, `subscribe`), `memorySettings()`, and
+  `splitSettings(local, synced, syncs)`: settings the app names (`syncs(name)`) go to the synced
+  store, the others stay local. Keys and secrets never sync: `set` fails for a name like a key,
+  token or password, or a value holding `nsec1…` (`isSafeSetting`).
+
+## `/evolustr`
+
+Needs `@evolustr/client`, `@evolustr/core`, `@evolu/common` and `@evolu/web` (optional peer
+dependencies, installed by apps that sync). They load only when the user turns sync on.
+
+- `startEvolustrSync({ items?, settings?, appSchema?, appId?, gateways?, relayUrls?, passkeyName?,
+  outbox?, signer?, relays?, cache?, evolu? })`: call it at app start, before the outbox is first
+  used. Sync is off until the user turns it on (`turnOn()`, `<nostr-post-sync>`); then it's on at
+  every start on that device (no prompt: the database secret is cached there).
+  - `items`: which outbox items sync (default drafts; `false`: none). `settings`: which settings
+    sync, by name (default none).
+  - `appSchema`: the app's own Evolu tables, so an app that keeps its data in evolustr has one
+    database with the sync tables (`localSyncSchema`: `npOutboxItem`, `npSetting`).
+  - The signer is the user's NIP-07 one by default; `signer`, `relays`, `cache` and `evolu`
+    (Evolu's config, e.g. `transports`) are for other signers (NIP-46) and tests.
+
+  Returns `{ state(), subscribe(listener), turnOn(), unlock(recoveryPhrase?),
+  resolveVaultChange(choice, recoveryPhrase?), turnOff(deleteLocalData?), items, settings, client(),
+  evolu() }`. `state()` is `off`, `connecting`, `ready` (with evolustr's `status`), `needsUserAction`
+  (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
+  `reason` and the user's `options`) or `error`. `items` is the outbox's item store (set as the
+  browser outbox's, unless `outbox: false`); `settings` the app's settings, synced and local. What
+  was kept here while sync was off moves over when it's ready; turning it off keeps the synced
+  items on the device, local only.
+- `evoluItemStore(evolu)`, `evoluSettingsStore(evolu)`: the stores over any Evolu database whose
+  schema includes `localSyncSchema`. Settings follow the shard signer's model: a row per setting,
+  its name and JSON value.
+
+Works around evolustr 0.1.0 passing `onComplete` to Evolu 8.30, which calls it `onSuccess`
+(otherwise its writes never finish).
+
 ## `/idb`
 
 - `startOfflineCache({ name?, plan?, precache?, budget? })`: turns the offline cache on in the
@@ -274,9 +326,24 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
 - `<nostr-post-outbox>`: the queue. Each item with its thumbnail, title, state, size to upload,
   how long it has waited, a timed post's time (and "late" when the app was closed then), the
   reason it failed, and its actions; "Send all now". Edit fires `outbox-edit` with the item.
+  Synced items say "photos on another device" and "changed on another device". It reloads on
+  `OUTBOX_CHANGED_EVENT` (sync starting, another device's change).
   Properties: `outbox` (default `browserOutbox()`), `pubkey` (default the signer's), `messages`
   (`DEFAULT_OUTBOX_MESSAGES`). Dark theme with a `dark` class on an ancestor.
+- `deviceId()`: this browser as one of the user's devices (random, in localStorage);
+  `notifyOutboxChanged()` fires `OUTBOX_CHANGED_EVENT`. `localStorageSettings(prefix?)`: a
+  `SettingsStore` in this browser.
 
+
+## `/web/sync`
+
+- `<nostr-post-sync>` (`@nostr-post/local/web/sync`): syncing drafts and settings between the
+  user's devices. Give it `.sync` from `startEvolustrSync()`. It shows where sync is and asks what
+  evolustr needs: "Turn sync on", the first-time confirmation on a device, Unlock (signer, passkey,
+  or the recovery phrase it asks for), the choices when the vault on the relays changed (restore
+  this device's copy, use the relays' version, recovery phrase, start over), "Turn sync off on this
+  device". Properties: `sync`, `messages` (`DEFAULT_SYNC_MESSAGES`). Parts: `container`, `title`,
+  `label`, `input`, `hint`, `error`, `actions`, `button`, `primary`.
 
 ## `/web/relay-health` and `/web/storage`
 
@@ -346,6 +413,11 @@ outboxElement.addEventListener('outbox-edit', async (e) => {
 
 Publishing the draft from the composer removes it. A draft and the post queued from it share
 their photos: removing an item keeps the files another item uses.
+
+A draft synced from another device (`/evolustr`) can be edited here, but its photos stay on the
+device where they were added: `openDraft` lists them in `missingFiles` and notes them
+(`missingUploadsIn(formData)`), and the composer refuses to publish while the form still uses them
+("publish it there, or remove those photos").
 
 ## Timed posts
 
