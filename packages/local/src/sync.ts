@@ -14,10 +14,18 @@ export type SyncsItem = (item: OutboxItem) => boolean;
 
 export const syncsDrafts: SyncsItem = (item) => item.state === 'draft';
 
+/**
+ * Queued to be signed when it's sent (`signLater`): it never syncs, whatever the app's rule. Two
+ * devices running it would sign it twice, two different posts (#292); a signed item sent twice is
+ * one event, so it may sync.
+ */
+export const signsOnThisDevice = (item: OutboxItem): boolean =>
+  item.signLater === true && item.state !== 'draft';
+
 export interface SplitItemsOptions {
   /** This device (`deviceId()` in `/web`): items note it as where their files are */
   device: string;
-  /** Which items go to the synced store; default `syncsDrafts` */
+  /** Which items go to the synced store; default `syncsDrafts`. Never a queued sign-later item */
   syncs?: SyncsItem;
 }
 
@@ -33,7 +41,8 @@ export function mergeItems(...lists: OutboxItem[][]): OutboxItem[] {
 
 /**
  * One item store over a local and a synced one: items the app syncs (`syncs`) go to the synced
- * store, the others stay local, and an item moves when that changes (a draft queued for upload
+ * store (never one queued to sign later: `signsOnThisDevice`), the others stay local, and an
+ * item moves when that changes (a draft queued for upload
  * moves to this device, which holds its files). Each item written notes this device as the one
  * that changed it, and, the first time, as the one holding its files.
  */
@@ -42,7 +51,8 @@ export function splitItemStore(
   synced: OutboxItemStore,
   options: SplitItemsOptions
 ): OutboxItemStore {
-  const syncs = options.syncs ?? syncsDrafts;
+  const rule = options.syncs ?? syncsDrafts;
+  const syncs: SyncsItem = (item) => !signsOnThisDevice(item) && rule(item);
   return {
     items: async (pubkey) =>
       mergeItems(await local.items(pubkey), await synced.items(pubkey).catch(() => [])),

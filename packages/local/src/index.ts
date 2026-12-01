@@ -181,6 +181,7 @@ export {
   mergeItems,
   type SplitItemsOptions,
   type SyncsItem,
+  signsOnThisDevice,
   splitItemStore,
   syncsDrafts,
 } from './sync';

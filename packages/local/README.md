@@ -174,7 +174,9 @@ database through evolustr).
 - `splitItemStore(local, synced, { device, syncs? })`: one outbox item store over a local and a
   synced one. `syncs(item)` (default `syncsDrafts`: drafts only) picks what goes to the synced
   store; the rest stays local, and an item moves when that changes (a draft queued for upload moves
-  to the device holding its files, so no other device runs it). A write the synced store refuses
+  to the device holding its files, so no other device runs it). An item queued to sign later never
+  syncs, whatever `syncs` says (`signsOnThisDevice`): two devices would sign it twice, two
+  different posts. A write the synced store refuses
   (too big, not unlocked) stays local. Items note `device` (where their files are) and
   `updatedOn` (the device that changed them last). `mergeItems` lists each item once, the newest.
 - `filesElsewhere(item, device)`: its photos are on another device (listed, not uploadable here);
