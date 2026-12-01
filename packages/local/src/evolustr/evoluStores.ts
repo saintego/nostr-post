@@ -73,6 +73,8 @@ export function evoluItemStore(evolu: SyncEvolu): OutboxItemStore & {
             itemId: item.id as never,
             pubkey: item.pubkey as never,
             json: JSON.stringify(item),
+            // A row removed before (the item moved to the device) comes back
+            isDeleted: 0,
           },
           done
         )
@@ -107,6 +109,7 @@ export function evoluSettingsStore(evolu: SyncEvolu): SettingsStore {
             id: settingRowId(name) as never,
             name: name as never,
             value: JSON.stringify(value),
+            isDeleted: 0,
           },
           done
         )

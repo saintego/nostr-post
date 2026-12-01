@@ -16,7 +16,14 @@ import {
   splitSettings,
 } from '../settings';
 import type { OutboxItemStore } from '../storage';
-import { type SyncsItem, splitItemStore, syncsDrafts } from '../sync';
+import { type SyncsItem, splitItemStore } from '../sync';
+import {
+  DEFAULT_SYNC_PARTS,
+  type PartChoices,
+  partList,
+  type SyncParts,
+  syncRules,
+} from '../syncParts';
 import { deviceId, notifyOutboxChanged } from '../web/device';
 import { indexedDbStorage } from '../web/indexedDb';
 import { localStorageSettings } from '../web/localSettings';
@@ -48,10 +55,16 @@ export interface EvolustrSyncOptions {
   gateways?: string[];
   /** Relays for the vault (the database's secret, encrypted); default `DEFAULT_RELAYS` */
   relayUrls?: string[];
-  /** Which outbox items sync; default drafts (`syncsDrafts`); `false`: none */
-  items?: SyncsItem | false;
-  /** Which settings sync, by name; default none */
-  settings?: SyncsSetting;
+  /**
+   * What syncs, in parts the user can switch off (or on): outbox items and settings each part
+   * names; default drafts (`DEFAULT_SYNC_PARTS`)
+   */
+  parts?: SyncParts;
+  /**
+   * Sync from the start, without the user turning it on (they can turn it off); default false:
+   * off until they turn it on. Either way the user's choice is remembered on the device.
+   */
+  autoStart?: boolean;
   /** The app's own Evolu tables, so it keeps one database with the sync tables */
   appSchema?: EvoluSchema;
   /** The name passkeys show (strict mode); default the page's host */
@@ -77,11 +90,15 @@ export interface EvolustrSync {
   subscribe: (listener: (state: SyncState) => void) => () => void;
   /** Turns sync on (the user asked): connects, and remembers it for the next start */
   turnOn: () => Promise<SyncState>;
+  /** The parts of what syncs, each with whether it's on */
+  parts: () => Array<{ name: string; label: string; on: boolean }>;
+  /** Switches a part on or off (the user's choice, remembered); what it covers moves over */
+  setPart: (name: string, on: boolean) => Promise<void>;
   /** After `needsUserAction`: confirms, asks the signer or a passkey, or takes the recovery phrase */
   unlock: (recoveryPhrase?: string) => Promise<SyncState>;
   /** After `vaultChanged`: the user's choice */
   resolveVaultChange: (choice: VaultChoice, recoveryPhrase?: string) => Promise<SyncState>;
-  /** Turns sync off on this device; `deleteLocalData` also deletes the synced copy here */
+  /** Turns sync off on this device (remembered); `deleteLocalData` also deletes the synced copy here */
   turnOff: (deleteLocalData?: boolean) => Promise<void>;
   /** The app's settings: those it syncs through evolustr, the others in this browser */
   settings: SettingsStore;
@@ -94,21 +111,39 @@ export interface EvolustrSync {
 }
 
 const ON_KEY = 'nostr-post:evolustr-sync';
+const PARTS_KEY = 'nostr-post:evolustr-sync:parts';
 
-const remembered = (): boolean => {
+/** The user's choice on this device: on, off, or not made */
+const remembered = (): boolean | undefined => {
   try {
-    return localStorage.getItem(ON_KEY) === '1';
+    const value = localStorage.getItem(ON_KEY);
+    return value === null ? undefined : value === '1';
   } catch {
-    return false;
+    return undefined;
   }
 };
 
 const remember = (on: boolean): void => {
   try {
-    if (on) localStorage.setItem(ON_KEY, '1');
-    else localStorage.removeItem(ON_KEY);
+    localStorage.setItem(ON_KEY, on ? '1' : '0');
   } catch {
     // private mode: asked again next time
+  }
+};
+
+const readChoices = (): PartChoices => {
+  try {
+    return JSON.parse(localStorage.getItem(PARTS_KEY) ?? '{}') as PartChoices;
+  } catch {
+    return {};
+  }
+};
+
+const saveChoices = (choices: PartChoices): void => {
+  try {
+    localStorage.setItem(PARTS_KEY, JSON.stringify(choices));
+  } catch {
+    // private mode: the choice holds for this page
   }
 };
 
@@ -148,11 +183,17 @@ const deferredSettings = (local: SettingsStore) => {
   return { store, attach };
 };
 
-/** Starts sync (off until the user turns it on, then on at every start); call it at app start */
+/**
+ * Starts sync: on from the start with `autoStart`, else off until the user turns it on; then as
+ * the user left it, on every start. Call it at app start, before the outbox is first used.
+ */
 export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSync {
   const device = deviceId();
-  const syncsItem = options.items === false ? () => false : (options.items ?? syncsDrafts);
-  const syncsSetting = options.settings ?? (() => false);
+  const parts = options.parts ?? DEFAULT_SYNC_PARTS;
+  let choices = readChoices();
+  let rules = syncRules(parts, choices);
+  const syncsItem: SyncsItem = (item) => rules.item(item);
+  const syncsSetting: SyncsSetting = (name) => rules.setting(name);
   const listeners = new Set<(state: SyncState) => void>();
   let current: SyncState = { state: 'off' };
   let client: Evolustr | null = null;
@@ -181,12 +222,9 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
       // the outbox was used before sync started: its items stay local this page
     }
   }
+  const localSettings = localStorageSettings();
   const settingsBridge = deferredSettings(localStorageSettings('nostr-post:synced-setting:'));
-  const combinedSettings = splitSettings(
-    localStorageSettings(),
-    settingsBridge.store,
-    syncsSetting
-  );
+  const combinedSettings = splitSettings(localSettings, settingsBridge.store, syncsSetting);
 
   let opened: Extract<Opened, { ok: true }> | undefined;
   const syncEvolu = (): SyncEvolu | null => opened?.evolu() ?? null;
@@ -242,8 +280,32 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
   ): Promise<SyncState> =>
     result.ok ? becameReady() : set({ state: 'error', message: result.error.message });
 
-  // Turned on before on this device: connect again (no prompt; the secret is cached here)
-  if (remembered()) {
+  /** After the parts changed: what syncs now moves over, what doesn't comes back */
+  const resync = async () => {
+    if (!synced) return;
+    for (const item of [...(await indexedDbStorage().items()), ...(await synced.items())]) {
+      await items.putItem(item);
+    }
+    notifyOutboxChanged();
+    const bridge = settingsBridge.store;
+    for (const [name, value] of Object.entries(await localSettings.all())) {
+      if (syncsSetting(name)) {
+        await bridge.set(name, value);
+        await localSettings.remove(name);
+      }
+    }
+    for (const [name, value] of Object.entries(await bridge.all())) {
+      if (!syncsSetting(name)) {
+        await localSettings.set(name, value);
+        await bridge.remove(name);
+      }
+    }
+  };
+
+  // On at start: turned on before on this device, or the app syncs from the start and the user
+  // didn't turn it off (no prompt once unlocked: the secret is cached here)
+  const choice = remembered();
+  if (choice ?? options.autoStart ?? false) {
     const start = () => void turnOn().catch(() => {});
     if (options.signer || nostr()) start();
     else document.addEventListener('nlAuth', start, { once: true });
@@ -258,6 +320,13 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
       };
     },
     turnOn,
+    parts: () => partList(parts, choices),
+    setPart: async (name, on) => {
+      choices = { ...choices, [name]: on };
+      saveChoices(choices);
+      rules = syncRules(parts, choices);
+      await resync();
+    },
     unlock: async (recoveryPhrase) => {
       if (!client) return turnOn();
       if (current.state === 'needsUserAction' && current.action === 'recoveryPhrase') {

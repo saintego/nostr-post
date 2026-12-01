@@ -79,6 +79,27 @@ export class NostrPostSync extends NpElement {
     /></label>`;
   }
 
+  /** The parts of what syncs, each switchable, when the app has more than one or any is off */
+  _renderParts() {
+    const parts = this.sync?.parts() ?? [];
+    if (parts.length < 2 && parts.every((p) => p.on)) return nothing;
+    return html`<fieldset class="parts" part="content">
+      <legend class="note" part="hint">${this._m.partsHeading}</legend>
+      ${parts.map(
+        (p) => html`<label class="np-checkbox" part="label"
+          ><input
+            type="checkbox"
+            .checked=${p.on}
+            @change=${async (e: Event) => {
+              await this.sync?.setPart(p.name, (e.target as HTMLInputElement).checked);
+              this.requestUpdate();
+            }}
+          />${p.label}</label
+        >`
+      )}
+    </fieldset>`;
+  }
+
   _choose(choice: VaultChoice): void {
     void this.sync?.resolveVaultChange(
       choice,
@@ -98,6 +119,7 @@ export class NostrPostSync extends NpElement {
       return html`<span class="note" part="hint">${m.connecting}</span>`;
     if (s.state === 'ready') {
       return html`<span>${m.ready(s.status?.level === 'strong')}</span>
+        ${this._renderParts()}
         <div class="np-toolbar" part="actions">${this._button(m.turnOff, () => sync?.turnOff())}</div>`;
     }
     if (s.state === 'needsUserAction') {

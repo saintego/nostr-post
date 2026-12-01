@@ -17,6 +17,8 @@ export interface SyncMessages {
   /** Synced; `strong`: only the user can read it (strict mode) */
   ready: (strong: boolean) => string;
   turnOff: string;
+  /** Above the parts the user can switch off */
+  partsHeading: string;
   /** What the user is asked to do */
   actions: Record<NeedsAction, string>;
   unlock: string;
@@ -38,6 +40,7 @@ export const DEFAULT_SYNC_MESSAGES: SyncMessages = {
       ? 'Synced. Only you can read it.'
       : 'Synced. As private as your Nostr direct messages: apps you let decrypt can read it.',
   turnOff: 'Turn sync off on this device',
+  partsHeading: 'What syncs',
   actions: {
     confirmWeak:
       'First time on this device: your data opens through your Nostr signer. If you made it strict on another device, use your passkey or recovery phrase instead.',

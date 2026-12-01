@@ -180,6 +180,11 @@ database through evolustr).
 - `filesElsewhere(item, device)`: its photos are on another device (listed, not uploadable here);
   `changedElsewhere(item, device)`: another device changed it last.
 - Conflicts: the last write wins, per item.
+- **Parts** (`SyncParts`): what syncs, named, so the user can switch parts off (or on) instead
+  of all or nothing. Each `SyncPart` is `{ label, items?, settings?, on? }`: the outbox items and
+  settings it covers, on unless `on: false`. `DEFAULT_SYNC_PARTS` is drafts only.
+  `syncRules(parts, choices)` gives the item and setting rules from the parts on;
+  `partList(parts, choices)`, `isPartOn`.
 - `SettingsStore` (`get`, `all`, `set`, `remove`, `subscribe`), `memorySettings()`, and
   `splitSettings(local, synced, syncs)`: settings the app names (`syncs(name)`) go to the synced
   store, the others stay local. Keys and secrets never sync: `set` fails for a name like a key,
@@ -190,18 +195,23 @@ database through evolustr).
 Needs `@evolustr/client`, `@evolustr/core`, `@evolu/common` and `@evolu/web` (optional peer
 dependencies, installed by apps that sync). They load only when the user turns sync on.
 
-- `startEvolustrSync({ items?, settings?, appSchema?, appId?, gateways?, relayUrls?, passkeyName?,
-  outbox?, signer?, relays?, cache?, evolu? })`: call it at app start, before the outbox is first
-  used. Sync is off until the user turns it on (`turnOn()`, `<nostr-post-sync>`); then it's on at
-  every start on that device (no prompt: the database secret is cached there).
-  - `items`: which outbox items sync (default drafts; `false`: none). `settings`: which settings
-    sync, by name (default none).
+- `startEvolustrSync({ parts?, autoStart?, appSchema?, appId?, gateways?, relayUrls?,
+  passkeyName?, outbox?, signer?, relays?, cache?, evolu? })`: call it at app start, before the
+  outbox is first used.
+  - `autoStart`: sync from the start, without the user turning it on (once signed in, the signer
+    is asked to open the synced data, or the first time anywhere to create it); default off until
+    the user turns it on (`turnOn()`, `<nostr-post-sync>`). The user's choice, on or off, is
+    remembered on the device and wins over `autoStart`; once unlocked, later starts don't prompt
+    (the database secret is cached there).
+  - `parts`: what syncs (default `DEFAULT_SYNC_PARTS`, drafts). `parts()` lists them with whether
+    each is on, and `setPart(name, on)` switches one (remembered): what it covers moves to the
+    synced database or back to the device.
   - `appSchema`: the app's own Evolu tables, so an app that keeps its data in evolustr has one
     database with the sync tables (`localSyncSchema`: `npOutboxItem`, `npSetting`).
   - The signer is the user's NIP-07 one by default; `signer`, `relays`, `cache` and `evolu`
     (Evolu's config, e.g. `transports`) are for other signers (NIP-46) and tests.
 
-  Returns `{ state(), subscribe(listener), turnOn(), unlock(recoveryPhrase?),
+  Returns `{ state(), subscribe(listener), turnOn(), parts(), setPart(name, on), unlock(recoveryPhrase?),
   resolveVaultChange(choice, recoveryPhrase?), turnOff(deleteLocalData?), items, settings, client(),
   evolu() }`. `state()` is `off`, `connecting`, `ready` (with evolustr's `status`), `needsUserAction`
   (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
@@ -342,7 +352,8 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
   evolustr needs: "Turn sync on", the first-time confirmation on a device, Unlock (signer, passkey,
   or the recovery phrase it asks for), the choices when the vault on the relays changed (restore
   this device's copy, use the relays' version, recovery phrase, start over), "Turn sync off on this
-  device". Properties: `sync`, `messages` (`DEFAULT_SYNC_MESSAGES`). Parts: `container`, `title`,
+  device", and, when the app has more than one part (or one is off), "What syncs" with a checkbox per
+  part. Properties: `sync`, `messages` (`DEFAULT_SYNC_MESSAGES`). Parts: `container`, `title`,
   `label`, `input`, `hint`, `error`, `actions`, `button`, `primary`.
 
 ## `/web/relay-health` and `/web/storage`

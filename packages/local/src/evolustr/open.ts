@@ -31,8 +31,8 @@ type Upsert = (table: unknown, values: unknown, options?: Record<string, unknown
 
 /**
  * evolustr 0.1.0 waits for an upsert's `onComplete`, which Evolu 8.30 (the version it pins)
- * calls `onSuccess`: without this its writes never finish and `connect()` hangs. Remove once
- * evolustr passes `onSuccess`.
+ * calls `onSuccess`: without this its writes never finish and `connect()` hangs.
+ * TODO(saintego/evolustr#73): remove once evolustr passes `onSuccess`.
  */
 const withOnComplete = <E extends object>(evolu: E): E => {
   const upsert = (evolu as { upsert: Upsert }).upsert;

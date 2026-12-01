@@ -4,6 +4,7 @@ import { draftItem, type OutboxItem, signedItem } from './item';
 import { isSafeSetting, memorySettings, splitSettings } from './settings';
 import { memoryStorage, type OutboxItemStore } from './storage';
 import { changedElsewhere, filesElsewhere, mergeItems, splitItemStore } from './sync';
+import { partList, syncRules } from './syncParts';
 
 const draft = (id: string, updatedAt = 1): OutboxItem => ({
   ...draftItem({ pubkey: 'me', draft: { manifest: 'm', formData: {} } }),
@@ -94,5 +95,26 @@ describe('settings', () => {
     expect(refused.success).toBe(false);
     expect(isSafeSetting('preset.note', 'my key is nsec1abcdef')).toBe(false);
     expect(isSafeSetting('preset.relays', ['wss://a'])).toBe(true);
+  });
+});
+
+describe('sync parts', () => {
+  const parts = {
+    drafts: { label: 'Drafts', items: (i: OutboxItem) => i.state === 'draft' },
+    presets: { label: 'Presets', settings: (n: string) => n.startsWith('preset.') },
+    theme: { label: 'Theme', settings: (n: string) => n === 'theme', on: false },
+  };
+
+  it('are on by default unless the app says off; the user can switch any', () => {
+    expect(partList(parts, {}).map((p) => [p.name, p.on])).toEqual([
+      ['drafts', true],
+      ['presets', true],
+      ['theme', false],
+    ]);
+    const rules = syncRules(parts, { presets: false, theme: true });
+    expect(rules.item(draft('d'))).toBe(true);
+    expect(rules.setting('preset.gig')).toBe(false);
+    expect(rules.setting('theme')).toBe(true);
+    expect(syncRules(parts, { drafts: false }).item(draft('d'))).toBe(false);
   });
 });

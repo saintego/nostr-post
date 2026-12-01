@@ -184,3 +184,12 @@ export {
   splitItemStore,
   syncsDrafts,
 } from './sync';
+export {
+  DEFAULT_SYNC_PARTS,
+  isPartOn,
+  type PartChoices,
+  partList,
+  type SyncPart,
+  type SyncParts,
+  syncRules,
+} from './syncParts';
