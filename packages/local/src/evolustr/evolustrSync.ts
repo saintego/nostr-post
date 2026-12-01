@@ -37,7 +37,8 @@ export type VaultChoice = Parameters<Evolustr['resolveVaultChange']>[0];
 /** Where sync is */
 export type SyncState =
   | { state: 'off' }
-  | { state: 'connecting' }
+  /** `otherTab`: waiting while sync runs in another tab of this app (it takes over when that closes) */
+  | { state: 'connecting'; otherTab?: boolean }
   | { state: 'ready'; status: Status | null }
   | { state: 'needsUserAction'; action: UserAction }
   | {
@@ -267,6 +268,9 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
       if (!next.ok) return set({ state: 'error', message: next.message });
       opened = next;
       client = next.client;
+      next.onOtherTab((otherTab) => {
+        if (current.state === 'connecting') set({ state: 'connecting', otherTab });
+      });
     }
     set({ state: 'connecting' });
     const result = await opened.client.connect();

@@ -40,7 +40,17 @@ export interface OpenOptions {
 }
 
 export type Opened =
-  | { ok: true; client: Evolustr; evolu: () => SyncEvolu | null }
+  | {
+      ok: true;
+      client: Evolustr;
+      evolu: () => SyncEvolu | null;
+      /**
+       * Calls `listener` with whether this tab waits for another tab holding the database (Evolu's
+       * OtherBuildRunningError: from the CDN, each tab has its own worker, so one tab syncs at a
+       * time and the next takes over when it closes)
+       */
+      onOtherTab: (listener: (waiting: boolean) => void) => () => void;
+    }
   | { ok: false; message: string };
 
 /** The evolustr client over the app's database (its tables and the sync tables) */
@@ -51,7 +61,8 @@ export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Op
     ? { ok: true as const, value: options.appId }
     : appIdFromOrigin(location.origin, options.gateways ?? []);
   if (!found.ok) return { ok: false, message: found.error.message };
-  const run = createRun(createEvoluDeps());
+  const deps = createEvoluDeps();
+  const run = createRun(deps);
   const databases = evoluDatabases({
     appId: found.value,
     schema: { ...(options.appSchema ?? {}), ...localSyncSchema } as LocalSyncSchema,
@@ -81,5 +92,9 @@ export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Op
     client,
     // The open database, seen through its sync tables (the app's own are the app's)
     evolu: () => (databases.current() as unknown as SyncEvolu | null) ?? null,
+    onOtherTab: (listener) =>
+      deps.evoluError.subscribe(() =>
+        listener(deps.evoluError.get()?.type === 'OtherBuildRunningError')
+      ),
   };
 }

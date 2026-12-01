@@ -213,7 +213,8 @@ dependencies, installed by apps that sync). They load only when the user turns s
 
   Returns `{ state(), subscribe(listener), turnOn(), parts(), setPart(name, on), unlock(recoveryPhrase?),
   resolveVaultChange(choice, recoveryPhrase?), turnOff(deleteLocalData?), items, settings, client(),
-  evolu() }`. `state()` is `off`, `connecting`, `ready` (with evolustr's `status`), `needsUserAction`
+  evolu() }`. `state()` is `off`, `connecting` (`otherTab`: waiting while sync runs in another tab of the
+  app that doesn't share its worker, from the CDN; it takes over when that closes), `ready` (with evolustr's `status`), `needsUserAction`
   (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
   `reason` and the user's `options`) or `error`. `items` is the outbox's item store (set as the
   browser outbox's, unless `outbox: false`); `settings` the app's settings, synced and local. What

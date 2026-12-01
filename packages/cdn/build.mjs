@@ -1,9 +1,10 @@
 import { build, context } from 'esbuild';
+import { buildEvoluWorkers, checkEvoluChunk, evoluWorkersPlugin } from './evoluWorkers.mjs';
 
 const isWatch = process.argv.includes('--watch');
 
 /** The split build's parts (src/<name>.ts → dist/split/<name>.js); index.ts is their sum */
-const SPLIT_ENTRIES = ['base', 'plugins', 'wiki', 'calendar', 'article', 'list'];
+const SPLIT_ENTRIES = ['base', 'plugins', 'wiki', 'calendar', 'article', 'list', 'sync'];
 
 const shared = {
   entryPoints: ['src/index.ts'],
@@ -45,8 +46,9 @@ if (isWatch) {
   });
 
   // Split ESM: one module per part, sharing their code (chunks); field plugins load on demand
-  // (plugin autoload's dynamic imports become their own chunks)
-  await build({
+  // (plugin autoload's dynamic imports become their own chunks). Sync (Evolu) is split only:
+  // its workers and wasm are files of their own (evoluWorkers.mjs)
+  const split = await build({
     ...shared,
     entryPoints: SPLIT_ENTRIES.map((name) => `src/${name}.ts`),
     format: 'esm',
@@ -55,7 +57,11 @@ if (isWatch) {
     entryNames: '[name]',
     chunkNames: 'chunks/[name]-[hash]',
     minify: true,
+    metafile: true,
+    plugins: [evoluWorkersPlugin],
   });
+  await checkEvoluChunk(split.metafile, 'dist/split/chunks');
+  await buildEvoluWorkers('dist/split/chunks', shared);
 
   console.log(
     'Built dist/nostr-post.js (ESM), dist/nostr-post.iife.js (IIFE) and dist/split/ (ESM parts)'

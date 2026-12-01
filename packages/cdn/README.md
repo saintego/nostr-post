@@ -46,11 +46,36 @@ with a map field):
 | `split/calendar.js` | calendars (NIP-52): agenda, event, RSVP, iCalendar | +53 KB |
 | `split/article.js` | long-form articles (NIP-23) | +2 KB |
 | `split/list.js` | bookmark lists (NIP-51) | +9 KB |
+| `split/sync.js` | drafts and settings synced between the user's devices (`startEvolustrSync`, `<nostr-post-sync>`); Evolu loads only when sync turns on | +4 KB (+about 1.5 MB at turn-on) |
 
 The all-in-one `nostr-post.js` is about 345 KB gzipped. Each part exports its own names (the
 lists below, by part); `nostr-post.js` exports all of them. Use either the all-in-one file or the
 split modules on a page, not both: the components would be defined twice. The IIFE build stays
 all-in-one (classic scripts can't share code).
+
+#### Sync from the CDN
+
+Sync is in the split build only (`split/sync.js`): Evolu, the database it syncs, runs SQLite in
+workers with a wasm file, which the single-file builds can't carry. They're files of their own in
+`split/chunks/` (`Db.worker.js`, `Shared.worker.js`, `sqlite3.wasm`), loaded when the user turns
+sync on:
+
+```html
+<nostr-post-sync></nostr-post-sync>
+<script type="module">
+  import 'https://saintego.github.io/nostr-post/split/base.js';
+  import { startEvolustrSync } from 'https://saintego.github.io/nostr-post/split/sync.js';
+  document.querySelector('nostr-post-sync').sync = startEvolustrSync();
+</script>
+```
+
+Browsers start a worker only from the page's own site, so on a page elsewhere than the CDN each
+worker starts through a one-line `blob:` worker that imports it (the CDN must send CORS headers:
+GitHub Pages, jsDelivr and unpkg do). The app's tabs share Evolu's shared worker: the first tab
+keeps its `blob:` URL in localStorage and the others start the worker from it. Where they can't
+(no localStorage, or two tabs starting at the same moment), one tab syncs at a time: the other
+waits, and `<nostr-post-sync>` says so, until that tab closes. An app built with npm (Vite) serves
+the files from its own site and needs none of this.
 
 ## What's Included
 
@@ -64,6 +89,7 @@ Loading the bundle automatically registers every custom element:
 | Post menu | `<nostr-post-menu>` (the "⋯" menu of every post; `hide-menu` on the view or feed turns it off; a post in the test-mode log also gets "Publish for real…") |
 | Outbox | `<nostr-post-outbox>` (posts published later: drafts, timed posts, upload later; see [@nostr-post/local](../local/README.md)) |
 | Storage | `<nostr-post-storage>` (what is kept on the device and how much space is left; free space; see [@nostr-post/local](../local/README.md)) |
+| Sync | `<nostr-post-sync>` (drafts and settings between the user's devices; `split/sync.js` only, see [Sync from the CDN](#sync-from-the-cdn)) |
 | Relay health | `<nostr-post-relay-health>` (relays that dropped the user's events: send them again, use another relay; see [@nostr-post/local](../local/README.md)) |
 | Publish a test post | `<nostr-dry-run-publish event-id="…">` (a post from the test-mode log with the logged events it links, e.g. the pages it created: lists them, sends them for real, fires `dry-run-published`; `messages`: `DEFAULT_DRY_RUN_PUBLISH_MESSAGES`) |
 
@@ -277,9 +303,9 @@ The bundle re-exports utilities for advanced usage:
   own events ahead is off unless `precache` asks (on wifi by default). Returns
   `{ store, budget, setBudget, precache, stop }`. Also `cacheStore`, `indexedDbCache`,
   `precacheOwnEvents`, `KeepPlan` (see `@nostr-post/local`)
-- Not in the bundle: drafts and settings synced between the user's devices
-  (`@nostr-post/local/evolustr`, `<nostr-post-sync>`): Evolu runs SQLite in a worker with a wasm
-  file, which a single-file bundle can't carry. Install it from npm.
+- Sync between the user's devices, in `split/sync.js` only ([Sync from the CDN](#sync-from-the-cdn)):
+  `startEvolustrSync(options?)`, `DEFAULT_SYNC_PARTS`, `evoluItemStore`, `evoluSettingsStore`,
+  `localSyncSchema` and `<nostr-post-sync>` (see `@nostr-post/local/evolustr`)
 - Storage budget: `applyBudget(store, budget)`, `budgetFromQuota(quota)` (the default: a share of
   the browser's quota) (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows
   it and lets the user change it)
@@ -567,7 +593,8 @@ cd packages/cdn
 pnpm build            # outputs dist/nostr-post.js + dist/nostr-post.iife.js
 ```
 
-Serve the `dist/` folder from any static host. The GitHub Actions workflow (`.github/workflows/cdn.yml`) deploys automatically to GitHub Pages on every push to `main`.
+Serve the `dist/` folder from any static host. For sync, it must send `.wasm` files as
+`application/wasm`, and CORS headers if pages on other sites use it. The GitHub Actions workflow (`.github/workflows/cdn.yml`) deploys automatically to GitHub Pages on every push to `main`.
 
 ## Local Pages Preview (Regression Check)
 

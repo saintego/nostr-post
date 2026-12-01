@@ -3,13 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "CDN bundle \u2014 a single JS file that includes all nostr-post packages and registers custom elements",
+  "description": "CDN bundle — a single JS file that includes all nostr-post packages and registers custom elements",
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --watch",
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@evolu/common": "^8.30.0",
+    "@evolu/web": "^3.9.1",
+    "@evolustr/client": "^0.1.1",
+    "@evolustr/core": "^0.1.1",
     "@nostr-post/article": "workspace:*",
     "@nostr-post/calendar": "workspace:*",
     "@nostr-post/core": "workspace:*",

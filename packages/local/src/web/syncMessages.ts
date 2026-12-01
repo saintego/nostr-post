@@ -14,6 +14,8 @@ export interface SyncMessages {
   off: string;
   turnOn: string;
   connecting: string;
+  /** Sync runs in another tab; this one takes over when that closes */
+  otherTab: string;
   /** Synced; `strong`: only the user can read it (strict mode) */
   ready: (strong: boolean) => string;
   turnOff: string;
@@ -35,6 +37,7 @@ export const DEFAULT_SYNC_MESSAGES: SyncMessages = {
   off: 'Drafts and settings stay on this device. Turn sync on to have them on every device you sign in on (photos stay where they were added).',
   turnOn: 'Turn sync on',
   connecting: 'Connecting…',
+  otherTab: 'Sync is on in another tab of this app. It continues here when you close that tab.',
   ready: (strong) =>
     strong
       ? 'Synced. Only you can read it.'
