@@ -20,11 +20,17 @@ export interface StorageMessages {
   outbox: string;
   /** Events and their size */
   amount: (count: number, size: string) => string;
-  /** Own events and the outbox are never removed */
+  /** The outbox is never removed */
   alwaysKept: string;
   free: string;
-  /** Confirming "free space" */
-  confirmFree: (count: number, size: string) => string;
+  /** Confirming "free space"; own events and what they point to only go where relays hold copies */
+  confirmFree: (category: KeepCategory, count: number, size: string) => string;
+  /** A category's limit (read only) */
+  limit: (size: string) => string;
+  /** Label of the limit input, in MB */
+  limitLabel: string;
+  /** A category over its limit: what is left has no other copy known */
+  overLimit: (category: KeepCategory) => string;
   remove: string;
   cancel: string;
   freed: (count: number, size: string) => string;
@@ -49,6 +55,7 @@ export const DEFAULT_STORAGE_MESSAGES: StorageMessages = {
     'Browsers may clear data they were not asked to keep. Safari clears it after 7 days without use unless the app is installed on the home screen.',
   categories: {
     own: 'Your events',
+    referenced: 'Events you responded to',
     followed: 'People you follow',
     conversation: 'Open conversations',
     seen: 'Other events you read',
@@ -57,8 +64,16 @@ export const DEFAULT_STORAGE_MESSAGES: StorageMessages = {
   amount: (count, s) => `${count} · ${s}`,
   alwaysKept: 'Always kept',
   free: 'Free space',
-  confirmFree: (count, s) =>
-    `Remove ${count} events (${s}) from this device? They are read from relays again when needed.`,
+  confirmFree: (category, count, s) =>
+    category === 'own' || category === 'referenced'
+      ? `Remove the ones of these ${count} events (${s}) that at least two relays hold? The rest stays: this device may have the only copy.`
+      : `Remove ${count} events (${s}) from this device? They are read from relays again when needed.`,
+  limit: (s) => `Limit ${s}`,
+  limitLabel: 'Limit',
+  overLimit: (category) =>
+    category === 'own' || category === 'referenced'
+      ? 'Over the limit: the rest is kept until relays hold copies (relay health checks them).'
+      : 'Over the limit: the least recently read go first.',
   remove: 'Remove',
   cancel: 'Cancel',
   freed: (count, s) => `Removed ${count} events (${s}).`,

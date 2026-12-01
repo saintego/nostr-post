@@ -6,6 +6,8 @@
  */
 
 import type {} from '@nostr-post/local/web';
+import type {} from '@nostr-post/local/web/relay-health';
+import type {} from '@nostr-post/local/web/storage';
 import type { HTMLAttributes, Ref } from 'react';
 
 type ElementProps<E extends HTMLElement> = Partial<Omit<E, keyof HTMLElement>> &
@@ -20,6 +22,8 @@ type Tags =
   | 'nostr-post-composer'
   | 'nostr-post-feed'
   | 'nostr-post-outbox'
+  | 'nostr-post-relay-health'
+  | 'nostr-post-storage'
   | 'nostr-post-view'
   | 'nostr-wiki-composer'
   | 'nostr-wiki-view'

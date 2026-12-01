@@ -14,7 +14,11 @@ export const relayHealthStyles = css`
     gap: var(--np-space-2);
     margin-bottom: var(--np-space-2);
   }
-  .finding {
+  .status {
+    justify-content: space-between;
+    margin-bottom: var(--np-space-2);
+  }
+  .note {
     font-size: var(--np-text-sm);
     color: var(--np-color-on-surface-variant);
   }

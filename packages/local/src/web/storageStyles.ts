@@ -35,7 +35,18 @@ export const storageStyles = css`
     gap: var(--np-space-2);
     margin-bottom: var(--np-space-3);
   }
-  .confirm {
+  .confirm,
+  .full {
     flex-basis: 100%;
+  }
+  .limit {
+    display: flex;
+    align-items: center;
+    gap: var(--np-space-1);
+    font-size: var(--np-text-sm);
+    color: var(--np-color-on-surface-variant);
+  }
+  .limit input {
+    width: 5rem;
   }
 `;

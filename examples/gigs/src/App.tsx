@@ -3,7 +3,7 @@
  * shows. Test mode signs events but publishes nothing (the signer's dry run).
  */
 
-import { startOfflineCache } from '@nostr-post/local/idb';
+import '@nostr-post/local/web/relay-health';
 import { ensureOutboxRunner } from '@nostr-post/local/web';
 import { setEntityPageHref } from '@nostr-post/plugin-wiki-entity';
 import { setDryRun } from '@nostr-post/signer';
@@ -12,6 +12,7 @@ import { followColorScheme } from '@nostr-post/ui/web';
 import { setComposerDefaults } from '@nostr-post/web';
 import { useEffect, useState } from 'react';
 import { ARTIST_MANIFEST } from './lib/manifests';
+import { offlineCache } from './lib/offlineCache';
 import { artistLink, routeOf } from './lib/routes';
 import { store } from './lib/store';
 import { AddGig } from './pages/AddGig';
@@ -25,8 +26,6 @@ import { Outbox } from './pages/Outbox';
 
 // Timed posts and photos waiting for wifi go while the app is open, whatever page it shows
 ensureOutboxRunner();
-// The user's own events and the authors they follow read offline too
-startOfflineCache();
 // Every composer, also an event's "Add: Photos and videos", offers Upload later and Publish at;
 // Save draft only the gig's (the outbox opens drafts in Add a gig)
 setComposerDefaults({ schedule: true, uploadLater: true });
@@ -136,6 +135,8 @@ export function App() {
           nothing is sent to relays. Turn it off to publish.
         </div>
       )}
+      {/* Relays that dropped the user's events: checked once a day on wifi */}
+      <nostr-post-relay-health store={offlineCache.store} referenced />
       <main>
         {/* A new page for each link: pages keep no state across links */}
         <Page key={hash.split('?')[0]} hash={hash} />

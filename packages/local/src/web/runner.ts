@@ -8,33 +8,10 @@
  */
 
 import { getPublicKey } from '@nostr-post/signer';
-import type { RunConditions } from '../item';
 import { createOutbox, type Outbox, type OutboxJobs } from '../outbox';
 import { combineStorage, type OutboxItemStore } from '../storage';
+import { connectionConditions, networkInformation } from './connection';
 import { indexedDbStorage, requestPersistentStorage } from './indexedDb';
-
-/** The Network Information API: Chrome on Android only; Safari and Firefox have none */
-interface NetworkInformation extends EventTarget {
-  type?: string;
-  saveData?: boolean;
-}
-
-const networkInformation = (): NetworkInformation | undefined =>
-  (globalThis.navigator as (Navigator & { connection?: NetworkInformation }) | undefined)
-    ?.connection;
-
-/**
- * What the browser says about the connection: `wifi` true on wifi or ethernet, false on
- * mobile data or with data saving on (`saveData`), undefined when it can't tell
- */
-export function connectionConditions(): Pick<RunConditions, 'wifi'> {
-  const connection = networkInformation();
-  if (!connection) return {};
-  if (connection.saveData) return { wifi: false };
-  if (connection.type === 'wifi' || connection.type === 'ethernet') return { wifi: true };
-  if (connection.type === undefined || connection.type === 'unknown') return {};
-  return { wifi: false };
-}
 
 let jobs: OutboxJobs = {};
 

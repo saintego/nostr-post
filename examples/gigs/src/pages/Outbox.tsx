@@ -1,10 +1,14 @@
 /**
  * The outbox: gigs not published yet. Drafts ("Save draft"), timed gigs ("Publish at") and gigs
  * whose poster uploads later ("Upload later, on wifi"), kept in this browser. Edit opens a draft
- * in the Add a gig page.
+ * in the Add a gig page. Below: the relays' health (with Check now) and what is kept on this
+ * device.
  */
 
 import '@nostr-post/local/web';
+import '@nostr-post/local/web/relay-health';
+import '@nostr-post/local/web/storage';
+import { offlineCache } from '../lib/offlineCache';
 import { draftLink } from '../lib/routes';
 
 export function Outbox() {
@@ -19,6 +23,9 @@ export function Outbox() {
           location.hash = draftLink((e.detail as { id: string }).id);
         }}
       />
+      <h3 className="np-title">Relays</h3>
+      <nostr-post-relay-health store={offlineCache.store} referenced show-status />
+      <nostr-post-storage cache={offlineCache} />
     </section>
   );
 }

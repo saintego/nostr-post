@@ -46,6 +46,8 @@ export interface StoreQueryOptions {
 export interface StorePublishOptions {
   /** Relays meant for this event (a relay store sends there; others ignore it) */
   relays?: string[];
+  /** Where the event came from: a relay URL, or `publish` (a local store notes the relay) */
+  from?: string;
 }
 
 /** Where a published event went */
@@ -104,7 +106,7 @@ export function readThrough(store: EventStore, options: ReadThroughOptions = {})
     },
     keep: (event, from) => {
       if (options.keep && !options.keep(event, from)) return;
-      void store.publish(event);
+      void store.publish(event, { from });
     },
   });
 }

@@ -11,27 +11,42 @@
 
 export {
   applyBudget,
-  type CategoryUsage,
-  DEFAULT_BUDGET,
+  BUDGET_SHARES,
+  type BudgetFromQuotaOptions,
+  budgetFromQuota,
   evict,
+  evictableIn,
   evictionPlan,
   type Freed,
-  PROTECTED_CATEGORIES,
-  recordsIn,
+  isEvictable,
+  MIN_COPIES,
+  overBudget,
   type StorageBudget,
-  usageByCategory,
 } from './budget';
 export {
+  addUsage,
+  byLeastRecentUse,
   type CacheBackend,
   type CachedRecord,
-  type CacheStore,
-  type CacheStoreOptions,
-  cacheStore,
+  type CategoryUsage,
+  emptyUsage,
   memoryCacheBackend,
-  type PrecacheOptions,
-  precacheOwnEvents,
-} from './cacheStore';
+  type Usage,
+} from './cacheBackend';
+export { type CacheStore, type CacheStoreOptions, cacheStore } from './cacheStore';
 export { captureEvents } from './capture';
+export {
+  ALWAYS_KEPT_KINDS,
+  addressOf,
+  followsIn,
+  KEEP_CATEGORIES,
+  type KeepCategory,
+  type KeepPlan,
+  keepCategory,
+  type References,
+  referencesIn,
+} from './keepPlan';
+export { type PrecacheOptions, precacheOwnEvents } from './precache';
 export {
   type DeferredUpload,
   deferredUpload,
@@ -87,19 +102,18 @@ export {
 } from './memoryStore';
 export {
   type CheckOptions,
+  checkable,
   checkRelayHealth,
+  checkWindow,
   HEALTH_INTERVAL_SECONDS,
   type HealthReport,
   healthCheckDue,
-  type OwnEventsOptions,
-  ownEventsToCheck,
   ownWriteRelays,
-  planReupload,
   type RelayReport,
-  type ReuploadPlan,
-  reupload,
+  type RunHealthOptions,
   runRelayHealth,
 } from './relayHealth';
+export { planReupload, type ReuploadPlan, reupload } from './reupload';
 export { type RelayStoreOptions, relayStore } from './relayStore';
 export {
   type EventStore,
@@ -132,12 +146,6 @@ export {
   queryRelays,
   readAnswers,
 } from './relays/quorum';
-export {
-  RELAY_FINDINGS,
-  type RelayFinding,
-  type RelayVerdict,
-  relayFinding,
-} from './relays/relayFindings';
 export {
   addressFilter,
   checkItems,

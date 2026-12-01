@@ -35,8 +35,13 @@ players, RSVP, `.ics` import and export.
   `@nostr-post/local`): drafts ("Save draft" in the composer), gigs to publish at a set time
   ("Publish at"), and gigs whose poster uploads later ("Upload later, on wifi"). Edit opens a
   draft in Add a gig (`#/add?draft=<id>`, `openDraft`). The app runs the outbox on every page
-  (`ensureOutboxRunner`), and the offline cache (`startOfflineCache` from
-  `@nostr-post/local/idb`): the user's own events and the authors they follow read offline too.
+  (`ensureOutboxRunner`). Below the queue: the relays' health with "Check now"
+  (`<nostr-post-relay-health show-status>`) and what is kept on this device, with limits to change
+  (`<nostr-post-storage>`).
+- **Offline** (`src/lib/offlineCache.ts`): the offline cache (`startOfflineCache` from
+  `@nostr-post/local/idb`) keeps what the user reads (their own events, gigs they answered, the
+  people they follow), and loads their own gigs and answers ahead on wifi only. Every page shows
+  `<nostr-post-relay-health>` when relays dropped the user's events (checked once a day on wifi).
 - **Musician** (`#/artist/<d-tag>`, `#/artist-new[/<name>]`, `#/artist-edit/<d-tag>[?add=<JSON>]`):
   a musician's wiki page, its links as players (type
   `(musician)`); links play (`@nostr-post/plugin-links`), and its upcoming gigs are listed: those

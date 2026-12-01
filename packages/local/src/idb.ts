@@ -4,4 +4,10 @@
  */
 
 export { indexedDbCache } from './idb/indexedDbCache';
-export { type OfflineCache, type OfflineCacheOptions, startOfflineCache } from './idb/offlineCache';
+export {
+  type DownloadWhen,
+  type OfflineCache,
+  type OfflineCacheOptions,
+  savedBudget,
+  startOfflineCache,
+} from './idb/offlineCache';

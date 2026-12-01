@@ -2,7 +2,6 @@ import type { SignedEvent } from '@nostr-post/signer';
 import { describe, expect, it } from 'vitest';
 import { publishedEnough, publishSpaced } from './publishSpaced';
 import { firstAnswers, queryEach, readAnswers } from './quorum';
-import { relayFinding } from './relayFindings';
 import {
   addressFilter,
   checkItems,
@@ -119,12 +118,5 @@ describe('republish rule', () => {
     expect(tickedByDefault('other', 'none')).toBe(true);
     expect(tickedByDefault('profile', 'none')).toBe(false);
     expect(tickedByDefault('other', 'unknown')).toBe(false);
-  });
-});
-
-describe('relay findings', () => {
-  it('know relays by URL, with or without a trailing slash', () => {
-    expect(relayFinding('wss://nostr.bitcoiner.social/')?.verdict).toBe('drops');
-    expect(relayFinding('wss://unknown.example')).toBeUndefined();
   });
 });

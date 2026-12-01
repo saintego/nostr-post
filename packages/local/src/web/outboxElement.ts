@@ -24,9 +24,10 @@ import {
   waitingFor,
 } from '../item';
 import type { Outbox } from '../outbox';
+import { connectionConditions } from './connection';
 import { DEFAULT_OUTBOX_MESSAGES, type OutboxMessages } from './outboxMessages';
 import { outboxStyles } from './outboxStyles';
-import { browserOutbox, connectionConditions, ensureOutboxRunner } from './runner';
+import { browserOutbox, ensureOutboxRunner } from './runner';
 
 /** Items waiting this long get the warning that browsers may clear them */
 const OLD_SECONDS = 4 * 86400;

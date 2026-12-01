@@ -271,12 +271,15 @@ The bundle re-exports utilities for advanced usage:
   asks beside the relays (offline: alone) and that keeps what relays return and the user
   publishes; `sourcesFoundIn(id)` names the sources an event came from. `@nostr-post/local`'s
   `readThrough(store)` adds an event store this way
-- Offline cache: `startOfflineCache({ plan?, precache?, name? })` keeps the signed-in user's
-  events, the authors they follow and open conversations in IndexedDB, and every read goes
-  through it (offline too); `{ store, stop }`. Also `cacheStore`, `indexedDbCache`,
+- Offline cache: `startOfflineCache({ plan?, precache?, budget?, name? })` keeps in IndexedDB what
+  the user reads (their own events, what they answered, the people they follow; `plan.kinds`
+  narrows it to the app's kinds), and every read goes through it, offline too. Loading the user's
+  own events ahead is off unless `precache` asks (on wifi by default). Returns
+  `{ store, budget, setBudget, precache, stop }`. Also `cacheStore`, `indexedDbCache`,
   `precacheOwnEvents`, `KeepPlan` (see `@nostr-post/local`)
-- Storage budget: `applyBudget(store, budget?)`, `DEFAULT_BUDGET`, `usageByCategory(records)`
-  (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows it)
+- Storage budget: `applyBudget(store, budget)`, `budgetFromQuota(quota)` (the default: a share of
+  the browser's quota) (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows
+  it and lets the user change it)
 - Relay health: `runRelayHealth(store, pubkey)`, `healthCheckDue`, `planReupload(report, { relays? })`,
   `reupload(plan)` (shown by `<nostr-post-relay-health>`)
 - `getUserRelays`, `getDefaultRelays`

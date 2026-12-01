@@ -1,10 +1,17 @@
 /**
  * The offline cache's records in IndexedDB: one object store keyed by version key, with indexes
- * on the event's id, author and kind, so a query reads only what may match.
+ * on the event's id, author and kind (a query reads only what may match), and on category and
+ * last use (the storage budget).
  */
 
 import type { FetchFilter } from '@nostr-post/signer';
-import type { CacheBackend, CachedRecord } from '../cacheStore';
+import {
+  addUsage,
+  type CacheBackend,
+  type CachedRecord,
+  emptyUsage,
+  type Usage,
+} from '../cacheBackend';
 
 const EVENTS = 'events';
 
@@ -22,15 +29,32 @@ const done = (tx: IDBTransaction): Promise<void> =>
   });
 
 const openDb = (name: string): Promise<IDBDatabase> => {
-  const req = indexedDB.open(name, 1);
+  const req = indexedDB.open(name, 2);
   req.onupgradeneeded = () => {
+    // A cache: an older layout is dropped, not migrated
+    if (req.result.objectStoreNames.contains(EVENTS)) req.result.deleteObjectStore(EVENTS);
     const events = req.result.createObjectStore(EVENTS, { keyPath: 'key' });
     events.createIndex('id', 'event.id');
     events.createIndex('pubkey', 'event.pubkey');
     events.createIndex('kind', 'event.kind');
+    events.createIndex('lru', ['category', 'usedAt']);
   };
   return request(req);
 };
+
+/** Sums usage over every record with a cursor, without keeping the records */
+const sumUsage = (events: IDBObjectStore): Promise<Usage> =>
+  new Promise((resolve, reject) => {
+    let usage = emptyUsage();
+    const cursor = events.openCursor();
+    cursor.onerror = () => reject(cursor.error);
+    cursor.onsuccess = () => {
+      const at = cursor.result;
+      if (!at) return resolve(usage);
+      usage = addUsage(usage, at.value as CachedRecord);
+      at.continue();
+    };
+  });
 
 /** The records an index has for each value */
 const byIndex = async (
@@ -70,7 +94,12 @@ export function indexedDbCache(name = 'nostr-post-cache'): CacheBackend {
       for (const key of keys) events.delete(key);
       await done(events.transaction);
     },
-    all: async () => (await request((await objectStore('readonly')).getAll())) as CachedRecord[],
+    usage: async () => sumUsage(await objectStore('readonly')),
+    leastRecentlyUsed: async (category) => {
+      const range = IDBKeyRange.bound([category, -Infinity], [category, Infinity]);
+      const events = await objectStore('readonly');
+      return (await request(events.index('lru').getAll(range))) as CachedRecord[];
+    },
     touch: async (keys, at) => {
       if (keys.length === 0) return;
       const events = await objectStore('readwrite');

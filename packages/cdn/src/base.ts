@@ -9,6 +9,8 @@
 
 import '@nostr-post/web';
 import '@nostr-post/local/web';
+import '@nostr-post/local/web/relay-health';
+import '@nostr-post/local/web/storage';
 // Shared components pages use directly: a button opening its content in a dialog, a ⋯ menu
 import '@nostr-post/ui/web/dialog-button';
 import '@nostr-post/ui/web/menu-button';
@@ -54,12 +56,12 @@ export type { PostSection } from '@nostr-post/core/types';
 // Event stores and posts published later: drafts, timed posts, upload later (@nostr-post/local)
 export {
   applyBudget,
+  budgetFromQuota,
   CANCELLED,
   cacheStore,
   captureEvents,
   combineStorage,
   createOutbox,
-  DEFAULT_BUDGET,
   draftItem,
   type EventStore,
   type HealthReport,
@@ -95,7 +97,6 @@ export {
   type StorageBudget,
   type StoreCapabilities,
   signedItem,
-  usageByCategory,
   waitingFor,
   withState,
 } from '@nostr-post/local';

@@ -1,25 +1,22 @@
 /**
- * @nostr-post/local/web - <nostr-post-storage>: the storage manager (#455)
+ * @nostr-post/local/web/storage - <nostr-post-storage>: the storage manager (#455)
  *
  * What is kept on this device and how much space is left: the browser's estimate, whether it
  * keeps the data ("Keep data on this device" asks, `requestPersistentStorage`), the offline
- * cache's categories with their size, and the outbox. "Free space" removes a category's events
- * after the user confirms; the user's own events and the outbox are always kept.
+ * cache's categories with their size and limit (editable with `.cache`), and the outbox. "Free
+ * space" removes a category's events after the user confirms; own events and what they point to
+ * go only once relays hold copies, and the outbox is always kept.
  */
 
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import {
-  type CategoryUsage,
-  evict,
-  PROTECTED_CATEGORIES,
-  recordsIn,
-  usageByCategory,
-} from '../budget';
-import type { CachedRecord, CacheStore } from '../cacheStore';
+import { evict, evictableIn, type StorageBudget } from '../budget';
+import { type CategoryUsage, emptyUsage, type Usage } from '../cacheBackend';
+import type { CacheStore } from '../cacheStore';
+import type { OfflineCache } from '../idb/offlineCache';
 import { pendingBytes } from '../item';
-import type { KeepCategory } from '../keepPlan';
+import { KEEP_CATEGORIES, type KeepCategory } from '../keepPlan';
 import type { Outbox } from '../outbox';
 import { requestPersistentStorage } from './indexedDb';
 import { browserOutbox } from './runner';
@@ -27,13 +24,15 @@ import { type StorageEstimate, storageEstimate } from './storageEstimate';
 import { DEFAULT_STORAGE_MESSAGES, type StorageMessages } from './storageMessages';
 import { storageStyles } from './storageStyles';
 
-const CATEGORIES: readonly KeepCategory[] = ['own', 'followed', 'conversation', 'seen'];
+const MB = 1024 * 1024;
 
 @customElement('nostr-post-storage')
 export class NostrPostStorage extends NpElement {
   static override styles = [...npStyles, storageStyles];
 
-  /** The offline cache (e.g. `startOfflineCache().store`); without it only the outbox shows */
+  /** The offline cache from `startOfflineCache()`: its store, and limits the user can change */
+  @property({ attribute: false }) cache?: OfflineCache;
+  /** Or only a cache store (no limits to change) */
   @property({ attribute: false }) store?: CacheStore;
   /** The outbox; default the browser's */
   @property({ attribute: false }) outbox?: Outbox;
@@ -41,7 +40,8 @@ export class NostrPostStorage extends NpElement {
   @property({ type: Object, attribute: false }) messages: Partial<StorageMessages> = {};
 
   @state() _estimate?: StorageEstimate;
-  @state() _records: CachedRecord[] = [];
+  @state() _usage: Usage = emptyUsage();
+  @state() _budget?: StorageBudget;
   @state() _outbox = { count: 0, bytes: 0 };
   /** The category waiting for the user to confirm "Free space" */
   @state() _confirming?: KeepCategory;
@@ -51,19 +51,25 @@ export class NostrPostStorage extends NpElement {
     return { ...DEFAULT_STORAGE_MESSAGES, ...this.messages };
   }
 
+  get _store(): CacheStore | undefined {
+    return this.cache?.store ?? this.store;
+  }
+
   override connectedCallback(): void {
     super.connectedCallback();
     void this._load();
   }
 
   async _load(): Promise<void> {
-    const [estimate, records, items] = await Promise.all([
+    const [estimate, usage, budget, items] = await Promise.all([
       storageEstimate(),
-      this.store?.backend.all().catch(() => []) ?? Promise.resolve([]),
+      this._store?.backend.usage().catch(() => emptyUsage()) ?? Promise.resolve(emptyUsage()),
+      this.cache?.budget().catch(() => undefined),
       (this.outbox ?? browserOutbox()).list().catch(() => []),
     ]);
     this._estimate = estimate;
-    this._records = records;
+    this._usage = usage;
+    this._budget = budget;
     this._outbox = {
       count: items.length,
       bytes: items.reduce((sum, item) => sum + pendingBytes(item), 0),
@@ -76,10 +82,20 @@ export class NostrPostStorage extends NpElement {
   }
 
   async _free(category: KeepCategory): Promise<void> {
-    if (!this.store) return;
-    const freed = await evict(this.store, recordsIn(this._records, category));
+    const store = this._store;
+    if (!store) return;
+    const records = evictableIn(await store.backend.leastRecentlyUsed(category));
+    const freed = await evict(store, records);
     this._confirming = undefined;
     this._result = this._m.freed(freed.count, this._m.size(freed.bytes));
+    await this._load();
+  }
+
+  async _setLimit(category: KeepCategory, megabytes: number): Promise<void> {
+    if (!this.cache || !Number.isFinite(megabytes) || megabytes < 0) return;
+    const budget = { ...(await this.cache.budget()), [category]: Math.round(megabytes * MB) };
+    const freed = await this.cache.setBudget(budget);
+    this._result = freed.count ? this._m.freed(freed.count, this._m.size(freed.bytes)) : '';
     await this._load();
   }
 
@@ -108,7 +124,7 @@ export class NostrPostStorage extends NpElement {
   _renderConfirm(category: KeepCategory, usage: CategoryUsage) {
     const m = this._m;
     return html`<div class="confirm np-message np-warning" part="content">
-      <span>${m.confirmFree(usage.count, m.size(usage.bytes))}</span>
+      <span>${m.confirmFree(category, usage.count, m.size(usage.bytes))}</span>
       <div class="np-toolbar" part="actions">
         <button
           class="np-button np-filled np-danger np-small"
@@ -130,39 +146,59 @@ export class NostrPostStorage extends NpElement {
     </div>`;
   }
 
-  _renderCategory(category: KeepCategory, usage: CategoryUsage) {
+  _renderLimit(category: KeepCategory) {
     const m = this._m;
-    const kept = PROTECTED_CATEGORIES.includes(category);
+    const limit = this._budget?.[category];
+    if (limit === undefined) return nothing;
+    if (!this.cache) return html`<span class="amount" part="hint">${m.limit(m.size(limit))}</span>`;
+    return html`<label class="limit" part="label"
+      >${m.limitLabel}
+      <input
+        class="np-input"
+        part="input"
+        type="number"
+        min="0"
+        step="1"
+        .value=${String(Math.round(limit / MB))}
+        @change=${(e: Event) =>
+          this._setLimit(category, Number((e.target as HTMLInputElement).value))}
+      />
+      MB</label
+    >`;
+  }
+
+  _renderCategory(category: KeepCategory) {
+    const m = this._m;
+    const usage = this._usage[category];
+    const limit = this._budget?.[category];
+    const over = limit !== undefined && usage.bytes > limit;
     return html`<li class="np-list-item" part="card">
       <span class="label" part="label">${m.categories[category]}</span>
       <span class="amount" part="hint">${m.amount(usage.count, m.size(usage.bytes))}</span>
-      ${
-        kept
-          ? html`<span class="np-badge" part="badge">${m.alwaysKept}</span>`
-          : html`<button
-              class="np-button np-text np-small"
-              part="button"
-              ?disabled=${usage.count === 0}
-              @click=${() => {
-                this._confirming = category;
-                this._result = '';
-              }}
-            >
-              ${m.free}
-            </button>`
-      }
+      ${this._renderLimit(category)}
+      <button
+        class="np-button np-text np-small"
+        part="button"
+        ?disabled=${usage.count === 0}
+        @click=${() => {
+          this._confirming = category;
+          this._result = '';
+        }}
+      >
+        ${m.free}
+      </button>
+      ${over ? html`<span class="note full" part="hint">${m.overLimit(category)}</span>` : nothing}
       ${this._confirming === category ? this._renderConfirm(category, usage) : nothing}
     </li>`;
   }
 
   override render() {
     const m = this._m;
-    const usage = usageByCategory(this._records);
     return html`<div part="container">
       <h3 class="np-title" part="title">${m.heading}</h3>
       ${this._renderSummary()}
       <ul>
-        ${this.store ? CATEGORIES.map((c) => this._renderCategory(c, usage[c])) : nothing}
+        ${this._store ? KEEP_CATEGORIES.map((c) => this._renderCategory(c)) : nothing}
         <li class="np-list-item" part="card">
           <span class="label" part="label">${m.outbox}</span>
           <span class="amount" part="hint"

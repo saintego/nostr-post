@@ -8,14 +8,19 @@ import type { RepublishKind } from '../relays/republish';
 export interface RelayHealthMessages {
   /** A relay that dropped some of the user's events */
   dropped: (relay: string, count: number) => string;
-  /** What tests showed about the relay, before its note */
-  known: string;
   sendAgain: string;
   /** Opens the app's relay picker (`relay-health-other`) */
   otherRelay: string;
   /** Link to the page given in `relay-page` (e.g. a paid relay's) */
   findRelay: string;
+  /** Hides the notice until something else goes missing */
   dismiss: string;
+  /** Leaves the relay out of later checks */
+  mute: string;
+  checkNow: string;
+  checking: string;
+  /** When relays were last checked (undefined: never) */
+  lastChecked: (date: Date | undefined) => string;
   sending: string;
   /** Items that go only when ticked (profile, follow list, relay list) */
   optionalHeading: string;
@@ -29,11 +34,15 @@ export interface RelayHealthMessages {
 
 export const DEFAULT_RELAY_HEALTH_MESSAGES: RelayHealthMessages = {
   dropped: (relay, count) => `${relay} no longer has ${count} of your events.`,
-  known: 'Known:',
   sendAgain: 'Send them again',
   otherRelay: 'Use another relay',
   findRelay: 'Find a relay',
   dismiss: 'Dismiss',
+  mute: 'Stop checking this relay',
+  checkNow: 'Check now',
+  checking: 'Checking your relays…',
+  lastChecked: (date) =>
+    date ? `Relays last checked ${date.toLocaleString()}` : 'Relays not checked yet',
   sending: 'Sending…',
   optionalHeading: 'Also send these older copies? Only if you know they are your latest.',
   kinds: {

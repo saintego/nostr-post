@@ -49,25 +49,37 @@ Using them:
 ## Offline cache
 
 `cacheStore(backend, { plan, verify?, now? })`: the event store that keeps events on the device
-([#453](https://github.com/saintego/nostr-post/issues/453)). It keeps only what its **keep plan**
-names, and only events whose signature checks (nostr-tools' `verifyEvent`, loaded on first use;
-`publish` fails with `Invalid signature` otherwise). With `readThrough(store)` every read answers
-from it too, offline alone.
+([#453](https://github.com/saintego/nostr-post/issues/453)). With `readThrough(store)` every read
+answers from it too, offline alone, and it keeps **what the user reads anyway**: no extra download.
+Of those events it keeps only what its **keep plan** names, and only events whose signature
+checks (nostr-tools' `verifyEvent`, loaded on first use; `publish` fails with `Invalid signature`
+otherwise). Loading events ahead costs a download, so it's the app's choice (`precacheOwnEvents`,
+`startOfflineCache({ precache })`).
 
-- `KeepPlan`: `{ pubkey?, follows?, conversations?, seen? }`. The user's own events, the authors
-  they follow (default: from the user's follow list once it's cached), open conversations (the
-  root ids: the root and every reply), and with `seen` every other event read. A function
-  `() => KeepPlan` follows the signed-in user.
-- `keepCategory(event, plan)`: `'own'`, `'followed'`, `'conversation'`, `'seen'` or undefined
-  (not kept); `followsIn(followList)`.
-- Each record (`CachedRecord`) notes its `category`, `size`, `storedAt` and `usedAt` (updated on
-  every read), for the storage budget.
-- `CacheBackend`: `candidates(filter)` (records that may match; the store filters exactly),
-  `get`, `put`, `remove(keys)`, `all()`, `touch(keys, at)`. `memoryCacheBackend()` for tests;
-  IndexedDB in `/idb`.
+- `KeepPlan`: `{ pubkey?, kinds?, references?, follows?, conversations?, seen? }`.
+  - `kinds`: only these kinds, the app's (e.g. a calendar app keeps events and answers, not
+    notes). The user's profile, follow list and relay list are kept anyway (`ALWAYS_KEPT_KINDS`).
+  - The user's own events (`own`).
+  - What the user's own events point to (`referenced`, on unless `references: false`): an event
+    they answered (`a` tags), a post they replied to or quoted (`e`, `q`). The cache collects the
+    references from the own events it holds.
+  - The authors they follow (`followed`; default from the user's follow list once it's cached).
+  - Open conversations (`conversation`: the root ids; the root and every reply).
+  - With `seen`, every other event read (`seen`).
+  - A function `() => KeepPlan` follows the signed-in user.
+- `keepCategory(event, plan, refs?)`, `KEEP_CATEGORIES`, `referencesIn(event)`, `addressOf(event)`,
+  `followsIn(followList)`.
+- Each record (`CachedRecord`) notes its `category`, `size`, `storedAt`, `usedAt` (updated on
+  every read) and, for own and referenced events, `seenOn`: the relays known to hold it (seen
+  there on a read, or by relay health; `noteRelay(ids, relay, has)`).
+- `CacheBackend`, the interface every backend implements (IndexedDB in `/idb`, a private Evolu
+  store later): `candidates(filter)` (records that may match; the store filters exactly), `get`,
+  `put`, `remove(keys)`, `usage()` (count and bytes per category, without returning records),
+  `leastRecentlyUsed(category)`, `touch(keys, at)`. `memoryCacheBackend()` for tests and servers.
 - `remove(ids)` removes events.
-- `precacheOwnEvents(store, pubkey, { relays?, pageSize?, pages? })`: loads the user's own
-  events page by page (default 5 pages of 500, from their NIP-65 relays).
+- `precacheOwnEvents(store, pubkey, { kinds?, relays?, pageSize?, pages? })`: loads the user's own
+  events, only those newer than the newest one cached (default at most 3 pages of 200, from their
+  NIP-65 relays).
 
 ## Relay helpers
 
@@ -94,43 +106,52 @@ projects share one copy.
   relays in parallel, events to one relay spaced out (1.5 s), retried with backoff after a rate
   limit; `duplicate:` counts as sent and "have newer" as `newer`. One result per event and relay,
   never throws; `publishedEnough(results, id, atLeast = 2)`.
-- **Relay findings:** `RELAY_FINDINGS` and `relayFinding(url)`: which public relays kept, dropped,
-  refused or rate-limited events in the signer's tests (`keeps`, `drops`, `refuses`,
-  `rate-limits`, with a note and the source).
 
 ## Storage budget
 
 How much each category of the offline cache may take
 ([#455](https://github.com/saintego/nostr-post/issues/455)). Over budget, the least recently read
-events go first. The user's own events are never evicted (`PROTECTED_CATEGORIES`); drafts and the
-outbox live in their own storage and aren't touched.
+events go first. Own and referenced events go only once at least `MIN_COPIES` (2) relays are known
+to hold them (`isEvictable`): this device may have the only copy. Drafts and the outbox live in
+their own storage and aren't touched.
 
-- `StorageBudget`: bytes per category (`followed`, `conversation`, `seen`); `DEFAULT_BUDGET` is
-  20 MB, 10 MB and 20 MB.
-- `applyBudget(store, budget?)`: makes the cache fit; returns `{ count, bytes }` freed.
-  `startOfflineCache` applies it at start and after loading own events (`budget` option, `false`
-  for none).
-- `usageByCategory(records)`: `{ count, bytes }` per category; `evictionPlan(records, budget)`: the
-  records to evict; `recordsIn(records, category)` and `evict(store, records)` for "free space"
-  actions the user confirms.
+- `StorageBudget`: bytes per category.
+- `budgetFromQuota(quota, { share?, min?, max? })`: the default. A share (10 %) of what the browser
+  lets the site store (`navigator.storage.estimate().quota`), kept between 20 MB and 200 MB (50 MB
+  when the browser doesn't say), split by `BUDGET_SHARES`: own 30 %, followed 25 %, other events
+  read 20 %, referenced 15 %, conversations 10 %. The rest of the quota is the app's (outbox
+  photos, its own data).
+- `applyBudget(store, budget)`: makes the cache fit; returns `{ count, bytes }` freed.
+  `overBudget(usage, budget)`, `evictionPlan(lru, usage, limit)`, `evictableIn(lru)` and
+  `evict(store, records)` for "free space" actions the user confirms.
 
 ## Relay health
 
-Which of the user's own events their relays dropped, and sending the signed copies again (no key
-needed) ([#454](https://github.com/saintego/nostr-post/issues/454)). It reports and re-sends on
-request; it never picks or pays for a relay.
+Which of the user's events their relays dropped, and sending the signed copies again (no key
+needed) ([#454](https://github.com/saintego/nostr-post/issues/454)). The relays are compared with
+each other and with the offline cache: an event one relay (or the cache) has and another lacks is
+missing there, so it works on a new device too. It reports and re-sends on request; when it runs
+is the app's choice (`<nostr-post-relay-health>`: once a day on wifi, and "Check now"). It never
+picks or pays for a relay.
 
-- `runRelayHealth(store, pubkey, { relays?, minAgeSeconds?, max? })`: checks the own events in
-  the offline cache against the user's write relays (their cached NIP-65 list, else
-  `getPublishRelays`). Run it on app open when `healthCheckDue(lastCheckedAt, now, every?)` (once
-  a day by default, `HEALTH_INTERVAL_SECONDS`).
+- `runRelayHealth(store, pubkey, { relays?, since?, sample?, referenced?, minAgeSeconds? })`:
+  1. looks on every relay for the user's events since the last check (`since`; the first time a
+     month back, at most 200 per relay) and keeps the ones the cache lacks;
+  2. checks the events new since the last check plus `sample` (20) older ones, a different slice
+     each day (`checkWindow`), so every event gets checked over time without re-reading all;
+  3. notes in the cache which relays hold what (`seenOn`, used by the storage budget).
+
+  `referenced: true` also checks the events the user's events point to (an event they answered),
+  so they can be sent again to the user's relays. Relays: the user's write relays (their cached
+  NIP-65 list, else `getPublishRelays`: `ownWriteRelays`).
 - `HealthReport`: `{ checkedAt, relays: RelayReport[] }`; a `RelayReport` is `{ relay, answered,
-  checked, missing, finding? }`. `answered: false` means the relay refused or failed: nothing is
-  known, so nothing counts as missing. A newer version on the relay isn't missing.
-- `ownEventsToCheck(records, pubkey, { minAgeSeconds = 600, max = 200 })`: the user's settled
-  events, newest version per address, no deletions, ephemeral or NIP-70 protected events.
-- `checkRelayHealth(events, relays, { answerOf?, batch? })`: reads each relay by ids (100 per
-  read, one read at a time per relay), then by address for those not found.
+  checked, missing }`. `answered: false` means the relay refused or failed: nothing is known, so
+  nothing counts as missing. A newer version on the relay isn't missing.
+- `healthCheckDue(lastCheckedAt, now, every?)`: once a day by default (`HEALTH_INTERVAL_SECONDS`).
+- `checkable(events)`: settled events (10 minutes), newest version per address, no deletions,
+  ephemeral or NIP-70 protected events. `checkRelayHealth(events, relays, { answerOf?, batch? })`:
+  reads each relay by ids (100 per read, one read at a time per relay), then by address for those
+  not found.
 - `planReupload(report, { relays? })`: the events to send again, back to the relays that dropped
   them or to `relays` the user chose. Every relay is read first (the republish rule): anything with
   a newer version anywhere is left out, and profiles, follow lists and relay lists aren't ticked
@@ -139,12 +160,21 @@ request; it never picks or pays for a relay.
 
 ## `/idb`
 
-- `startOfflineCache({ name?, plan?, precache? })`: turns the offline cache on in the browser:
-  an IndexedDB cache (`nostr-post-cache`) that every read goes through, keeping the signed-in
-  user's events (`knownPublicKey`), their follows and what `plan` adds; it loads the user's own
-  events when they sign in (`precache: false` turns that off). Returns `{ store, stop }`; `stop()`
-  stops reading through it, the data stays.
-- `indexedDbCache(name?)`: the `CacheBackend` in IndexedDB (indexes on id, author and kind).
+- `startOfflineCache({ name?, plan?, precache?, budget? })`: turns the offline cache on in the
+  browser: an IndexedDB cache (`nostr-post-cache`) that every read goes through, keeping what
+  `plan` names of what the user reads (the signed-in user is `knownPublicKey`).
+  - `precache`: load the user's own events ahead when they sign in, off by default;
+    `{ kinds?, when? }`, `when` `'wifi'` (default: not on mobile data or with data saving on),
+    `'always'` or the app's own check (e.g. a user setting). The plan's `kinds` apply unless
+    `kinds` is given.
+  - `budget`: default the user's saved budget (`savedBudget(name?)`), else `budgetFromQuota`;
+    applied at start and after loading; `false` for none.
+
+  Returns `{ store, budget(), setBudget(budget), precache(), stop() }`: `setBudget` saves the
+  user's budget in this browser and applies it; `precache()` loads now, on any connection (the
+  user asked); `stop()` stops reading through the cache, the data stays.
+- `indexedDbCache(name?)`: the `CacheBackend` in IndexedDB (indexes on id, author, kind, and
+  category with last use).
 
 ## Items
 
@@ -228,7 +258,8 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
   posts), when the browser comes online and when the connection changes; returns `stop()`.
   `ensureOutboxRunner()` starts it once for the browser outbox: the queue element and the composer
   call it; call it at app start so timed posts and waiting uploads go before either is shown.
-- `connectionConditions()`: `{ wifi }` from the Network Information API: true on wifi or
+- `mayDownload()`: whether work that costs a download may run now (not on mobile data or with data
+  saving on; yes where the browser can't tell). `connectionConditions()`: `{ wifi }` from the Network Information API: true on wifi or
   ethernet, false on mobile data or with data saving on, unknown elsewhere (Safari, Firefox,
   desktop Chrome). Items with `wifiOnly` then wait for "Upload now".
 - `<nostr-post-outbox>`: the queue. Each item with its thumbnail, title, state, size to upload,
@@ -236,22 +267,35 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
   reason it failed, and its actions; "Send all now". Edit fires `outbox-edit` with the item.
   Properties: `outbox` (default `browserOutbox()`), `pubkey` (default the signer's), `messages`
   (`DEFAULT_OUTBOX_MESSAGES`). Dark theme with a `dark` class on an ancestor.
-- `<nostr-post-storage>`: the storage manager. Space used and available (`storageEstimate()`:
-  `navigator.storage`), whether the browser keeps the data, with "Keep data on this device"
-  (`requestPersistentStorage`) and the browsers' eviction rules (Safari) when it doesn't; the offline
-  cache's categories with their size, and "Free space" per category after the user confirms; the
-  outbox. The user's own events and the outbox are always kept. Properties: `store` (the offline
-  cache), `outbox` (default `browserOutbox()`), `messages` (`DEFAULT_STORAGE_MESSAGES`). Parts:
-  `container`, `title`, `content`, `card`, `label`, `hint`, `badge`, `actions`, `button`, `primary`.
-- `<nostr-post-relay-health>`: the notice when relays dropped some of the user's events. With
-  `.store` (the offline cache, e.g. `startOfflineCache().store`) it runs `runRelayHealth` when due
-  (last check per user in localStorage), or shows a given `.report`. Per relay: "Send them again"
-  (asks before sending a profile, follow list or relay list), "Use another relay" (fires
-  `relay-health-other` with `{ relay, missing }`: the app picks a relay, then
-  `planReupload(report, { relays })`), "Find a relay" linking to `relay-page` (e.g. a paid relay's
-  page), Dismiss. Properties: `store`, `report`, `pubkey` (default the signed-in user), `relay-page`,
-  `every` (seconds between checks), `messages` (`DEFAULT_RELAY_HEALTH_MESSAGES`). Parts:
-  `container`, `card`, `title`, `hint`, `content`, `label`, `actions`, `button`, `primary`.
+
+
+## `/web/relay-health` and `/web/storage`
+
+Each element on its own subpath, so an app loads only what it shows. Both build only on the main
+entry: an app can make its own UI from the same functions.
+
+- `<nostr-post-relay-health>` (`@nostr-post/local/web/relay-health`): the notice when relays
+  dropped some of the user's events. With `.store` (the offline cache, `startOfflineCache().store`)
+  it checks when a check is due (once a day, `every` seconds) and `mayDownload()` allows it, or
+  when the user asks (`check()`, or "Check now" with `show-status`, which also shows the last
+  check); or it shows a given `.report`. Per relay: "Send them again" (asks before sending a
+  profile, follow list or relay list), "Use another relay" (fires `relay-health-other` with
+  `{ relay, missing }`: the app picks a relay, then `planReupload(report, { relays })`), "Find a
+  relay" linking to `relay-page` (e.g. a paid relay's page), Dismiss (remembered until something
+  else goes missing) and "Stop checking this relay" (remembered). Remembered per user in
+  localStorage. Properties: `store`, `report`, `pubkey` (default the signed-in user), `relay-page`,
+  `every`, `show-status`, `referenced` (also check what the user's events point to), `messages`
+  (`DEFAULT_RELAY_HEALTH_MESSAGES`). Parts: `container`, `header`, `card`, `title`, `hint`,
+  `content`, `label`, `actions`, `button`, `primary`.
+- `<nostr-post-storage>` (`@nostr-post/local/web/storage`): the storage manager. Space used and
+  available (`storageEstimate()`: `navigator.storage`), whether the browser keeps the data, with
+  "Keep data on this device" (`requestPersistentStorage`) and the browsers' eviction rules
+  (Safari) when it doesn't; each category of the offline cache with its size and limit (editable
+  in MB with `.cache`, saved per browser), and "Free space" after the user confirms (own and
+  referenced events only where two relays hold copies); the outbox, always kept. Properties:
+  `cache` (from `startOfflineCache()`) or `store`, `outbox` (default `browserOutbox()`), `messages`
+  (`DEFAULT_STORAGE_MESSAGES`). Parts: `container`, `title`, `content`, `card`, `label`, `hint`,
+  `input`, `badge`, `actions`, `button`, `primary`.
 
 Browsers may clear a site's data: Safari after 7 days without use unless the app is installed on
 the home screen. The queue warns when items have waited for days.

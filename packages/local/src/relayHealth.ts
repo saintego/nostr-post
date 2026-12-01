@@ -1,26 +1,18 @@
 /**
- * Relay health (#454): which of the user's own events their relays dropped, and sending the
- * signed copies again (no key needed). The offline cache (#453) holds the own events to compare;
- * the quorum reads, republish rule and spaced publishing come from the relay helpers (#469).
- * The package reports and re-sends on request; it never picks or pays for a relay.
+ * Relay health (#454): which of the user's events their relays dropped. The relays are compared
+ * with each other and with the offline cache: an event one relay or the cache has and another
+ * relay lacks is missing there, so it works on a new device too. Each run checks only what is
+ * new since the last check plus a small rotating sample of older events, so it stays cheap; the
+ * app decides when it runs (on wifi, on request). It reports; sending again is `reupload.ts`.
+ * The package never picks or pays for a relay.
  */
 
-import { getPublishRelays, type SignedEvent } from '@nostr-post/signer';
-import type { CachedRecord, CacheStore } from './cacheStore';
+import { type FetchFilter, getPublishRelays, type SignedEvent } from '@nostr-post/signer';
+import type { CachedRecord } from './cacheBackend';
+import type { CacheStore } from './cacheStore';
 import { isEphemeral } from './memoryStore';
-import { publishSpaced, type SpacedOptions, type SpacedResult } from './relays/publishSpaced';
-import { queryOne, queryRelays } from './relays/quorum';
-import { type RelayFinding, relayFinding } from './relays/relayFindings';
-import {
-  addressFilter,
-  checkItems,
-  type NewerState,
-  newestPerAddress,
-  type RepublishItem,
-  republishItems,
-  tickedByDefault,
-  writeRelaysOf,
-} from './relays/republish';
+import { queryOne } from './relays/quorum';
+import { addressFilter, newestPerAddress, writeRelaysOf } from './relays/republish';
 
 /** What one relay holds of the user's events */
 export interface RelayReport {
@@ -29,10 +21,8 @@ export interface RelayReport {
   answered: boolean;
   /** How many events were checked */
   checked: number;
-  /** Own events it doesn't have (nor a newer version of) */
+  /** Events it doesn't have (nor a newer version of) */
   missing: SignedEvent[];
-  /** What tests showed about it, if known */
-  finding?: RelayFinding;
 }
 
 export interface HealthReport {
@@ -41,10 +31,10 @@ export interface HealthReport {
   relays: RelayReport[];
 }
 
-/** How often relay health runs at most by default (seconds): once a day */
+/** How often relay health runs at most on its own by default (seconds): once a day */
 export const HEALTH_INTERVAL_SECONDS = 86400;
 
-/** Whether a check is due, at most once per `everySeconds` (respects relays' limits) */
+/** Whether a check is due, at most once per `everySeconds` */
 export const healthCheckDue = (
   lastCheckedAt: number | undefined,
   now: number,
@@ -54,38 +44,38 @@ export const healthCheckDue = (
 /** NIP-70 protected events: only their author may publish them, after AUTH; not re-sent */
 const isProtected = (event: SignedEvent): boolean => event.tags.some((t) => t[0] === '-');
 
-export interface OwnEventsOptions {
-  /** Skip events newer than this (seconds): they may still be on their way; default 10 min */
-  minAgeSeconds?: number;
-  /** At most this many, newest first; default 200 */
-  max?: number;
-  now?: number;
+const nowSeconds = (): number => Math.floor(Date.now() / 1000);
+
+/** Events worth checking: settled, newest version per address, no deletions, ephemeral or protected */
+export function checkable(
+  events: readonly SignedEvent[],
+  options: { now?: number; minAgeSeconds?: number } = {}
+): SignedEvent[] {
+  const settled = (options.now ?? nowSeconds()) - (options.minAgeSeconds ?? 600);
+  return newestPerAddress(
+    events.filter(
+      (e) => e.created_at <= settled && e.kind !== 5 && !isEphemeral(e.kind) && !isProtected(e)
+    )
+  ).sort((a, b) => b.created_at - a.created_at);
 }
 
 /**
- * The own events worth checking, from the offline cache's records: the user's, newest version
- * per address, not ephemeral, deletions or protected, settled for a while; newest first
+ * What one run checks: every event newer than `since` (the last check), and `sample` older ones,
+ * a different slice each day, so over time every event gets checked without re-reading all
  */
-export function ownEventsToCheck(
-  records: readonly CachedRecord[],
-  pubkey: string,
-  options: OwnEventsOptions = {}
+export function checkWindow(
+  events: readonly SignedEvent[],
+  options: { since?: number; sample?: number; now?: number } = {}
 ): SignedEvent[] {
-  const now = options.now ?? Math.floor(Date.now() / 1000);
-  const settled = now - (options.minAgeSeconds ?? 600);
-  const own = records
-    .map((r) => r.event)
-    .filter(
-      (e) =>
-        e.pubkey === pubkey &&
-        e.created_at <= settled &&
-        e.kind !== 5 &&
-        !isEphemeral(e.kind) &&
-        !isProtected(e)
-    );
-  return newestPerAddress(own)
-    .sort((a, b) => b.created_at - a.created_at)
-    .slice(0, options.max ?? 200);
+  const since = options.since ?? -1;
+  const fresh = events.filter((e) => e.created_at > since);
+  const older = events.filter((e) => e.created_at <= since);
+  const sample = Math.min(options.sample ?? 20, older.length);
+  if (sample === 0) return fresh;
+  const day = Math.floor((options.now ?? nowSeconds()) / 86400);
+  const start = (day * sample) % older.length;
+  const slice = [...older.slice(start), ...older.slice(0, start)].slice(0, sample);
+  return [...fresh, ...slice];
 }
 
 const chunks = <T>(items: readonly T[], size: number): T[][] =>
@@ -95,7 +85,7 @@ const chunks = <T>(items: readonly T[], size: number): T[][] =>
 
 export interface CheckOptions {
   /** One relay's events for filters; rejects when it can't answer. Default `queryOne` */
-  answerOf?: (relay: string, filters: Parameters<typeof queryOne>[1]) => Promise<SignedEvent[]>;
+  answerOf?: (relay: string, filters: FetchFilter[]) => Promise<SignedEvent[]>;
   /** Ids per read; default 100 */
   batch?: number;
   now?: number;
@@ -106,12 +96,8 @@ const checkRelay = async (
   relay: string,
   events: readonly SignedEvent[],
   options: CheckOptions
-): Promise<RelayReport> => {
+): Promise<RelayReport & { found: string[] }> => {
   const answerOf = options.answerOf ?? queryOne;
-  const report = (answered: boolean, missing: SignedEvent[]): RelayReport => {
-    const finding = relayFinding(relay);
-    return { relay, answered, checked: events.length, missing, ...(finding ? { finding } : {}) };
-  };
   try {
     const found = new Set<string>();
     // One read at a time per relay, so a check never floods it
@@ -123,17 +109,13 @@ const checkRelay = async (
     }
     const notFound = events.filter((e) => !found.has(e.id));
     const versioned = notFound.filter((e) => !addressFilter(e).ids);
-    const newer = versioned.length
-      ? await answerOf(relay, versioned.map(addressFilter))
-      : ([] as SignedEvent[]);
+    const newer = versioned.length ? await answerOf(relay, versioned.map(addressFilter)) : [];
     const superseded = (e: SignedEvent) =>
       newer.some((n) => n.kind === e.kind && n.pubkey === e.pubkey && n.created_at >= e.created_at);
-    return report(
-      true,
-      notFound.filter((e) => !superseded(e))
-    );
+    const missing = notFound.filter((e) => !superseded(e));
+    return { relay, answered: true, checked: events.length, missing, found: [...found] };
   } catch {
-    return report(false, []);
+    return { relay, answered: false, checked: events.length, missing: [], found: [] };
   }
 };
 
@@ -144,96 +126,81 @@ export async function checkRelayHealth(
   options: CheckOptions = {}
 ): Promise<HealthReport> {
   const reports = await Promise.all(relays.map((relay) => checkRelay(relay, events, options)));
-  return { checkedAt: options.now ?? Math.floor(Date.now() / 1000), relays: reports };
+  return {
+    checkedAt: options.now ?? nowSeconds(),
+    relays: reports.map(({ found: _, ...report }) => report),
+  };
 }
 
 /** The user's write relays: from their cached relay list (NIP-65), else `getPublishRelays` */
-export async function ownWriteRelays(
-  records: readonly CachedRecord[],
-  pubkey: string
-): Promise<string[]> {
-  const fromList = writeRelaysOf(records.map((r) => r.event)).get(pubkey);
+export async function ownWriteRelays(store: CacheStore, pubkey: string): Promise<string[]> {
+  const lists = await store.backend.candidates({ kinds: [10002], authors: [pubkey] });
+  const fromList = writeRelaysOf(lists.map((r) => r.event)).get(pubkey);
   if (fromList?.length) return fromList;
   return getPublishRelays(pubkey).catch(() => []);
 }
 
+export interface RunHealthOptions extends CheckOptions {
+  /** Relays to check; default the user's write relays */
+  relays?: string[];
+  /** The last check (seconds): events newer than it are all checked, and looked for on every relay */
+  since?: number;
+  /** Older events checked per run, a different slice each day; default 20 */
+  sample?: number;
+  /** Also check the events the user's events point to (an event they answered), opt-in */
+  referenced?: boolean;
+  /** Skip events newer than this (seconds): they may still be on their way; default 10 min */
+  minAgeSeconds?: number;
+}
+
+/** The user's events found on any relay since `since` that the cache doesn't have yet (kept) */
+const discover = async (
+  store: CacheStore,
+  pubkey: string,
+  relays: readonly string[],
+  options: RunHealthOptions
+): Promise<void> => {
+  const answerOf = options.answerOf ?? queryOne;
+  // First check: a month back, at most 200 per relay
+  const since = options.since ?? (options.now ?? nowSeconds()) - 30 * 86400;
+  await Promise.all(
+    relays.map(async (relay) => {
+      const events = await answerOf(relay, [{ authors: [pubkey], since, limit: 200 }]).catch(
+        () => []
+      );
+      for (const event of events) await store.publish(event, { from: relay });
+    })
+  );
+};
+
 /**
- * Checks the user's own events in the offline cache against their write relays (or `relays`):
- * what to run on app open, when `healthCheckDue`
+ * Checks the user's events against their write relays: first looks on every relay for the user's
+ * events since the last check that the cache lacks, then checks what is new plus a sample of
+ * older events on each relay, and notes in the cache which relays hold what
  */
 export async function runRelayHealth(
   store: CacheStore,
   pubkey: string,
-  options: CheckOptions & OwnEventsOptions & { relays?: string[] } = {}
+  options: RunHealthOptions = {}
 ): Promise<HealthReport> {
-  const records = await store.backend.all();
-  const events = ownEventsToCheck(records, pubkey, options);
-  const relays = options.relays ?? (await ownWriteRelays(records, pubkey));
-  return checkRelayHealth(events, relays, options);
-}
-
-/** A planned re-upload: each item with whether a newer version exists and whether it's ticked */
-export interface ReuploadPlan {
-  items: RepublishItem[];
-  states: NewerState[];
-  ticked: boolean[];
-}
-
-/**
- * What to send again: the events relays dropped, to `relays` (the user's choice, e.g. another
- * relay) or else back to the relays that dropped them. Every relay is read first (republish
- * rule): anything with a newer version anywhere is left out, and profiles, follow lists and
- * relay lists are not ticked unless the user ticks them.
- */
-export async function planReupload(
-  report: HealthReport,
-  options: {
-    relays?: string[];
-    /** Reads an address from relays, every relay answering; default `queryRelays(…, { all })` */
-    query?: (
-      filter: ReturnType<typeof addressFilter>,
-      relays: readonly string[]
-    ) => Promise<SignedEvent[] | null>;
-  } = {}
-): Promise<ReuploadPlan> {
-  const droppedBy = new Map<string, string[]>();
-  const events = new Map<string, SignedEvent>();
-  for (const r of report.relays) {
-    for (const e of r.missing) {
-      events.set(e.id, e);
-      droppedBy.set(e.id, [...(droppedBy.get(e.id) ?? []), r.relay]);
-    }
+  const relays = options.relays ?? (await ownWriteRelays(store, pubkey));
+  await discover(store, pubkey, relays, options);
+  const records: CachedRecord[] = await store.backend.candidates({ authors: [pubkey] });
+  const own = records.filter((r) => r.event.pubkey === pubkey && r.category === 'own');
+  const referenced = options.referenced ? await store.backend.leastRecentlyUsed('referenced') : [];
+  const events = checkWindow(
+    checkable(
+      [...own, ...referenced].map((r) => r.event),
+      options
+    ),
+    options
+  );
+  const report = await checkRelayHealth(events, relays, options);
+  for (const r of report.relays.filter((x) => x.answered)) {
+    const missing = new Set(r.missing.map((e) => e.id));
+    const held = events.filter((e) => !missing.has(e.id)).map((e) => e.id);
+    await store.noteRelay(held, r.relay, true);
+    await store.noteRelay([...missing], r.relay, false);
   }
-  const items = republishItems([...events.values()], options.relays ?? []).map((item) =>
-    options.relays ? item : { ...item, relays: droppedBy.get(item.event.id) ?? [] }
-  );
-  // Read every relay the report checked too: a newer version anywhere means don't send
-  const everywhere = report.relays.map((r) => r.relay);
-  const query =
-    options.query ??
-    ((filter, relays) =>
-      queryRelays([filter], [...new Set([...relays, ...everywhere])], { all: true }));
-  const states = await checkItems(items, query);
-  return {
-    items,
-    states,
-    ticked: items.map((item, i) => tickedByDefault(item.kind, states[i] ?? 'unknown')),
-  };
-}
-
-/** Sends the ticked items to their relays, spaced out; one result per event and relay */
-export async function reupload(
-  plan: ReuploadPlan,
-  options: SpacedOptions = {}
-): Promise<SpacedResult[]> {
-  const byRelays = new Map<string, SignedEvent[]>();
-  plan.items.forEach((item, i) => {
-    if (!plan.ticked[i] || item.relays.length === 0) return;
-    const key = item.relays.join(' ');
-    byRelays.set(key, [...(byRelays.get(key) ?? []), item.event]);
-  });
-  const results = await Promise.all(
-    [...byRelays].map(([relays, events]) => publishSpaced(events, relays.split(' '), options))
-  );
-  return results.flat();
+  return report;
 }

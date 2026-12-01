@@ -3,7 +3,10 @@
  * some of their events (#454)
  *
  * With `.store` (the offline cache, `startOfflineCache().store`) it checks the signed-in user's
- * events on their relays when it's due (once a day, `healthCheckDue`), or show a given `.report`.
+ * events on their relays when a check is due (once a day, `healthCheckDue`) and the connection
+ * allows it (not on mobile data or with data saving on), or when the user asks (`check()`, the
+ * "Check now" button with `show-status`); or it shows a given `.report`. Dismissed notices stay
+ * dismissed until something else goes missing; "Stop checking this relay" leaves a relay out.
  * Per relay that dropped events: "Send them again" (back to that relay, after reading every relay
  * so nothing newer is overwritten; profiles, follow lists and relay lists only when ticked), "Use
  * another relay" (fires `relay-health-other` with `{ relay, missing }`: the app picks a relay and
@@ -19,13 +22,14 @@ import type { CacheStore } from '../cacheStore';
 import {
   type HealthReport,
   healthCheckDue,
-  planReupload,
+  ownWriteRelays,
   type RelayReport,
-  type ReuploadPlan,
-  reupload,
   runRelayHealth,
 } from '../relayHealth';
+import { planReupload, type ReuploadPlan, reupload } from '../reupload';
+import { mayDownload } from './connection';
 import { DEFAULT_RELAY_HEALTH_MESSAGES, type RelayHealthMessages } from './relayHealthMessages';
+import { isDismissed, missingKey, readPrefs, savePrefs } from './relayHealthPrefs';
 import { relayHealthStyles } from './relayHealthStyles';
 
 /** Detail of `relay-health-other` */
@@ -33,25 +37,6 @@ export interface RelayHealthOtherDetail {
   relay: string;
   missing: SignedEvent[];
 }
-
-const lastCheckKey = (pubkey: string) => `nostr-post:relay-health:${pubkey}`;
-
-const readLastCheck = (pubkey: string): number | undefined => {
-  try {
-    const value = Number(localStorage.getItem(lastCheckKey(pubkey)));
-    return Number.isFinite(value) && value > 0 ? value : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
-const saveLastCheck = (pubkey: string, at: number): void => {
-  try {
-    localStorage.setItem(lastCheckKey(pubkey), String(at));
-  } catch {
-    // private mode: the check just runs again next time
-  }
-};
 
 /** What one relay's row is doing */
 type RowState =
@@ -72,13 +57,19 @@ export class NostrPostRelayHealth extends NpElement {
   @property() pubkey?: string;
   /** Page offering relays (e.g. a paid relay's), linked as "Find a relay" */
   @property({ attribute: 'relay-page' }) relayPage?: string;
-  /** Seconds between checks; default once a day */
+  /** Seconds between checks it runs on its own; default once a day */
   @property({ type: Number }) every?: number;
+  /** Shows the last check and "Check now", also when nothing is missing */
+  @property({ type: Boolean, attribute: 'show-status' }) showStatus = false;
+  /** Also checks the events the user's events point to (an event they answered) */
+  @property({ type: Boolean }) referenced = false;
   /** Overrides of DEFAULT_RELAY_HEALTH_MESSAGES (e.g. translations) */
   @property({ type: Object, attribute: false }) messages: Partial<RelayHealthMessages> = {};
 
   @state() _rows = new Map<string, RowState>();
-  @state() _dismissed = new Set<string>();
+  @state() _checking = false;
+  /** Bumped when the remembered preferences change, so the view reads them again */
+  @state() _prefsVersion = 0;
 
   get _m(): RelayHealthMessages {
     return { ...DEFAULT_RELAY_HEALTH_MESSAGES, ...this.messages };
@@ -89,13 +80,58 @@ export class NostrPostRelayHealth extends NpElement {
     void this._checkIfDue();
   }
 
+  get _pubkey(): string | undefined {
+    return this.pubkey ?? knownPublicKey();
+  }
+
   async _checkIfDue(): Promise<void> {
-    const pubkey = this.pubkey ?? knownPublicKey();
+    const pubkey = this._pubkey;
     if (!this.store || !pubkey) return;
     const now = Math.floor(Date.now() / 1000);
-    if (!healthCheckDue(readLastCheck(pubkey), now, this.every)) return;
-    saveLastCheck(pubkey, now);
-    this.report = await runRelayHealth(this.store, pubkey).catch(() => this.report);
+    if (!healthCheckDue(readPrefs(pubkey).lastCheck, now, this.every) || !mayDownload()) return;
+    await this.check();
+  }
+
+  /** Checks now, on any connection (the user asked) */
+  async check(): Promise<void> {
+    const pubkey = this._pubkey;
+    if (!this.store || !pubkey || this._checking) return;
+    this._checking = true;
+    const prefs = readPrefs(pubkey);
+    try {
+      const relays = (await ownWriteRelays(this.store, pubkey)).filter(
+        (r) => !prefs.muted.includes(r)
+      );
+      this.report = await runRelayHealth(this.store, pubkey, {
+        relays,
+        since: prefs.lastCheck,
+        referenced: this.referenced,
+      });
+      savePrefs(pubkey, { ...readPrefs(pubkey), lastCheck: this.report.checkedAt });
+      this._rows = new Map();
+    } catch {
+      // nothing known: the notice stays as it was
+    } finally {
+      this._checking = false;
+    }
+  }
+
+  _remember(change: (prefs: ReturnType<typeof readPrefs>) => ReturnType<typeof readPrefs>): void {
+    const pubkey = this._pubkey;
+    if (!pubkey) return;
+    savePrefs(pubkey, change(readPrefs(pubkey)));
+    this._prefsVersion++;
+  }
+
+  _dismiss(report: RelayReport): void {
+    this._remember((p) => ({
+      ...p,
+      dismissed: { ...p.dismissed, [report.relay]: missingKey(report) },
+    }));
+  }
+
+  _mute(report: RelayReport): void {
+    this._remember((p) => ({ ...p, muted: [...new Set([...p.muted, report.relay])] }));
   }
 
   _setRow(relay: string, row: RowState): void {
@@ -196,14 +232,11 @@ export class NostrPostRelayHealth extends NpElement {
             >`
           : nothing
       }
-      <button
-        class="np-button np-text np-small"
-        part="button"
-        @click=${() => {
-          this._dismissed = new Set(this._dismissed).add(report.relay);
-        }}
-      >
+      <button class="np-button np-text np-small" part="button" @click=${() => this._dismiss(report)}>
         ${m.dismiss}
+      </button>
+      <button class="np-button np-text np-small" part="button" @click=${() => this._mute(report)}>
+        ${m.mute}
       </button>
     </div>`;
   }
@@ -213,11 +246,6 @@ export class NostrPostRelayHealth extends NpElement {
     const row = this._rows.get(report.relay) ?? { step: 'idle' };
     return html`<div class="relay np-message np-warning" part="card">
       <span part="title">${m.dropped(report.relay, report.missing.length)}</span>
-      ${
-        report.finding
-          ? html`<span class="finding" part="hint">${m.known} ${report.finding.note}</span>`
-          : nothing
-      }
       ${row.step === 'idle' ? this._renderActions(report) : nothing}
       ${row.step === 'busy' ? html`<span part="hint">${m.sending}</span>` : nothing}
       ${row.step === 'choose' ? this._renderChoose(report.relay, row.plan) : nothing}
@@ -225,12 +253,38 @@ export class NostrPostRelayHealth extends NpElement {
     </div>`;
   }
 
+  _renderStatus(prefs: ReturnType<typeof readPrefs>) {
+    const m = this._m;
+    const last = prefs.lastCheck ? new Date(prefs.lastCheck * 1000) : undefined;
+    return html`<div class="status np-toolbar" part="header">
+      <span class="note" part="hint">${this._checking ? m.checking : m.lastChecked(last)}</span>
+      <button
+        class="np-button np-text np-small"
+        part="button"
+        ?disabled=${this._checking || !this.store}
+        @click=${() => this.check()}
+      >
+        ${m.checkNow}
+      </button>
+    </div>`;
+  }
+
   override render() {
+    const pubkey = this._pubkey;
+    const prefs = pubkey ? readPrefs(pubkey) : { dismissed: {}, muted: [] };
+    void this._prefsVersion;
     const dropped = (this.report?.relays ?? []).filter(
-      (r) => r.answered && r.missing.length > 0 && !this._dismissed.has(r.relay)
+      (r) =>
+        r.answered &&
+        r.missing.length > 0 &&
+        !prefs.muted.includes(r.relay) &&
+        !isDismissed(prefs, r)
     );
-    if (dropped.length === 0) return nothing;
-    return html`<div part="container">${dropped.map((r) => this._renderRelay(r))}</div>`;
+    if (dropped.length === 0 && !this.showStatus) return nothing;
+    return html`<div part="container">
+      ${this.showStatus ? this._renderStatus(prefs) : nothing}
+      ${dropped.map((r) => this._renderRelay(r))}
+    </div>`;
   }
 }
 
