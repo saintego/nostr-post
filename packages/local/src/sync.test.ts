@@ -59,6 +59,19 @@ describe('splitItemStore', () => {
     expect((await local2.items()).map((i) => i.id)).toEqual(['big']);
   });
 
+  it("never syncs an item queued to sign later, even when the app's rule says so", async () => {
+    const local = memoryStorage();
+    const synced = memoryStorage();
+    const items = splitItemStore(local, synced, { device: 'a', syncs: () => true });
+    const queued: OutboxItem = { ...draft('s'), state: 'waiting', signLater: true };
+    await items.putItem(queued);
+    expect((await local.items()).map((i) => i.id)).toEqual(['s']);
+    expect(await synced.items()).toEqual([]);
+    // Signed, it may sync: sent twice it's one event
+    await items.putItem({ ...queued, signLater: false, state: 'waiting' });
+    expect((await synced.items()).map((i) => i.id)).toEqual(['s']);
+  });
+
   it('lists each item once, the newest version', () => {
     expect(mergeItems([draft('x', 1)], [draft('x', 5)]).map((i) => i.updatedAt)).toEqual([5]);
   });
