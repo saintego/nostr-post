@@ -22,6 +22,32 @@ No UI library dependency: the main entry has no dependencies at all, `/web` need
 Other UI targets (a React entry, React Native, another UI library) can build on the main entry:
 the tokens are data (`resolveTokens`), not only CSS.
 
+### Pinned stylesheets
+
+The Pages site serves the latest `ui.css` and `tokens.css` at its root
+(`https://saintego.github.io/nostr-post/ui.css`), and each release at `/ui/<version>/` with
+`SHA256SUMS` (for `sha256sum -c`) and `integrity.json` (the SRI hashes for `<link integrity>`). A
+release never changes, so a page or another repo can pin it:
+
+```html
+<link
+  rel="stylesheet"
+  href="https://saintego.github.io/nostr-post/ui/0.1.0/ui.css"
+  integrity="sha384-U3qaZCw2hGtXjlNyEnIVrYL4Xi94O6W13jh25q+Z3dU9R5Rgi1jcRUAupr9jH43K"
+  crossorigin="anonymous"
+/>
+```
+
+```bash
+curl -fsSLO https://saintego.github.io/nostr-post/ui/0.1.0/ui.css
+curl -fsSLO https://saintego.github.io/nostr-post/ui/0.1.0/tokens.css
+curl -fsSL https://saintego.github.io/nostr-post/ui/0.1.0/SHA256SUMS | sha256sum -c
+```
+
+The releases are committed in `packages/ui/releases/<version>/`. To release changed styles, bump
+the version in `packages/ui/package.json` and run `pnpm ui:release` (it refuses to change a
+released version); `pnpm test` checks every release against its sums.
+
 ## Tokens
 
 All tokens are CSS custom properties named `--np-*`. They sit in the cascade layer `np.tokens`,
