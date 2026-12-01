@@ -27,28 +27,6 @@ import { type LocalSyncSchema, localSyncSchema } from './schema';
 
 export { evoluItemStore, evoluSettingsStore };
 
-type Upsert = (table: unknown, values: unknown, options?: Record<string, unknown>) => unknown;
-
-/**
- * evolustr 0.1.0 waits for an upsert's `onComplete`, which Evolu 8.30 (the version it pins)
- * calls `onSuccess`: without this its writes never finish and `connect()` hangs.
- * TODO(saintego/evolustr#73): remove once evolustr passes `onSuccess`.
- */
-const withOnComplete = <E extends object>(evolu: E): E => {
-  const upsert = (evolu as { upsert: Upsert }).upsert;
-  return Object.assign(Object.create(evolu) as E, {
-    upsert: (table: unknown, values: unknown, options?: Record<string, unknown>) =>
-      upsert.call(
-        evolu,
-        table,
-        values,
-        typeof options?.onComplete === 'function' && !options.onSuccess
-          ? { ...options, onSuccess: options.onComplete }
-          : options
-      ),
-  });
-};
-
 export interface OpenOptions {
   appId?: string;
   gateways?: string[];
@@ -78,15 +56,13 @@ export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Op
     appId: found.value,
     schema: { ...(options.appSchema ?? {}), ...localSyncSchema } as LocalSyncSchema,
     createEvolu: async ({ schema, appOwner, appName }) =>
-      withOnComplete(
-        await run.ok(
-          createEvolu(schema, {
-            ...options.evolu,
-            appName: AppName.orThrow(appName),
-            appOwner,
-            onDatabaseDeleted: () => {},
-          })
-        )
+      run.ok(
+        createEvolu(schema, {
+          ...options.evolu,
+          appName: AppName.orThrow(appName),
+          appOwner,
+          onDatabaseDeleted: () => {},
+        })
       ),
   });
   const client = createEvolustr(

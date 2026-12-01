@@ -223,9 +223,6 @@ dependencies, installed by apps that sync). They load only when the user turns s
   schema includes `localSyncSchema`. Settings follow the shard signer's model: a row per setting,
   its name and JSON value.
 
-Works around evolustr 0.1.0 passing `onComplete` to Evolu 8.30, which calls it `onSuccess`
-(otherwise its writes never finish).
-
 ## `/idb`
 
 - `startOfflineCache({ name?, plan?, precache?, budget? })`: turns the offline cache on in the

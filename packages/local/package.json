@@ -62,8 +62,8 @@
   "devDependencies": {
     "@evolu/common": "^8.30.0",
     "@evolu/web": "^3.9.1",
-    "@evolustr/client": "^0.1.0",
-    "@evolustr/core": "^0.1.0",
+    "@evolustr/client": "^0.1.1",
+    "@evolustr/core": "^0.1.1",
     "@nostr-post/core": "workspace:*",
     "fake-indexeddb": "^6.0.0",
     "typescript": "^7.0.2",
@@ -72,8 +72,8 @@
   "peerDependencies": {
     "@evolu/common": "^8.30.0",
     "@evolu/web": "^3.9.1",
-    "@evolustr/client": "^0.1.0",
-    "@evolustr/core": "^0.1.0"
+    "@evolustr/client": "^0.1.1",
+    "@evolustr/core": "^0.1.1"
   },
   "peerDependenciesMeta": {
     "@evolu/common": {

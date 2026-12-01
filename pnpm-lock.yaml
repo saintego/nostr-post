@@ -58,11 +58,11 @@ importers:
         specifier: ^3.9.1
         version: 3.9.1(@evolu/common@8.30.0)
       '@evolustr/client':
-        specifier: ^0.1.0
-        version: 0.1.0(nostr-wasm@0.1.0)(typescript@7.0.2)
+        specifier: ^0.1.1
+        version: 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
       '@evolustr/core':
-        specifier: ^0.1.0
-        version: 0.1.0(nostr-wasm@0.1.0)(typescript@7.0.2)
+        specifier: ^0.1.1
+        version: 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
       '@google/genai':
         specifier: 3.6.1
         version: 3.6.1
@@ -405,11 +405,11 @@ importers:
         specifier: ^3.9.1
         version: 3.9.1(@evolu/common@8.30.0)
       '@evolustr/client':
-        specifier: ^0.1.0
-        version: 0.1.0(nostr-wasm@0.1.0)(typescript@7.0.2)
+        specifier: ^0.1.1
+        version: 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
       '@evolustr/core':
-        specifier: ^0.1.0
-        version: 0.1.0(nostr-wasm@0.1.0)(typescript@7.0.2)
+        specifier: ^0.1.1
+        version: 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../core
@@ -1347,11 +1347,11 @@ packages:
     peerDependencies:
       '@evolu/common': ^8.30.0
 
-  '@evolustr/client@0.1.0':
-    resolution: {integrity: sha512-1c6zRZq44XdrjVtf1fV0a56p34gqb0U5NeDoDHKbrUpqtyIgI2N0GF/H4+B+yozzsCNgjsYiR2+bhi3ag8rkBQ==}
+  '@evolustr/client@0.1.1':
+    resolution: {integrity: sha512-xbk0yGyxoqtL+YyiC2INwD5/SaejQWewIPYPURvYyWCcUPpA8fZl3qMT0RTFLQGJPjksf3krK57O150ruSXuwA==}
 
-  '@evolustr/core@0.1.0':
-    resolution: {integrity: sha512-4BI5IHCToirlYjrNKE6YuYfKzdT0Sj6Fyz0t5GxTNr8D7x+nNGKywg8OsM6oDAP+V5/4bjmWHtKGu/sqaSF/HA==}
+  '@evolustr/core@0.1.1':
+    resolution: {integrity: sha512-lGO77/QB6aPw+G+9b6st3EQqCYHQUD+hpBOdBAiQqNk6Kfm092uFrtnrGHWZqH68MiAY7vkFKJFnrLmHOkyUEQ==}
 
   '@exodus/bytes@1.16.0':
     resolution: {integrity: sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==}
@@ -3034,16 +3034,16 @@ snapshots:
       '@evolu/common': 8.30.0
       '@evolu/sqlite-wasm': 3.54.1-build4(@evolu/common@8.30.0)
 
-  '@evolustr/client@0.1.0(nostr-wasm@0.1.0)(typescript@7.0.2)':
+  '@evolustr/client@0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)':
     dependencies:
       '@evolu/common': 8.30.0
-      '@evolustr/core': 0.1.0(nostr-wasm@0.1.0)(typescript@7.0.2)
+      '@evolustr/core': 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
       nostr-tools: 2.26.1(nostr-wasm@0.1.0)(typescript@7.0.2)
     transitivePeerDependencies:
       - nostr-wasm
       - typescript
 
-  '@evolustr/core@0.1.0(nostr-wasm@0.1.0)(typescript@7.0.2)':
+  '@evolustr/core@0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)':
     dependencies:
       '@noble/ciphers': 2.4.0
       '@noble/hashes': 2.4.0
