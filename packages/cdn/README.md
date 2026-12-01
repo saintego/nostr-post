@@ -402,6 +402,12 @@ The bundle re-exports utilities for advanced usage:
 
 - `addFilesToComposer(composer, files)`: files into the composer's media field, as if dropped (e.g.
   shared from another app); false when its manifest has none
+- `composer.restart(prefill?)`: starts the form again from `prefill` (another preset, a new
+  share); a plain `prefill` change keeps what the user typed
+- Post presets ([@nostr-post/posts](../posts/README.md#post-presets)): `newPreset`,
+  `duplicatePreset`, `validatePreset`, `presetFromForm`, `sharedFormData`, `presetFormData`,
+  `settingsPresetStore(settings)` (on `localStorageSettings()` for this device, or a sync's
+  `settings`), `presetSyncPart(label?)` (with `split/sync.js`)
 
 **Installable app** (`split/pwa.js`; [@nostr-post/pwa](../pwa/README.md))
 

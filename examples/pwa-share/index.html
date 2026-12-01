@@ -23,6 +23,7 @@
       gap: var(--np-space-4);
     }
     header { display: flex; align-items: center; gap: var(--np-space-3); flex-wrap: wrap; }
+    .preset-form { display: flex; flex-direction: column; gap: var(--np-space-3); }
   </style>
 </head>
 <body class="np-app">
@@ -36,75 +37,69 @@
   <nostr-post-offline></nostr-post-offline>
   <p class="np-hint">
     Install the app, then share a link, text or a photo from another app: it opens here as a new
-    post. Android (Chrome) lists the installed app in the share sheet; iPhone and iPad don't let
+    post, the way the preset you used last says (a post type, hashtags, links). Android (Chrome) lists the installed app in the share sheet; iPhone and iPad don't let
     web apps receive shares, so copy and paste there.
   </p>
 
-  <details class="np-card np-outlined">
-    <summary>Post type (optional)</summary>
+  <section class="np-card np-outlined" aria-label="Post presets">
     <label class="np-field">
-      <span class="np-label">A manifest's address or id, or its JSON</span>
-      <input id="manifest-input" class="np-input" placeholder="30078:… or { … }" />
+      <span class="np-label">Post as</span>
+      <select id="preset" class="np-input"></select>
     </label>
     <div class="np-toolbar">
-      <button id="save-manifest" type="button" class="np-button np-tonal">Use it</button>
-      <button id="clear-manifest" type="button" class="np-button np-text">Plain note</button>
+      <button id="new" type="button" class="np-button np-tonal np-small">New preset</button>
+      <button id="edit" type="button" class="np-button np-small">Edit</button>
+      <button id="duplicate" type="button" class="np-button np-small">Duplicate</button>
+      <button id="delete" type="button" class="np-button np-text np-danger np-small">Delete</button>
     </div>
+  </section>
+
+  <nostr-post-composer id="composer"></nostr-post-composer>
+  <div class="np-toolbar">
+    <button id="save-as" type="button" class="np-button np-text">Save as preset</button>
+  </div>
+
+  <details class="np-card np-outlined">
+    <summary>Sync between your devices</summary>
+    <nostr-post-sync id="sync"></nostr-post-sync>
   </details>
 
-  <nostr-post-composer id="composer" upload-later></nostr-post-composer>
+  <!-- A preset: its post type (manifest), the values filled in first, and how it posts -->
+  <np-dialog id="preset-dialog" heading="Post preset">
+    <form id="preset-form" class="preset-form">
+      <label class="np-field">
+        <span class="np-label np-required">Name</span>
+        <input id="p-name" class="np-input" required />
+      </label>
+      <label class="np-field">
+        <span class="np-label">Post type</span>
+        <textarea id="p-manifest" class="np-input" rows="3" placeholder="A manifest's address (30078:…), its id, or its JSON; empty: a plain note"></textarea>
+      </label>
+      <label class="np-field">
+        <span class="np-label">Filled in first (JSON, by field id)</span>
+        <textarea id="p-values" class="np-input" rows="3" placeholder='{ "tags": ["nostr", "photo"] }'></textarea>
+      </label>
+      <label class="np-field">
+        <span class="np-label">Relays (one per line; empty: yours)</span>
+        <textarea id="p-relays" class="np-input" rows="2"></textarea>
+      </label>
+      <label class="np-field">
+        <span class="np-label">Posting</span>
+        <select id="p-outbox" class="np-input">
+          <option value="publish">Publish now</option>
+          <option value="draft">Offer “Save draft”</option>
+          <option value="uploadLater">Offer “Upload later” for photos</option>
+        </select>
+      </label>
+      <label class="np-checkbox"><input id="p-test" type="checkbox" /> Test mode (sign, don't send)</label>
+      <p id="p-error" class="np-message np-error" hidden></p>
+      <div class="np-toolbar">
+        <button type="submit" class="np-button np-filled">Save preset</button>
+      </div>
+    </form>
+  </np-dialog>
+
   <nostr-post-update></nostr-post-update>
-
-  <script type="module">
-    import {
-      addFilesToComposer,
-      onShare,
-      registerServiceWorker,
-      sharedText,
-    } from 'https://saintego.github.io/nostr-post/nostr-post.js';
-
-    const composer = document.getElementById('composer');
-    const input = document.getElementById('manifest-input');
-
-    // The post type the user chose, kept on this device
-    const useManifest = (value) => {
-      composer.manifest = undefined;
-      composer.manifestRef = undefined;
-      if (!value) return;
-      if (value.startsWith('{')) composer.manifest = JSON.parse(value);
-      else composer.manifestRef = value;
-    };
-    const saved = localStorage.getItem('pwa-share:manifest') ?? '';
-    input.value = saved;
-    try {
-      useManifest(saved);
-    } catch {
-      localStorage.removeItem('pwa-share:manifest');
-    }
-    document.getElementById('save-manifest').addEventListener('click', () => {
-      const value = input.value.trim();
-      try {
-        useManifest(value);
-        localStorage.setItem('pwa-share:manifest', value);
-      } catch {
-        input.setAttribute('aria-invalid', 'true');
-      }
-    });
-    document.getElementById('clear-manifest').addEventListener('click', () => {
-      input.value = '';
-      useManifest('');
-      localStorage.removeItem('pwa-share:manifest');
-    });
-
-    // Shares (from the share target, or a native wrapper): the text into the post's text field,
-    // photos into its media field
-    onShare(async (share) => {
-      composer.prefill = { ...composer.prefill, content: sharedText(share) };
-      const files = share.files.map((f) => new File([f.blob], f.name, { type: f.type }));
-      await addFilesToComposer(composer, files);
-    });
-
-    registerServiceWorker('sw.js');
-  </script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

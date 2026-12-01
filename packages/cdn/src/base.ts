@@ -113,6 +113,7 @@ export {
   DEFAULT_OUTBOX_MESSAGES,
   ensureOutboxRunner,
   indexedDbStorage,
+  localStorageSettings,
   type OutboxMessages,
   registerOutboxJobs,
   requestPersistentStorage,
@@ -144,6 +145,8 @@ export { pluginRegistry } from '@nostr-post/plugins/registry';
 // Asking the app to sign the user in (uploads, publishing)
 export { onSignInNeeded, requestSignIn, type SignInReason } from '@nostr-post/plugins/signIn';
 // Publishing and reading posts without the components (@nostr-post/posts)
+// Post presets (#427): a manifest, values and settings the user picks; kept as settings (on the
+// device, or synced with split/sync.js and presetSyncPart)
 export {
   // "Add" linking the pages the page or event links (`add.also`)
   alsoLinkOptions,
@@ -157,6 +160,7 @@ export {
   DEFAULT_PUBLISH_MESSAGES,
   draftForComposer,
   draftTitle,
+  duplicatePreset,
   eventTitle,
   extractPrefillFromEvent,
   type FeedThread,
@@ -171,8 +175,14 @@ export {
   loadAlsoLinks,
   matchesSection,
   type NostrPostSubmitDetail,
+  newPreset,
+  type PostPreset,
+  type PresetStore,
   type PublishMessages,
   postSnippet,
+  presetFormData,
+  presetFromForm,
+  presetSyncPart,
   publishReaction,
   publishWithHooks,
   queuePost,
@@ -187,9 +197,12 @@ export {
   sectionTarget,
   // The publish format chosen by the files picked (a format's `select`)
   selectedFormatFor,
+  settingsPresetStore,
+  sharedFormData,
   signAndPublishBundle,
   signQueuedPost,
   validateAndCoordinate,
+  validatePreset,
   withTags,
 } from '@nostr-post/posts';
 // Signing & relay utilities
