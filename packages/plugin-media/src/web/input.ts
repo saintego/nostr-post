@@ -143,6 +143,9 @@ export class NpMediaInput extends NpElement {
     this._dragover = false;
   }
 
+  /** Adds files as if dropped (e.g. shared from another app; `addFilesToComposer`) */
+  addFiles = (files: File[]): Promise<void> => this._uploadFiles(files);
+
   private _handleDrop(e: DragEvent) {
     e.preventDefault();
     e.stopPropagation();

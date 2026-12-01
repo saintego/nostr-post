@@ -3,222 +3,108 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>nostr-post PWA — Web Share Target Example</title>
+  <title>Share into a post</title>
   <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131318">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="https://saintego.github.io/nostr-post/ui.css">
   <!-- nostr-shard-signer sign-in: Nostr-only (extension, NIP-46 bunker) as is. Add
        data-client-id="<Web3Auth client ID>" for Google/Apple/X sign-in; register it for this
        origin at https://saintego.github.io/nostr-shard-signer/portal/ -->
   <script src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js" data-layout="floating"></script>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; padding: 24px; }
-    pre { background:#f6f8fa; padding:12px; border-radius:6px }
-    .shared { margin-top:16px }
+    body {
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: var(--np-space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--np-space-4);
+    }
+    header { display: flex; align-items: center; gap: var(--np-space-3); flex-wrap: wrap; }
   </style>
 </head>
-<body>
-  <h1>nostr-post — PWA Web Share Target demo</h1>
-  <p>This demo shows a minimal PWA that registers a Web Share Target. To test the Share Target you must:</p>
-  <ol>
-    <li>Serve this folder over <strong>http://localhost</strong> (or HTTPS).</li>
-    <li>Open the page, install the site as a PWA (Chrome on Android recommended).</li>
-    <li>Use another app to "share" text or files to this PWA — the service worker will capture the POST and forward the data to the client.</li>
-  </ol>
+<body class="np-app">
+  <!-- An installable app (@nostr-post/pwa from the CDN): share a link, text or a photo from
+       another app and it opens here as a new post. sw.js is two lines: the CDN's parts. -->
+  <header>
+    <h1 class="np-headline">Share into a post</h1>
+    <span class="np-spacer"></span>
+    <nostr-post-install variant="filled"></nostr-post-install>
+  </header>
+  <nostr-post-offline></nostr-post-offline>
+  <p class="np-hint">
+    Install the app, then share a link, text or a photo from another app: it opens here as a new
+    post. Android (Chrome) lists the installed app in the share sheet; iPhone and iPad don't let
+    web apps receive shares, so copy and paste there.
+  </p>
 
-  <button id="install" type="button" style="display:none">Check install prompt</button>
+  <details class="np-card np-outlined">
+    <summary>Post type (optional)</summary>
+    <label class="np-field">
+      <span class="np-label">A manifest's address or id, or its JSON</span>
+      <input id="manifest-input" class="np-input" placeholder="30078:… or { … }" />
+    </label>
+    <div class="np-toolbar">
+      <button id="save-manifest" type="button" class="np-button np-tonal">Use it</button>
+      <button id="clear-manifest" type="button" class="np-button np-text">Plain note</button>
+    </div>
+  </details>
 
-  <h2>Last shared content</h2>
-  <div id="shared" class="shared"><em>No shared content yet.</em></div>
+  <nostr-post-composer id="composer" upload-later></nostr-post-composer>
+  <nostr-post-update></nostr-post-update>
 
-  <h2>Quick manual test</h2>
-  <p>You can simulate a POST to <code>/examples/pwa-share/share-target</code> with curl to see the redirect:</p>
-  <pre>curl -v -X POST -F "title=Hello" -F "text=From curl" http://localhost:8080/examples/pwa-share/share-target</pre>
+  <script type="module">
+    import {
+      addFilesToComposer,
+      onShare,
+      registerServiceWorker,
+      sharedText,
+    } from 'https://saintego.github.io/nostr-post/nostr-post.js';
 
-  <script>
-    // Load nostr-post CDN bundle for composer/view components
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.src = 'https://saintego.github.io/nostr-post/nostr-post.js';
-    document.head.appendChild(script);
+    const composer = document.getElementById('composer');
+    const input = document.getElementById('manifest-input');
 
-    // Sign-in/out from the nostr-shard-signer widget
-    window.addEventListener('nostr-bridge:auth', (e) => {
-      const status = document.getElementById('login-status');
-      if (status) status.textContent = e.detail.loggedIn
-        ? `Signed in as ${e.detail.pubkey.slice(0, 10)}...`
-        : 'Sign in with the button in the bottom-right corner';
+    // The post type the user chose, kept on this device
+    const useManifest = (value) => {
+      composer.manifest = undefined;
+      composer.manifestRef = undefined;
+      if (!value) return;
+      if (value.startsWith('{')) composer.manifest = JSON.parse(value);
+      else composer.manifestRef = value;
+    };
+    const saved = localStorage.getItem('pwa-share:manifest') ?? '';
+    input.value = saved;
+    try {
+      useManifest(saved);
+    } catch {
+      localStorage.removeItem('pwa-share:manifest');
+    }
+    document.getElementById('save-manifest').addEventListener('click', () => {
+      const value = input.value.trim();
+      try {
+        useManifest(value);
+        localStorage.setItem('pwa-share:manifest', value);
+      } catch {
+        input.setAttribute('aria-invalid', 'true');
+      }
+    });
+    document.getElementById('clear-manifest').addEventListener('click', () => {
+      input.value = '';
+      useManifest('');
+      localStorage.removeItem('pwa-share:manifest');
     });
 
-    // Add composer container after nostr-post bundle loads
-    script.addEventListener('load', () => {
-      const composerWrap = document.createElement('div');
-      composerWrap.innerHTML = `
-        <h2>Create a Nostr Post</h2>
-        <p id="login-status">${
-          window.NostrBridge?.getAuthState().loggedIn
-            ? `Signed in as ${NostrBridge.getAuthState().pubkey.slice(0, 10)}...`
-            : 'Sign in with the button in the bottom-right corner'
-        }</p>
-        <div style="margin-top:12px">
-          <label>Manifest ID or paste manifest JSON (optional)</label><br/>
-          <input id="manifest-input" style="width:60%" placeholder="manifest id or JSON" />
-          <button id="save-manifest">Save</button>
-        </div>
-        <div id="composer-host" style="margin-top:16px"></div>
-      `;
-      document.body.insertBefore(composerWrap, document.getElementById('shared'));
-
-      document.getElementById('save-manifest').addEventListener('click', () => {
-        const inputEl = document.getElementById('manifest-input');
-        const v = (inputEl && (inputEl.value !== undefined) ? inputEl.value : '').trim();
-        if (!v) return alert('Enter manifest id or JSON');
-        try {
-          // detect JSON vs id
-          if (v.startsWith('{')) {
-            const manifest = JSON.parse(v);
-            localStorage.setItem('pwa-manifest', JSON.stringify(manifest));
-            alert('Saved manifest JSON locally');
-          } else {
-            localStorage.setItem('pwa-manifest-id', v);
-            alert('Saved manifest id locally');
-          }
-          ensureComposer();
-        } catch {
-          alert('Invalid JSON');
-        }
-      });
-
-      function ensureComposer() {
-        const host = document.getElementById('composer-host');
-        host.innerHTML = '';
-        const composer = document.createElement('nostr-post-composer');
-        // attach manifest if present
-        const manifestJSON = localStorage.getItem('pwa-manifest');
-        const manifestId = localStorage.getItem('pwa-manifest-id');
-        if (manifestJSON) {
-          try { composer.manifest = JSON.parse(manifestJSON); } catch {}
-        } else if (manifestId) {
-          composer.manifestRef = manifestId;
-        }
-        // prefilling from last shared data
-        const lastShared = localStorage.getItem('pwa-last-shared');
-        if (lastShared) {
-          try {
-            const d = JSON.parse(lastShared);
-            // set draft fields if composer exposes a simple API
-            // composer.setField is not guaranteed; we attempt common props
-            if (d.text) composer.value = d.text;
-          } catch {}
-        }
-        host.appendChild(composer);
-      }
-
-      ensureComposer();
-    });
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      // Persist globally so developers can trigger from console
-      window.deferredPrompt = e;
-      deferredPrompt = e;
-      document.getElementById('install').style.display = 'inline-block';
+    // Shares (from the share target, or a native wrapper): the text into the post's text field,
+    // photos into its media field
+    onShare(async (share) => {
+      composer.prefill = { ...composer.prefill, content: sharedText(share) };
+      const files = share.files.map((f) => new File([f.blob], f.name, { type: f.type }));
+      await addFilesToComposer(composer, files);
     });
 
-    document.getElementById('install').addEventListener('click', async () => {
-      if (!deferredPrompt) return alert('No install prompt available');
-      deferredPrompt.prompt();
-      deferredPrompt = null;
-    });
-
-    function renderSharedFiles(files) {
-      const list = document.createElement('div');
-      list.style.display = 'grid';
-      list.style.gridTemplateColumns = 'repeat(auto-fit,minmax(100px,1fr))';
-      list.style.gap = '8px';
-      for (const f of files) {
-        const box = document.createElement('div');
-        box.style.fontSize = '12px';
-        box.style.lineHeight = '1.2';
-        box.style.background = '#f3f5f9';
-        box.style.border = '1px solid #d8e1f5';
-        box.style.borderRadius = '8px';
-        box.style.padding = '8px';
-        if (f.type?.startsWith('image/') && f.file) {
-          const img = document.createElement('img');
-          img.src = URL.createObjectURL(f.file);
-          img.style.maxWidth = '100%';
-          img.style.height = 'auto';
-          img.style.display = 'block';
-          img.style.borderRadius = '6px';
-          box.appendChild(img);
-        }
-        const name = document.createElement('div');
-        name.textContent = `${f.name} (${f.type || 'unknown'})`;
-        box.appendChild(name);
-        list.appendChild(box);
-      }
-      return list;
-    }
-
-    function prefillComposer(d) {
-      const composer = document.querySelector('nostr-post-composer');
-      if (!composer) return;
-      const prefill = {
-        ...(composer.prefill || {}),
-        content: d.text || d.title || (d.url ? `Shared URL: ${d.url}` : ''),
-      };
-      if (d.files?.length) {
-        prefill.media = d.files.map((f) => ({ name: f.name, type: f.type }));
-      }
-      composer.prefill = prefill;
-    }
-
-    function applySharedData(d) {
-      const el = document.getElementById('shared');
-      el.innerHTML = '';
-      if (d.title) el.appendChild(Object.assign(document.createElement('h3'), { textContent: d.title }));
-      if (d.text) el.appendChild(Object.assign(document.createElement('p'), { textContent: d.text }));
-      if (d.url) el.appendChild(Object.assign(document.createElement('a'), { textContent: d.url, href: d.url, target: '_blank' }));
-      if (d.files?.length) el.appendChild(renderSharedFiles(d.files));
-      prefillComposer(d);
-    }
-
-    // Register service worker
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').then(reg => {
-        console.log('SW registered', reg);
-      }).catch(console.error);
-
-      navigator.serviceWorker.addEventListener('message', (ev) => {
-        const payload = ev.data;
-        if (payload?.type === 'shared') {
-          applySharedData(payload.data);
-          localStorage.setItem('pwa-share-data', JSON.stringify(payload.data));
-        }
-      });
-
-      // Load shared data from URL params or localStorage
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('shared')) {
-        const q = {
-          title: urlParams.get('title') || undefined,
-          text: urlParams.get('text') || undefined,
-          url: urlParams.get('url') || undefined,
-          files: urlParams.get('fileNames') ? JSON.parse(urlParams.get('fileNames')) : undefined,
-        };
-        // persist for later reload
-        localStorage.setItem('pwa-share-data', JSON.stringify(q));
-        applySharedData(q);
-      } else {
-        const saved = localStorage.getItem('pwa-share-data');
-        if (saved) {
-          const d = JSON.parse(saved);
-          applySharedData(d);
-        }
-      }
-
-    } else {
-      console.warn('Service workers not supported in this browser');
-    }
+    registerServiceWorker('sw.js');
   </script>
 </body>
 </html>

@@ -4,6 +4,7 @@
  */
 
 import '@nostr-post/local/web/relay-health';
+import '@nostr-post/pwa/web';
 import { ensureOutboxRunner } from '@nostr-post/local/web';
 import { setEntityPageHref } from '@nostr-post/plugin-wiki-entity';
 import { setDryRun } from '@nostr-post/signer';
@@ -15,6 +16,8 @@ import { ARTIST_MANIFEST } from './lib/manifests';
 import { offlineCache } from './lib/offlineCache';
 // Before the outbox is used: drafts sync once the user turns sync on
 import './lib/sync';
+// The service worker and shares from other apps
+import './lib/pwa';
 import { artistLink, routeOf } from './lib/routes';
 import { store } from './lib/store';
 import { AddGig } from './pages/AddGig';
@@ -117,6 +120,7 @@ export function App() {
           />
           Test mode
         </label>
+        <nostr-post-install />
         <fieldset className="np-segmented" aria-label="Theme">
           {colorSchemes.map((s) => (
             <button
@@ -137,6 +141,8 @@ export function App() {
           nothing is sent to relays. Turn it off to publish.
         </div>
       )}
+      <nostr-post-offline />
+      <nostr-post-update />
       {/* Relays that dropped the user's events: checked once a day on wifi */}
       <nostr-post-relay-health store={offlineCache.store} referenced />
       <main>

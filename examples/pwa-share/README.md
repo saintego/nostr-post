@@ -1,37 +1,27 @@
-PWA Web Share Target example for nostr-post
+# Share into a post (PWA example)
 
-How to run
+A plain-HTML installable app (no build) on `@nostr-post/pwa` from the CDN: share a link, text or a
+photo from another app and it opens here as a new post (the text in the post, photos in its media
+field).
 
-This demo must be served from localhost or HTTPS to test PWA install and the
-Web Share Target API. Chrome on Android is the recommended test environment.
+- `sw.js` is the CDN's service worker parts (`importScripts('…/pwa-sw.js')`) and the files kept for
+  offline; change its version (`'v2'`) when the page changes.
+- `index.html`: `registerServiceWorker('sw.js')`, `onShare` into the composer (`sharedText` as its
+  `prefill`, files with `addFilesToComposer`), `<nostr-post-install>`, `<nostr-post-update>`,
+  `<nostr-post-offline>`. An optional post type (a manifest's address or JSON) is kept on the device.
+- `manifest.webmanifest`: hand-written here; `buildWebManifest` from the package makes one.
 
-Quick run with `npx serve`:
+## Run it
+
+Service workers need `localhost` or HTTPS:
 
 ```bash
-# from repo root
 npx serve examples/pwa-share -l 8080
-# open http://localhost:8080/examples/pwa-share/
+# open http://localhost:8080/
 ```
 
-Alternative using http-server:
+Install it (Chrome or Edge: "Install app"), then share from another app: Android lists it in the
+share sheet. iPhone and iPad don't let web apps receive shares; paste there.
 
-```bash
-npx http-server examples/pwa-share -p 8080
-```
-
-Testing the share target
-
-1. Open the page in Chrome (Android recommended) and install the PWA ("Install app").
-2. From another app (or the OS share sheet), choose "Share" and select this PWA.
-3. The PWA will receive the shared data and present it on the page.
-
-Manual curl test (simulates a share POST):
-
-```bash
-curl -v -X POST -F "title=Hello" -F "text=Shared from curl" http://localhost:8080/examples/pwa-share/share-target
-```
-
-Limitations
-
-- Web Share Target only triggers for installed PWAs. Desktop browsers vary in support.
-- Files uploaded through the share target are available as FormData file objects; this example only enumerates their names and types.
+Without a phone, a form posted to `share-target` from the page itself goes through the service
+worker the same way (a share target is a form post): the page opens with the shared text.

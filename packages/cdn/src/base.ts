@@ -271,3 +271,30 @@ export { installTokens } from '@nostr-post/ui/web';
 // Drafts and queued posts in the browser outbox (the composer's `drafts`, `schedule`,
 // `upload-later`)
 // Publishing a test-mode post for real (<nostr-dry-run-publish>, the "⋯" menu's item)
+// Files into a composer's media field from outside it (shared from another app, a page's drop zone)
+export {
+  type ActivityMessages,
+  addFilesToComposer,
+  type ComposerMessages,
+  type ComposerOutboxDefaults,
+  composerDefaults,
+  DEFAULT_ACTIVITY_MESSAGES,
+  DEFAULT_COMPOSER_MESSAGES,
+  DEFAULT_DRY_RUN_PUBLISH_MESSAGES,
+  DEFAULT_EDIT_MESSAGES,
+  DEFAULT_FEED_MESSAGES,
+  DEFAULT_SUGGESTION_MESSAGES,
+  type DryRunPublishMessages,
+  type EditMessages,
+  type FeedMessages,
+  openDraft,
+  publishOrQueue,
+  removeDraft,
+  runAfterPublish,
+  runBeforePublish,
+  runPublishHooks,
+  type SuggestionMessages,
+  saveDraft,
+  setActivityMessages,
+  setComposerDefaults,
+} from '@nostr-post/web';

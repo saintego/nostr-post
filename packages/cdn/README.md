@@ -46,6 +46,7 @@ with a map field):
 | `split/calendar.js` | calendars (NIP-52): agenda, event, RSVP, iCalendar | +53 KB |
 | `split/article.js` | long-form articles (NIP-23) | +2 KB |
 | `split/list.js` | bookmark lists (NIP-51) | +9 KB |
+| `split/pwa.js` | an installable app: install, update and offline elements, the service worker's registration, shares from other apps | +4 KB |
 | `split/sync.js` | drafts and settings synced between the user's devices (`startEvolustrSync`, `<nostr-post-sync>`); Evolu loads only when sync turns on | +4 KB (+about 1.5 MB at turn-on) |
 
 The all-in-one `nostr-post.js` is about 345 KB gzipped. Each part exports its own names (the
@@ -90,6 +91,7 @@ Loading the bundle automatically registers every custom element:
 | Outbox | `<nostr-post-outbox>` (posts published later: drafts, timed posts, upload later; see [@nostr-post/local](../local/README.md)) |
 | Storage | `<nostr-post-storage>` (what is kept on the device and how much space is left; free space; see [@nostr-post/local](../local/README.md)) |
 | Sync | `<nostr-post-sync>` (drafts and settings between the user's devices; `split/sync.js` only, see [Sync from the CDN](#sync-from-the-cdn)) |
+| Installable app | `<nostr-post-install>`, `<nostr-post-update>`, `<nostr-post-offline>` (install, a new version, offline; see [@nostr-post/pwa](../pwa/README.md)) |
 | Relay health | `<nostr-post-relay-health>` (relays that dropped the user's events: send them again, use another relay; see [@nostr-post/local](../local/README.md)) |
 | Publish a test post | `<nostr-dry-run-publish event-id="…">` (a post from the test-mode log with the logged events it links, e.g. the pages it created: lists them, sends them for real, fires `dry-run-published`; `messages`: `DEFAULT_DRY_RUN_PUBLISH_MESSAGES`) |
 
@@ -395,6 +397,22 @@ The bundle re-exports utilities for advanced usage:
   (`<nostr-post-outbox>`, composer event `nostr-post-queued`), which uploads them on wifi or on
   "Upload now" and publishes the post after. `prepareUploadLater(file, config)` and `uploadPrepared(upload, file)`
   (the outbox's upload job, registered by the media plugin) do it from your own code
+
+**Shared into a composer**
+
+- `addFilesToComposer(composer, files)`: files into the composer's media field, as if dropped (e.g.
+  shared from another app); false when its manifest has none
+
+**Installable app** (`split/pwa.js`; [@nostr-post/pwa](../pwa/README.md))
+
+- `registerServiceWorker(url?)`, `pwaUpdates()`, `onShare(listener)`, `takeSharedPayload()`,
+  `shareIntoPage(payload)`, `SHARE_EVENT`, `sharedText`, `sharedLinks`, `isEmptyShare`,
+  `installState()`, `promptInstall()`, `isStandalone()`, `buildWebManifest`, `shareTargetEntry`,
+  `themeColorMeta`, `DEFAULT_INSTALL_MESSAGES`, `DEFAULT_UPDATE_MESSAGES`, `DEFAULT_OFFLINE_MESSAGES`
+- `pwa-sw.js`: the service worker's parts as a classic script, for an app's own `sw.js`:
+  `importScripts('https://saintego.github.io/nostr-post/pwa-sw.js')`, then
+  `NostrPostPwa.startServiceWorker({ plan: NostrPostPwa.precachePlan([...], 'v1') })` (see
+  `examples/pwa-share`)
 
 **Composer text**
 

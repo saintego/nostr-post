@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type GigDraft, gigPrompt, loadGigPlugins, readAnswer } from '../lib/ai';
 import { AI_PROVIDERS, aiProvider } from '../lib/aiProviders';
 import { type SuggestedLink, suggestedLinks } from '../lib/links';
+import { onGigShare } from '../lib/pwa';
 import { store } from '../lib/store';
 import { DraftReview } from './DraftReview';
 import { SuggestedLinks } from './SuggestedLinks';
@@ -95,6 +96,15 @@ export function AddGig({ draftId }: { draftId?: string }) {
   useEffect(() => {
     void loadGigPlugins().then(() => setPluginsLoaded(true));
   }, []);
+  // Shared from another app (the installed app's share target): its text and poster
+  useEffect(
+    () =>
+      onGigShare((share) => {
+        setText(share.text);
+        if (share.poster) setPoster(share.poster);
+      }),
+    []
+  );
 
   const review = (draft?: GigDraft) => setNext({ step: 'review', draft, id: Date.now() });
 

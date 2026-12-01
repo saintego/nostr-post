@@ -108,6 +108,9 @@ importers:
       '@nostr-post/posts':
         specifier: workspace:*
         version: link:../../packages/posts
+      '@nostr-post/pwa':
+        specifier: workspace:*
+        version: link:../../packages/pwa
       '@nostr-post/signer':
         specifier: workspace:*
         version: link:../../packages/signer
@@ -344,6 +347,9 @@ importers:
       '@nostr-post/posts':
         specifier: workspace:*
         version: link:../posts
+      '@nostr-post/pwa':
+        specifier: workspace:*
+        version: link:../pwa
       '@nostr-post/signer':
         specifier: workspace:*
         version: link:../signer
@@ -774,6 +780,37 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))
+
+  packages/pwa:
+    dependencies:
+      '@nostr-post/local':
+        specifier: workspace:*
+        version: link:../local
+      '@nostr-post/signer':
+        specifier: workspace:*
+        version: link:../signer
+      '@nostr-post/ui':
+        specifier: workspace:*
+        version: link:../ui
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      lit:
+        specifier: ^3.3.3
+        version: 3.3.3
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)
       vitest:
         specifier: ^5.1.0
         version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))

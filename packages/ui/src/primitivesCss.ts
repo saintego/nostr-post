@@ -11,6 +11,7 @@
 
 import { cardRules } from './cardCss';
 import { npClass } from './names';
+import { snackbarRules } from './snackbarCss';
 
 /** Name of the cascade layer the primitives live in */
 export const primitivesLayer = 'np.primitives';
@@ -282,6 +283,7 @@ a.${c.chip}:hover {
 ${toneRules(`.${c.badge}`)}
 
 ${cardRules()}
+${snackbarRules()}
 .${c.list} {
   display: flex;
   flex-direction: column;

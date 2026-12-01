@@ -80,6 +80,12 @@ export class NpFieldActionPanel extends NpElement {
     void this.action?.run();
   }
 
+  /** Files as if dropped, when the action takes them (`addFilesToComposer`: shared files) */
+  get addFiles(): ((files: File[]) => void | Promise<void>) | undefined {
+    const drop = this.action?.dropFiles;
+    return drop ? (files) => drop(files) : undefined;
+  }
+
   _drop(e: DragEvent): void {
     e.preventDefault();
     this._over = false;

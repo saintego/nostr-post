@@ -6,6 +6,7 @@
 
 // Components
 export { NostrPostComposer } from './composer';
+export { addFilesToComposer } from './composerFiles';
 export { NpActivity } from './activityPanel';
 export {
   type ActivityMessages,

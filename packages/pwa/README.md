@@ -1,0 +1,115 @@
+# @nostr-post/pwa
+
+Making a nostr-post app installable: its web app manifest (colors from the `@nostr-post/ui`
+tokens), a service worker that keeps the app for offline and receives shares from other apps
+(links, text, photos), and the elements that offer installing, a new version and say when the
+device is offline. For an app where nostr-post is the whole app (the default service worker), and
+for one where it's a part (use the service worker's parts in your own).
+
+| Entry | What |
+| --- | --- |
+| `@nostr-post/pwa` | The manifest, shares and the offline shell as data and pure functions. No DOM. |
+| `@nostr-post/pwa/sw` | The service worker's parts, and a whole one (`startServiceWorker`). |
+| `@nostr-post/pwa/web` | In the page: registering the worker and its updates, installing, taking shares, the elements. |
+| `@nostr-post/pwa/vite` | The Vite plugin: writes the manifest and the worker into the build. |
+
+The CDN has the page side in `split/pwa.js` (and `nostr-post.js`), and the service worker's parts
+as a classic script, `pwa-sw.js`, for plain-HTML apps (see below).
+
+## Main entry
+
+- `buildWebManifest(options)`: the manifest as data: `name`, `shortName`, `description`, `icons`,
+  `startUrl` and `scope` (default `./`, so the app works from any folder), `display`
+  (`standalone`), `categories`, `lang`, `id`, `tokens` (the app's own token colors), `shareTarget`
+  (`true`, or `{ action, accept }`: the file types, default images; `[]` for links and text only),
+  `extra` (other members as they are: shortcuts, screenshots). `theme_color` and
+  `background_color` are the tokens' surface color. A standard manifest, so wrappers that read it
+  (an Android TWA with Bubblewrap) work too.
+- `themeColorMeta(tokens?)`: `<meta name="theme-color">` for light and dark (the manifest has one
+  color); `appColors(tokens?)`, `shareTargetEntry(options?)`, `SHARE_FIELDS`.
+- Shares: `SharedPayload` (`title`, `text`, `url`, `files` with `name`, `type` and the `blob`), the
+  same whatever brought it (the share target, a native wrapper, a paste). `parseSharedForm(form)`,
+  `sharedText(payload)` (title, text and the link once, as one text), `sharedLinks(payload)` (the
+  link and those in the text), `isEmptyShare(payload)`.
+- Offline shell: `precachePlan(urls, version, app?)` (the files kept at install, in a cache named
+  by `version`), `shellFiles(files, exclude?)` (a build's files without maps, the worker and the
+  manifest), `cachePrefix(app?)`, `PWA_MESSAGE`.
+
+## `/sw`: the service worker
+
+`startServiceWorker({ plan, app?, shareTarget?, handlers?, sites? })` is a whole worker:
+
+- **Offline**: keeps `plan`'s files at install; pages load from the network first (fresh when
+  online), the kept start page when offline; other files of the app (and of `sites`, URL prefixes
+  such as a CDN) are kept as they're used. Relays (WebSockets) and other sites aren't touched.
+- **Shares**: a share from another app (`share_target`, a POST to `share-target`) is kept in
+  IndexedDB, files too, and the page opens with `?share=<id>`.
+- **Updates**: a new version waits until the page says to take over (`<nostr-post-update>`'s
+  Reload), so nothing reloads under the user.
+
+Its parts, for an app's own worker (beside its other code, or Workbox): `appShellHandler(plan,
+sites?)`, `shareTargetHandler({ action?, page? })`, `handleFetch(event, handlers)` (the first
+handler that answers), `precache(plan)`, `deleteOldCaches(plan, app?)`, `onUpdateMessage(event)`,
+`putShare(payload)`, `builtPrecachePlan()` (the plan the Vite plugin wrote into the worker).
+
+```js
+// sw.js of a plain-HTML app: the parts from the CDN
+importScripts('https://saintego.github.io/nostr-post/pwa-sw.js');
+NostrPostPwa.startServiceWorker({
+  app: 'my-app',
+  // The files the app starts with; change 'v1' for a new version
+  plan: NostrPostPwa.precachePlan(['index.html', 'icon-192.png'], 'v1', 'my-app'),
+  sites: ['https://saintego.github.io/nostr-post/'],
+});
+```
+
+## `/web`: in the page
+
+- `registerServiceWorker(url?, { type?, scope? })`: registers the worker (default `./sw.js`,
+  classic) and watches for new versions; `pwaUpdates()`: `state()` (`none`, `available`,
+  `applying`), `subscribe`, `apply()` (takes the new version and reloads), `check()`. Without
+  service workers (http, some wrappers) the page works as it is.
+- `onShare(listener)`: each share: the one the page was opened with (`takeSharedPayload()`), then
+  any dispatched later as `SHARE_EVENT` (`shareIntoPage(payload)`: a native wrapper, the page's
+  own paste or drop).
+- `installState()` (`installed`, `available`, `manual-ios`, `unavailable`), `promptInstall()`,
+  `onInstallChange`, `isStandalone()`. Import `/web` early: the browser offers installing once,
+  soon after the page loads.
+- Into a composer: `sharedText(share)` as its `prefill`, the files with `addFilesToComposer`
+  (`@nostr-post/web`): to its media field, as if dropped.
+
+Elements (`@nostr-post/ui` primitives, `messages` objects with English defaults, light and dark):
+
+| Element | What | Parts |
+| --- | --- | --- |
+| `<nostr-post-install>` | "Install app": the browser's prompt, or on iOS how to add it to the home screen. Hidden once installed or where it can't be. `variant` (`tonal`, `filled`, `outlined`, `text`); fires `installed`. `DEFAULT_INSTALL_MESSAGES` | `button` (`dialog`, `header` in the iOS how-to) |
+| `<nostr-post-update>` | "A new version is available" with Later and Reload, at the bottom of the screen (`np-snackbar`). `DEFAULT_UPDATE_MESSAGES` | `container`, `button`, `primary` |
+| `<nostr-post-offline>` | Offline, and how many of the user's posts wait in the outbox (`@nostr-post/local`). Hidden online; `.outbox` for another outbox. `DEFAULT_OFFLINE_MESSAGES` | `container` |
+
+## `/vite`
+
+```ts
+import { nostrPostPwa } from '@nostr-post/pwa/vite';
+
+nostrPostPwa({
+  name: 'Gigs on Nostr',
+  shortName: 'Gigs',
+  icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }],
+  shareTarget: true,
+});
+```
+
+Writes `manifest.webmanifest` and `sw.js` into the build and links the manifest, the theme colors
+and the home-screen icon from `index.html`. The worker keeps at install what the app needs to start
+(the entry, what it imports, styles, the public files; `precache: 'all'` for every file) in a
+cache named by their hash, so each build is a new version; the rest is kept as it's used. Its own
+worker: `serviceWorker: { entry: 'src/sw.ts' }` (bundled; `builtPrecachePlan()` gives the plan);
+`serviceWorker: false` for the manifest only. The dev server serves the manifest, not the worker.
+
+## Limits
+
+- Shares from other apps: Android (Chrome, Edge) lists an installed app in the share sheet; iOS
+  and desktop browsers don't. There, paste, or a native wrapper hands shares in (`shareIntoPage`).
+- No push or background work while the app is closed: the outbox and relay checks run when it
+  opens.
+- iOS may clear a site's storage after weeks unused unless the app is installed.

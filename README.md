@@ -83,6 +83,7 @@ This keeps relay I/O in one place and avoids duplicate network requests.
 | **@nostr-post/plugins** | ✅ **Complete** | Plugin registry + types (extraTags, resolveFromTags)                  |
 | **@nostr-post/posts**   | ✅ **Complete** | Publishing and reading posts without a UI (bundles, threads, feeds) — [README](./packages/posts/README.md) |
 | **@nostr-post/local**   | 🚧 **In progress** | Events on the device; for now the outbox, posts published later: drafts, timed posts, upload later — [README](./packages/local/README.md) |
+| **@nostr-post/pwa**     | 🚧 **In progress** | Installable apps: manifest from the tokens, service worker (offline, shares from other apps), install, update and offline elements, Vite plugin — [README](./packages/pwa/README.md) |
 | **@nostr-post/web**     | ✅ **Complete** | Lit web components (composer, view, feed)                             |
 | **@nostr-post/react**   | ✅ **Complete** | React hooks + wrapper components                                      |
 | **@nostr-post/cdn**     | ✅ **Complete** | Single-file CDN bundle (ESM + IIFE, no npm required)                  |

@@ -41,6 +41,11 @@ players, RSVP, `.ics` import and export.
   stays on the device with the poster), the relays' health with "Check now"
   (`<nostr-post-relay-health show-status>`) and what is kept on this device, with limits to change
   (`<nostr-post-storage>`).
+- **Installable** (`src/lib/pwa.ts`, `@nostr-post/pwa`): the Vite plugin writes the manifest and the
+  service worker (the app starts offline); "Install app" in the header (`<nostr-post-install>`),
+  "A new version is available" (`<nostr-post-update>`) and the offline notice
+  (`<nostr-post-offline>`). Sharing a post, link or poster from another app (Android) opens
+  **Add a gig** with it filled in. Icons: `public/icon.svg`, rendered to the PNGs.
 - **Offline** (`src/lib/offlineCache.ts`): the offline cache (`startOfflineCache` from
   `@nostr-post/local/idb`) keeps what the user reads (their own events, gigs they answered, the
   people they follow), and loads their own gigs and answers ahead on wifi only. Every page shows

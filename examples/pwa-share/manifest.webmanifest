@@ -1,11 +1,11 @@
 {
-  "name": "nostr-post PWA Share Target",
-  "short_name": "nostr-post-pwa",
+  "name": "Share into a post",
+  "short_name": "Share to Nostr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0b5fff",
+  "background_color": "#fcfcff",
+  "theme_color": "#fcfcff",
   "icons": [
     {
       "src": "icon-192.png",
@@ -42,7 +42,13 @@
       "title": "title",
       "text": "text",
       "url": "url",
-      "files": [{ "name": "files", "accept": ["image/*"] }]
+      "files": [
+        {
+          "name": "files",
+          "accept": ["image/*"]
+        }
+      ]
     }
-  }
+  },
+  "id": "./"
 }
