@@ -81,11 +81,14 @@ export class NostrPostStorage extends NpElement {
     this._estimate = await storageEstimate();
   }
 
-  async _free(category: KeepCategory): Promise<void> {
+  /** Removes a category's events: those relays hold copies of, or with `all` every one */
+  async _free(category: KeepCategory, all = false): Promise<void> {
     const store = this._store;
     if (!store) return;
-    const records = evictableIn(await store.backend.leastRecentlyUsed(category));
-    const freed = await evict(store, records);
+    const lru = await store.backend.leastRecentlyUsed(category);
+    const freed = await evict(store, all ? lru : evictableIn(lru));
+    // Own events removed: the next load ahead fetches them again
+    if (category === 'own') this.cache?.forgetCoverage();
     this._confirming = undefined;
     this._result = this._m.freed(freed.count, this._m.size(freed.bytes));
     await this._load();
@@ -123,16 +126,28 @@ export class NostrPostStorage extends NpElement {
 
   _renderConfirm(category: KeepCategory, usage: CategoryUsage) {
     const m = this._m;
+    const onlyCopies = category === 'own' || category === 'referenced';
     return html`<div class="confirm np-message np-warning" part="content">
       <span>${m.confirmFree(category, usage.count, m.size(usage.bytes))}</span>
       <div class="np-toolbar" part="actions">
         <button
-          class="np-button np-filled np-danger np-small"
+          class="np-button np-filled np-small ${onlyCopies ? '' : 'np-danger'}"
           part="button primary"
           @click=${() => this._free(category)}
         >
-          ${m.remove}
+          ${onlyCopies ? m.removeHeld : m.remove}
         </button>
+        ${
+          onlyCopies
+            ? html`<button
+                class="np-button np-danger np-small"
+                part="button"
+                @click=${() => this._free(category, true)}
+              >
+                ${m.removeAll}
+              </button>`
+            : nothing
+        }
         <button
           class="np-button np-text np-small"
           part="button"

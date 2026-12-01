@@ -14,7 +14,7 @@ export interface StorageMessages {
   persisted: string;
   /** Asks the browser to keep the data */
   persist: string;
-  /** Browsers may clear data they weren't asked to keep (Safari after 7 days without use) */
+  /** Browsers may clear all of a site's data they weren't asked to keep (Safari after 7 days without use) */
   evictionNote: string;
   categories: Record<KeepCategory, string>;
   outbox: string;
@@ -32,6 +32,10 @@ export interface StorageMessages {
   /** A category over its limit: what is left has no other copy known */
   overLimit: (category: KeepCategory) => string;
   remove: string;
+  /** Own and referenced events: only those relays hold copies of */
+  removeHeld: string;
+  /** Own and referenced events: every one, also the only copies */
+  removeAll: string;
   cancel: string;
   freed: (count: number, size: string) => string;
   /** Bytes, readable */
@@ -52,7 +56,7 @@ export const DEFAULT_STORAGE_MESSAGES: StorageMessages = {
   persisted: 'This browser keeps the data.',
   persist: 'Keep data on this device',
   evictionNote:
-    'Browsers may clear data they were not asked to keep. Safari clears it after 7 days without use unless the app is installed on the home screen.',
+    "Browsers may clear this site's data when they were not asked to keep it: all of it at once, the outbox too. Safari clears it after 7 days without use unless the app is installed on the home screen.",
   categories: {
     own: 'Your events',
     referenced: 'Events you responded to',
@@ -66,7 +70,7 @@ export const DEFAULT_STORAGE_MESSAGES: StorageMessages = {
   free: 'Free space',
   confirmFree: (category, count, s) =>
     category === 'own' || category === 'referenced'
-      ? `Remove the ones of these ${count} events (${s}) that at least two relays hold? The rest stays: this device may have the only copy.`
+      ? `Remove these ${count} events (${s}) from this device? Relays hold copies of some; for the rest this device may have the only copy, and removing them loses them.`
       : `Remove ${count} events (${s}) from this device? They are read from relays again when needed.`,
   limit: (s) => `Limit ${s}`,
   limitLabel: 'Limit',
@@ -75,6 +79,8 @@ export const DEFAULT_STORAGE_MESSAGES: StorageMessages = {
       ? 'Over the limit: the rest is kept until relays hold copies (relay health checks them).'
       : 'Over the limit: the least recently read go first.',
   remove: 'Remove',
+  removeHeld: 'Remove those relays hold',
+  removeAll: 'Remove all, also the only copies',
   cancel: 'Cancel',
   freed: (count, s) => `Removed ${count} events (${s}).`,
   size,

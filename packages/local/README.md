@@ -77,9 +77,15 @@ otherwise). Loading events ahead costs a download, so it's the app's choice (`pr
   `put`, `remove(keys)`, `usage()` (count and bytes per category, without returning records),
   `leastRecentlyUsed(category)`, `touch(keys, at)`. `memoryCacheBackend()` for tests and servers.
 - `remove(ids)` removes events.
-- `precacheOwnEvents(store, pubkey, { kinds?, relays?, pageSize?, pages? })`: loads the user's own
-  events, only those newer than the newest one cached (default at most 3 pages of 200, from their
-  NIP-65 relays).
+- `precacheOwnEvents(store, pubkey, { kinds?, relays?, pageSize?, pages?, coverage? })`: loads the
+  user's own events from their NIP-65 relays, newest first (default at most 3 pages of 200).
+  Returns `{ loaded, coverage }`: the span (`PrecacheCoverage`, `{ from, to }`) loaded completely.
+  Pass it to the next run, which loads from now back to its end, reaching back
+  `PRECACHE_OVERLAP_SECONDS` (2 days) for events signed earlier and sent later (the outbox, another
+  device offline). The span is not the newest event cached: one posted today and cached on publish
+  would hide everything before it. A run that stops early (too few relays answered, the page limit)
+  doesn't move it, so the next run tries the same stretch again. Relays only, not the cache: a
+  read the cache answered can't say "nothing older".
 
 ## Relay helpers
 
@@ -170,9 +176,12 @@ picks or pays for a relay.
   - `budget`: default the user's saved budget (`savedBudget(name?)`), else `budgetFromQuota`;
     applied at start and after loading; `false` for none.
 
-  Returns `{ store, budget(), setBudget(budget), precache(), stop() }`: `setBudget` saves the
-  user's budget in this browser and applies it; `precache()` loads now, on any connection (the
-  user asked); `stop()` stops reading through the cache, the data stays.
+  Returns `{ store, budget(), setBudget(budget), precache(), forgetCoverage(), stop() }`:
+  `setBudget` saves the user's budget in this browser and applies it; `precache()` loads now, on
+  any connection (the user asked), from where the last complete load ended (the coverage is
+  kept per user and kinds in localStorage); `forgetCoverage()` makes the next load fetch it all
+  again (after the user removed their own events); `stop()` stops reading through the cache, the
+  data stays.
 - `indexedDbCache(name?)`: the `CacheBackend` in IndexedDB (indexes on id, author, kind, and
   category with last use).
 
@@ -291,8 +300,12 @@ entry: an app can make its own UI from the same functions.
   available (`storageEstimate()`: `navigator.storage`), whether the browser keeps the data, with
   "Keep data on this device" (`requestPersistentStorage`) and the browsers' eviction rules
   (Safari) when it doesn't; each category of the offline cache with its size and limit (editable
-  in MB with `.cache`, saved per browser), and "Free space" after the user confirms (own and
-  referenced events only where two relays hold copies); the outbox, always kept. Properties:
+  in MB with `.cache`, saved per browser), and "Free space" after the user confirms. For own and
+  referenced events the user chooses: "Remove those relays hold" (where two relays hold copies) or
+  "Remove all, also the only copies"; removing own events forgets the coverage, so a later load
+  fetches them again. The outbox is always kept. The browser itself never evicts single events: it
+  clears all of the site's data at once (cache, outbox, settings) when it wasn't asked to keep it,
+  which the element says next to "Keep data on this device". Properties:
   `cache` (from `startOfflineCache()`) or `store`, `outbox` (default `browserOutbox()`), `messages`
   (`DEFAULT_STORAGE_MESSAGES`). Parts: `container`, `title`, `content`, `card`, `label`, `hint`,
   `input`, `badge`, `actions`, `button`, `primary`.

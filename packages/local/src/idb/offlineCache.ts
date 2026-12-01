@@ -2,14 +2,15 @@
  * Turns the offline cache on in the browser: an IndexedDB cache that every read goes through
  * (`readThrough`), keeping what the keep plan names of what the user reads. Loading the user's
  * own events ahead costs a download, so it's off unless the app asks (`precache`), and then on
- * wifi only by default. The budget follows the browser's quota unless the user set one.
+ * wifi only by default; what was loaded completely is remembered per user and kinds, so the next
+ * load fills from there without gaps. The budget follows the browser's quota unless the user set one.
  */
 
 import { knownPublicKey, onKnownPublicKeyChange } from '@nostr-post/signer';
 import { applyBudget, budgetFromQuota, type Freed, type StorageBudget } from '../budget';
 import { type CacheStore, cacheStore } from '../cacheStore';
 import type { KeepPlan } from '../keepPlan';
-import { type PrecacheOptions, precacheOwnEvents } from '../precache';
+import { type PrecacheCoverage, type PrecacheOptions, precacheOwnEvents } from '../precache';
 import { readThrough } from '../store';
 import { mayDownload } from '../web/connection';
 import { indexedDbCache } from './indexedDbCache';
@@ -39,6 +40,11 @@ export interface OfflineCache {
   setBudget: (budget: StorageBudget) => Promise<Freed>;
   /** Loads the user's own events now (the user asked: on any connection); how many came */
   precache: (options?: PrecacheOptions) => Promise<number>;
+  /**
+   * Forgets what was loaded ahead, so the next load fetches it again (after the user removed
+   * their own events from the device)
+   */
+  forgetCoverage: () => void;
   /** Stops reading through the cache (the data stays) */
   stop: () => void;
 }
@@ -60,6 +66,27 @@ const saveBudget = (name: string, budget: StorageBudget): void => {
     localStorage.setItem(budgetKey(name), JSON.stringify(budget));
   } catch {
     // private mode: the budget holds for this page only
+  }
+};
+
+const coverageKey = (name: string, pubkey: string, kinds?: readonly number[]) =>
+  `${name}:coverage:${pubkey}:${kinds ? [...kinds].sort((a, b) => a - b).join(',') : 'all'}`;
+
+const readCoverage = (key: string): PrecacheCoverage | undefined => {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as PrecacheCoverage) : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const writeCoverage = (key: string, coverage: PrecacheCoverage | undefined): void => {
+  try {
+    if (coverage) localStorage.setItem(key, JSON.stringify(coverage));
+    else localStorage.removeItem(key);
+  } catch {
+    // private mode: the next load starts over
   }
 };
 
@@ -97,9 +124,16 @@ export function startOfflineCache(options: OfflineCacheOptions = {}): OfflineCac
     if (!pubkey) return 0;
     const settings = options.precache || {};
     const kinds = more.kinds ?? settings.kinds ?? extra().kinds;
-    const loaded = await precacheOwnEvents(store, pubkey, { ...settings, ...more, kinds });
+    const key = coverageKey(name, pubkey, kinds);
+    const result = await precacheOwnEvents(store, pubkey, {
+      ...settings,
+      ...more,
+      kinds,
+      coverage: readCoverage(key),
+    });
+    writeCoverage(key, result.coverage);
     await fitBudget();
-    return loaded;
+    return result.loaded;
   };
   const onSignIn = (pubkey: string | undefined) => {
     if (!pubkey || !options.precache || !allowed(options.precache.when)) return;
@@ -117,6 +151,15 @@ export function startOfflineCache(options: OfflineCacheOptions = {}): OfflineCac
       return fitBudget();
     },
     precache: precacheNow,
+    forgetCoverage: () => {
+      try {
+        for (const key of Object.keys(localStorage)) {
+          if (key.startsWith(`${name}:coverage:`)) localStorage.removeItem(key);
+        }
+      } catch {
+        // nothing saved
+      }
+    },
     stop: () => {
       stopReading();
       stopListening();

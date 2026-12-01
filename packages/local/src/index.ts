@@ -46,7 +46,13 @@ export {
   type References,
   referencesIn,
 } from './keepPlan';
-export { type PrecacheOptions, precacheOwnEvents } from './precache';
+export {
+  PRECACHE_OVERLAP_SECONDS,
+  type PrecacheCoverage,
+  type PrecacheOptions,
+  type PrecacheResult,
+  precacheOwnEvents,
+} from './precache';
 export {
   type DeferredUpload,
   deferredUpload,
