@@ -33,6 +33,10 @@
     "./web/sync": {
       "types": "./dist/web/sync.d.ts",
       "import": "./dist/web/sync.js"
+    },
+    "./build": {
+      "types": "./build/sqliteWasmFallback.d.mts",
+      "default": "./build/sqliteWasmFallback.mjs"
     }
   },
   "scripts": {

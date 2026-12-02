@@ -9,6 +9,7 @@
 import { copyFile, readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withSqliteWasmFallback } from '@nostr-post/local/build';
 import { build } from 'esbuild';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -55,6 +56,21 @@ export async function buildEvoluWorkers(outdir, shared) {
     outdir,
     minify: true,
     plugins: [
+      {
+        // Where the site's own copy doesn't load (an nsite whose servers refuse .wasm), the main
+        // CDN's, if it's the same build (#504)
+        name: 'sqlite-wasm-fallback',
+        setup(b) {
+          b.onLoad(
+            { filter: /@evolu[\\/]web[\\/]dist[\\/]src[\\/]Sqlite\.js$/ },
+            async ({ path }) => ({
+              contents: withSqliteWasmFallback(await readFile(path, 'utf8'), path),
+              loader: 'js',
+              resolveDir: dirname(path),
+            })
+          );
+        },
+      },
       {
         name: 'sqlite-wasm-url',
         setup(b) {
