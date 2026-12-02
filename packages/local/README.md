@@ -208,7 +208,9 @@ dependencies, installed by apps that sync). They load only when the user turns s
     or when the app tells who signed in (`setKnownPublicKey` of `@nostr-post/signer`, e.g. from the
     nostr-shard-signer widget's `onAuthChange`). The user's NIP-07 signer isn't asked for the
     public key when the app knows it (`withKnownPublicKey`): the first device ever then asks it
-    twice (create and publish the synced data's key), another device once (open it).
+    twice (create and publish the synced data's key), another device once (open it). A capable
+    signer (`window.nostr.evolustr`) that doesn't say what it can within 10 s is used as a standard
+    one (`withCapabilitiesTimeout`).
   - `parts`: what syncs (default `DEFAULT_SYNC_PARTS`, drafts). `parts()` lists them with whether
     each is on, and `setPart(name, on)` switches one (remembered): what it covers moves to the
     synced database or back to the device.
@@ -219,7 +221,8 @@ dependencies, installed by apps that sync). They load only when the user turns s
 
   Returns `{ state(), subscribe(listener), turnOn(), parts(), setPart(name, on), unlock(recoveryPhrase?),
   resolveVaultChange(choice, recoveryPhrase?), turnOff(deleteLocalData?), items, settings, client(),
-  evolu() }`. `state()` is `off`, `connecting` (`otherTab`: waiting while sync runs in another tab of the
+  evolu() }`. `state()` is `off`, `connecting` (`slow`: still connecting after 20 s, the signer may be waiting for
+  the user; `otherTab`: waiting while sync runs in another tab of the
   app that doesn't share its worker, from the CDN; it takes over when that closes), `ready` (with evolustr's `status`), `needsUserAction`
   (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
   `reason` and the user's `options`) or `error` (its `message`; also when the database can't start

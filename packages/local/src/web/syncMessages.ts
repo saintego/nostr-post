@@ -14,6 +14,8 @@ export interface SyncMessages {
   off: string;
   turnOn: string;
   connecting: string;
+  /** Still connecting after a while: the signer may be waiting for the user */
+  slow: string;
   /** Sync runs in another tab; this one takes over when that closes */
   otherTab: string;
   /** Synced; `strong`: only the user can read it (strict mode) */
@@ -37,6 +39,7 @@ export const DEFAULT_SYNC_MESSAGES: SyncMessages = {
   off: 'Drafts and settings stay on this device. Turn sync on to have them on every device you sign in on (photos stay where they were added).',
   turnOn: 'Turn sync on',
   connecting: 'Connecting…',
+  slow: 'Still connecting. Your signer may be waiting for you: check its window or app (e.g. Amber), then wait, or turn sync off and on again.',
   otherTab: 'Sync is on in another tab of this app. It continues here when you close that tab.',
   ready: (strong) =>
     strong

@@ -37,8 +37,11 @@ export type VaultChoice = Parameters<Evolustr['resolveVaultChange']>[0];
 /** Where sync is */
 export type SyncState =
   | { state: 'off' }
-  /** `otherTab`: waiting while sync runs in another tab of this app (it takes over when that closes) */
-  | { state: 'connecting'; otherTab?: boolean }
+  /**
+   * `otherTab`: waiting while sync runs in another tab of this app (it takes over when that
+   * closes); `slow`: still connecting after a while (the signer may be waiting for the user)
+   */
+  | { state: 'connecting'; otherTab?: boolean; slow?: boolean }
   | { state: 'ready'; status: Status | null }
   | { state: 'needsUserAction'; action: UserAction }
   | {
@@ -112,6 +115,8 @@ export interface EvolustrSync {
 }
 
 const ON_KEY = 'nostr-post:evolustr-sync';
+/** After this, "Connecting…" says the signer may be waiting for the user */
+const SLOW_CONNECT_MS = 20_000;
 const PARTS_KEY = 'nostr-post:evolustr-sync:parts';
 
 /** The user's choice on this device: on, off, or not made */
@@ -280,7 +285,12 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
       });
     }
     set({ state: 'connecting' });
-    const result = await opened.client.connect();
+    // A signer that doesn't answer leaves connect waiting: said after a while, with a way out
+    const slow = setTimeout(() => {
+      if (current.state === 'connecting' && !current.otherTab)
+        set({ state: 'connecting', slow: true });
+    }, SLOW_CONNECT_MS);
+    const result = await opened.client.connect().finally(() => clearTimeout(slow));
     return result.ok
       ? handle(result.value)
       : set({ state: 'error', message: result.error.message });
