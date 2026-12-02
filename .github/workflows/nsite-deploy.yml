@@ -1,0 +1,171 @@
+name: nsite deploy (reusable)
+
+# Deploys a built static site as an nsite (NIP-5A) with nsyte, or removes one (#503). Called by
+# this repository's workflows (PR previews, the main site, gigs) and usable from other public
+# repositories:
+#
+#   jobs:
+#     build:   # build the site, then: actions/upload-artifact with `name: site`
+#     deploy:
+#       needs: build
+#       uses: saintego/nostr-post/.github/workflows/nsite-deploy.yml@main
+#       with: { artifact: site, name: docs, pubkey: npub1… }
+#       secrets: { sec: ${{ secrets.NSITE_SEC }} }
+#
+# - `name`: the site's d tag (a named site: `<pubkey in base36><name>.<gateway>`); empty for the
+#   key's root site (`<npub>.<gateway>`).
+# - `mode: remove`: replaces the site with a page saying it was removed (`removed-html`), since
+#   relay.nsite.lol keeps no kind 5 deletions but a newer site event replaces the old, then
+#   deletes the site event where relays honour deletions. Blobs stay: content-addressed, shared.
+# - A file that reached no Blossom server (e.g. servers that refuse a file type) is listed as a
+#   warning, or fails the job with `fail-on-missing`: the gateway can't serve it (502).
+# - An unreachable server slows the deploy a lot: nsyte retries every file.
+
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: The uploaded artifact holding the built site (deploy mode)
+        type: string
+        default: ''
+      name:
+        description: The site's d tag; empty for the root site
+        type: string
+        default: ''
+      pubkey:
+        description: The site key's public key (npub or hex), for the URL
+        type: string
+        required: true
+      mode:
+        description: deploy or remove
+        type: string
+        default: deploy
+      removed-html:
+        description: The page shown where a removed site was (remove mode)
+        type: string
+        default: '<!doctype html><meta charset="utf-8"><title>Removed</title><p>This site was removed.</p>'
+      # Empty: the default (so callers can pass a repository variable that may be unset)
+      relays:
+        description: Comma separated relays; default wss://relay.nsite.lol,wss://relay.primal.net
+        type: string
+        default: ''
+      servers:
+        description: Comma separated Blossom servers; default https://cdn.hzrd149.com,https://blossom.primal.net
+        type: string
+        default: ''
+      gateway:
+        description: Default nsite.lol
+        type: string
+        default: ''
+      nsyte-version:
+        description: Default v0.28.1
+        type: string
+        default: ''
+      fail-on-missing:
+        description: Fail when a file reached no Blossom server (else a warning)
+        type: boolean
+        default: false
+    secrets:
+      sec:
+        description: The site key's signing secret (nsec or nbunksec)
+        required: true
+    outputs:
+      url:
+        description: The site's URL
+        value: ${{ jobs.nsite.outputs.url }}
+
+permissions:
+  contents: read
+
+jobs:
+  nsite:
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.url.outputs.url }}
+    env:
+      NSITE_SEC: ${{ secrets.sec }}
+      SITE_NAME: ${{ inputs.name }}
+      RELAYS: ${{ inputs.relays || 'wss://relay.nsite.lol,wss://relay.primal.net' }}
+      SERVERS: ${{ inputs.servers || 'https://cdn.hzrd149.com,https://blossom.primal.net' }}
+    steps:
+      - env:
+          VERSION: ${{ inputs.nsyte-version || 'v0.28.1' }}
+        run: |
+          curl -fsSL -o /usr/local/bin/nsyte \
+            "https://github.com/sandwichfarm/nsyte/releases/download/${VERSION}/nsyte-linux-${VERSION#v}"
+          chmod +x /usr/local/bin/nsyte
+
+      - if: inputs.mode == 'deploy'
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact }}
+          path: ${{ runner.temp }}/site
+
+      # Relative paths: nsyte resolves the folder against the working directory even when it's
+      # absolute. Its output is kept to list files that reached no server.
+      - if: inputs.mode == 'deploy'
+        working-directory: ${{ runner.temp }}
+        env:
+          FAIL_ON_MISSING: ${{ inputs.fail-on-missing }}
+        run: |
+          set -o pipefail
+          nsyte deploy site ${SITE_NAME:+--name "$SITE_NAME"} --sec "$NSITE_SEC" \
+            --relays "$RELAYS" --servers "$SERVERS" \
+            --no-config --non-interactive --skip-secrets-scan | tee deploy.log
+          missing=$(sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' deploy.log \
+            | grep -oE 'Failed to upload (/[^:]+): Failed to upload to any server' \
+            | sed -E 's/^Failed to upload ([^:]+):.*/\1/' | sort -u || true)
+          if [ -n "$missing" ]; then
+            while read -r file; do
+              echo "::warning::$file reached no Blossom server: the gateway can't serve it"
+            done <<< "$missing"
+            if [ "$FAIL_ON_MISSING" = "true" ]; then exit 1; fi
+          fi
+
+      - if: inputs.mode == 'remove'
+        working-directory: ${{ runner.temp }}
+        env:
+          REMOVED_HTML: ${{ inputs.removed-html }}
+        run: |
+          mkdir -p removed
+          printf '%s\n' "$REMOVED_HTML" > removed/index.html
+          cp removed/index.html removed/404.html
+          nsyte deploy removed ${SITE_NAME:+--name "$SITE_NAME"} --sec "$NSITE_SEC" \
+            --relays "$RELAYS" --servers "$SERVERS" \
+            --no-config --non-interactive --skip-secrets-scan
+          # `nsyte delete` has no --no-config: a minimal config file. It fails when there was no
+          # site (e.g. a PR opened before the secret was set): only warn then.
+          node -e 'const [r, s] = process.argv.slice(1).map((v) => v.split(","));
+            console.log(JSON.stringify({ relays: r, servers: s }))' \
+            "$RELAYS" "$SERVERS" > nsite-config.json
+          nsyte delete -c nsite-config.json ${SITE_NAME:+--name "$SITE_NAME"} --yes \
+            --sec "$NSITE_SEC" --relays "$RELAYS" --servers "$SERVERS" \
+            || echo "::warning::Could not delete the nsite ${SITE_NAME:-(root)} (none deployed, or relays unreachable)."
+
+      # The URL: a named site's host is the pubkey in base36 (50 chars) and the d tag; the root
+      # site's is the npub. The pubkey may be an npub or hex.
+      - id: url
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+          GATEWAY: ${{ inputs.gateway || 'nsite.lol' }}
+        run: |
+          host=$(node -e '
+            const [key, name] = process.argv.slice(1);
+            const CHARS = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+            const hex = key.startsWith("npub1")
+              ? BigInt("0b" + [...key.slice(5, -6)].map((c) => CHARS.indexOf(c).toString(2).padStart(5, "0")).join("").slice(0, 256)).toString(16).padStart(64, "0")
+              : key.toLowerCase();
+            if (name) { console.log(BigInt("0x" + hex).toString(36).padStart(50, "0") + name); process.exit(0); }
+            if (key.startsWith("npub1")) { console.log(key); process.exit(0); }
+            // bech32 (BIP-173) of the 32 bytes, prefix npub
+            const bytes = hex.match(/../g).map((b) => parseInt(b, 16));
+            const words = []; let acc = 0, bits = 0;
+            for (const b of bytes) { acc = (acc << 8) | b; bits += 8; while (bits >= 5) { bits -= 5; words.push((acc >> bits) & 31); } }
+            if (bits) words.push((acc << (5 - bits)) & 31);
+            const polymod = (v) => { const G = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3]; let c = 1;
+              for (const x of v) { const top = c >> 25; c = ((c & 0x1ffffff) << 5) ^ x; for (let i = 0; i < 5; i++) if ((top >> i) & 1) c ^= G[i]; } return c; };
+            const hrp = [..."npub"].map((ch) => ch.charCodeAt(0));
+            const mod = polymod([...hrp.map((x) => x >> 5), 0, ...hrp.map((x) => x & 31), ...words, 0, 0, 0, 0, 0, 0]) ^ 1;
+            const sum = [0, 1, 2, 3, 4, 5].map((i) => (mod >> (5 * (5 - i))) & 31);
+            console.log("npub1" + [...words, ...sum].map((w) => CHARS[w]).join(""));' "$PUBKEY" "$SITE_NAME")
+          echo "url=https://${host}.${GATEWAY}/" >> "$GITHUB_OUTPUT"
