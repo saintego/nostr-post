@@ -41,6 +41,9 @@ players, RSVP, `.ics` import and export.
   stays on the device with the poster), the relays' health with "Check now"
   (`<nostr-post-relay-health show-status>`) and what is kept on this device, with limits to change
   (`<nostr-post-storage>`).
+- **On an nsite** (`vite.config.ts`): where the site's `sqlite3.wasm` doesn't load (Blossom servers
+  that refuse `.wasm` files), sync's database loads the main CDN's copy of the same build
+  (`sqliteWasmFallback` from `@nostr-post/local/build`).
 - **Offline** (`src/lib/offlineCache.ts`): the offline cache (`startOfflineCache` from
   `@nostr-post/local/idb`) keeps what the user reads (their own events, gigs they answered, the
   people they follow), and loads their own gigs and answers ahead on wifi only. Every page shows

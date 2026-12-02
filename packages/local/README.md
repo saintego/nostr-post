@@ -227,6 +227,15 @@ dependencies, installed by apps that sync). They load only when the user turns s
   schema includes `localSyncSchema`. Settings follow the shard signer's model: a row per setting,
   its name and JSON value.
 
+### `/build`: SQLite's wasm with a fallback
+
+`sqliteWasmFallback({ fallback? })` (`@nostr-post/local/build`, a build plugin): the database
+worker loads SQLite's wasm from the site as usual, and where that fails (an nsite whose Blossom
+servers refuse `.wasm` files: the gateway answers 502, #504) the main CDN's copy
+(`DEFAULT_SQLITE_WASM_FALLBACK`), used only if its SHA-256 is the one this build ships. Vite:
+`worker: { format: 'es', plugins: () => [sqliteWasmFallback()] }` (the worker is built on its
+own); esbuild: `withSqliteWasmFallback(code, path)` in an `onLoad` (the CDN's split build).
+
 ## `/idb`
 
 - `startOfflineCache({ name?, plan?, precache?, budget? })`: turns the offline cache on in the
