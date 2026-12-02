@@ -22,6 +22,7 @@ import {
   type Signer,
   webauthnPasskeys,
 } from '@evolustr/core';
+import { knownPublicKey } from '@nostr-post/signer';
 import { evoluItemStore, evoluSettingsStore, type SyncEvolu } from './evoluStores';
 import { type LocalSyncSchema, localSyncSchema } from './schema';
 
@@ -71,9 +72,27 @@ export function errorMessage(error: unknown): string {
   return message || type || 'Unknown error';
 }
 
+/**
+ * The signer, answering `getPublicKey` from who the app knows is signed in (`knownPublicKey`)
+ * instead of asking it: each ask can be a prompt in the user's signer
+ */
+export const withKnownPublicKey = (signer: Signer): Signer =>
+  new Proxy(signer, {
+    get(target, key) {
+      if (key === 'getPublicKey') {
+        return () => {
+          const known = knownPublicKey();
+          return known ? Promise.resolve(known) : target.getPublicKey();
+        };
+      }
+      const value = (target as unknown as Record<PropertyKey, unknown>)[key];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+
 /** The evolustr client over the app's database (its tables and the sync tables) */
 export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Opened {
-  const signer = options.signer ?? (nip07 ? nip07Signer(nip07) : undefined);
+  const signer = options.signer ?? (nip07 ? withKnownPublicKey(nip07Signer(nip07)) : undefined);
   if (!signer) return { ok: false, message: 'Sign in first' };
   const found = options.appId
     ? { ok: true as const, value: options.appId }
