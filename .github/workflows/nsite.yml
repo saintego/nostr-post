@@ -1,9 +1,11 @@
 name: nsite (main)
 
-# Publishes `main` as nsites (NIP-5A) on each push, through the reusable nsite-deploy.yml (#503):
-# - the root site of the key (#227): the same tree as GitHub Pages (packages, CDN bundle, every
-#   example and the manifest creator) at `<npub>.<gateway>`;
-# - gigs as its own named site (#102, d tag `gigs`) at `<pubkey in base36>gigs.<gateway>`.
+# Publishes `main` as named nsites (NIP-5A) on each push, through the reusable nsite-deploy.yml
+# (#503). A named site's address is `<pubkey in base36><d tag>.<gateway>`: the same on every
+# deploy, as long as the key and the d tag stay.
+# - `nostr-post` (#227): the same tree as GitHub Pages (packages, CDN bundle, every example and the
+#   manifest creator);
+# - `gigs` (#102): gigs on its own.
 #
 # Setup (repository settings → Secrets and variables → Actions):
 # - secret NSITE_SEC: signing secret of the key the sites are published under (nsec or nbunksec),
@@ -65,12 +67,16 @@ jobs:
         with:
           name: site
           path: .pages-local
+          # A dot folder: upload-artifact skips hidden paths unless told
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 1
       # Gigs on its own: a static app with relative paths, so it works from any site's root
       - uses: actions/upload-artifact@v7
         with:
           name: gigs
           path: examples/gigs/dist
+          if-no-files-found: error
           retention-days: 1
 
   site:
@@ -78,6 +84,7 @@ jobs:
     uses: ./.github/workflows/nsite-deploy.yml
     with:
       artifact: site
+      name: nostr-post
       pubkey: ${{ vars.NSITE_PUBKEY }}
       relays: ${{ vars.NSITE_RELAYS }}
       servers: ${{ vars.NSITE_SERVERS }}

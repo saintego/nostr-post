@@ -648,9 +648,9 @@ PRs from forks get no preview.
 ## nsite (main)
 
 `.github/workflows/nsite.yml` publishes `main` on each push (not for Markdown-only changes) under
-its own key: the same `.pages-local/` tree as the key's root site (`<npub>.nsite.lol`: examples at
-`examples/`, the manifest creator at `manifest-creator/`), and gigs on its own as a named site
-(d tag `gigs`). Its signing secret goes in the `NSITE_SEC` secret, its public key in the
+its own key, as named sites whose addresses stay the same on every deploy: `nostr-post`, the same
+`.pages-local/` tree (examples at `examples/`, the manifest creator at `manifest-creator/`), and
+`gigs`, gigs on its own. Its signing secret goes in the `NSITE_SEC` secret, its public key in the
 `NSITE_PUBKEY` variable; without them the workflow is skipped. The run's summary lists the URLs.
 
 ## Deploying an nsite from another repository

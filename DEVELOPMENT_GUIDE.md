@@ -384,7 +384,7 @@ pnpm typecheck
   previews (`pr-preview.yml`) deploy the same build at an nsite's root, so a new example added to
   the script shows up in both.
 - **nsite** (`.github/workflows/nsite.yml`): every push to `main` also publishes that build as an
-  nsite (the root site of the `NSITE_SEC` key) and gigs as its own named site (`gigs`). It and the
+  named nsite (`nostr-post`, under the `NSITE_SEC` key) and gigs as its own (`gigs`). It and the
   previews deploy through the reusable `nsite-deploy.yml`, which other repositories can call
   (packages/cdn/README.md, "Deploying an nsite from another repository").
 - **Dependabot** (`.github/dependabot.yml`): weekly PRs for npm updates of the root and every

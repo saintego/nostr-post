@@ -83,6 +83,9 @@ jobs:
         with:
           name: preview-site
           path: .pages-local
+          # A dot folder: upload-artifact skips hidden paths unless told
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 1
 
   deploy:
