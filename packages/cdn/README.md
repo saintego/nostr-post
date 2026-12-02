@@ -639,7 +639,7 @@ Then open:
 
 ## PR Previews (nsite)
 
-`.github/workflows/pr-preview.yml` deploys the same `.pages-local/` tree for every pull request as a
+`.github/workflows/pr-preview.yml` deploys (through `nsite-deploy.yml`, below) the same `.pages-local/` tree for every pull request as a
 named [nsite](https://github.com/nostr-protocol/nips/blob/master/5A.md) (d tag `pr-<number>`) and
 comments its URL on the PR. Pushes that change only Markdown files keep the current preview. Closing
 the PR replaces the preview with a "preview removed" page (relay.nsite.lol, which the nsite.lol
@@ -648,6 +648,38 @@ gateway may cache pages for up to an hour. It needs a key used only for
 previews: its signing secret (nsec or nbunksec) as the `NSITE_PREVIEW_SEC` secret, and its public
 key (npub or hex) as the `NSITE_PREVIEW_PUBKEY` variable; the workflow file lists the optional settings.
 PRs from forks get no preview.
+
+## nsite (main)
+
+`.github/workflows/nsite.yml` publishes `main` on each push (not for Markdown-only changes) under
+its own key, as named sites whose addresses stay the same on every deploy: `nostr-post`, the same
+`.pages-local/` tree (examples at `examples/`, the manifest creator at `manifest-creator/`), and
+`gigs`, gigs on its own. The run's summary lists the URLs; without its secret it's skipped.
+
+Keys: previews use a throwaway key whose nsec is the `NSITE_PREVIEW_SEC` secret (every PR's run
+has it). The sites on `main` use your sites' key, kept in a bunker: the `NSITE_SEC` secret is an
+nbunksec (run `nsyte ci`, connect it to the bunker, allow signing kinds 24242 and 35128), one per
+repository so each can be revoked alone, and `NSITE_PUBKEY` is the key's public key (npub or hex).
+The bunker must be online when the workflow runs.
+
+## Deploying an nsite from another repository
+
+Both workflows deploy through the reusable `.github/workflows/nsite-deploy.yml` (nsyte, pinned),
+which other public repositories can call: build the site, upload it as an artifact, then
+
+```yaml
+deploy:
+  needs: build
+  uses: saintego/nostr-post/.github/workflows/nsite-deploy.yml@main
+  with: { artifact: site, name: docs, pubkey: npub1… }  # name: the d tag; empty: the root site
+  secrets: { sec: ${{ secrets.NSITE_SEC }} }
+```
+
+Inputs: `artifact`, `name`, `pubkey`, `mode` (`deploy`, or `remove`: a "removed" page,
+`removed-html`, then a deletion where relays accept them), `relays`, `servers`, `gateway`,
+`nsyte-version` (empty: the defaults in the file), `fail-on-missing` (fail when a file reached no
+Blossom server; otherwise each such file is a warning, as the gateway can't serve it). Output:
+`url`.
 
 ## Development
 

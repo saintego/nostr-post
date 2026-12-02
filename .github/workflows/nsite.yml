@@ -1,0 +1,123 @@
+name: nsite (main)
+
+# Publishes `main` as named nsites (NIP-5A) on each push, through the reusable nsite-deploy.yml
+# (#503). A named site's address is `<pubkey in base36><d tag>.<gateway>`: the same on every
+# deploy, as long as the key and the d tag stay.
+# - `nostr-post` (#227): the same tree as GitHub Pages (packages, CDN bundle, every example and the
+#   manifest creator);
+# - `gigs` (#102): gigs on its own.
+#
+# Setup (repository settings → Secrets and variables → Actions):
+# - secret NSITE_SEC: an nbunksec for the key the sites are published under, not the previews'
+#   key. The key stays in a bunker: run `nsyte ci` (v0.28.1 matches), connect it to the bunker
+#   holding the key, allow signing kinds 24242 (upload authorisations) and 35128 (the named
+#   site); it prints nbunksec1…, a password-like credential. One per repository (same key), so
+#   each can be revoked in the bunker alone. The bunker must be online when this runs.
+# - variable NSITE_PUBKEY: that key's public key, npub or hex
+# - optional variables, shared with the previews: NSITE_GATEWAY, NSITE_RELAYS, NSITE_SERVERS
+# Without the secret the jobs are skipped.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nsite-main
+  cancel-in-progress: true
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.config.outputs.enabled }}
+    steps:
+      - id: config
+        env:
+          NSITE_SEC: ${{ secrets.NSITE_SEC }}
+          NSITE_PUBKEY: ${{ vars.NSITE_PUBKEY }}
+        run: |
+          if [ -z "$NSITE_SEC" ] || [ -z "$NSITE_PUBKEY" ]; then
+            echo "NSITE_SEC or NSITE_PUBKEY not set; skipping the nsite."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: config
+    if: needs.config.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    env:
+      # Optional Web3Auth client ID for nostr-shard-signer's sign-in (as for GitHub Pages)
+      VITE_WEB3AUTH_CLIENT_ID: ${{ vars.WEB3AUTH_CLIENT_ID }}
+      NEXT_PUBLIC_WEB3AUTH_CLIENT_ID: ${{ vars.WEB3AUTH_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      # Served from the site root (no base path, unlike GitHub Pages' /nostr-post)
+      - run: pnpm build:pages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: .pages-local
+          # A dot folder: upload-artifact skips hidden paths unless told
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      # Gigs on its own: a static app with relative paths, so it works from any site's root
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gigs
+          path: examples/gigs/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  site:
+    needs: build
+    uses: ./.github/workflows/nsite-deploy.yml
+    with:
+      artifact: site
+      name: nostr-post
+      pubkey: ${{ vars.NSITE_PUBKEY }}
+      relays: ${{ vars.NSITE_RELAYS }}
+      servers: ${{ vars.NSITE_SERVERS }}
+      gateway: ${{ vars.NSITE_GATEWAY }}
+    secrets:
+      sec: ${{ secrets.NSITE_SEC }}
+
+  gigs:
+    needs: build
+    uses: ./.github/workflows/nsite-deploy.yml
+    with:
+      artifact: gigs
+      name: gigs
+      pubkey: ${{ vars.NSITE_PUBKEY }}
+      relays: ${{ vars.NSITE_RELAYS }}
+      servers: ${{ vars.NSITE_SERVERS }}
+      gateway: ${{ vars.NSITE_GATEWAY }}
+    secrets:
+      sec: ${{ secrets.NSITE_SEC }}
+
+  summary:
+    needs: [site, gigs]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SITE: ${{ needs.site.outputs.url }}
+          GIGS: ${{ needs.gigs.outputs.url }}
+        run: |
+          {
+            echo "### nsite"
+            echo "- Site: $SITE (examples: ${SITE}examples/, manifest creator: ${SITE}manifest-creator/)"
+            echo "- Gigs: $GIGS"
+          } >> "$GITHUB_STEP_SUMMARY"
