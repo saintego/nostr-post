@@ -8,7 +8,7 @@
 import type { createEvolu, EvoluSchema } from '@evolu/common';
 import type { ConnectResult, Evolustr, SecretCache, Status, UserAction } from '@evolustr/client';
 import type { Nip07, Relays, Signer } from '@evolustr/core';
-import { DEFAULT_RELAYS } from '@nostr-post/signer';
+import { DEFAULT_RELAYS, onKnownPublicKeyChange } from '@nostr-post/signer';
 import {
   type SettingsStore,
   type SettingValue,
@@ -314,12 +314,27 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
   };
 
   // On at start: turned on before on this device, or the app syncs from the start and the user
-  // didn't turn it off (no prompt once unlocked: the secret is cached here)
+  // didn't turn it off (no prompt once unlocked: the secret is cached here). Without a signer yet:
+  // once the user signs in, told by nostr-login (`nlAuth`) or by the app (`setKnownPublicKey`,
+  // e.g. from the nostr-shard-signer widget's `onAuthChange`), whichever comes first
   const choice = remembered();
   if (choice ?? options.autoStart ?? false) {
-    const start = () => void turnOn().catch(() => {});
+    let started = false;
+    let stopKnown = () => {};
+    const start = () => {
+      if (started) return;
+      started = true;
+      stopKnown();
+      document.removeEventListener('nlAuth', start);
+      void turnOn().catch(() => {});
+    };
     if (options.signer || nostr()) start();
-    else document.addEventListener('nlAuth', start, { once: true });
+    else {
+      document.addEventListener('nlAuth', start);
+      stopKnown = onKnownPublicKeyChange((pubkey) => {
+        if (pubkey && nostr()) start();
+      });
+    }
   }
 
   return {
