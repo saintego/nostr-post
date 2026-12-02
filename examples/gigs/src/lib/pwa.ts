@@ -4,7 +4,7 @@
  */
 
 import { type SharedPayload, sharedText } from '@nostr-post/pwa';
-import { onShare, registerServiceWorker } from '@nostr-post/pwa/web';
+import { onShare, registerServiceWorker } from '@nostr-post/pwa/browser';
 
 export interface GigShare {
   text: string;

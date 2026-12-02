@@ -10,7 +10,12 @@ import { NpElement, npStyles } from '@nostr-post/ui/web';
 import '@nostr-post/ui/web/dialog-button';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { type InstallState, installState, onInstallChange, promptInstall } from './install';
+import {
+  type InstallState,
+  installState,
+  onInstallChange,
+  promptInstall,
+} from '../browser/install';
 import { DEFAULT_INSTALL_MESSAGES, type InstallMessages } from './installMessages';
 import { installStyles } from './installStyles';
 

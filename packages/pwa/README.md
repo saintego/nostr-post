@@ -10,7 +10,8 @@ for one where it's a part (use the service worker's parts in your own).
 | --- | --- |
 | `@nostr-post/pwa` | The manifest, shares and the offline shell as data and pure functions. No DOM. |
 | `@nostr-post/pwa/sw` | The service worker's parts, and a whole one (`startServiceWorker`). |
-| `@nostr-post/pwa/web` | In the page: registering the worker and its updates, installing, taking shares, the elements. |
+| `@nostr-post/pwa/browser` | In the page, without UI: registering the worker and its updates, installing, taking shares. No Lit. |
+| `@nostr-post/pwa/web` | The elements (install, update, offline), on `/browser`. |
 | `@nostr-post/pwa/vite` | The Vite plugin: writes the manifest and the worker into the build. |
 
 The CDN has the page side in `split/pwa.js` (and `nostr-post.js`), and the service worker's parts
@@ -63,7 +64,10 @@ NostrPostPwa.startServiceWorker({
 });
 ```
 
-## `/web`: in the page
+## `/browser`: in the page
+
+Browser APIs only, no Lit and no elements: for the `/web` elements, or an app's own UI (React, a
+native wrapper's page).
 
 - `registerServiceWorker(url?, { type?, scope? })`: registers the worker (default `./sw.js`,
   classic) and watches for new versions; `pwaUpdates()`: `state()` (`none`, `available`,
@@ -73,12 +77,15 @@ NostrPostPwa.startServiceWorker({
   any dispatched later as `SHARE_EVENT` (`shareIntoPage(payload)`: a native wrapper, the page's
   own paste or drop).
 - `installState()` (`installed`, `available`, `manual-ios`, `unavailable`), `promptInstall()`,
-  `onInstallChange`, `isStandalone()`. Import `/web` early: the browser offers installing once,
-  soon after the page loads.
+  `onInstallChange`, `isStandalone()`. Import `/browser` (or `/web`) early: the browser offers
+  installing once, soon after the page loads.
 - Into a composer: `sharedText(share)` as its `prefill`, the files with `addFilesToComposer`
   (`@nostr-post/web`): to its media field, as if dropped.
 
-Elements (`@nostr-post/ui` primitives, `messages` objects with English defaults, light and dark):
+## `/web`: the elements
+
+On `/browser` (`@nostr-post/ui` primitives, `messages` objects with English defaults, light and
+dark):
 
 | Element | What | Parts |
 | --- | --- | --- |
