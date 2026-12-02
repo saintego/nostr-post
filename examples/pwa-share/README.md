@@ -17,7 +17,9 @@ field).
   off. Without it they stay on this device.
 - **Shares** (`@nostr-post/pwa`): the shared text and link go into the preset's fields (those its
   manifest marks `share`, else the post text), photos into its media field (`addFilesToComposer`);
-  the form starts again with them (`composer.restart`).
+  the form starts again with them (`composer.restart`). Photos upload at once, signed with the user's key: shared
+  before signing in, they wait, the sign-in opens (`requestSignIn`, `onSignInNeeded`), and they
+  go in once signed in.
 - `sw.js` is the CDN's service worker parts (`importScripts('…/pwa-sw.js')`) and the files kept for
   offline (the split modules; their shared parts as they're used); change its version (`'v3'`)
   when the page changes.

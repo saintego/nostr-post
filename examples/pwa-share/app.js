@@ -15,11 +15,15 @@ import {
   composerOptionsToForm,
   duplicatePreset,
   fetchManifestByATag,
+  knownPublicKey,
   newPreset,
+  onSignInNeeded,
   presetFromForm,
   presetSyncPart,
+  requestSignIn,
   STANDARD_KIND1_POST_MANIFEST,
   setDryRun,
+  setKnownPublicKey,
   settingsPresetStore,
   sharedFormData,
   validatePreset,
@@ -205,12 +209,34 @@ apply(last);
 // Presets changed on another device
 presets.subscribe(() => void showPresets(current?.id));
 
-// Shares: into the preset in use (the last one used), photos into its media field
+// Sign-in: the nostr-shard-signer widget (bottom-right). An upload or a publish without a
+// signed-in user opens it; who is signed in is known to the packages
+let waitingFiles = []; // photos shared before signing in: added once signed in
+window.NostrBridge?.onAuthChange((state) => {
+  setKnownPublicKey(state.pubkey ?? undefined);
+  if (state.loggedIn && waitingFiles.length) {
+    const files = waitingFiles;
+    waitingFiles = [];
+    void addFilesToComposer(composer, files);
+  }
+});
+onSignInNeeded(() => {
+  window.NostrBridge?.login().catch((err) => console.error('nostr-bridge: sign-in', err));
+});
+
+// Shares: into the preset in use (the last one used), photos into its media field. Photos upload
+// at once, which needs a signed-in user: shared before signing in, they wait for it
 onShare(async (share) => {
   shared = { text: [share.title, share.text].filter(Boolean).join('\n'), url: share.url };
   apply(current);
   const files = share.files.map((f) => new File([f.blob], f.name, { type: f.type }));
-  await addFilesToComposer(composer, files);
+  if (files.length === 0) return;
+  if (knownPublicKey() || window.NostrBridge?.getAuthState?.().loggedIn) {
+    await addFilesToComposer(composer, files);
+  } else {
+    waitingFiles = files;
+    requestSignIn('upload');
+  }
 });
 
 registerServiceWorker('sw.js');
