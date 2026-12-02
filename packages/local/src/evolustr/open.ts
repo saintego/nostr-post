@@ -50,8 +50,26 @@ export type Opened =
        * time and the next takes over when it closes)
        */
       onOtherTab: (listener: (waiting: boolean) => void) => () => void;
+      /**
+       * Calls `listener` with any other error of Evolu's (e.g. its database couldn't start: the
+       * SQLite file didn't load), as the most specific message it has
+       */
+      onFailure: (listener: (message: string) => void) => () => void;
     }
   | { ok: false; message: string };
+
+/** The innermost message of an error and its causes (Evolu nests them), with its type */
+export function errorMessage(error: unknown): string {
+  let message = '';
+  let type = '';
+  for (let at = error, depth = 0; at && typeof at === 'object' && depth < 8; depth++) {
+    const e = at as { message?: unknown; type?: unknown; cause?: unknown; error?: unknown };
+    if (typeof e.message === 'string' && e.message) message = e.message;
+    if (typeof e.type === 'string' && !type) type = e.type;
+    at = e.cause ?? e.error;
+  }
+  return message || type || 'Unknown error';
+}
 
 /** The evolustr client over the app's database (its tables and the sync tables) */
 export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Opened {
@@ -96,5 +114,10 @@ export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Op
       deps.evoluError.subscribe(() =>
         listener(deps.evoluError.get()?.type === 'OtherBuildRunningError')
       ),
+    onFailure: (listener) =>
+      deps.evoluError.subscribe(() => {
+        const error = deps.evoluError.get();
+        if (error && error.type !== 'OtherBuildRunningError') listener(errorMessage(error));
+      }),
   };
 }

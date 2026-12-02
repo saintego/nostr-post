@@ -271,6 +271,13 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
       next.onOtherTab((otherTab) => {
         if (current.state === 'connecting') set({ state: 'connecting', otherTab });
       });
+      // The database couldn't start (e.g. its SQLite file didn't load): said, instead of
+      // waiting at Unlock; once syncing, an error may pass, and Evolu retries
+      next.onFailure((message) => {
+        if (current.state !== 'ready' && current.state !== 'off') {
+          set({ state: 'error', message: `The synced data couldn't open here: ${message}` });
+        }
+      });
     }
     set({ state: 'connecting' });
     const result = await opened.client.connect();

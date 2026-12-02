@@ -218,7 +218,8 @@ dependencies, installed by apps that sync). They load only when the user turns s
   evolu() }`. `state()` is `off`, `connecting` (`otherTab`: waiting while sync runs in another tab of the
   app that doesn't share its worker, from the CDN; it takes over when that closes), `ready` (with evolustr's `status`), `needsUserAction`
   (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
-  `reason` and the user's `options`) or `error`. `items` is the outbox's item store (set as the
+  `reason` and the user's `options`) or `error` (its `message`; also when the database can't start
+  here, e.g. its SQLite file didn't load, instead of waiting at Unlock). `items` is the outbox's item store (set as the
   browser outbox's, unless `outbox: false`); `settings` the app's settings, synced and local. What
   was kept here while sync was off moves over when it's ready; turning it off keeps the synced
   items on the device, local only.
