@@ -35,8 +35,8 @@
       "import": "./dist/web/sync.js"
     },
     "./build": {
-      "types": "./build/sqliteWasmFallback.d.mts",
-      "default": "./build/sqliteWasmFallback.mjs"
+      "types": "./scripts/sqliteWasmFallback.d.mts",
+      "default": "./scripts/sqliteWasmFallback.mjs"
     }
   },
   "scripts": {
