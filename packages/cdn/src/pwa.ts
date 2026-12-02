@@ -19,9 +19,6 @@ export {
   type WebManifestOptions,
 } from '@nostr-post/pwa';
 export {
-  DEFAULT_INSTALL_MESSAGES,
-  DEFAULT_OFFLINE_MESSAGES,
-  DEFAULT_UPDATE_MESSAGES,
   installState,
   isStandalone,
   onShare,
@@ -31,4 +28,9 @@ export {
   SHARE_EVENT,
   shareIntoPage,
   takeSharedPayload,
+} from '@nostr-post/pwa/browser';
+export {
+  DEFAULT_INSTALL_MESSAGES,
+  DEFAULT_OFFLINE_MESSAGES,
+  DEFAULT_UPDATE_MESSAGES,
 } from '@nostr-post/pwa/web';

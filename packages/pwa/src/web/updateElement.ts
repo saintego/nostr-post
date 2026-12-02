@@ -8,9 +8,9 @@
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { pwaUpdates, type UpdateState } from '../browser/updates';
 import { DEFAULT_UPDATE_MESSAGES, type UpdateMessages } from './updateMessages';
 import { updateStyles } from './updateStyles';
-import { pwaUpdates, type UpdateState } from './updates';
 
 @customElement('nostr-post-update')
 export class NostrPostUpdate extends NpElement {
