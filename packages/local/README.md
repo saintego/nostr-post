@@ -204,7 +204,11 @@ dependencies, installed by apps that sync). They load only when the user turns s
     is asked to open the synced data, or the first time anywhere to create it); default off until
     the user turns it on (`turnOn()`, `<nostr-post-sync>`). The user's choice, on or off, is
     remembered on the device and wins over `autoStart`; once unlocked, later starts don't prompt
-    (the database secret is cached there).
+    (the database secret is cached there). Signed in later: sync starts on nostr-login's `nlAuth`
+    or when the app tells who signed in (`setKnownPublicKey` of `@nostr-post/signer`, e.g. from the
+    nostr-shard-signer widget's `onAuthChange`). The user's NIP-07 signer isn't asked for the
+    public key when the app knows it (`withKnownPublicKey`): the first device ever then asks it
+    twice (create and publish the synced data's key), another device once (open it).
   - `parts`: what syncs (default `DEFAULT_SYNC_PARTS`, drafts). `parts()` lists them with whether
     each is on, and `setPart(name, on)` switches one (remembered): what it covers moves to the
     synced database or back to the device.
