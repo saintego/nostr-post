@@ -70,6 +70,10 @@ sync on:
 </script>
 ```
 
+Where `split/chunks/sqlite3.wasm` doesn't load from where the page got the split build (an nsite
+whose Blossom servers refuse `.wasm` files), the worker loads the main CDN's copy, used only if it's
+the same build (its SHA-256; `@nostr-post/local/build`).
+
 Browsers start a worker only from the page's own site, so on a page elsewhere than the CDN each
 worker starts through a one-line `blob:` worker that imports it (the CDN must send CORS headers:
 GitHub Pages, jsDelivr and unpkg do). The app's tabs share Evolu's shared worker: the first tab
