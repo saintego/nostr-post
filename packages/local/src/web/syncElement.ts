@@ -155,6 +155,10 @@ export class NostrPostSync extends NpElement {
       return html`<span>${m.off}</span>
         <div class="np-toolbar" part="actions">${this._button(m.turnOn, () => sync?.turnOn(), true)}</div>`;
     }
+    if (s.state === 'connecting' && s.slow) {
+      return html`<span class="note" part="hint">${m.slow}</span>
+        <div class="np-toolbar" part="actions">${this._button(m.turnOff, () => sync?.turnOff())}</div>`;
+    }
     if (s.state === 'connecting')
       return html`<span class="note" part="hint">${s.otherTab ? m.otherTab : m.connecting}</span>`;
     if (s.state === 'ready') {
