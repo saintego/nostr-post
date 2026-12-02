@@ -650,8 +650,13 @@ PRs from forks get no preview.
 `.github/workflows/nsite.yml` publishes `main` on each push (not for Markdown-only changes) under
 its own key, as named sites whose addresses stay the same on every deploy: `nostr-post`, the same
 `.pages-local/` tree (examples at `examples/`, the manifest creator at `manifest-creator/`), and
-`gigs`, gigs on its own. Its signing secret goes in the `NSITE_SEC` secret, its public key in the
-`NSITE_PUBKEY` variable; without them the workflow is skipped. The run's summary lists the URLs.
+`gigs`, gigs on its own. The run's summary lists the URLs; without its secret it's skipped.
+
+Keys: previews use a throwaway key whose nsec is the `NSITE_PREVIEW_SEC` secret (every PR's run
+has it). The sites on `main` use your sites' key, kept in a bunker: the `NSITE_SEC` secret is an
+nbunksec (run `nsyte ci`, connect it to the bunker, allow signing kinds 24242 and 35128), one per
+repository so each can be revoked alone, and `NSITE_PUBKEY` is the key's public key (npub or hex).
+The bunker must be online when the workflow runs.
 
 ## Deploying an nsite from another repository
 

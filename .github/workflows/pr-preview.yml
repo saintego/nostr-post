@@ -5,7 +5,8 @@ name: PR Preview (nsite)
 # itself is the reusable nsite-deploy.yml (#503).
 #
 # Setup (repository settings → Secrets and variables → Actions):
-# - secret NSITE_PREVIEW_SEC: signing secret of a key used only for previews (nsec or nbunksec)
+# - secret NSITE_PREVIEW_SEC: the nsec of a key used only for previews (a throwaway key: every
+#   PR's run has it; the sites on `main` use another key, through a bunker: nsite.yml)
 # - variable NSITE_PREVIEW_PUBKEY: that key's public key, npub or hex (for the preview URL)
 # - optional variables: NSITE_GATEWAY (default nsite.lol), NSITE_RELAYS and NSITE_SERVERS
 #   (comma separated). An unreachable server slows the deploy a lot: nsyte retries every file.

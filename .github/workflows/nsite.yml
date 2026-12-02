@@ -8,8 +8,11 @@ name: nsite (main)
 # - `gigs` (#102): gigs on its own.
 #
 # Setup (repository settings → Secrets and variables → Actions):
-# - secret NSITE_SEC: signing secret of the key the sites are published under (nsec or nbunksec),
-#   not the previews' key
+# - secret NSITE_SEC: an nbunksec for the key the sites are published under, not the previews'
+#   key. The key stays in a bunker: run `nsyte ci` (v0.28.1 matches), connect it to the bunker
+#   holding the key, allow signing kinds 24242 (upload authorisations) and 35128 (the named
+#   site); it prints nbunksec1…, a password-like credential. One per repository (same key), so
+#   each can be revoked in the bunker alone. The bunker must be online when this runs.
 # - variable NSITE_PUBKEY: that key's public key, npub or hex
 # - optional variables, shared with the previews: NSITE_GATEWAY, NSITE_RELAYS, NSITE_SERVERS
 # Without the secret the jobs are skipped.
