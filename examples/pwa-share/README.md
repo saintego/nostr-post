@@ -11,13 +11,16 @@ field).
   `<nostr-post-offline>`. An optional post type (a manifest's address or JSON) is kept on the device.
 - `manifest.webmanifest`: hand-written here; `buildWebManifest` from the package makes one.
 
+It loads nostr-post from its site's root (`../../`), as GitHub Pages and the PR previews serve it,
+so a preview tests that PR's build. A copy on another site uses
+`https://saintego.github.io/nostr-post/` instead (in `index.html` and `sw.js`).
+
 ## Run it
 
 Service workers need `localhost` or HTTPS:
 
 ```bash
-npx serve examples/pwa-share -l 8080
-# open http://localhost:8080/
+pnpm preview:pages   # builds the site, then open /examples/pwa-share/
 ```
 
 Install it (Chrome or Edge: "Install app"), then share from another app: Android lists it in the
