@@ -50,6 +50,9 @@ players, RSVP, `.ics` import and export.
   "A new version is available" (`<nostr-post-update>`) and the offline notice
   (`<nostr-post-offline>`). Sharing a post, link or poster from another app (Android) opens
   **Add a gig** with it filled in. Icons: `public/icon.svg`, rendered to the PNGs.
+- **On an nsite** (`vite.config.ts`): where the site's `sqlite3.wasm` doesn't load (Blossom servers
+  that refuse `.wasm` files), sync's database loads the main CDN's copy of the same build
+  (`sqliteWasmFallback` from `@nostr-post/local/build`).
 - **Offline** (`src/lib/offlineCache.ts`): the offline cache (`startOfflineCache` from
   `@nostr-post/local/idb`) keeps what the user reads (their own events, gigs they answered, the
   people they follow), and loads their own gigs and answers ahead on wifi only. Every page shows

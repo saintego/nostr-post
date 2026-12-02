@@ -225,13 +225,23 @@ dependencies, installed by apps that sync). They load only when the user turns s
   evolu() }`. `state()` is `off`, `connecting` (`otherTab`: waiting while sync runs in another tab of the
   app that doesn't share its worker, from the CDN; it takes over when that closes), `ready` (with evolustr's `status`), `needsUserAction`
   (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
-  `reason` and the user's `options`) or `error`. `items` is the outbox's item store (set as the
+  `reason` and the user's `options`) or `error` (its `message`; also when the database can't start
+  here, e.g. its SQLite file didn't load, instead of waiting at Unlock). `items` is the outbox's item store (set as the
   browser outbox's, unless `outbox: false`); `settings` the app's settings, synced and local. What
   was kept here while sync was off moves over when it's ready; turning it off keeps the synced
   items on the device, local only.
 - `evoluItemStore(evolu)`, `evoluSettingsStore(evolu)`: the stores over any Evolu database whose
   schema includes `localSyncSchema`. Settings follow the shard signer's model: a row per setting,
   its name and JSON value.
+
+### `/build`: SQLite's wasm with a fallback
+
+`sqliteWasmFallback({ fallback? })` (`@nostr-post/local/build`, a build plugin): the database
+worker loads SQLite's wasm from the site as usual, and where that fails (an nsite whose Blossom
+servers refuse `.wasm` files: the gateway answers 502, #504) the main CDN's copy
+(`DEFAULT_SQLITE_WASM_FALLBACK`), used only if its SHA-256 is the one this build ships. Vite:
+`worker: { format: 'es', plugins: () => [sqliteWasmFallback()] }` (the worker is built on its
+own); esbuild: `withSqliteWasmFallback(code, path)` in an `onLoad` (the CDN's split build).
 
 ## `/idb`
 
