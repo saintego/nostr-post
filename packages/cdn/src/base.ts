@@ -52,7 +52,7 @@ export {
   siteOf,
   sourceUrl,
 } from '@nostr-post/core/proxy';
-export type { PostSection } from '@nostr-post/core/types';
+export { type PostSection, STANDARD_KIND1_POST_MANIFEST } from '@nostr-post/core/types';
 // Event stores and posts published later: drafts, timed posts, upload later (@nostr-post/local)
 export {
   applyBudget,
@@ -288,9 +288,14 @@ export { installTokens } from '@nostr-post/ui/web';
 export {
   type ActivityMessages,
   addFilesToComposer,
+  applyPreset,
+  COMPOSER_OPTION_LABELS,
   type ComposerMessages,
   type ComposerOutboxDefaults,
   composerDefaults,
+  composerOptionsFromForm,
+  composerOptionsManifest,
+  composerOptionsToForm,
   DEFAULT_ACTIVITY_MESSAGES,
   DEFAULT_COMPOSER_MESSAGES,
   DEFAULT_DRY_RUN_PUBLISH_MESSAGES,

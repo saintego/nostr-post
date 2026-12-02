@@ -1,17 +1,24 @@
 // Share into a post: the app (plain JavaScript, nostr-post's split modules from this site's root:
-// GitHub Pages, PR previews; elsewhere ../../split/…).
-// - Post presets (@nostr-post/posts): a post type (manifest), values filled in first (hashtags,
-//   links) and settings, picked here and when something is shared into the app; synced between
-//   the user's devices with the drafts (split/sync.js), or kept on this one.
+// GitHub Pages, PR previews; elsewhere https://saintego.github.io/nostr-post/split/…).
+// - Post presets (@nostr-post/posts, /web): a composer's setup under a name: its post type, the
+//   values filled in first and the composer's options (fixed and hidden fields, relays, "Upload
+//   later"…), picked here and when something is shared into the app; synced between the user's
+//   devices with the drafts (split/sync.js), or kept on this one. The options form is generated
+//   from the composer's attributes, so a new attribute shows up here by itself.
 // - Shares (@nostr-post/pwa): the shared text and link go into the preset's fields, photos into
 //   its media field.
 import {
   addFilesToComposer,
+  applyPreset,
+  composerOptionsFromForm,
+  composerOptionsManifest,
+  composerOptionsToForm,
   duplicatePreset,
+  fetchManifestByATag,
   newPreset,
-  presetFormData,
   presetFromForm,
   presetSyncPart,
+  STANDARD_KIND1_POST_MANIFEST,
   setDryRun,
   settingsPresetStore,
   sharedFormData,
@@ -24,6 +31,17 @@ const $ = (id) => document.getElementById(id);
 const composer = $('composer');
 const picker = $('preset');
 const dialog = $('preset-dialog');
+const valuesForm = $('p-values');
+const optionsForm = $('p-options');
+
+// Test mode, app-wide: on until the user turns it off (remembered on this device)
+const testMode = $('test-mode');
+testMode.checked = localStorage.getItem('pwa-share:test-mode') !== '0';
+setDryRun(testMode.checked);
+testMode.addEventListener('change', () => {
+  setDryRun(testMode.checked);
+  localStorage.setItem('pwa-share:test-mode', testMode.checked ? '1' : '0');
+});
 
 // Drafts and presets sync from the start once signed in; the user can turn either off
 const sync = startEvolustrSync({
@@ -36,22 +54,10 @@ const presets = settingsPresetStore(sync.settings);
 let current; // the preset in use (none: a plain note)
 let shared = {}; // what was shared last ({ text, url }), kept when the preset changes
 
-const manifestOf = (preset) => preset?.manifest;
-
-/** The composer as the preset says, with what was shared */
 function apply(preset) {
   current = preset;
-  const manifest = manifestOf(preset);
-  composer.manifest = manifest?.json;
-  composer.manifestRef = manifest?.address ?? manifest?.id;
-  // A new start: the preset's values and what was shared, not what was typed before
-  composer.restart(presetFormData(preset, sharedFormData(manifest?.json, shared)));
-  const settings = preset?.settings ?? {};
-  composer.relays = settings.relays?.length ? settings.relays : undefined;
-  composer.drafts = settings.outbox === 'draft';
-  composer.uploadLater = settings.outbox === 'uploadLater';
-  if (settings.testMode !== undefined) setDryRun(settings.testMode);
-  $('edit').disabled = $('duplicate').disabled = $('delete').disabled = !preset;
+  applyPreset(composer, preset, shared);
+  for (const id of ['edit', 'duplicate', 'delete']) $(id).disabled = !preset;
 }
 
 async function showPresets(selectedId) {
@@ -60,7 +66,6 @@ async function showPresets(selectedId) {
     new Option('Plain note', ''),
     ...list.map((p) => new Option(p.name, p.id, false, p.id === selectedId))
   );
-  return list;
 }
 
 async function choose(id) {
@@ -71,7 +76,7 @@ async function choose(id) {
 
 picker.addEventListener('change', () => void choose(picker.value));
 
-// The preset dialog: new, edit, duplicate, "Save as preset"
+// The preset dialog: its post type's own form for the values, the composer's options as a form
 function manifestText(manifest) {
   if (!manifest) return '';
   return manifest.json ? JSON.stringify(manifest.json, null, 2) : (manifest.address ?? manifest.id);
@@ -86,35 +91,58 @@ function parseManifest(text) {
     : { id: value };
 }
 
+/** The post type's manifest, to show its form (a published one is fetched) */
+async function postTypeOf(manifest) {
+  if (!manifest) return STANDARD_KIND1_POST_MANIFEST;
+  if (manifest.json) return manifest.json;
+  return (await fetchManifestByATag(manifest.address ?? manifest.id).catch(() => undefined))
+    ?.manifest;
+}
+
+async function showForms(manifest, prefill, options) {
+  const post = await postTypeOf(manifest);
+  valuesForm.manifest = post;
+  valuesForm.value = prefill ?? {};
+  optionsForm.manifest = composerOptionsManifest(post);
+  optionsForm.value = composerOptionsToForm(options ?? {});
+}
+
 let editing;
-function openDialog(preset) {
+async function openDialog(preset) {
   editing = preset;
   $('p-name').value = preset.name;
   $('p-manifest').value = manifestText(preset.manifest);
-  $('p-values').value = Object.keys(preset.values).length
-    ? JSON.stringify(preset.values, null, 2)
-    : '';
-  $('p-relays').value = (preset.settings.relays ?? []).join('\n');
-  $('p-outbox').value = preset.settings.outbox ?? 'publish';
-  $('p-test').checked = Boolean(preset.settings.testMode);
   $('p-error').hidden = true;
+  await showForms(preset.manifest, preset.composer.prefill, preset.composer);
   dialog.showModal();
 }
+
+// Another post type: its form, keeping the values and options entered so far
+$('p-manifest').addEventListener('change', async () => {
+  try {
+    const options = composerOptionsFromForm(optionsForm.value);
+    await showForms(parseManifest($('p-manifest').value), valuesForm.value, options);
+    $('p-error').hidden = true;
+  } catch (e) {
+    $('p-error').textContent = `Not valid JSON: ${e.message}`;
+    $('p-error').hidden = false;
+  }
+});
 
 $('preset-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const error = $('p-error');
   try {
-    const relays = $('p-relays').value.split(/\s+/).filter(Boolean);
+    const prefill = Object.fromEntries(
+      Object.entries(valuesForm.value).filter(([, v]) => v !== '' && v !== undefined && v !== null)
+    );
     const preset = {
       ...editing,
       name: $('p-name').value.trim(),
       manifest: parseManifest($('p-manifest').value),
-      values: $('p-values').value.trim() ? JSON.parse($('p-values').value) : {},
-      settings: {
-        ...(relays.length ? { relays } : {}),
-        outbox: $('p-outbox').value,
-        ...($('p-test').checked ? { testMode: true } : {}),
+      composer: {
+        ...composerOptionsFromForm(optionsForm.value),
+        ...(Object.keys(prefill).length ? { prefill } : {}),
       },
     };
     if (!preset.manifest) delete preset.manifest;
@@ -132,11 +160,11 @@ $('preset-form').addEventListener('submit', async (event) => {
   }
 });
 
-$('new').addEventListener('click', () => openDialog(newPreset('New preset')));
-$('edit').addEventListener('click', () => current && openDialog(current));
+$('new').addEventListener('click', () => void openDialog(newPreset('New preset')));
+$('edit').addEventListener('click', () => current && void openDialog(current));
 $('duplicate').addEventListener(
   'click',
-  () => current && openDialog(duplicatePreset(current, `${current.name} (copy)`))
+  () => current && void openDialog(duplicatePreset(current, `${current.name} (copy)`))
 );
 $('delete').addEventListener('click', async () => {
   if (!current || !confirm(`Delete the preset “${current.name}”?`)) return;
@@ -144,14 +172,15 @@ $('delete').addEventListener('click', async () => {
   await showPresets('');
   apply(undefined);
 });
-// The form as it is, without what was shared (it changes each time)
+// The form as it is (without what was shared: it changes each time), with the preset's options
 $('save-as').addEventListener('click', () => {
-  const skip = Object.keys(sharedFormData(manifestOf(current)?.json, shared));
-  openDialog(
+  const json = current?.manifest?.json;
+  const { prefill: _prefill, ...options } = current?.composer ?? {};
+  void openDialog(
     presetFromForm(current ? `${current.name} (copy)` : 'My preset', composer.formData, {
-      manifest: manifestOf(current),
-      settings: current?.settings,
-      skip,
+      manifest: current?.manifest,
+      composer: options,
+      skip: Object.keys(sharedFormData(json, shared)),
     })
   );
 });

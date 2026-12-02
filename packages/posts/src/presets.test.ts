@@ -17,19 +17,20 @@ describe('presets', () => {
   it('are validated as kept or from another device', () => {
     const preset = newPreset(' Gig photos ', {
       manifest: { address: '30078:abc:nostr-post:gig' },
-      values: { t: ['live'] },
-      settings: { outbox: 'uploadLater', relays: ['wss://r'] },
+      composer: { prefill: { t: ['live'] }, uploadLater: true, relays: ['wss://r'] },
     });
     expect(preset.name).toBe('Gig photos');
     expect(validatePreset(preset).success).toBe(true);
     expect(validatePreset({ ...preset, name: '' }).success).toBe(false);
     expect(validatePreset({ ...preset, manifest: { json: { name: 'x' } } }).success).toBe(false);
-    expect(validatePreset({ ...preset, settings: { outbox: 'later' } }).success).toBe(false);
+    expect(validatePreset({ ...preset, composer: { prefill: 'x' } }).success).toBe(false);
     expect(duplicatePreset(preset, 'Copy').id).not.toBe(preset.id);
   });
 
   it('fill a form: preset values, then shared content, then the user, empty ones skipped', () => {
-    const preset = newPreset('Tags', { values: { t: ['nostr'], content: 'Seen today:' } });
+    const preset = newPreset('Tags', {
+      composer: { prefill: { t: ['nostr'], content: 'Seen today:' } },
+    });
     const shared = sharedFormData(undefined, { text: 'A photo', url: 'https://x.io' });
     expect(shared).toEqual({ content: 'A photo\nhttps://x.io' });
     expect(presetFormData(preset, shared, { t: [], title: 'Mine' })).toEqual({
@@ -59,11 +60,9 @@ describe('presets', () => {
     const preset = presetFromForm(
       'Mine',
       { t: ['live'], content: 'shared', empty: '' },
-      {
-        skip: ['content'],
-      }
+      { skip: ['content'], composer: { uploadLater: true } }
     );
-    expect(preset.values).toEqual({ t: ['live'] });
+    expect(preset.composer).toEqual({ uploadLater: true, prefill: { t: ['live'] } });
   });
 
   it('are kept one setting each, with the last used, and sync as a part', async () => {

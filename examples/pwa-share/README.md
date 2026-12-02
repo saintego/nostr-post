@@ -4,11 +4,14 @@ A plain-HTML installable app (no build) on `@nostr-post/pwa` from the CDN: share
 photo from another app and it opens here as a new post (the text in the post, photos in its media
 field).
 
-- **Post presets** (`app.js`, `@nostr-post/posts`): "Post as" picks one: a post type (a manifest's
-  address, id or JSON, never published), values filled in first (e.g. `{ "tags": ["photo"] }`) and
-  how it posts (relays, "Save draft", "Upload later", test mode). New, Edit, Duplicate, Delete, and
-  "Save as preset" from the form as it is (without what was shared). The one used last is picked
-  next time, also when something is shared.
+- **Post presets** (`app.js`, `@nostr-post/posts` and `/web`): "Post as" picks one: a post type (a
+  manifest's address, id or JSON, never published) with the values filled in first, entered in
+  that post type's own form, and the composer's options (fixed and hidden fields, relays, "Upload
+  later"…), a form generated from the composer's attributes (`composerOptionsManifest`), so a new
+  composer attribute shows up here without a change. New, Edit, Duplicate, Delete, and "Save as
+  preset" from the form as it is (without what was shared). The one used last is picked next time,
+  also when something is shared (`applyPreset`). Test mode is app-wide, in the header (on until
+  turned off).
 - **Sync**: presets and drafts sync between the user's devices from the start once signed in
   (`split/sync.js`, `<nostr-post-sync>` under "Sync between your devices"); the user can turn either
   off. Without it they stay on this device.

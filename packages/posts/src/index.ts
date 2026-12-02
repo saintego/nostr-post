@@ -174,8 +174,6 @@ export {
   PRESET_PREFIX,
   type PostPreset,
   type PresetManifest,
-  type PresetOutboxMode,
-  type PresetSettings,
   type PresetStore,
   presetFormData,
   presetFromForm,

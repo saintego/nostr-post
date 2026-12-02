@@ -34,6 +34,8 @@
   <header>
     <h1 class="np-headline">Share into a post</h1>
     <span class="np-spacer"></span>
+    <!-- App-wide: sign but don't send (on until turned off) -->
+    <label class="np-checkbox"><input id="test-mode" type="checkbox" /> Test mode</label>
     <nostr-post-install variant="filled"></nostr-post-install>
   </header>
   <nostr-post-offline></nostr-post-offline>
@@ -56,7 +58,7 @@
     </div>
   </section>
 
-  <nostr-post-composer id="composer"></nostr-post-composer>
+  <nostr-post-composer id="composer" auto-publish></nostr-post-composer>
   <div class="np-toolbar">
     <button id="save-as" type="button" class="np-button np-text">Save as preset</button>
   </div>
@@ -66,7 +68,8 @@
     <nostr-post-sync id="sync"></nostr-post-sync>
   </details>
 
-  <!-- A preset: its post type (manifest), the values filled in first, and how it posts -->
+  <!-- A preset: a post type, the values filled in first (its own form) and the composer's options
+       (a form generated from the composer's attributes) -->
   <np-dialog id="preset-dialog" heading="Post preset">
     <form id="preset-form" class="preset-form" method="dialog">
       <label class="np-field">
@@ -75,25 +78,12 @@
       </label>
       <label class="np-field">
         <span class="np-label">Post type</span>
-        <textarea id="p-manifest" class="np-input" rows="3" placeholder="A manifest's address (30078:…), its id, or its JSON; empty: a plain note"></textarea>
+        <textarea id="p-manifest" class="np-input" rows="2" placeholder="A manifest's address (30078:…), its id, or its JSON; empty: a plain note"></textarea>
       </label>
-      <label class="np-field">
-        <span class="np-label">Filled in first (JSON, by field id)</span>
-        <textarea id="p-values" class="np-input" rows="3" placeholder='{ "tags": ["nostr", "photo"] }'></textarea>
-      </label>
-      <label class="np-field">
-        <span class="np-label">Relays (one per line; empty: yours)</span>
-        <textarea id="p-relays" class="np-input" rows="2"></textarea>
-      </label>
-      <label class="np-field">
-        <span class="np-label">Posting</span>
-        <select id="p-outbox" class="np-input">
-          <option value="publish">Publish now</option>
-          <option value="draft">Offer “Save draft”</option>
-          <option value="uploadLater">Offer “Upload later” for photos</option>
-        </select>
-      </label>
-      <label class="np-checkbox"><input id="p-test" type="checkbox" /> Test mode (sign, don't send)</label>
+      <h3 class="np-title">Filled in first</h3>
+      <nostr-post-fields id="p-values"></nostr-post-fields>
+      <h3 class="np-title">Options</h3>
+      <nostr-post-fields id="p-options"></nostr-post-fields>
       <p id="p-error" class="np-message np-error" hidden></p>
       <div class="np-toolbar">
         <button type="submit" class="np-button np-filled">Save preset</button>

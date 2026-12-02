@@ -85,6 +85,7 @@ Loading the bundle automatically registers every custom element:
 | Component | Tag                     |
 | --------- | ----------------------- |
 | Composer  | `<nostr-post-composer>` |
+| Fields    | `<nostr-post-fields>` (a manifest's fields as a form, without publishing or sign-in: `manifest` or `manifest-ref`, `.value`, `change`; e.g. a preset's values and the composer's options) |
 | View      | `<nostr-post-view>`     |
 | Feed      | `<nostr-post-feed>`     |
 | Post menu | `<nostr-post-menu>` (the "⋯" menu of every post; `hide-menu` on the view or feed turns it off; a post in the test-mode log also gets "Publish for real…") |
@@ -404,10 +405,21 @@ The bundle re-exports utilities for advanced usage:
   shared from another app); false when its manifest has none
 - `composer.restart(prefill?)`: starts the form again from `prefill` (another preset, a new
   share); a plain `prefill` change keeps what the user typed
-- Post presets ([@nostr-post/posts](../posts/README.md#post-presets)): `newPreset`,
-  `duplicatePreset`, `validatePreset`, `presetFromForm`, `sharedFormData`, `presetFormData`,
-  `settingsPresetStore(settings)` (on `localStorageSettings()` for this device, or a sync's
-  `settings`), `presetSyncPart(label?)` (with `split/sync.js`)
+- Post presets ([@nostr-post/posts](../posts/README.md#post-presets)): a post type and the
+  composer's attributes under a name. `newPreset`, `duplicatePreset`, `validatePreset`,
+  `presetFromForm`, `sharedFormData`, `presetFormData`, `settingsPresetStore(settings)` (on
+  `localStorageSettings()` for this device, or a sync's `settings`), `presetSyncPart(label?)` (with
+  `split/sync.js`)
+- `applyPreset(composer, preset?, shared?)`: sets a composer up as a preset says (none: back as
+  it was): its post type, its attributes, and a new start with the preset's values and what was
+  shared (not into fixed fields)
+- `composerOptionsManifest(postType?)`: the composer's attributes as a manifest, read from the
+  component itself (an attribute added later shows up by itself): a checkbox per yes/no one, a text
+  input per text one, a list one per line, and with a post type a "Fixed" and "Hidden" checkbox
+  per field of it; per-post ones stay out (`NOT_PRESET_OPTIONS`). Show it with
+  `<nostr-post-fields>`; `composerOptionsFromForm(value)` and `composerOptionsToForm(options)` turn
+  its values into a preset's `composer` and back. Labels: `COMPOSER_OPTION_LABELS`, else the
+  attribute's name. `STANDARD_KIND1_POST_MANIFEST`: the plain note's manifest
 
 **Installable app** (`split/pwa.js`; [@nostr-post/pwa](../pwa/README.md))
 

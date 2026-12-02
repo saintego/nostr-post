@@ -1,10 +1,12 @@
 /**
- * Post presets (#427): a named way to post that the user picks, e.g. when something is shared
- * into the app: a manifest (published, built in, or JSON never published), values filled in
- * before the shared content (hashtags, links, a venue), and post settings (relays, kinds, test
- * mode, the outbox mode). Kept in a `SettingsStore`, one setting per preset, so they stay on the
- * device or sync between the user's devices like any setting (`presetSyncPart`; the last write
- * wins per preset).
+ * Post presets (#427): a composer's setup saved under a name, picked e.g. when something is
+ * shared into the app: its post type (a manifest: published, built in, or JSON never published)
+ * and its attributes (`composer`): values filled in first (`prefill`: hashtags, links, a venue),
+ * fixed and hidden fields, relays, "Upload later"… Posts link the post type itself: the preset is
+ * never a manifest of its own. Kept in a `SettingsStore`, one setting per preset, so they stay on
+ * the device or sync between the user's devices like any setting (`presetSyncPart`; the last
+ * write wins per preset). `@nostr-post/web` applies them (`applyPreset`) and makes the form of a
+ * composer's options (`composerOptionsManifest`).
  */
 
 import type { NostrPostManifest } from '@nostr-post/core/types';
@@ -20,27 +22,17 @@ import {
 /** The manifest a preset posts with: a published one's address, a built-in id, or its JSON */
 export type PresetManifest = { address: string } | { id: string } | { json: NostrPostManifest };
 
-/** How a preset's post goes out: at once, kept as a draft, or uploads later (#268) */
-export type PresetOutboxMode = 'publish' | 'draft' | 'uploadLater';
-
-export interface PresetSettings {
-  /** The kinds to publish, where the manifest offers several */
-  kinds?: number[];
-  relays?: string[];
-  /** Sign but don't send (the signer's test mode) */
-  testMode?: boolean;
-  outbox?: PresetOutboxMode;
-}
-
 export interface PostPreset {
   /** Stable across devices: made once, when the preset is created */
   id: string;
   name: string;
   /** None: a plain note (kind 1) */
   manifest?: PresetManifest;
-  /** Field values filled in before the shared content, by field id */
-  values: Record<string, unknown>;
-  settings: PresetSettings;
+  /**
+   * The composer's attributes, by property name (`relays`, `readonlyFields`, `uploadLater`…);
+   * `prefill`: the field values filled in before the shared content
+   */
+  composer: Record<string, unknown>;
   /** Unix seconds */
   createdAt: number;
   updatedAt: number;
@@ -64,17 +56,6 @@ const isManifest = (value: unknown): value is PresetManifest =>
     (typeof value.id === 'string' && value.id.length > 0) ||
     (isRecord(value.json) && Array.isArray(value.json.fields)));
 
-const MODES: readonly PresetOutboxMode[] = ['publish', 'draft', 'uploadLater'];
-
-const isSettings = (value: unknown): value is PresetSettings =>
-  isRecord(value) &&
-  (value.kinds === undefined ||
-    (Array.isArray(value.kinds) && value.kinds.every((k) => Number.isInteger(k)))) &&
-  (value.relays === undefined ||
-    (Array.isArray(value.relays) && value.relays.every((r) => typeof r === 'string'))) &&
-  (value.testMode === undefined || typeof value.testMode === 'boolean') &&
-  (value.outbox === undefined || MODES.includes(value.outbox as PresetOutboxMode));
-
 /** A preset, if `value` is one (as kept, or from another device) */
 export function validatePreset(value: unknown): Result<PostPreset> {
   if (!isRecord(value)) return fail('A preset is an object');
@@ -83,8 +64,10 @@ export function validatePreset(value: unknown): Result<PostPreset> {
   if (value.manifest !== undefined && !isManifest(value.manifest)) {
     return fail('Its manifest is an address, an id, or manifest JSON with fields');
   }
-  if (!isRecord(value.values)) return fail('Its values are an object of field values');
-  if (!isSettings(value.settings)) return fail('Its settings are not valid');
+  if (!isRecord(value.composer)) return fail('Its composer options are an object');
+  if (value.composer.prefill !== undefined && !isRecord(value.composer.prefill)) {
+    return fail('Its values (prefill) are an object of field values');
+  }
   if (typeof value.createdAt !== 'number' || typeof value.updatedAt !== 'number') {
     return fail('A preset needs its dates');
   }
@@ -94,13 +77,12 @@ export function validatePreset(value: unknown): Result<PostPreset> {
 /** A new preset (a new id) */
 export const newPreset = (
   name: string,
-  from: Partial<Pick<PostPreset, 'manifest' | 'values' | 'settings'>> = {}
+  from: Partial<Pick<PostPreset, 'manifest' | 'composer'>> = {}
 ): PostPreset => ({
   id: newId(),
   name: name.trim(),
   ...(from.manifest ? { manifest: from.manifest } : {}),
-  values: from.values ?? {},
-  settings: from.settings ?? {},
+  composer: from.composer ?? {},
   createdAt: now(),
   updatedAt: now(),
 });
@@ -110,13 +92,13 @@ export const duplicatePreset = (preset: PostPreset, name: string): PostPreset =>
   newPreset(name, preset);
 
 /**
- * "Save as preset" from a form: its values, without the ones that came from a share (they change
- * each time) or are empty
+ * "Save as preset" from a form: its values as `prefill`, without the ones that came from a share
+ * (they change each time) or are empty; `composer`: its other attributes
  */
 export function presetFromForm(
   name: string,
   formData: Record<string, unknown>,
-  options: { manifest?: PresetManifest; settings?: PresetSettings; skip?: string[] } = {}
+  options: { manifest?: PresetManifest; composer?: Record<string, unknown>; skip?: string[] } = {}
 ): PostPreset {
   const skip = new Set(options.skip ?? []);
   const values = Object.fromEntries(
@@ -129,7 +111,10 @@ export function presetFromForm(
         !(Array.isArray(value) && value.length === 0)
     )
   );
-  return newPreset(name, { manifest: options.manifest, values, settings: options.settings });
+  return newPreset(name, {
+    manifest: options.manifest,
+    composer: { ...options.composer, prefill: values },
+  });
 }
 
 /** What was shared into the app, for a form: text and a link */
@@ -173,11 +158,12 @@ const isEmpty = (value: unknown) =>
  * (each wins over the one before, empty ones don't)
  */
 export function presetFormData(
-  preset: Pick<PostPreset, 'values'> | undefined,
+  preset: Pick<PostPreset, 'composer'> | undefined,
   shared: Record<string, unknown> = {},
   edits: Record<string, unknown> = {}
 ): Record<string, unknown> {
-  const merged: Record<string, unknown> = { ...(preset?.values ?? {}) };
+  const prefill = preset?.composer.prefill;
+  const merged: Record<string, unknown> = { ...(isRecord(prefill) ? prefill : {}) };
   for (const layer of [shared, edits]) {
     for (const [field, value] of Object.entries(layer)) if (!isEmpty(value)) merged[field] = value;
   }
