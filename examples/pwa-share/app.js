@@ -1,4 +1,5 @@
-// Share into a post: the app (plain JavaScript, nostr-post's split modules from the CDN).
+// Share into a post: the app (plain JavaScript, nostr-post's split modules from this site's root:
+// GitHub Pages, PR previews; elsewhere ../../split/…).
 // - Post presets (@nostr-post/posts): a post type (manifest), values filled in first (hashtags,
 //   links) and settings, picked here and when something is shared into the app; synced between
 //   the user's devices with the drafts (split/sync.js), or kept on this one.
@@ -15,12 +16,9 @@ import {
   settingsPresetStore,
   sharedFormData,
   validatePreset,
-} from 'https://saintego.github.io/nostr-post/split/base.js';
-import { onShare, registerServiceWorker } from 'https://saintego.github.io/nostr-post/split/pwa.js';
-import {
-  DEFAULT_SYNC_PARTS,
-  startEvolustrSync,
-} from 'https://saintego.github.io/nostr-post/split/sync.js';
+} from '../../split/base.js';
+import { onShare, registerServiceWorker } from '../../split/pwa.js';
+import { DEFAULT_SYNC_PARTS, startEvolustrSync } from '../../split/sync.js';
 
 const $ = (id) => document.getElementById(id);
 const composer = $('composer');

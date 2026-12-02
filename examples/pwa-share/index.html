@@ -8,7 +8,9 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcff">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131318">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="https://saintego.github.io/nostr-post/ui.css">
+  <!-- nostr-post from this site's root (GitHub Pages, PR previews); elsewhere use
+       https://saintego.github.io/nostr-post/ -->
+  <link rel="stylesheet" href="../../ui.css">
   <!-- nostr-shard-signer sign-in: Nostr-only (extension, NIP-46 bunker) as is. Add
        data-client-id="<Web3Auth client ID>" for Google/Apple/X sign-in; register it for this
        origin at https://saintego.github.io/nostr-shard-signer/portal/ -->
@@ -66,7 +68,7 @@
 
   <!-- A preset: its post type (manifest), the values filled in first, and how it posts -->
   <np-dialog id="preset-dialog" heading="Post preset">
-    <form id="preset-form" class="preset-form">
+    <form id="preset-form" class="preset-form" method="dialog">
       <label class="np-field">
         <span class="np-label np-required">Name</span>
         <input id="p-name" class="np-input" required />
