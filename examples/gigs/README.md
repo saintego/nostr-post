@@ -41,6 +41,10 @@ players, RSVP, `.ics` import and export.
   stays on the device with the poster), the relays' health with "Check now"
   (`<nostr-post-relay-health show-status>`) and what is kept on this device, with limits to change
   (`<nostr-post-storage>`).
+- **Settings that sync** (`src/lib/sync.ts`, `src/lib/store.ts`): the AI, its API keys, "suggest
+  links" and the cities picked before sync with the drafts ("Settings (AI, cities)" on the Outbox
+  page). The keys are secrets: the Outbox page warns what syncing them means and lets the user keep
+  each on one device. Test mode, the theme and the last filter stay on each device.
 - **Installable** (`src/lib/pwa.ts`, `@nostr-post/pwa`): the Vite plugin writes the manifest and the
   service worker (the app starts offline); "Install app" in the header (`<nostr-post-install>`),
   "A new version is available" (`<nostr-post-update>`) and the offline notice

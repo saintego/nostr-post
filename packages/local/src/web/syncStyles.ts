@@ -30,6 +30,13 @@ export const syncStyles = css`
     align-items: center;
     gap: var(--np-space-2);
   }
+  .secret {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--np-space-2);
+  }
   label {
     display: flex;
     flex-direction: column;

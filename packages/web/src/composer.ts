@@ -103,12 +103,8 @@ export class NostrPostComposer extends NostrPostElement {
   /** Pre-select a specific publish format by ID when the composer first renders. */
   @property({ type: String, attribute: 'default-format-id' }) defaultFormatId?: string;
 
-  /**
-   * Extra Nostr tags to append to every published event.
-   * Format: "tagname:value,tagname2:value2" (first colon is the separator, so
-   * values with colons — e.g. "i:osm:node:1234" — are handled correctly).
-   * Can also be set programmatically as a string property.
-   */
+  /** Extra tags for every published event: "tagname:value,tagname2:value2" (split at the first
+   * colon, so "i:osm:node:1234" works); also settable as a string property */
   @property({ type: String, attribute: 'extra-tags' }) extraTags?: string;
 
   /** Offer "Save draft": the form goes to the outbox, unsigned (`saveDraft`) */
@@ -121,12 +117,17 @@ export class NostrPostComposer extends NostrPostElement {
   @property({ type: Boolean, attribute: 'upload-later' }) uploadLater =
     outboxDefaults().uploadLater ?? false;
   @state() private _sendAt?: number;
-
   @state() private _formData: Record<string, unknown> = {};
 
   /** Current form data (read-only accessor for external consumers) */
   get formData(): Record<string, unknown> {
     return this._formData;
+  }
+
+  /** Starts the form again from `prefill` (e.g. another preset): the values typed are dropped */
+  restart(prefill = this.prefill): void {
+    this._formData = {};
+    this.prefill = { ...prefill };
   }
 
   @state() private errors: Record<string, string> = {};

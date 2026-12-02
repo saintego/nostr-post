@@ -101,6 +101,11 @@ export interface FieldMetadata {
    * or reading it: help text in composers, a tooltip on labels in views
    */
   description?: string;
+  /**
+   * What shared into the app goes in this field (a share from another app, a post preset):
+   * `text` (the shared text) or `url` (the shared link). Without it, text goes to `content`
+   */
+  share?: 'text' | 'url';
   [key: string]: unknown;
 }
 

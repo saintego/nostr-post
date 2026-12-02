@@ -22,6 +22,7 @@ import {
   type PartChoices,
   partList,
   type SyncParts,
+  secretLabel,
   syncRules,
 } from '../syncParts';
 import { deviceId, notifyOutboxChanged } from '../web/device';
@@ -87,7 +88,7 @@ export interface EvolustrSyncOptions {
 
 export interface EvolustrSync {
   state: () => SyncState;
-  /** Calls `listener` when the state changes */
+  /** Calls `listener` when the state changes, or what syncs (parts, secrets) */
   subscribe: (listener: (state: SyncState) => void) => () => void;
   /** Turns sync on (the user asked): connects, and remembers it for the next start */
   turnOn: () => Promise<SyncState>;
@@ -95,6 +96,13 @@ export interface EvolustrSync {
   parts: () => Array<{ name: string; label: string; on: boolean }>;
   /** Switches a part on or off (the user's choice, remembered); what it covers moves over */
   setPart: (name: string, on: boolean) => Promise<void>;
+  /**
+   * The secret settings there are (API keys, passwords: `SyncPart.secrets` or named like one) in
+   * the parts that are on, with their label and whether they sync or stay on this device
+   */
+  secrets: () => Promise<Array<{ name: string; label: string; synced: boolean }>>;
+  /** Keeps a setting on this device (`false`) or syncs it again (the user's choice, remembered) */
+  setSynced: (name: string, synced: boolean) => Promise<void>;
   /** After `needsUserAction`: confirms, asks the signer or a passkey, or takes the recovery phrase */
   unlock: (recoveryPhrase?: string) => Promise<SyncState>;
   /** After `vaultChanged`: the user's choice */
@@ -113,6 +121,7 @@ export interface EvolustrSync {
 
 const ON_KEY = 'nostr-post:evolustr-sync';
 const PARTS_KEY = 'nostr-post:evolustr-sync:parts';
+const LOCAL_ONLY_KEY = 'nostr-post:evolustr-sync:local-only';
 
 /** The user's choice on this device: on, off, or not made */
 const remembered = (): boolean | undefined => {
@@ -143,6 +152,24 @@ const readChoices = (): PartChoices => {
 const saveChoices = (choices: PartChoices): void => {
   try {
     localStorage.setItem(PARTS_KEY, JSON.stringify(choices));
+  } catch {
+    // private mode: the choice holds for this page
+  }
+};
+
+/** Settings the user keeps on this device */
+const readLocalOnly = (): Set<string> => {
+  try {
+    const names: unknown = JSON.parse(localStorage.getItem(LOCAL_ONLY_KEY) ?? '[]');
+    return new Set(Array.isArray(names) ? names.filter((n) => typeof n === 'string') : []);
+  } catch {
+    return new Set();
+  }
+};
+
+const saveLocalOnly = (names: ReadonlySet<string>): void => {
+  try {
+    localStorage.setItem(LOCAL_ONLY_KEY, JSON.stringify([...names]));
   } catch {
     // private mode: the choice holds for this page
   }
@@ -192,7 +219,8 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
   const device = deviceId();
   const parts = options.parts ?? DEFAULT_SYNC_PARTS;
   let choices = readChoices();
-  let rules = syncRules(parts, choices);
+  let localOnly = readLocalOnly();
+  let rules = syncRules(parts, choices, localOnly);
   const syncsItem: SyncsItem = (item) => rules.item(item);
   const syncsSetting: SyncsSetting = (name) => rules.setting(name);
   const listeners = new Set<(state: SyncState) => void>();
@@ -293,11 +321,13 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
 
   /** After the parts changed: what syncs now moves over, what doesn't comes back */
   const resync = async () => {
-    if (!synced) return;
-    for (const item of [...(await indexedDbStorage().items()), ...(await synced.items())]) {
-      await items.putItem(item);
+    // Items move once sync is ready; settings also before (the bridge keeps them meanwhile)
+    if (synced) {
+      for (const item of [...(await indexedDbStorage().items()), ...(await synced.items())]) {
+        await items.putItem(item);
+      }
+      notifyOutboxChanged();
     }
-    notifyOutboxChanged();
     const bridge = settingsBridge.store;
     for (const [name, value] of Object.entries(await localSettings.all())) {
       if (syncsSetting(name)) {
@@ -335,8 +365,30 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     setPart: async (name, on) => {
       choices = { ...choices, [name]: on };
       saveChoices(choices);
-      rules = syncRules(parts, choices);
+      rules = syncRules(parts, choices, localOnly);
       await resync();
+      set(current);
+    },
+    secrets: async () => {
+      const everything = { ...(await localSettings.all()), ...(await combinedSettings.all()) };
+      const known = Object.values(parts).flatMap((part) => Object.keys(part.secrets ?? {}));
+      const names = [...new Set([...known, ...Object.keys(everything), ...localOnly])];
+      const on = syncRules(parts, choices);
+      return names
+        .filter((name) => on.setting(name))
+        .flatMap((name) => {
+          const label = secretLabel(parts, name);
+          return label ? [{ name, label, synced: !localOnly.has(name) }] : [];
+        });
+    },
+    setSynced: async (name, synced) => {
+      localOnly = new Set(localOnly);
+      if (synced) localOnly.delete(name);
+      else localOnly.add(name);
+      saveLocalOnly(localOnly);
+      rules = syncRules(parts, choices, localOnly);
+      await resync();
+      set(current);
     },
     unlock: async (recoveryPhrase) => {
       if (!client) return turnOn();

@@ -1,6 +1,8 @@
 /**
  * App settings, kept on the device or synced between the user's own devices (#466). The app
- * decides which settings sync (`splitSettings`); keys and secrets never do (`isSafeSetting`).
+ * decides which settings sync (`splitSettings`). Settings named like a key or password sync too
+ * (encrypted), with a warning, and the user can keep each on this device (`looksSecret`); a
+ * Nostr secret key never does (`isSafeSetting`): the signer keeps it.
  */
 
 import { fail, ok, type Result } from './store';
@@ -26,14 +28,17 @@ export interface SettingsStore {
 
 const SECRET_NAME =
   /(nsec|secret|private|password|passphrase|mnemonic|seed|token|api[-_]?key|recovery)/i;
-const SECRET_VALUE = /\b(nsec1|ncryptsec1)[0-9a-z]+/i;
+const NOSTR_KEY = /\b(nsec1|ncryptsec1)[0-9a-z]+/i;
 
 /**
- * Whether a setting may sync: not one named like a key or secret, nor a value holding a Nostr
- * secret key (`nsec1…`, `ncryptsec1…`)
+ * Named like a key or secret (an API key, a password, a token): it syncs encrypted, and the sync
+ * element warns and lets the user keep it on this device
  */
-export const isSafeSetting = (name: string, value: SettingValue): boolean =>
-  !SECRET_NAME.test(name) && !SECRET_VALUE.test(JSON.stringify(value));
+export const looksSecret = (name: string): boolean => SECRET_NAME.test(name);
+
+/** Whether a setting may sync: any value but one holding a Nostr secret key (`nsec1…`, `ncryptsec1…`) */
+export const isSafeSetting = (_name: string, value: SettingValue): boolean =>
+  !NOSTR_KEY.test(JSON.stringify(value));
 
 /** Settings in memory (tests, servers) */
 export function memorySettings(): SettingsStore {
@@ -68,8 +73,8 @@ export type SyncsSetting = (name: string) => boolean;
 
 /**
  * One settings store over a local and a synced one: settings the app syncs (`syncs`) go to the
- * synced store, unless they look like a key or secret (refused: `set` fails), the others stay
- * local
+ * synced store, the others stay local. A value holding a Nostr secret key is refused (`set`
+ * fails)
  */
 export function splitSettings(
   local: SettingsStore,
@@ -87,7 +92,7 @@ export function splitSettings(
     },
     set: async (name, value) => {
       if (syncs(name) && !isSafeSetting(name, value)) {
-        return fail(`"${name}" looks like a key or secret: it can't sync`);
+        return fail(`"${name}" holds a Nostr secret key: it can't sync`);
       }
       return storeFor(name).set(name, value);
     },

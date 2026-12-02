@@ -55,7 +55,7 @@ const webBase = css`
     font-weight: 500;
   }
 
-  .field input,
+  .field input:not([type='checkbox']),
   .field textarea,
   .field select {
     width: 100%;
@@ -78,6 +78,15 @@ const webBase = css`
     outline: none;
     border-color: var(--np-color-primary);
     box-shadow: inset 0 0 0 1px var(--np-color-primary);
+  }
+
+  /* A yes/no field: its box at the start, its own size */
+  .field input[type='checkbox'] {
+    align-self: flex-start;
+    width: 1.25em;
+    height: 1.25em;
+    margin: 0;
+    accent-color: var(--np-color-primary);
   }
 
   .field textarea {

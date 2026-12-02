@@ -4,7 +4,7 @@
  * functions; the choices are kept by the caller.
  */
 
-import type { SyncsSetting } from './settings';
+import { looksSecret, type SyncsSetting } from './settings';
 import { type SyncsItem, syncsDrafts } from './sync';
 
 /** One part of what syncs: outbox items, settings, or both */
@@ -17,6 +17,12 @@ export interface SyncPart {
   settings?: SyncsSetting;
   /** On unless the user turns it off (default true); `false`: off until they turn it on */
   on?: boolean;
+  /**
+   * Its settings that are secrets (API keys, passwords), by name, with the label the user sees:
+   * they sync with a warning, and the user can keep each on this device. Settings named like a
+   * secret (`looksSecret`) count too.
+   */
+  secrets?: Readonly<Record<string, string>>;
 }
 
 export type SyncParts = Readonly<Record<string, SyncPart>>;
@@ -42,16 +48,31 @@ export const partList = (
     on: isPartOn(parts, choices, name),
   }));
 
-/** Which items and settings sync, from the parts that are on */
+/** A secret setting (`SyncPart.secrets`, or named like one): its label, else undefined */
+export function secretLabel(parts: SyncParts, name: string): string | undefined {
+  for (const part of Object.values(parts)) {
+    const label = part.secrets?.[name];
+    if (label) return label;
+  }
+  return looksSecret(name) ? name : undefined;
+}
+
+/**
+ * Which items and settings sync, from the parts that are on; `localOnly`: settings the user keeps
+ * on this device
+ */
 export function syncRules(
   parts: SyncParts,
-  choices: PartChoices
+  choices: PartChoices,
+  localOnly: ReadonlySet<string> = new Set()
 ): { item: SyncsItem; setting: SyncsSetting } {
   const on = Object.entries(parts)
     .filter(([name]) => isPartOn(parts, choices, name))
     .map(([, part]) => part);
   return {
     item: (item) => on.some((p) => p.items?.(item) ?? false),
-    setting: (name) => on.some((p) => p.settings?.(name) ?? false),
+    setting: (name) =>
+      !localOnly.has(name) &&
+      on.some((p) => (p.settings?.(name) ?? false) || p.secrets?.[name] !== undefined),
   };
 }
