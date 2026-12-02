@@ -102,7 +102,7 @@ jobs:
           path: ${{ runner.temp }}/site
 
       # Relative paths: nsyte resolves the folder against the working directory even when it's
-      # absolute. Its output is kept to list files that reached no server.
+      # absolute. Its output (errors go to stderr) is kept to list files that reached no server.
       - if: inputs.mode == 'deploy'
         working-directory: ${{ runner.temp }}
         env:
@@ -111,7 +111,7 @@ jobs:
           set -o pipefail
           nsyte deploy site ${SITE_NAME:+--name "$SITE_NAME"} --sec "$NSITE_SEC" \
             --relays "$RELAYS" --servers "$SERVERS" \
-            --no-config --non-interactive --skip-secrets-scan | tee deploy.log
+            --no-config --non-interactive --skip-secrets-scan 2>&1 | tee deploy.log
           missing=$(sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' deploy.log \
             | grep -oE 'Failed to upload (/[^:]+): Failed to upload to any server' \
             | sed -E 's/^Failed to upload ([^:]+):.*/\1/' | sort -u || true)
