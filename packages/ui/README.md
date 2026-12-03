@@ -16,6 +16,7 @@ No UI library dependency: the main entry has no dependencies at all, `/web` need
 | `@nostr-post/ui/web/copy` | `<np-copy>`: a button that copies text and says so; `copyText(text)`. |
 | `@nostr-post/ui/web/dialog-button` | `<np-dialog-button>`: a button that opens its children in a dialog. |
 | `@nostr-post/ui/web/menu-button` | `<np-menu-button>`: a ⋯ button that opens a menu of its children. |
+| `@nostr-post/ui/web/account-switcher` | `<np-account-switcher>`: the active account, and a list to switch between them. |
 | `@nostr-post/ui/tokens.css` | The tokens, for any page. |
 | `@nostr-post/ui/ui.css` | Tokens and primitives, for apps and plain HTML. |
 
@@ -300,7 +301,19 @@ html`<np-menu-button>
 - It opens under the button, placed against the window, so a card or scrolling box around it
   doesn't cut it off.
 - It closes on a choice, a click elsewhere, Escape, scrolling and resizing.
-- `label`: the button's accessible name (default "More").
+- `label`: the button's accessible name (default "More"); `icon`: its character (default ⋯).
 - Parts: `button`, `menu`.
 - Messages (`MenuButtonMessages`): `more`.
 
+### `<np-account-switcher>` (`@nostr-post/ui/web/account-switcher`)
+
+```ts
+html`<np-account-switcher .accounts=${[{ id, name, picture, unread: 2 }]} active=${id}>
+</np-account-switcher>`;
+```
+
+- The active account's picture; a click lists the accounts, with what is unread in each.
+- Fires `account-select` and `account-remove` (`detail`: the id) and `account-add`. `no-edit` leaves
+  adding and removing out.
+- `accounts`: `{ id, name, picture?, detail?, unread? }`.
+- Parts: `button`, `card`, `avatar`, `badge`.

@@ -1,0 +1,138 @@
+# @nostr-post/chat
+
+Private chats, groups and public channels on Nostr, for any app. The main entry has no UI and no
+browser code; `/web` has the elements, `/react` their components.
+
+| Transport | Protocol | Protection |
+| --- | --- | --- |
+| `marmot` | Marmot (MLS groups), **experimental**; from [`@nostr-post/chat-marmot`](../chat-marmot/README.md) | High: end-to-end encrypted, and old messages stay safe if a key leaks |
+| `nip17` | NIP-17 private messages | Basic: end-to-end encrypted |
+| `nip28` | NIP-28 public channels | Public: anyone can read |
+| `nip29` | NIP-29 relay groups | Public: the relay decides who reads |
+
+```ts
+import { createChat, nip17Transport, openConversation, textMessage } from '@nostr-post/chat';
+
+const chat = await createChat({ signer, transports: [nip17Transport()] });
+const opened = await openConversation(chat, { members: ['npub1…'] });
+if (opened.type === 'open') {
+  await chat.send(opened.conversation.id, textMessage('Hello!'));
+}
+```
+
+`signer` signs and encrypts as one account (`ChatSigner`: `getPublicKey`, `signEvent`, `nip44`).
+
+## The chat
+
+- `list()`: every conversation with its last message and unread count. `messages(id)` are its
+  events; `timeline(messages)` folds edits, reactions and deletions into what to show.
+- `send(id, draft)`: drafts come from `textMessage`, `reaction`, `edit`, `deletion` and
+  `typedMessage`. `retry` sends a failed one again.
+- `create(transport, { members, title })`, `open(transport, target)`, `invite`, `leave`.
+- `prepareFile` and `openFile` encrypt and decrypt files in private chats.
+- `subscribe(listener)` hears every change. `locked()` is how many messages the signer hasn't
+  decrypted yet, after the user refused; `unlock()` asks again.
+
+**Security.** A private chat uses the most secure transport everyone has. When someone lacks it, the
+user decides (`choose` returns `needsChoice`): it never gets weaker silently. `minSecurity` and
+`allowDowngrade` limit the choice, `setDefaultTransport` is the user's own default.
+
+## Typed messages, actions and views
+
+Messages can carry data other code reads. Clients that don't know the type show the text.
+
+```ts
+import { registerMessageAction, registerMessageView, typedMessage } from '@nostr-post/chat';
+
+await chat.send(id, typedMessage({ type: 'my-app/offer', data: { price: 20 } }, 'Offer: 20 €'));
+
+registerMessageView('my-app/offer', ({ data }) => offerElement(data));
+registerMessageAction({
+  id: 'accept',
+  label: 'Accept',
+  types: ['my-app/offer'],
+  minSecurity: 'basic', // not offered in public chats
+  run: ({ reply }) => reply(typedMessage({ type: 'my-app/accepted', data: null }, 'Accepted')),
+});
+```
+
+An action applies to message `kinds`, `types` or `manifests` (none: to all). An element it returns
+opens in a dialog until it fires `close`. Field plugins' values (a rating, a place, a date…) are typed
+messages too. `reshare(message)` sends one again for people who joined later.
+
+## Private posts of a group
+
+A Marmot group can have a private space: normal posts only its members read.
+
+```ts
+import { groupSpace } from '@nostr-post/chat';
+import { evoluRows, openSpaceDatabase } from '@nostr-post/local/evolu';
+
+const rows = evoluRows(await openSpaceDatabase(), ['wss://free.evoluhq.com']);
+const space = groupSpace(chat, conversation.id, 'Our group', rows);
+await space.start(); // an admin makes the first keys, others ask for them
+```
+
+Composers then offer the space as a destination. Keys travel in the group's own messages
+(`groupKeys`). When someone leaves, an admin's app makes new ones and moves the posts. See
+[private spaces](../local/README.md#private-spaces).
+
+## `/browser`
+
+- `pageChat()`: the chat of whoever is signed in on the page (NIP-07). `accountChat(pubkey, signer)`:
+  another account's; `closeChat(pubkey)` stops it. Messages are kept in IndexedDB.
+- `addChatTransport(id, load)`: adds a transport to every chat made from then on.
+- `sendFile(chat, conversation, file)`, `loadFile`: through the user's media servers (Blossom).
+  `sendFileLater` keeps a file until the device is online.
+- `allowNotifications()`, `showNotifications(chats, { icon, isShown, onClick })`: while the app is
+  open, for every account. Reaching a closed app needs a push server: write a `PushDriver` for it.
+
+**Several accounts.** `createAccounts` (`@nostr-post/signer`) lists them and gives each a signer;
+`bunkerBackend` (`@nostr-post/signer/bunker`) adds NIP-46 bunkers, which also answer for accounts that
+aren't active. The page's own signer has one account at a time. `<np-account-switcher>`
+(`@nostr-post/ui/web/account-switcher`) shows them. [examples/chat-pwa](../../examples/chat-pwa) puts
+it together.
+
+## `/web`
+
+```html
+<nostr-chat-panel layout="auto"></nostr-chat-panel>
+<nostr-chat members="npub1…" heading="Ask us"></nostr-chat>
+<nostr-chat transport="nip28" target="<channel id>" mode="read"></nostr-chat>
+```
+
+- `<nostr-chat-panel>`: the list and the open chat, beside each other or one at a time.
+- `<nostr-chat-list>`: the list. Fires `chat-select`.
+- `<nostr-chat>`: one chat. Fires `chat-open` and `chat-left`. Public ones can be read without
+  signing in.
+
+| Attribute | On | Values |
+| --- | --- | --- |
+| `conversation` | chat, panel | The open conversation's id |
+| `members` | chat | npubs or hex keys, separated by commas |
+| `transport`, `target`, `relays` | chat | A channel or group to open |
+| `mode` | chat, panel | `read-write` (default), `read`, `write` |
+| `min-security` | chat, panel | `public` (default), `basic`, `high` |
+| `allow-downgrade` | chat, panel | `true` (default), `false` |
+| `plugins` | chat, panel | Which plugins messages use, e.g. `markdown,media,links` |
+| `heading` | chat | Its title |
+| `config` | chat | The attributes above as JSON |
+| `layout` | panel | `auto` (default), `split`, `stacked` |
+| `filter` | list, panel | e.g. `marmot,unread`, or `archived` |
+| `create` | list, panel | What can be started: some of `dm,group,channel`, or `none` |
+| `theme` | all | `light`, `dark`; default: the page's |
+
+Set `.chat` to show another account's chat, and `.messages` (`DEFAULT_CHAT_MESSAGES`) to translate.
+Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `button`, `primary`,
+`input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`).
+
+## `/react`
+
+`NostrChat`, `NostrChatList` and `NostrChatPanel` take the same options as properties
+(`minSecurity`, `onOpen`, `onSelect`…). In plain HTML, use the [CDN bundle](../cdn/README.md#chat).
+
+## Limits
+
+- Relays that ask for a login (NIP-42) aren't supported yet. Some inbox relays and NIP-29 groups do.
+- With a page signer, private NIP-17 messages of an account that isn't active stay locked until the
+  user switches to it.

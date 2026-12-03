@@ -48,6 +48,7 @@ with a map field):
 | `split/list.js` | bookmark lists (NIP-51) | +9 KB |
 | `split/pwa.js` | an installable app: install, update and offline elements, the service worker's registration, shares from other apps | +4 KB |
 | `split/sync.js` | drafts and settings synced between the user's devices (`startEvolustrSync`, `<nostr-post-sync>`); Evolu loads only when sync turns on | +4 KB (+about 1.5 MB at turn-on) |
+| `split/chat.js` | private chats, groups and public channels, several accounts ([Chat](#chat)) | about 90 KB |
 
 The all-in-one `nostr-post.js` is under 400 KB gzipped. Each part exports its own names (the
 lists below, by part); `nostr-post.js` exports all of them. Use either the all-in-one file or the
@@ -81,6 +82,27 @@ keeps its `blob:` URL in localStorage and the others start the worker from it. W
 (no localStorage, or two tabs starting at the same moment), one tab syncs at a time: the other
 waits, and `<nostr-post-sync>` says so, until that tab closes. An app built with npm (Vite) serves
 the files from its own site and needs none of this.
+
+### Chat
+
+```html
+<link rel="stylesheet" href="https://saintego.github.io/nostr-post/ui.css" />
+<script type="module" src="https://saintego.github.io/nostr-post/nostr-post-chat.js"></script>
+<nostr-chat-panel style="height: 600px"></nostr-chat-panel>
+```
+
+- `nostr-post-chat.js`: the chat alone, also next to `nostr-post.js`. Marmot loads with the first chat.
+- `nostr-post-chat.iife.js`: the same for a classic `<script>`, all in one file (about 590 KB
+  gzipped), as `NostrPostChat`.
+- `split/chat.js`: shares its code with the other split modules. Private posts need it.
+
+They register `<nostr-chat>`, `<nostr-chat-list>`, `<nostr-chat-panel>` and `<np-account-switcher>`.
+Exports: `accountChat`, `addChatTransport`, `allowNotifications`, `browserChatSigner`, `bunkerBackend`,
+`closeChat`, `connectBunker`, `createAccounts`, `createChat`, `DEFAULT_CHAT_MESSAGES`, `fetchProfiles`,
+`followColorScheme`, `followPageSigner`, `groupSpace`, `messageActionsFor`, `nameOf`,
+`notificationsAllowed`, `notifyMessages`, `openConversation`, `pageBackend`, `pageChat`, `parsePeople`,
+`pictureOf`, `registerMessageAction`, `registerMessageView`, `showNotifications`, `textMessage`,
+`typedContent`, `typedMessage`. See [@nostr-post/chat](../chat/README.md).
 
 ## What's Included
 
@@ -323,6 +345,9 @@ The bundle re-exports utilities for advanced usage:
 - Sync between the user's devices, in `split/sync.js` only ([Sync from the CDN](#sync-from-the-cdn)):
   `startEvolustrSync(options?)`, `watchSignIn`, `whoIsSignedIn`, `DEFAULT_SYNC_PARTS`, `evoluItemStore`, `evoluSettingsStore`,
   `localSyncSchema` and `<nostr-post-sync>` (see `@nostr-post/local/evolustr`)
+- Private spaces, posts only a group can read: `addSpace`, `spaces`, `spaceOf`, `publishToSpace`,
+  `makePublic`; `evoluRows` and `openSpaceDatabase` in `split/sync.js` (see
+  [@nostr-post/local](../local/README.md#private-spaces))
 - Storage budget: `applyBudget(store, budget)`, `budgetFromQuota(quota)` (the default: a share of
   the browser's quota) (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows
   it and lets the user change it)

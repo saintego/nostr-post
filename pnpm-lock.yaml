@@ -32,6 +32,12 @@ importers:
 
   examples/basic:
     dependencies:
+      '@nostr-post/chat':
+        specifier: workspace:*
+        version: link:../../packages/chat
+      '@nostr-post/chat-marmot':
+        specifier: workspace:*
+        version: link:../../packages/chat-marmot
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -151,6 +157,12 @@ importers:
 
   examples/nextjs-demo:
     dependencies:
+      '@nostr-post/chat':
+        specifier: workspace:*
+        version: link:../../packages/chat
+      '@nostr-post/chat-marmot':
+        specifier: workspace:*
+        version: link:../../packages/chat-marmot
       '@nostr-post/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -182,6 +194,12 @@ importers:
 
   examples/react-demo:
     dependencies:
+      '@nostr-post/chat':
+        specifier: workspace:*
+        version: link:../../packages/chat
+      '@nostr-post/chat-marmot':
+        specifier: workspace:*
+        version: link:../../packages/chat-marmot
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../../packages/core

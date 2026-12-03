@@ -1,3 +1,5 @@
+import '@nostr-post/chat-marmot/register';
+import { NostrChatPanel } from '@nostr-post/chat/react';
 import {
   NostrPostComposer,
   NostrPostFeed,
@@ -43,6 +45,9 @@ const styles = {
   },
   section: {
     marginTop: 32,
+  },
+  chat: {
+    height: 500,
   },
   sectionTitle: {
     fontSize: 18,
@@ -114,6 +119,16 @@ export default function App() {
           alert(`Published ${events.length} event(s)!`);
         }}
       />
+
+      {/* Chat - private chats of the signed-in user; Marmot (MLS) groups load when it opens */}
+      {pubkey && (
+        <div style={styles.section}>
+          <h2 style={styles.sectionTitle}>Your Chats</h2>
+          <div style={styles.chat} className={isDark ? 'dark' : ''}>
+            <NostrChatPanel layout="stacked" />
+          </div>
+        </div>
+      )}
 
       {/* Feed - shows user's posts */}
       {pubkey && (

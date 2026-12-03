@@ -1,0 +1,14 @@
+# Chat app (PWA example)
+
+A plain-HTML installable app (no build) around `<nostr-chat-panel>` from the CDN's `split/chat.js`.
+
+- **Several accounts**: the page's signer (nostr-shard-signer or an extension) and bunkers, with
+  notifications for all of them while the app is open.
+- **Private posts** (🔒 on Marmot chats, experimental): posts only the group's members can read.
+- **Settings** (⚙): the theme, and a playground for the panel's parameters that shows the HTML to
+  copy.
+
+It loads nostr-post from its site's root (`../../`), as GitHub Pages and the PR previews serve it. A
+copy on another site uses `https://saintego.github.io/nostr-post/`.
+
+To run it here: `pnpm preview:pages`, then open `/examples/chat-pwa/`.

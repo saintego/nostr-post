@@ -5,7 +5,7 @@ import { followRelays, type Inbox } from '@nostr-post/chat';
 import {
   type FetchFilter,
   fetchEvents,
-  publishToRelays,
+  publishToRelay,
   type SignedEvent,
 } from '@nostr-post/signer';
 
@@ -22,16 +22,16 @@ export const marmotNetwork = (
   fallback: readonly string[]
 ): NostrNetworkInterface => ({
   publish: async (relays, event) => {
-    const sent = await publishToRelays(event as unknown as SignedEvent, relays, {
-      ignoreCapture: true,
+    // Relay by relay: these don't show up in the page's publishing progress
+    const answers = relays.map(async (relay) => {
+      const sent = publishToRelay(event as unknown as SignedEvent, relay, { ignoreCapture: true });
+      const error = await sent.then(
+        () => undefined,
+        (e: Error) => e.message
+      );
+      return [relay, { from: relay, ok: !error, ...(error ? { message: error } : {}) }] as const;
     });
-    const { results } = (await sent.all) ?? sent;
-    return Object.fromEntries(
-      results.map(({ relay, ok, error }) => [
-        relay,
-        { from: relay, ok, ...(error ? { message: error } : {}) },
-      ])
-    );
+    return Object.fromEntries(await Promise.all(answers));
   },
   request: async (relays, filters) =>
     (await fetchEvents(list(filters), relays, { waitForAll: true })).map(asMarmot),

@@ -160,7 +160,10 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
       await joinInvitations();
       if (options.reachable !== false) {
         // The user may say no: then others can't add them yet
-        void started.keyPackages.ensurePublished({ relays: [...relays] }).catch(() => undefined);
+        void started.keyPackages
+          .ensurePublished({ relays: [...relays] })
+          .then(() => context.inbox.announce()) // where invitations (and NIP-17 messages) go
+          .catch(() => undefined);
       }
     };
 

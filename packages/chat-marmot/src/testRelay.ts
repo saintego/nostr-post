@@ -26,28 +26,32 @@ export function installTestRelay(): SignedEvent[] {
   // biome-ignore lint/complexity/useArrowFunction: called with `new`
   const FakeSocket = function () {
     const own = new Map<string, { send: (event: SignedEvent) => void; filters: FetchFilter[] }>();
+    const answer = (data: unknown) =>
+      queueMicrotask(() => socket.onmessage?.({ data: JSON.stringify(data) }));
+    const publish = (event: SignedEvent) => {
+      store(event);
+      answer(['OK', event.id, true, '']);
+    };
+    const request = (id: string, filters: FetchFilter[]) => {
+      const subscription = { filters, send: (e: SignedEvent) => answer(['EVENT', id, e]) };
+      for (const event of events) if (matches(event, filters)) subscription.send(event);
+      answer(['EOSE', id]);
+      subscriptions.add(subscription);
+      own.set(id, subscription);
+    };
+    const end = (id: string) => {
+      const subscription = own.get(id);
+      if (subscription) subscriptions.delete(subscription);
+    };
     const socket = {
       onopen: undefined as (() => void) | undefined,
       onmessage: undefined as ((message: { data: string }) => void) | undefined,
       onclose: undefined as (() => void) | undefined,
       send: (raw: string) => {
         const [type, id, ...rest] = JSON.parse(raw) as [string, unknown, ...unknown[]];
-        const answer = (data: unknown) =>
-          queueMicrotask(() => socket.onmessage?.({ data: JSON.stringify(data) }));
-        if (type === 'EVENT') {
-          store(id as SignedEvent);
-          answer(['OK', (id as SignedEvent).id, true, '']);
-        } else if (type === 'REQ') {
-          const filters = rest as FetchFilter[];
-          const subscription = { filters, send: (e: SignedEvent) => answer(['EVENT', id, e]) };
-          for (const event of events) if (matches(event, filters)) subscription.send(event);
-          answer(['EOSE', id]);
-          subscriptions.add(subscription);
-          own.set(String(id), subscription);
-        } else if (type === 'CLOSE') {
-          const subscription = own.get(String(id));
-          if (subscription) subscriptions.delete(subscription);
-        }
+        if (type === 'EVENT') publish(id as SignedEvent);
+        if (type === 'REQ') request(String(id), rest as FetchFilter[]);
+        if (type === 'CLOSE') end(String(id));
       },
       close: () => {
         for (const s of own.values()) subscriptions.delete(s);
