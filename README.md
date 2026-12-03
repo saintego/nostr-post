@@ -390,6 +390,7 @@ Tag values the text already shows (`r` URLs, `t` hashtags) aren't repeated below
 - `show-reply-target` to show current reply target (event ids and pubkeys; hidden otherwise)
 - `hide-header` to leave out the manifest's name and description (`<nostr-post-feed>`'s reply box
   does, with the send button `FeedMessages.sendComment`, "Comment", and no "Publish at")
+- `hide-menu` to leave out the "⋯" menu in its header (what's on this device, Embed / Share)
 - `editable-reply-target` to allow editing reply target directly in the composer
 
 `<nostr-post-composer>` submit feedback: next to the submit button it shows the running step

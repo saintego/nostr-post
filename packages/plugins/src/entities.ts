@@ -52,6 +52,8 @@ export interface EventMenuItem {
   load?: () => Promise<unknown>;
   /** Attributes set on the element */
   attributes?: Readonly<Record<string, string>>;
+  /** A number shown after the label when it isn't 0, e.g. how many posts wait */
+  count?: () => Promise<number>;
 }
 
 // Module state: items register once when their package's web entry loads

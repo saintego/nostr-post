@@ -6,7 +6,7 @@
  */
 
 import { html, nothing } from 'lit';
-import type { MediaMessages } from './mediaMessages';
+import type { MediaMessages } from '../mediaMessages';
 
 /** Whether the device has a touch screen as its main pointer (a phone or a tablet) */
 export const hasTouchScreen = (): boolean =>

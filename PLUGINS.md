@@ -585,8 +585,9 @@ depending on them (or on each other):
   or its id) and `manifest` properties. `<nostr-post-view>` (in its header), `<nostr-wiki-view>` (next to
   the title) and the venue view show them (`eventActionsFor(manifest)`); the list plugin's Save button,
   for manifests with `lists`, is one.
-- `registerEventMenuItem({ id, label, tagName, load?, attributes? })`: an item in posts' "⋯" menu that
-  opens a dialog with a custom element, which gets the post as `event`. `load` loads the element when
+- `registerEventMenuItem({ id, label, tagName, load?, attributes?, count? })`: an item in posts' and the
+  composer's "⋯" menu that opens a dialog with a custom element. From a post it gets the post as `event`;
+  from a composer, `component: 'composer'` and `initial` (its post type). `count` shows a number after the label. `load` loads the element when
   it's first chosen. `no-<id>` on the component, or on anything around it, leaves the item out.
 - `registerKindView({ kinds, tagName })`: a domain package's element for events of its kinds, a custom
   element with an `address` property (`kind:pubkey:d-tag`) that loads and shows the event. A post linking

@@ -18,6 +18,8 @@ import { knownPublicKey, type SignedEvent } from '@nostr-post/signer';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { mayDownload } from '../browser/connection';
+import { isDismissed, missingKey, readPrefs, savePrefs } from '../browser/relayHealthPrefs';
 import type { CacheStore } from '../cacheStore';
 import {
   type HealthReport,
@@ -27,9 +29,7 @@ import {
   runRelayHealth,
 } from '../relayHealth';
 import { planReupload, type ReuploadPlan, reupload } from '../reupload';
-import { mayDownload } from './connection';
 import { DEFAULT_RELAY_HEALTH_MESSAGES, type RelayHealthMessages } from './relayHealthMessages';
-import { isDismissed, missingKey, readPrefs, savePrefs } from './relayHealthPrefs';
 import { relayHealthStyles } from './relayHealthStyles';
 
 /** Detail of `relay-health-other` */

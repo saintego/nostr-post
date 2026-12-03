@@ -79,7 +79,7 @@ const { events } = await publishWithHooks({
 ## Posts that wait in an outbox
 
 With `@nostr-post/local`; the outbox is passed in (in a browser `browserOutbox()` of
-`@nostr-post/local/web`, which `@nostr-post/web`'s composer uses).
+`@nostr-post/local/browser`, which `@nostr-post/web`'s composer uses).
 
 | Function | What it does |
 | --- | --- |
@@ -116,6 +116,8 @@ preset when they sync.
 | --- | --- |
 | `extractPrefillFromEvent(event, manifest)` | An event's values as form data, to edit it in a composer |
 | `formatPrefillAsUpdateComment(manifest, kind, values, original)` | The update comment for the changed values |
+| `publishUpdateComment({ event, manifest, values, original })` | Publishes it; a `Result` with the comment, or nothing when no value changed |
+| `fetchLinkedEvents(event, manifest)` | The author's events of the manifest's other kinds that refer to the post |
 | `appliedUpdates(interactions, editors)` | The editors' updates, line by line, e.g. to list them under the post |
 
 Parsing and applying update comments is `@nostr-post/core/eventUpdates`.

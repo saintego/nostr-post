@@ -19,3 +19,11 @@ export {
   type PageOptions,
 } from './embed';
 export { eventPreview } from './eventPreview';
+export {
+  attributesToOptions,
+  type ElementOption,
+  type OptionKind,
+  optionsManifest,
+  optionsToAttributes,
+  parseAttributes,
+} from './options';

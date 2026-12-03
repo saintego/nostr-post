@@ -5,7 +5,7 @@
  */
 
 import { findJsonObject } from '@nostr-post/core/formJson';
-import { browserOutbox } from '@nostr-post/local/web';
+import { browserOutbox } from '@nostr-post/local/browser';
 import type { OpenedDraft } from '@nostr-post/posts';
 import { openDraft } from '@nostr-post/web';
 import { useEffect, useRef, useState } from 'react';

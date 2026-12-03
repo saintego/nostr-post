@@ -11,6 +11,9 @@
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { requestPersistentStorage } from '../browser/indexedDb';
+import { browserOutbox } from '../browser/runner';
+import { type StorageEstimate, storageEstimate } from '../browser/storageEstimate';
 import { evict, evictableIn, type StorageBudget } from '../budget';
 import { type CategoryUsage, emptyUsage, type Usage } from '../cacheBackend';
 import type { CacheStore } from '../cacheStore';
@@ -18,9 +21,6 @@ import type { OfflineCache } from '../idb/offlineCache';
 import { pendingBytes } from '../item';
 import { KEEP_CATEGORIES, type KeepCategory } from '../keepPlan';
 import type { Outbox } from '../outbox';
-import { requestPersistentStorage } from './indexedDb';
-import { browserOutbox } from './runner';
-import { type StorageEstimate, storageEstimate } from './storageEstimate';
 import { DEFAULT_STORAGE_MESSAGES, type StorageMessages } from './storageMessages';
 import { storageStyles } from './storageStyles';
 

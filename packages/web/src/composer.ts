@@ -92,6 +92,7 @@ export class NostrPostComposer extends NostrPostElement {
 
   /** Leave out the manifest's name and description above the form (e.g. a reply box) */
   @property({ type: Boolean, attribute: 'hide-header' }) hideHeader = false;
+  @property({ type: Boolean, attribute: 'hide-menu' }) hideMenu = false;
 
   /** Allow editing reply target ids/pubkeys directly in the composer panel. */
   @property({ type: Boolean, attribute: 'editable-reply-target' }) editableReplyTarget = false;
@@ -448,7 +449,7 @@ export class NostrPostComposer extends NostrPostElement {
 
     return html`
       <div class="composer np-card np-outlined" part="container">
-        ${this.hideHeader ? '' : renderComposerHeader(manifest.metadata)}
+        ${this.hideHeader ? '' : renderComposerHeader(manifest.metadata, this)}
         ${this.successMessage ? html`<div class="np-message np-success" role="status">${this.successMessage}</div>` : ''}
         ${renderHiddenFieldErrors(manifest, this.errors, this.excludeFields, this.prefill)}
         <form novalidate @submit=${this.handleSubmit}>
@@ -485,7 +486,6 @@ export class NostrPostComposer extends NostrPostElement {
             error: this._submitError,
             invalidFields: invalidFieldLabels(manifest, this.errors),
             messages: this._m,
-            composer: this,
             onSaveDraft: this.drafts ? () => void this._saveDraft() : undefined,
             sendAt: this.schedule
               ? { value: this._sendAt, onChange: (v) => (this._sendAt = v) }

@@ -12,7 +12,7 @@ import './outboxElement';
 import './relayHealthElement';
 import './storageElement';
 import './syncElement';
-import { onRunningPartsChange, runningParts } from './running';
+import { onRunningPartsChange, runningParts } from '../browser/running';
 
 @customElement('nostr-post-local')
 export class NostrPostLocal extends NpElement {

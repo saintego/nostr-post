@@ -23,11 +23,11 @@ import { eventPreview } from '../eventPreview';
 import {
   attributesToOptions,
   type ElementOption,
-  elementOptions,
   optionsManifest,
   optionsToAttributes,
   parseAttributes,
-} from './elementOptions';
+} from '../options';
+import { elementOptions } from './elementOptions';
 import { DEFAULT_EMBED_MESSAGES, type EmbedMessages } from './embedMessages';
 import { embedStyles } from './embedStyles';
 

@@ -108,7 +108,7 @@ npm install @nostr-post/wiki
 
 | Import                   | Contents                                                     |
 | ------------------------ | ------------------------------------------------------------ |
-| `@nostr-post/wiki`       | Coordinator functions, types                                 |
+| `@nostr-post/wiki`       | Coordinator functions, `publishWikiPage` (with plugins' publish steps), types |
 | `@nostr-post/wiki/web`   | `<nostr-wiki-view>` and `<nostr-wiki-composer>` Lit elements; registers `<nostr-wiki-view>` as the kind view of 30818, so posts linking a page (`nostr:naddr…`) show it |
 | `@nostr-post/wiki/react` | `<WikiView>` and `<WikiComposer>` React wrappers             |
 

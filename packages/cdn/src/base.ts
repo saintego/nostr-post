@@ -104,6 +104,17 @@ export {
   waitingFor,
   withState,
 } from '@nostr-post/local';
+export {
+  browserOutbox,
+  connectionConditions,
+  ensureOutboxRunner,
+  indexedDbStorage,
+  localStorageSettings,
+  registerOutboxJobs,
+  requestPersistentStorage,
+  setBrowserOutboxItems,
+  startOutboxRunner,
+} from '@nostr-post/local/browser';
 // The offline cache in IndexedDB: every read goes through it once started
 export {
   indexedDbCache,
@@ -111,19 +122,7 @@ export {
   type OfflineCacheOptions,
   startOfflineCache,
 } from '@nostr-post/local/idb';
-export {
-  browserOutbox,
-  connectionConditions,
-  DEFAULT_OUTBOX_MESSAGES,
-  ensureOutboxRunner,
-  indexedDbStorage,
-  localStorageSettings,
-  type OutboxMessages,
-  registerOutboxJobs,
-  requestPersistentStorage,
-  setBrowserOutboxItems,
-  startOutboxRunner,
-} from '@nostr-post/local/web';
+export { DEFAULT_OUTBOX_MESSAGES, type OutboxMessages } from '@nostr-post/local/web';
 export { deploySite } from '@nostr-post/nsite';
 // Background work (uploads, relay sends) shown by <np-activity> in a corner of the page
 export {

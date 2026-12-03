@@ -4,7 +4,7 @@
  * <np-media-input>'s `messages` property, or setMediaMessages for the text field's upload.
  */
 
-import type { MediaQuality } from '../core';
+import type { MediaQuality } from './core';
 
 export interface MediaMessages {
   /** The text field's button */

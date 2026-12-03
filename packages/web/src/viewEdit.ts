@@ -1,23 +1,17 @@
 /**
  * @nostr-post/web - Inline edit UI helpers for <nostr-post-view>
  *
- * Extracted render functions and submit handler for the inline composer
+ * The inline composer's templates,
  * shown when the user clicks "Edit" on an event. Its author republishes an addressable event;
  * anyone else's edit (and any edit of a kind 1 post) is an update comment, which the view applies
  * for the post's editors and shows as a suggestion otherwise.
  */
 
-import { commentTags, isAddressableKind } from '@nostr-post/core/comments';
-import type {
-  DisplayableEvent,
-  EventBundle,
-  NostrPostManifest,
-  UnsignedNostrEvent,
-} from '@nostr-post/core/types';
-import { extractPrefillFromEvent, formatPrefillAsUpdateComment } from '@nostr-post/posts';
+import { isAddressableKind } from '@nostr-post/core/comments';
+import type { DisplayableEvent, EventBundle, NostrPostManifest } from '@nostr-post/core/types';
+import { extractPrefillFromEvent, publishUpdateComment } from '@nostr-post/posts';
 import type { TemplateResult } from 'lit';
 import { html, nothing } from 'lit';
-import { getUserRelays, signAndPublish } from './signer';
 
 /** User-facing text of the edit button and form */
 export interface EditMessages {
@@ -69,9 +63,6 @@ export function renderEditButton(
   `;
 }
 
-const addressOf = (event: DisplayableEvent): string =>
-  `${event.kind}:${event.pubkey}:${event.tags.find((t) => t[0] === 'd')?.[1] ?? ''}`;
-
 export function renderInlineComposer(
   event: DisplayableEvent,
   state: EditState
@@ -115,57 +106,25 @@ export function renderInlineComposer(
         .defaultFormatId=${matchingFormat?.id}
         .messages=${isAuthor ? { submit: m.save, submitting: m.saving } : { submit: m.suggestSubmit, submitting: m.suggestSubmitting }}
         @nostr-post-submit=${(e: Event) => {
-          void handleInlineEditSubmit(e, event, prefill ?? {}, state);
+          void submitUpdate(e, event, prefill ?? {}, state);
         }}
       ></nostr-post-composer>
     </div>
   `;
 }
 
-export async function handleInlineEditSubmit(
+/** Publishes the form's changes as an update comment, and closes the form */
+async function submitUpdate(
   e: Event,
-  originalEvent: DisplayableEvent,
-  originalPrefill: Record<string, unknown>,
+  event: DisplayableEvent,
+  original: Record<string, unknown>,
   state: EditState
 ): Promise<void> {
-  const { effectiveManifest: manifest, onComposerClose, onError } = state;
-  const eventId = originalEvent.id;
-  if (!manifest || !eventId) return;
-
-  const newValues =
-    (e as CustomEvent<{ bundle: EventBundle }>).detail.bundle.metadata?.sourceForm ?? {};
-  const updateContent = formatPrefillAsUpdateComment(
-    manifest,
-    originalEvent.kind,
-    newValues,
-    originalPrefill
-  );
-
-  if (!updateContent.trim()) {
-    onComposerClose();
-    return;
-  }
-
-  try {
-    const relays = await getUserRelays();
-    // A kind-1 reply to a note, a NIP-22 comment on anything else; on an addressable event it
-    // follows the event to its next versions
-    const comment = commentTags({
-      rootEventId: eventId,
-      rootKind: originalEvent.kind,
-      rootPubkey: originalEvent.pubkey,
-      rootAddress: isAddressableKind(originalEvent.kind) ? addressOf(originalEvent) : undefined,
-    });
-    const unsignedEvent: UnsignedNostrEvent = {
-      kind: comment.kind,
-      created_at: Math.floor(Date.now() / 1000),
-      pubkey: '',
-      content: updateContent,
-      tags: comment.tags,
-    };
-    await signAndPublish(unsignedEvent, relays);
-    onComposerClose();
-  } catch (err) {
-    onError(err instanceof Error ? err.message : 'Failed to publish update');
-  }
+  const manifest = state.effectiveManifest;
+  if (!manifest) return;
+  const { bundle } = (e as CustomEvent<{ bundle: EventBundle }>).detail;
+  const values = bundle.metadata?.sourceForm ?? {};
+  const result = await publishUpdateComment({ event, manifest, values, original });
+  if (result.success) state.onComposerClose();
+  else state.onError(result.error.message);
 }

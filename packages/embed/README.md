@@ -18,6 +18,8 @@ const files = buildPage({ component: 'feed', attributes: {} }, { title: 'News' }
   put online can be reused.
 - `embedForEvent(event)`: the component and attributes that show an event; `eventPreview(event)`:
   its title, text and picture.
+- `optionsManifest`, `optionsToAttributes`, `attributesToOptions`, `parseAttributes`: attributes as a
+  form's values and back, for your own UI.
 - Snippets load the newest nostr-post build from `DEFAULT_CDN`.
 
 ## `/web`

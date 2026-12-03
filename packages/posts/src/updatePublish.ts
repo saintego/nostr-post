@@ -1,0 +1,46 @@
+/** Publishing an update comment: changes to a post by someone who can't republish it */
+
+import { commentTags } from '@nostr-post/core/comments';
+import type { DisplayableEvent, NostrPostManifest, Result } from '@nostr-post/core/types';
+import { type SignedEvent, signAndPublish } from '@nostr-post/signer';
+import { getUserRelays } from './relays';
+import { addressOf } from './threads';
+import { formatPrefillAsUpdateComment } from './updates';
+
+export interface UpdateCommentInput {
+  /** The post being changed */
+  event: DisplayableEvent;
+  manifest: NostrPostManifest;
+  /** The new values by field id, and the ones the post has now */
+  values: Record<string, unknown>;
+  original: Record<string, unknown>;
+}
+
+/**
+ * Publishes the changed values as a comment on the post: a kind-1 reply to a note, a NIP-22
+ * comment on anything else (on an addressable event it follows the event to its next versions).
+ * The comment, or undefined when nothing changed.
+ */
+export async function publishUpdateComment({
+  event,
+  manifest,
+  values,
+  original,
+}: UpdateCommentInput): Promise<Result<SignedEvent | undefined>> {
+  const content = formatPrefillAsUpdateComment(manifest, event.kind, values, original);
+  if (!event.id || !content.trim()) return { success: true, data: undefined };
+  const { kind, tags } = commentTags({
+    rootEventId: event.id,
+    rootKind: event.kind,
+    rootPubkey: event.pubkey,
+    rootAddress: addressOf(event as SignedEvent),
+  });
+  const created_at = Math.floor(Date.now() / 1000);
+  try {
+    const comment = { kind, tags, content, created_at, pubkey: '' };
+    const { signedEvent } = await signAndPublish(comment, await getUserRelays());
+    return { success: true, data: signedEvent };
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error : new Error(String(error)) };
+  }
+}

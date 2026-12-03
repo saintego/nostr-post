@@ -15,7 +15,8 @@ export const copyText = (raw: RawEventData, target: CopyTarget): string =>
 export const pointerPrefix = (raw: RawEventData): string => raw.pointer.split('1')[0] ?? '';
 
 export interface MenuItemsOptions {
-  raw: RawEventData;
+  /** The post's data; none in a composer's menu, which has only packages' items */
+  raw?: RawEventData;
   messages: PostMenuMessages;
   /** The copy that just ran, and how it went */
   copied?: { target: CopyTarget; ok: boolean };
@@ -26,6 +27,8 @@ export interface MenuItemsOptions {
   /** Packages' items (`registerEventMenuItem`) */
   items: readonly EventMenuItem[];
   onItem: (item: EventMenuItem) => void;
+  /** Items' numbers, by id */
+  counts: Readonly<Record<string, number>>;
 }
 
 export const renderMenuItems = ({
@@ -37,6 +40,7 @@ export const renderMenuItems = ({
   onPublish,
   items,
   onItem,
+  counts,
 }: MenuItemsOptions): TemplateResult => {
   const item = (target: CopyTarget, label: string) => html`<button
     type="button"
@@ -51,9 +55,15 @@ export const renderMenuItems = ({
     }
   </button>`;
   return html`<div class="menu np-menu" part="menu" role="menu">
-    ${item('npub', m.copyNpub)} ${item('pointer', m.copyPointer(pointerPrefix(raw)))}
-    ${item('json', m.copyJson)}
-    <button type="button" class="np-menu-item" role="menuitem" @click=${onRaw}>${m.rawData}</button>
+    ${
+      raw
+        ? html`${item('npub', m.copyNpub)} ${item('pointer', m.copyPointer(pointerPrefix(raw)))}
+            ${item('json', m.copyJson)}
+            <button type="button" class="np-menu-item" role="menuitem" @click=${onRaw}>
+              ${m.rawData}
+            </button>`
+        : nothing
+    }
     ${
       onPublish
         ? html`<button type="button" class="np-menu-item" role="menuitem" @click=${onPublish}>
@@ -65,7 +75,7 @@ export const renderMenuItems = ({
       (
         i
       ) => html`<button type="button" class="np-menu-item" role="menuitem" @click=${() => onItem(i)}>
-        ${i.label}
+        ${counts[i.id] ? `${i.label} (${counts[i.id]})` : i.label}
       </button>`
     )}
   </div>`;

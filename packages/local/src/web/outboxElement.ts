@@ -12,6 +12,9 @@ import { getPublicKey } from '@nostr-post/signer';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { connectionConditions } from '../browser/connection';
+import { deviceId, OUTBOX_CHANGED_EVENT } from '../browser/device';
+import { browserOutbox, ensureOutboxRunner } from '../browser/runner';
 import {
   isInterrupted,
   isLate,
@@ -25,11 +28,8 @@ import {
 } from '../item';
 import type { Outbox } from '../outbox';
 import { changedElsewhere, filesElsewhere } from '../sync';
-import { connectionConditions } from './connection';
-import { deviceId, OUTBOX_CHANGED_EVENT } from './device';
 import { DEFAULT_OUTBOX_MESSAGES, type OutboxMessages } from './outboxMessages';
 import { outboxStyles } from './outboxStyles';
-import { browserOutbox, ensureOutboxRunner } from './runner';
 
 /** Items waiting this long get the warning that browsers may clear them */
 const OLD_SECONDS = 4 * 86400;

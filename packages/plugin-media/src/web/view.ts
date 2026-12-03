@@ -18,7 +18,7 @@ import { isImageUrl, isVideoUrl, type MediaPluginConfig, toArray } from '../core
 import { mediaFileOf } from '../mediaFiles';
 import '@nostr-post/ui/web/lightbox';
 import type { LightboxSlide, NpLightbox } from '@nostr-post/ui/web/lightbox';
-import { otherServersOf } from './otherServers';
+import { otherServersOf } from '../browser/otherServers';
 import { viewStyles } from './viewStyles';
 
 @customElement('np-media-view')
