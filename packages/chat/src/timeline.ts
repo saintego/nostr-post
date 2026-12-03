@@ -4,7 +4,14 @@
  * Nostrautica's `timeline.ts`, MIT): only a message's author edits or deletes it.
  */
 
-import { DELETION_KIND, EDIT_KIND, isShownMessage, REACTION_KIND } from './messages';
+import {
+  DELETION_KIND,
+  EDIT_KIND,
+  HIDE_KIND,
+  isShownMessage,
+  MUTE_KIND,
+  REACTION_KIND,
+} from './messages';
 import type { ChatMessage } from './types';
 
 export interface ReactionCount {
@@ -54,9 +61,22 @@ const countReactions = (
   return [...counts].map(([emoji, count]) => ({ emoji, ...count, pubkeys: [...count.pubkeys] }));
 };
 
-/** The conversation's entries, oldest first */
-export function timeline(messages: readonly ChatMessage[]): TimelineEntry[] {
-  const sorted = [...messages].sort(byTime);
+/** Without what the reader hid in public channels (NIP-28) */
+function withoutHidden(messages: readonly ChatMessage[], reader: string): readonly ChatMessage[] {
+  const hidden = new Set(
+    messages
+      .filter((m) => m.pubkey === reader && (m.kind === HIDE_KIND || m.kind === MUTE_KIND))
+      .flatMap((m) => m.tags.filter((t) => t[0] === (m.kind === HIDE_KIND ? 'e' : 'p')))
+      .map((t) => t[1])
+  );
+  return hidden.size === 0
+    ? messages
+    : messages.filter((m) => m.pubkey === reader || !(hidden.has(m.id) || hidden.has(m.pubkey)));
+}
+
+/** The conversation's entries, oldest first, as `reader` sees them */
+export function timeline(messages: readonly ChatMessage[], reader = ''): TimelineEntry[] {
+  const sorted = [...withoutHidden(messages, reader)].sort(byTime);
   const ofKind = (kind: number) => groupByTarget(sorted.filter((m) => m.kind === kind));
   const reactions = ofKind(REACTION_KIND);
   const edits = ofKind(EDIT_KIND);

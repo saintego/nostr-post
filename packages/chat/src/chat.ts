@@ -5,7 +5,6 @@
 
 import { fail, memorySettings, ok, type Result, type SettingsStore } from '@nostr-post/local';
 import { createInbox, type InboxOptions } from './inbox';
-import { isShownMessage } from './messages';
 import { draftToRumor, now } from './rumor';
 import {
   chooseTransport,
@@ -207,16 +206,16 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
   const summary = async (conversation: Conversation): Promise<ConversationSummary> => {
     const all = [...(messages.get(conversation.id)?.values() ?? [])];
     const own = await chatSettings(settings, pubkey, conversation.id);
-    const last = timeline(all).at(-1);
-    const isUnread = (m: ChatMessage) =>
-      isShownMessage(m.kind) && m.pubkey !== pubkey && m.created_at > (own.readAt ?? 0);
+    const entries = timeline(all, pubkey);
+    const last = entries.at(-1);
+    const isUnread = (m: ChatMessage) => m.pubkey !== pubkey && m.created_at > (own.readAt ?? 0);
     return {
       conversation,
       level: transportOf(conversation.transport)?.level ?? 'public',
       settings: own,
       ...(last ? { last: last.message } : {}),
       lastText: last?.text ?? '',
-      unread: all.filter(isUnread).length,
+      unread: entries.filter((e) => isUnread(e.message)).length,
     };
   };
 

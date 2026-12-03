@@ -327,7 +327,7 @@ export class NostrChat extends ChatElement {
   }
 
   _rowContext(chat: Chat, conversation: Conversation, level: SecurityLevel): RowContext {
-    const entries = timeline(chat.messages(conversation.id));
+    const entries = timeline(chat.messages(conversation.id), chat.pubkey);
     return {
       chat,
       conversation,
@@ -348,6 +348,7 @@ export class NostrChat extends ChatElement {
           this._editing = entry;
           this._text = entry.text;
         },
+        send: (draft) => void this._send(draft),
         remove: (message) => void this._send(deletion(message)),
         shareAgain: (message) => {
           const again = reshare(message);

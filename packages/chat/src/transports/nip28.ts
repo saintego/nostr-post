@@ -3,7 +3,7 @@
 import { fail, ok } from '@nostr-post/local';
 import { DEFAULT_RELAYS, fetchEvents } from '@nostr-post/signer';
 import { publicFiles } from '../files';
-import { DELETION_KIND, REACTION_KIND } from '../messages';
+import { DELETION_KIND, HIDE_KIND, MUTE_KIND, REACTION_KIND } from '../messages';
 import { now } from '../rumor';
 import type { ChatTransport, Conversation, TransportContext, TransportSession } from '../types';
 import { readMetadata, signAndSend, watchMessages } from './publicEvents';
@@ -75,6 +75,7 @@ export function nip28Transport(options: Nip28Options = {}): ChatTransport {
           [
             { kinds: [NIP28_TEXT_KIND], '#e': [to.target], limit: 200 },
             { kinds: [REACTION_KIND, DELETION_KIND], '#e': [to.target], limit: 200 },
+            { kinds: [HIDE_KIND, MUTE_KIND], authors: [context.pubkey], limit: 200 },
           ],
           context
         ),

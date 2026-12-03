@@ -37,6 +37,9 @@ if (opened.type === 'open') {
 user decides (`choose` returns `needsChoice`): it never gets weaker silently. `minSecurity` and
 `allowDowngrade` limit the choice, `setDefaultTransport` is the user's own default.
 
+**Public channels.** The user can hide a message or a person for themselves (`hide`, `mute`; NIP-28), in
+the message's menu.
+
 ## Typed messages, actions and views
 
 Messages can carry data other code reads. Clients that don't know the type show the text.

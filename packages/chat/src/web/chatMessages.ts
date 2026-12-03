@@ -45,6 +45,9 @@ export interface ChatMessages {
   reply: string;
   edit: string;
   delete: string;
+  /** Public channels: not showing a message, or a person's, to the user */
+  hide: string;
+  hidePerson: (name: string) => string;
   copy: string;
   shareAgain: string;
   sharedAgain: (name: string) => string;
@@ -154,6 +157,8 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   reply: 'Reply',
   edit: 'Edit',
   delete: 'Delete',
+  hide: 'Hide for me',
+  hidePerson: (name) => `Hide ${name}`,
   copy: 'Copy text',
   shareAgain: 'Share again',
   sharedAgain: (name) => `First sent by ${name}`,

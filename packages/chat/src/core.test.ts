@@ -4,6 +4,8 @@ import { messageActionsFor, registerMessageAction } from './actions';
 import {
   deletion,
   edit,
+  hide,
+  mute,
   reaction,
   reshare,
   textMessage,
@@ -19,6 +21,7 @@ import type { ChatMessage, MessageDraft } from './types';
 
 const A = 'a'.repeat(64);
 const B = 'b'.repeat(64);
+const C = 'c'.repeat(64);
 const message = (draft: MessageDraft, pubkey = A): ChatMessage => ({
   ...draftToRumor(draft, pubkey, 14),
   conversation: 'c',
@@ -79,6 +82,19 @@ describe('timeline', () => {
     expect(entry?.reactions).toEqual([{ emoji: '❤️', pubkeys: [B] }]);
     const other = [one, two].find((e) => e?.message.id === second.id);
     expect(other).toMatchObject({ text: 'bye', deleted: false });
+  });
+});
+
+describe('hiding in public channels', () => {
+  it('counts for who hid it only', () => {
+    const [spam, rude, fine] = [
+      message(textMessage('spam'), B),
+      message(textMessage('rude'), C),
+      message(textMessage('fine')),
+    ];
+    const all = [spam, rude, fine, message(hide(spam)), message(mute(C))];
+    expect(timeline(all, A).map((e) => e.text)).toEqual(['fine']);
+    expect(timeline(all, B)).toHaveLength(3);
   });
 });
 

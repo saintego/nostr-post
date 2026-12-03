@@ -4,10 +4,10 @@ import '@nostr-post/ui/web/menu-button';
 import { html, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { type MessageAction, messageActionsFor } from '../actions';
-import { repliedTo, typedContent } from '../messages';
+import { hide, mute, repliedTo, typedContent } from '../messages';
 import { nameOf, pictureOf } from '../people';
 import type { TimelineEntry } from '../timeline';
-import type { ChatMessage } from '../types';
+import type { ChatMessage, MessageDraft } from '../types';
 import { type BodyContext, messageBody } from './messageBody';
 import { avatar, clock } from './parts';
 
@@ -22,6 +22,8 @@ export interface RowContext extends BodyContext {
     reply: (entry: TimelineEntry) => void;
     edit: (entry: TimelineEntry) => void;
     remove: (message: ChatMessage) => void;
+    /** Sends the user's choice not to see the message, or its author */
+    send: (draft: MessageDraft) => void;
     shareAgain: (message: ChatMessage) => void;
     retry: (message: ChatMessage) => void;
     act: (action: MessageAction, message: ChatMessage) => void;
@@ -66,6 +68,7 @@ const menu = (entry: TimelineEntry, context: RowContext) => {
     ${canWrite && typedContent(message) ? item(m.shareAgain, () => on.shareAgain(message)) : nothing}
     ${messageActionsFor(message, level).map((a) => item(a.label, () => on.act(a, message)))}
     ${canWrite && own && isText && level !== 'public' ? item(m.edit, () => on.edit(entry)) : nothing}
+    ${canWrite && !own && context.conversation.transport === 'nip28' ? [item(m.hide, () => on.send(hide(message))), item(m.hidePerson(nameOf(message.pubkey)), () => on.send(mute(message.pubkey)))] : nothing}
     ${canWrite && own ? item(m.delete, () => on.remove(message), true) : nothing}
   </np-menu-button>`;
 };

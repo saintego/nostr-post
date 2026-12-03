@@ -12,9 +12,13 @@ export const FILE_KIND = 15;
 /** Data for apps, e.g. a group's keys: never shown */
 export const APP_DATA_KIND = 78;
 
+/** NIP-28: the user's own choice not to see a message, or anything of a person */
+export const HIDE_KIND = 43;
+export const MUTE_KIND = 44;
+
 /** Whether an event is a message of its own, not about another one and not data for apps */
 export const isShownMessage = (kind: number): boolean =>
-  ![REACTION_KIND, EDIT_KIND, DELETION_KIND, APP_DATA_KIND].includes(kind);
+  ![REACTION_KIND, EDIT_KIND, DELETION_KIND, APP_DATA_KIND, HIDE_KIND, MUTE_KIND].includes(kind);
 
 const tagValue = (tags: readonly string[][], name: string): string | undefined =>
   tags.find((t) => t[0] === name)?.[1];
@@ -79,6 +83,20 @@ export const deletion = (of: Pick<Rumor, 'id' | 'kind'>): MessageDraft => ({
     ['e', of.id],
     ['k', String(of.kind)],
   ],
+});
+
+/** Hides a public channel's message for the user */
+export const hide = (message: Pick<Rumor, 'id'>): MessageDraft => ({
+  kind: HIDE_KIND,
+  content: '',
+  tags: [['e', message.id]],
+});
+
+/** Hides everything a person writes in public channels for the user */
+export const mute = (pubkey: string): MessageDraft => ({
+  kind: MUTE_KIND,
+  content: '',
+  tags: [['p', pubkey]],
 });
 
 /** Structured data in a message. Apps name their types, e.g. `my-app/offer`. */
