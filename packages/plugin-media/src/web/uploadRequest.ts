@@ -1,26 +1,38 @@
 /**
- * The upload requests of @nostr-post/plugin-media, in the browser: progress, cancelling, and
- * coping with a bad connection. A request with no progress for a while is aborted (mobile
- * browsers can leave a dropped request hanging for minutes) and tried again, after the
- * connection is back. Building the requests and reading the answers is the main entry's
- * (`uploadServers.ts`); signing goes through the browser's signer (`window.nostr`).
+ * The upload requests of @nostr-post/plugin-media, in the browser: the NIP-96 upload (nostr.build)
+ * and signing through the browser's signer (`window.nostr`). Sending, retries and the Blossom
+ * upload are `@nostr-post/signer`'s, shared with other packages.
  */
 
 import { nostrAuthorization } from '@nostr-post/core/blossom';
-import { isRetryableUpload, UPLOAD_RETRY_DELAYS_MS, UPLOAD_STALL_MS } from '../core';
 import {
-  blossomResult,
-  blossomUploadUrl,
-  NOSTR_BUILD_UPLOAD,
-  nip96Result,
-  nip98AuthEvent,
-  type UploadAnswer,
-  type UploadFailure,
+  type UploadOptions as SharedOptions,
+  type RetryOptions as SharedRetryOptions,
+  sendUpload,
+  UPLOAD_STALL_MS,
   uploadFailure,
-  uploadFailureKind,
-} from '../uploadServers';
+  withRetries,
+} from '@nostr-post/signer';
+import { NOSTR_BUILD_UPLOAD, nip96Result, nip98AuthEvent } from '../uploadServers';
 
-export { NOSTR_BUILD_UPLOAD, type UploadFailure, uploadFailureKind };
+export {
+  sendUpload,
+  type UploadFailure,
+  uploadBlossom,
+  uploadFailureKind,
+  withRetries,
+} from '@nostr-post/signer';
+export { NOSTR_BUILD_UPLOAD };
+
+export interface UploadOptions extends SharedOptions {
+  /** Default nostr.build */
+  uploadUrl?: string;
+}
+
+export interface RetryOptions extends SharedRetryOptions {
+  /** Default nostr.build */
+  uploadUrl?: string;
+}
 
 type BrowserSigner = {
   getPublicKey(): Promise<string>;
@@ -72,81 +84,6 @@ export async function createNip98AuthToken(url: string, method: string): Promise
   return nostrAuthorization(signed).slice('Nostr '.length);
 }
 
-export interface UploadOptions {
-  /** Default nostr.build */
-  uploadUrl?: string;
-  /** The part sent (0–1), as it goes */
-  onProgress?: (fraction: number) => void;
-  /** Aborting it cancels the upload */
-  signal?: AbortSignal;
-  /** Abort when no progress arrives for this long (ms); default UPLOAD_STALL_MS */
-  stallMs?: number;
-}
-
-interface Request {
-  method: 'POST' | 'PUT';
-  url: string;
-  body: Blob | FormData;
-  headers: Record<string, string>;
-}
-
-/**
- * Send one request with progress; resolves with the server's answer, whatever its status.
- * Throws an UploadFailure without one: no connection, cancelled, or no progress for `stallMs`.
- */
-export function sendUpload(request: Request, options: UploadOptions = {}): Promise<UploadAnswer> {
-  const { onProgress, signal, stallMs = UPLOAD_STALL_MS } = options;
-  if (signal?.aborted) return Promise.reject(cancelled());
-  return new Promise<UploadAnswer>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    let stalled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const watch = (ms: number) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        stalled = true;
-        xhr.abort();
-      }, ms);
-    };
-    const onAbort = () => xhr.abort();
-    const done = () => {
-      clearTimeout(timer);
-      signal?.removeEventListener('abort', onAbort);
-    };
-    signal?.addEventListener('abort', onAbort);
-    xhr.upload.addEventListener('progress', (e) => {
-      watch(stallMs);
-      if (e.lengthComputable) onProgress?.(e.loaded / e.total);
-    });
-    // Sent: the server may take a while to store it
-    xhr.upload.addEventListener('load', () => watch(stallMs * 2));
-    xhr.addEventListener('load', () => {
-      done();
-      resolve({
-        status: xhr.status,
-        body: xhr.responseText,
-        reason: xhr.getResponseHeader('X-Reason') ?? undefined,
-      });
-    });
-    xhr.addEventListener('error', () => {
-      done();
-      reject(uploadFailure('network', 'Network error'));
-    });
-    xhr.addEventListener('abort', () => {
-      done();
-      reject(
-        stalled
-          ? uploadFailure('stalled', `No progress for ${Math.round(stallMs / 1000)} s`)
-          : cancelled()
-      );
-    });
-    xhr.open(request.method, request.url);
-    for (const [name, value] of Object.entries(request.headers)) xhr.setRequestHeader(name, value);
-    xhr.send(request.body);
-    watch(stallMs);
-  });
-}
-
 /**
  * Upload a single file to nostr.build (or another NIP-96 endpoint) once, with NIP-98 auth.
  * Returns the hosted URL; throws an UploadFailure, also when no progress arrives for `stallMs`.
@@ -172,88 +109,6 @@ export async function uploadNip96(file: File, options: UploadOptions = {}) {
   const result = nip96Result(answer, Boolean(token));
   if (result instanceof Error) throw result;
   return result;
-}
-
-/**
- * Upload a file to a Blossom server once (BUD-02 `PUT /upload`), authorized by `auth` (a
- * signed kind 24242 event for its hash, or undefined without a signer). Returns the server's
- * descriptor of the file; throws an UploadFailure, also when it stored another file.
- */
-export async function uploadBlossom(
-  file: Blob,
-  server: string,
-  sha256: string,
-  auth: unknown | undefined,
-  options: UploadOptions = {}
-) {
-  const headers: Record<string, string> = {
-    'Content-Type': file.type || 'application/octet-stream',
-    'X-SHA-256': sha256,
-  };
-  if (auth) headers.Authorization = nostrAuthorization(auth);
-  const answer = await sendUpload(
-    { method: 'PUT', url: blossomUploadUrl(server), body: file, headers },
-    options
-  );
-  const result = blossomResult(answer, sha256, Boolean(auth));
-  if (result instanceof Error) throw result;
-  return result;
-}
-
-/** Resolves after `ms`, or once the browser is online again if it's offline then */
-const waitToRetry = (ms: number, signal?: AbortSignal): Promise<void> =>
-  new Promise<void>((resolve, reject) => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const stop = () => {
-      clearTimeout(timer);
-      window.removeEventListener('online', onOnline);
-      signal?.removeEventListener('abort', onAbort);
-    };
-    const onOnline = () => {
-      stop();
-      resolve();
-    };
-    const onAbort = () => {
-      stop();
-      reject(cancelled());
-    };
-    timer = setTimeout(() => {
-      if (navigator.onLine !== false) onOnline(); // Offline: wait for 'online'
-    }, ms);
-    window.addEventListener('online', onOnline);
-    signal?.addEventListener('abort', onAbort);
-  });
-
-export interface RetryOptions extends UploadOptions {
-  /** A try failed and the next waits: `offline` when the browser has no connection */
-  onWait?: (offline: boolean) => void;
-  /** The next try starts: `attempt` of `attempts` (2 of 3) */
-  onRetry?: (attempt: number, attempts: number) => void;
-}
-
-/**
- * `attempt`, tried again after connection and server failures (stalled included): after
- * UPLOAD_RETRY_DELAYS_MS, or once the browser is back online
- */
-export async function withRetries<T>(
-  attempt: () => Promise<T>,
-  options: RetryOptions = {}
-): Promise<T> {
-  const attempts = UPLOAD_RETRY_DELAYS_MS.length + 1;
-  for (let n = 1; ; n++) {
-    try {
-      return await attempt();
-    } catch (error) {
-      const kind = uploadFailureKind(error);
-      const delay = UPLOAD_RETRY_DELAYS_MS[n - 1];
-      if (delay === undefined || !kind || !isRetryableUpload(kind) || options.signal?.aborted) {
-        throw error;
-      }
-      options.onWait?.(navigator.onLine === false);
-      await waitToRetry(delay, options.signal);
-      options.onRetry?.(n + 1, attempts);
-    }
-  }
 }
 
 /**

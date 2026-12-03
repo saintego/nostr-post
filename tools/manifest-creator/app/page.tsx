@@ -13,6 +13,7 @@ import { ThemePanel } from '../components/ThemePanel';
 import { WikiPreviewPanel } from '../components/WikiPreviewPanel';
 import { registerEntityManifests } from '../lib/entityManifests';
 import { EXAMPLE_MANIFESTS } from '../lib/examples';
+import '../lib/localParts';
 
 const styles = {
   title: {

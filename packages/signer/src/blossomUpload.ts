@@ -1,12 +1,13 @@
 /**
  * Uploading files to Blossom servers (BUD-02) without any UI: one signature covers all the files,
- * and a server that already has a file isn't sent it again. Photos in posts use
- * `@nostr-post/plugin-media`, which adds progress and retries.
+ * and a server that already has a file isn't sent it again. Photos in posts go
+ * through `@nostr-post/plugin-media`; both send files with `uploadBlossom` (`upload.ts`).
  */
 
-import { blossomUploadAuth, normalizeServer, nostrAuthorization } from '@nostr-post/core/blossom';
+import { blossomUploadAuth, normalizeServer } from '@nostr-post/core/blossom';
 import type { NostrTag, Result, UnsignedNostrEvent } from '@nostr-post/core/types';
 import type { SignedEvent } from './index';
+import { uploadBlossom, withRetries } from './upload';
 
 export interface BlobFile {
   data: Uint8Array;
@@ -40,16 +41,53 @@ export const serverHasBlob = (server: string, sha256: string): Promise<boolean> 
     () => false
   );
 
-const put = (file: BlobFile, sha256: string, server: string, auth: string): Promise<boolean> =>
-  fetch(`${normalizeServer(server)}/upload`, {
-    method: 'PUT',
-    headers: { Authorization: auth, 'Content-Type': file.type, 'X-SHA-256': sha256 },
-    body: new Blob([file.data as Uint8Array<ArrayBuffer>], { type: file.type }),
-    signal: AbortSignal.timeout(60_000),
-  }).then(
-    (response) => response.ok,
+/** Uploads a file to one server; whether it has it now */
+const put = (
+  file: BlobFile,
+  sha256: string,
+  server: string,
+  auth: SignedEvent,
+  retry: boolean
+): Promise<boolean> => {
+  const blob = new Blob([file.data as Uint8Array<ArrayBuffer>], { type: file.type });
+  const once = () => uploadBlossom(blob, server, sha256, auth);
+  return (retry ? withRetries(once) : once()).then(
+    () => true,
     () => false
   );
+};
+
+/** The upload permission for these files: one signature, whatever their number */
+const authTemplate = (hashes: readonly string[]): Omit<UnsignedNostrEvent, 'pubkey'> => {
+  const [first = '', ...rest] = new Set(hashes);
+  const now = Math.floor(Date.now() / 1000);
+  const template = blossomUploadAuth({
+    sha256: first,
+    expiration: now + AUTH_SECONDS,
+    now,
+    content: 'Upload a page',
+  });
+  const tags = [...template.tags, ...rest.map((sha256) => ['x', sha256])] as NostrTag[];
+  return { ...template, tags };
+};
+
+/**
+ * The servers that have the file after uploading it where it's missing. Tried again only when no
+ * server took it, so one broken server doesn't hold up the others.
+ */
+const spread = async (
+  file: BlobFile,
+  sha256: string,
+  servers: readonly string[],
+  has: readonly boolean[],
+  auth: SignedEvent
+): Promise<string[]> => {
+  const all = (retry: boolean) =>
+    Promise.all(servers.map((server, i) => has[i] || put(file, sha256, server, auth, retry)));
+  const first = await all(false);
+  const on = first.includes(true) ? first : await all(true);
+  return servers.filter((_, i) => on[i]);
+};
 
 /**
  * Puts the files on the servers. Asks for a signature only when a server misses a file; fails
@@ -65,37 +103,18 @@ export async function uploadBlobs(
     hashes.map((sha256) => Promise.all(servers.map((server) => serverHasBlob(server, sha256))))
   );
   const missing = hashes.filter((_, i) => has[i]?.includes(false));
+  let on = has.map((found) => servers.filter((_, i) => found[i]));
   if (missing.length > 0) {
-    const now = Math.floor(Date.now() / 1000);
-    const template = blossomUploadAuth({
-      sha256: missing[0] as string,
-      expiration: now + AUTH_SECONDS,
-      now,
-      content: 'Upload a page',
-    });
-    const more = [...new Set(missing)].slice(1).map((sha256): NostrTag => ['x', sha256]);
-    let auth: string;
     try {
-      auth = nostrAuthorization(
-        await sign({ ...template, tags: [...(template.tags as NostrTag[]), ...more] })
+      const auth = await sign(authTemplate(missing));
+      on = await Promise.all(
+        files.map((file, i) => spread(file, hashes[i] as string, servers, has[i] ?? [], auth))
       );
     } catch (error) {
       return { success: false, error: error instanceof Error ? error : new Error(String(error)) };
     }
-    await Promise.all(
-      files.flatMap((file, i) =>
-        servers.map(async (server, j) => {
-          const on = has[i] as boolean[];
-          if (!on[j]) on[j] = await put(file, hashes[i] as string, server, auth);
-        })
-      )
-    );
   }
-  const uploaded = hashes.map((sha256, i) => ({
-    sha256,
-    servers: servers.filter((_, j) => has[i]?.[j]),
-  }));
-  return uploaded.some((blob) => blob.servers.length === 0)
+  return on.some((found) => found.length === 0)
     ? { success: false, error: new Error('No media server accepted the files') }
-    : { success: true, data: uploaded };
+    : { success: true, data: hashes.map((sha256, i) => ({ sha256, servers: on[i] ?? [] })) };
 }

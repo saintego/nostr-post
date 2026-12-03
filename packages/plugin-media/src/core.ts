@@ -115,29 +115,13 @@ export const acceptsType = (
 export const isCompressibleImage = (type: string): boolean =>
   /^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(type);
 
-/**
- * Why an upload failed: no connection (`network`), no progress for a while (`stalled`), the
- * server failed (`server`, HTTP 5xx), refused it or answered nonsense (`rejected`), or the
- * user stopped it (`cancelled`)
- */
-/** `sign-in`: the server wants NIP-98 auth and no one is signed in */
-export type UploadFailureKind =
-  | 'network'
-  | 'stalled'
-  | 'server'
-  | 'rejected'
-  | 'sign-in'
-  | 'cancelled';
-
-/** An upload aborts when no progress arrives for this long (ms); once sent, twice as long */
-export const UPLOAD_STALL_MS = 30_000;
-
-/** Waits before trying a failed upload again (ms): two retries */
-export const UPLOAD_RETRY_DELAYS_MS: readonly number[] = [3_000, 10_000];
-
-/** Whether trying again may help: the connection or the server, not a refusal or the user */
-export const isRetryableUpload = (kind: UploadFailureKind): boolean =>
-  kind === 'network' || kind === 'stalled' || kind === 'server';
+// Shared with every other upload (`@nostr-post/signer`)
+export {
+  isRetryableUpload,
+  UPLOAD_RETRY_DELAYS_MS,
+  UPLOAD_STALL_MS,
+  type UploadFailureKind,
+} from '@nostr-post/signer';
 
 /** Size that fits `maxSide`, keeping the aspect ratio; never larger than the original */
 export const scaledSize = (

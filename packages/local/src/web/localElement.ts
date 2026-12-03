@@ -1,6 +1,6 @@
 /**
- * <nostr-post-local>: everything kept on this device, in one place (#485): the outbox queue, and
- * the storage manager, relay health and sync when the app turned them on (`runningParts`).
+ * <nostr-post-local>: everything kept on this device, in one place (#485): the outbox queue and
+ * storage, and sync and relay health when the app turned them on (`runningParts`).
  * Parts: `container`, and those of the elements inside.
  */
 
@@ -46,14 +46,14 @@ export class NostrPostLocal extends NpElement {
     return html`<div class="sections" part="container">
       <nostr-post-outbox exportparts=${npExportParts} ?no-edit=${this.noEdit}></nostr-post-outbox>
       ${sync ? html`<nostr-post-sync exportparts=${npExportParts} .sync=${sync}></nostr-post-sync>` : nothing}
+      <nostr-post-storage exportparts=${npExportParts} .cache=${cache}></nostr-post-storage>
       ${
         cache
-          ? html`<nostr-post-storage exportparts=${npExportParts} .cache=${cache}></nostr-post-storage>
-              <nostr-post-relay-health
-                exportparts=${npExportParts}
-                show-status
-                .store=${cache.store}
-              ></nostr-post-relay-health>`
+          ? html`<nostr-post-relay-health
+              exportparts=${npExportParts}
+              show-status
+              .store=${cache.store}
+            ></nostr-post-relay-health>`
           : nothing
       }
     </div>`;

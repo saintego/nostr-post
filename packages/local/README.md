@@ -258,6 +258,7 @@ servers refuse `.wasm` files: the gateway answers 502, #504) the main CDN's copy
 (`DEFAULT_SQLITE_WASM_FALLBACK`), used only if its SHA-256 is the one this build ships. Vite:
 `worker: { format: 'es', plugins: () => [sqliteWasmFallback()] }` (the worker is built on its
 own); esbuild: `withSqliteWasmFallback(code, path)` in an `onLoad` (the CDN's split build).
+For Next: `turbopack: { rules: { 'Sqlite.js': { loaders: [require.resolve('@nostr-post/local/build/loader')] } } }`.
 
 ## `/idb`
 
@@ -386,8 +387,8 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
 
 ## `/web/local`
 
-- `<nostr-post-local>`: everything kept on this device: the queue, and sync, storage and relay health
-  if the app started them. Posts' "⋯" menu opens it as "On this device" (`no-local` leaves it out).
+- `<nostr-post-local>`: everything kept on this device: the queue and storage, and sync and relay
+  health if the app started them. Posts' "⋯" menu opens it as "On this device" (`no-local` leaves it out).
   `no-edit` hides drafts' Edit, where no composer opens them. Text: `DEFAULT_LOCAL_MESSAGES`.
 
 ## `/web/sync`

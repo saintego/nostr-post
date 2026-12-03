@@ -41,7 +41,8 @@
     "./build": {
       "types": "./scripts/sqliteWasmFallback.d.mts",
       "default": "./scripts/sqliteWasmFallback.mjs"
-    }
+    },
+    "./build/loader": "./scripts/sqliteWasmLoader.cjs"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

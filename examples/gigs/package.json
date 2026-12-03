@@ -18,6 +18,7 @@
     "@google/genai": "3.6.1",
     "@nostr-post/calendar": "workspace:*",
     "@nostr-post/core": "workspace:*",
+    "@nostr-post/embed": "workspace:*",
     "@nostr-post/local": "workspace:*",
     "@nostr-post/plugin-date": "workspace:*",
     "@nostr-post/plugin-geo": "workspace:*",

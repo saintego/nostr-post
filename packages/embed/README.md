@@ -22,7 +22,8 @@ const files = buildPage({ component: 'feed', attributes: {} }, { title: 'News' }
 
 ## `/web`
 
-Importing `@nostr-post/embed/web` adds "Embed / Share" to posts' "⋯" menu; `no-embed` on the
+Importing `@nostr-post/embed/web` at app start adds "Embed / Share" to posts' "⋯" menu (the CDN
+bundle does it by itself); `no-embed` on the
 component, or on anything around it, leaves it out.
 
 - `loadEmbed()`: loads `<nostr-post-embed>`, to place it yourself. `.event` starts from an event,

@@ -373,6 +373,25 @@ export {
   type UploadedBlob,
   uploadBlobs,
 } from './blossomUpload';
+export {
+  blossomResult,
+  blossomUploadUrl,
+  isRetryableUpload,
+  parseAnswer,
+  type RetryOptions,
+  sendUpload,
+  statusFailure,
+  UPLOAD_RETRY_DELAYS_MS,
+  UPLOAD_STALL_MS,
+  type UploadAnswer,
+  type UploadFailure,
+  type UploadFailureKind,
+  type UploadOptions,
+  uploadBlossom,
+  uploadFailure,
+  uploadFailureKind,
+  withRetries,
+} from './upload';
 export { cachedEvents, clearEventCache } from './eventCache';
 export {
   addReadSource,
