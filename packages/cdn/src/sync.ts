@@ -22,4 +22,6 @@ export {
   type SyncState,
   startEvolustrSync,
   type VaultChoice,
+  watchSignIn,
+  whoIsSignedIn,
 } from '@nostr-post/local/evolustr';

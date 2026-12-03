@@ -8,13 +8,8 @@
 import type { createEvolu, EvoluSchema } from '@evolu/common';
 import type { ConnectResult, Evolustr, SecretCache, Status, UserAction } from '@evolustr/client';
 import type { Nip07, Relays, Signer } from '@evolustr/core';
-import { DEFAULT_RELAYS, onKnownPublicKeyChange } from '@nostr-post/signer';
-import {
-  type SettingsStore,
-  type SettingValue,
-  type SyncsSetting,
-  splitSettings,
-} from '../settings';
+import { DEFAULT_RELAYS } from '@nostr-post/signer';
+import { type SettingsStore, type SyncsSetting, splitSettings } from '../settings';
 import type { OutboxItemStore } from '../storage';
 import { type SyncsItem, splitItemStore } from '../sync';
 import {
@@ -30,8 +25,10 @@ import { indexedDbStorage } from '../web/indexedDb';
 import { localStorageSettings } from '../web/localSettings';
 import { setBrowserOutboxItems } from '../web/runner';
 import type { ConnectStep } from './connectSteps';
+import { deferredSettings } from './deferredSettings';
 import type { evoluItemStore, SyncEvolu } from './evoluStores';
 import type { Opened } from './open';
+import { type SignedIn, watchSignIn } from './signIn';
 
 /** The user's choices when the vault on the relays changed */
 export type VaultChoice = Parameters<Evolustr['resolveVaultChange']>[0];
@@ -39,6 +36,8 @@ export type VaultChoice = Parameters<Evolustr['resolveVaultChange']>[0];
 /** Where sync is */
 export type SyncState =
   | { state: 'off' }
+  /** On, waiting for someone to sign in (or the user signed out: their data stays here, locked) */
+  | { state: 'signedOut' }
   /**
    * `otherTab`: waiting while sync runs in another tab of this app (it takes over when that
    * closes); `slow`: still connecting after a while (the signer may be waiting for the user);
@@ -190,40 +189,6 @@ const saveLocalOnly = (names: ReadonlySet<string>): void => {
 
 const nostr = (): Nip07 | undefined => (globalThis as { nostr?: Nip07 }).nostr;
 
-/** Settings that go local until the synced store is ready, then to it */
-const deferredSettings = (local: SettingsStore) => {
-  let target: SettingsStore | undefined;
-  const listeners = new Set<() => void>();
-  const store: SettingsStore = {
-    get: (name) => (target ?? local).get(name),
-    all: () => (target ?? local).all(),
-    set: (name, value) => (target ?? local).set(name, value),
-    remove: (name) => (target ?? local).remove(name),
-    subscribe: (listener) => {
-      listeners.add(listener);
-      const stop = target?.subscribe(listener);
-      return () => {
-        listeners.delete(listener);
-        stop?.();
-      };
-    },
-  };
-  const attach = async (synced: SettingsStore, syncs: SyncsSetting) => {
-    // What was set here before sync was ready moves over, unless another device has it
-    const have = await synced.all();
-    const mine = await local.all();
-    for (const [name, value] of Object.entries(mine) as [string, SettingValue][]) {
-      if (syncs(name) && have[name] === undefined) await synced.set(name, value);
-    }
-    target = synced;
-    for (const listener of listeners) {
-      synced.subscribe(listener);
-      listener();
-    }
-  };
-  return { store, attach };
-};
-
 /**
  * Starts sync: on from the start with `autoStart`, else off until the user turns it on; then as
  * the user left it, on every start. Call it at app start, before the outbox is first used.
@@ -271,9 +236,13 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
   let opened: Extract<Opened, { ok: true }> | undefined;
   const syncEvolu = (): SyncEvolu | null => opened?.evolu() ?? null;
 
-  const becameReady = async (): Promise<SyncState> => {
+  /** Each connect's number: a late answer to an older one (another user, signed out) is dropped */
+  let generation = 0;
+  type Put = (next: SyncState) => SyncState;
+
+  const becameReady = async (put: Put = set): Promise<SyncState> => {
     const evolu = syncEvolu();
-    if (!evolu) return set({ state: 'error', message: 'The database did not open' });
+    if (!evolu) return put({ state: 'error', message: 'The database did not open' });
     const stores = await import('./open');
     synced = stores.evoluItemStore(evolu);
     // Items kept here while sync was off move over, if the app syncs them
@@ -284,13 +253,13 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     notifyOutboxChanged();
     await settingsBridge.attach(stores.evoluSettingsStore(evolu), syncsSetting);
     remember(true);
-    return set({ state: 'ready', status: client?.status() ?? null });
+    return put({ state: 'ready', status: client?.status() ?? null });
   };
 
-  const handle = async (result: ConnectResult): Promise<SyncState> => {
-    if (result.state === 'ready') return becameReady();
-    if (result.state === 'needsUserAction') return set(result);
-    return set({
+  const handle = async (result: ConnectResult, put: Put): Promise<SyncState> => {
+    if (result.state === 'ready') return becameReady(put);
+    if (result.state === 'needsUserAction') return put(result);
+    return put({
       state: 'vaultChanged',
       reason: result.reason,
       options: result.options,
@@ -299,14 +268,16 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
   };
 
   const connect = async (): Promise<SyncState> => {
+    const run = ++generation;
+    const put: Put = (next) => (run === generation ? set(next) : current);
     if (!opened) {
-      set({ state: 'connecting' });
+      put({ state: 'connecting' });
       const { openEvolustr } = await import('./open');
       const next = openEvolustr(
         { ...options, relayUrls: options.relayUrls ?? DEFAULT_RELAYS },
         nostr()
       );
-      if (!next.ok) return set({ state: 'error', message: next.message });
+      if (!next.ok) return put({ state: 'error', message: next.message });
       opened = next;
       client = next.client;
       next.onOtherTab((otherTab) => {
@@ -323,28 +294,46 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
         }
       });
     }
-    set({ state: 'connecting' });
+    put({ state: 'connecting' });
     // A signer that doesn't answer leaves connect waiting: said after a while, with a way out
     const slow = setTimeout(() => {
       if (current.state === 'connecting' && !current.otherTab) set({ ...current, slow: true });
     }, SLOW_CONNECT_MS);
     const result = await opened.client.connect().finally(() => clearTimeout(slow));
+    if (run !== generation) return current;
     return result.ok
-      ? handle(result.value)
-      : set({ state: 'error', message: result.error.message });
+      ? handle(result.value, put)
+      : put({ state: 'error', message: result.error.message });
   };
 
   /**
    * Turns sync on; anything that stops it (e.g. its code didn't load: a deploy replaced it, or
    * offline) is said as an error with Retry, never left at "Connecting…" (#517)
    */
-  const turnOn = (): Promise<SyncState> =>
-    connect().catch((error: unknown) =>
-      set({
-        state: 'error',
-        message: `Sync couldn't start: ${error instanceof Error ? error.message : String(error)}`,
-      })
+  const turnOn = (): Promise<SyncState> => {
+    const run = generation + 1;
+    return connect().catch((error: unknown) =>
+      run !== generation
+        ? current
+        : set({
+            state: 'error',
+            message: `Sync couldn't start: ${error instanceof Error ? error.message : String(error)}`,
+          })
     );
+  };
+
+  /**
+   * Signed out: the session closes (its key leaves this device's cache; the synced data stays
+   * here, encrypted), and settings and drafts are this device's again until someone signs in
+   */
+  const pause = async () => {
+    generation++;
+    synced = undefined;
+    settingsBridge.detach();
+    await client?.logout().catch(() => {});
+    notifyOutboxChanged();
+    set({ state: 'signedOut' });
+  };
 
   const settle = async (
     result: { ok: true } | { ok: false; error: { message: string } }
@@ -376,28 +365,27 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
   };
 
   // On at start: turned on before on this device, or the app syncs from the start and the user
-  // didn't turn it off (no prompt once unlocked: the secret is cached here). Without a signer yet:
-  // once the user signs in, told by nostr-login (`nlAuth`) or by the app (`setKnownPublicKey`,
-  // e.g. from the nostr-shard-signer widget's `onAuthChange`), whichever comes first
-  const choice = remembered();
-  if (choice ?? options.autoStart ?? false) {
-    let started = false;
-    let stopKnown = () => {};
-    const start = () => {
-      if (started) return;
-      started = true;
-      stopKnown();
-      document.removeEventListener('nlAuth', start);
-      void turnOn();
-    };
-    if (options.signer || nostr()) start();
-    else {
-      document.addEventListener('nlAuth', start);
-      stopKnown = onKnownPublicKeyChange((pubkey) => {
-        if (pubkey && nostr()) start();
-      });
+  // didn't turn it off (no prompt once unlocked: the secret is cached here). It follows who is
+  // signed in: starts once someone is, pauses when they sign out, connects again for another user
+  const wanted = () => remembered() ?? options.autoStart ?? false;
+  let user: SignedIn | undefined;
+  const follow = async (who: SignedIn) => {
+    if (!who.signedIn) {
+      user = undefined;
+      if (wanted()) await pause();
+      return;
     }
-  }
+    if (!wanted()) return;
+    const previous = user;
+    user = who;
+    const switched = previous?.pubkey && who.pubkey && previous.pubkey !== who.pubkey;
+    if (previous && !switched) return;
+    if (switched) await pause();
+    await turnOn();
+  };
+  if (options.signer) {
+    if (wanted()) void turnOn();
+  } else watchSignIn((who) => void follow(who));
 
   return {
     state: () => current,

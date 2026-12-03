@@ -14,6 +14,8 @@ export interface SyncMessages {
   /** Sync is off: what turning it on does */
   off: string;
   turnOn: string;
+  /** On, waiting for someone to sign in */
+  signedOut: string;
   connecting: string;
   /** Still connecting after a while: the signer may be waiting for the user */
   slow: string;
@@ -47,6 +49,7 @@ export const DEFAULT_SYNC_MESSAGES: SyncMessages = {
   heading: 'Sync between your devices',
   off: 'Drafts and settings stay on this device. Turn sync on to have them on every device you sign in on (photos stay where they were added).',
   turnOn: 'Turn sync on',
+  signedOut: 'Sync starts once you sign in.',
   connecting: 'Connecting…',
   slow: 'Still connecting. Your signer may be waiting for you: check its window or app (e.g. Amber), then wait, or turn sync off and on again.',
   steps: {
