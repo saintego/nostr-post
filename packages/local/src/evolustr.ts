@@ -5,6 +5,7 @@
  * don't sync never load them.
  */
 
+export type { ConnectStep } from './evolustr/connectSteps';
 export { evoluItemStore, evoluSettingsStore, type SyncEvolu } from './evolustr/evoluStores';
 export {
   type EvolustrSync,

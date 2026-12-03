@@ -23,6 +23,7 @@ import {
   webauthnPasskeys,
 } from '@evolustr/core';
 import { knownPublicKey } from '@nostr-post/signer';
+import { type ConnectStep, stepTracker, trackedCapable, trackedSigner } from './connectSteps';
 import { evoluItemStore, evoluSettingsStore, type SyncEvolu } from './evoluStores';
 import { type LocalSyncSchema, localSyncSchema } from './schema';
 
@@ -56,6 +57,8 @@ export type Opened =
        * SQLite file didn't load), as the most specific message it has
        */
       onFailure: (listener: (message: string) => void) => () => void;
+      /** Calls `listener` with the step connect waits on (a signer request, the relays, …) */
+      onStep: (listener: (step: ConnectStep | undefined) => void) => () => void;
     }
   | { ok: false; message: string };
 
@@ -129,8 +132,10 @@ export function withCapabilitiesTimeout<T extends { capabilities: () => Promise<
 
 /** The evolustr client over the app's database (its tables and the sync tables) */
 export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Opened {
-  const signer = options.signer ?? (nip07 ? withKnownPublicKey(nip07Signer(nip07)) : undefined);
-  if (!signer) return { ok: false, message: 'Sign in first' };
+  const steps = stepTracker();
+  const given = options.signer ?? (nip07 ? withKnownPublicKey(nip07Signer(nip07)) : undefined);
+  if (!given) return { ok: false, message: 'Sign in first' };
+  const signer = trackedSigner(given, steps);
   const found = options.appId
     ? { ok: true as const, value: options.appId }
     : appIdFromOrigin(location.origin, options.gateways ?? []);
@@ -158,10 +163,15 @@ export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Op
       cache: options.cache ?? webSecretCache(),
       passkeys: webauthnPasskeys({ rpName: options.passkeyName ?? location.hostname }),
       ...(nip07 && !options.signer
-        ? { capableSigner: withCapabilitiesTimeout(detectCapableSigner(nip07)) }
+        ? {
+            capableSigner: trackedCapable(
+              withCapabilitiesTimeout(detectCapableSigner(nip07)),
+              steps
+            ),
+          }
         : {}),
     },
-    { appId: found.value, relayUrls: options.relayUrls }
+    { appId: found.value, relayUrls: options.relayUrls, onProgress: steps.onProgress }
   );
   return {
     ok: true,
@@ -177,5 +187,6 @@ export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Op
         const error = deps.evoluError.get();
         if (error && error.type !== 'OtherBuildRunningError') listener(errorMessage(error));
       }),
+    onStep: steps.subscribe,
   };
 }

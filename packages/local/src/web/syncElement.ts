@@ -147,6 +147,20 @@ export class NostrPostSync extends NpElement {
     );
   }
 
+  /** "Connecting…", what it waits on, and after a while a way out */
+  _renderConnecting(s: Extract<SyncState, { state: 'connecting' }>) {
+    const m = this._m;
+    const step =
+      s.step && !s.otherTab ? html`<span part="hint">${m.steps[s.step]}</span>` : nothing;
+    if (!s.slow) {
+      return html`<span class="note" part="hint">${s.otherTab ? m.otherTab : m.connecting}</span>${step}`;
+    }
+    return html`<span class="note" part="hint">${m.slow}</span>${step}
+      <div class="np-toolbar" part="actions">
+        ${this._button(m.turnOff, () => this.sync?.turnOff())}
+      </div>`;
+  }
+
   _renderState() {
     const m = this._m;
     const s = this._state;
@@ -155,12 +169,7 @@ export class NostrPostSync extends NpElement {
       return html`<span>${m.off}</span>
         <div class="np-toolbar" part="actions">${this._button(m.turnOn, () => sync?.turnOn(), true)}</div>`;
     }
-    if (s.state === 'connecting' && s.slow) {
-      return html`<span class="note" part="hint">${m.slow}</span>
-        <div class="np-toolbar" part="actions">${this._button(m.turnOff, () => sync?.turnOff())}</div>`;
-    }
-    if (s.state === 'connecting')
-      return html`<span class="note" part="hint">${s.otherTab ? m.otherTab : m.connecting}</span>`;
+    if (s.state === 'connecting') return this._renderConnecting(s);
     if (s.state === 'ready') {
       return html`<span>${m.ready(s.status?.level === 'strong')}</span>
         ${this._renderParts()} ${this._renderSecrets(s.status?.level === 'strong')}

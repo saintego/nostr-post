@@ -228,8 +228,11 @@ dependencies, installed by apps that sync). They load only when the user turns s
   Returns `{ state(), subscribe(listener), turnOn(), parts(), setPart(name, on), secrets(),
   setSynced(name, synced), unlock(recoveryPhrase?),
   resolveVaultChange(choice, recoveryPhrase?), turnOff(deleteLocalData?), items, settings, client(),
-  evolu() }`. `state()` is `off`, `connecting` (`slow`: still connecting after 20 s, the signer may be waiting for
-  the user; `otherTab`: waiting while sync runs in another tab of the
+  evolu() }`. `state()` is `off`, `connecting` (`step`: what it waits on, a request to the signer (`publicKey`,
+  `signerInfo`, `signerKey`, `signature`, `encryption`, `passkey`: each may wait for the user to
+  approve it there) or evolustr's step (`lookingUpVault`, `creatingVault`, `publishingVault`,
+  `openingDatabase`), type `ConnectStep`, shown by `<nostr-post-sync>`; `slow`: still connecting
+  after 20 s, the signer may be waiting for the user; `otherTab`: waiting while sync runs in another tab of the
   app that doesn't share its worker, from the CDN; it takes over when that closes), `ready` (with evolustr's `status`), `needsUserAction`
   (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
   `reason` and the user's `options`) or `error` (its `message`; also when the database can't start

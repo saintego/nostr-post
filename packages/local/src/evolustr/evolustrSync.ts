@@ -29,6 +29,7 @@ import { deviceId, notifyOutboxChanged } from '../web/device';
 import { indexedDbStorage } from '../web/indexedDb';
 import { localStorageSettings } from '../web/localSettings';
 import { setBrowserOutboxItems } from '../web/runner';
+import type { ConnectStep } from './connectSteps';
 import type { evoluItemStore, SyncEvolu } from './evoluStores';
 import type { Opened } from './open';
 
@@ -40,9 +41,10 @@ export type SyncState =
   | { state: 'off' }
   /**
    * `otherTab`: waiting while sync runs in another tab of this app (it takes over when that
-   * closes); `slow`: still connecting after a while (the signer may be waiting for the user)
+   * closes); `slow`: still connecting after a while (the signer may be waiting for the user);
+   * `step`: what it waits on (a request to the signer, the relays, the database)
    */
-  | { state: 'connecting'; otherTab?: boolean; slow?: boolean }
+  | { state: 'connecting'; otherTab?: boolean; slow?: boolean; step?: ConnectStep }
   | { state: 'ready'; status: Status | null }
   | { state: 'needsUserAction'; action: UserAction }
   | {
@@ -123,6 +125,12 @@ export interface EvolustrSync {
 }
 
 const ON_KEY = 'nostr-post:evolustr-sync';
+
+type Connecting = Extract<SyncState, { state: 'connecting' }>;
+const withStep = (state: Connecting, step: ConnectStep | undefined): Connecting => {
+  const { step: _, ...rest } = state;
+  return step ? { ...rest, step } : rest;
+};
 /** After this, "Connecting…" says the signer may be waiting for the user */
 const SLOW_CONNECT_MS = 20_000;
 const PARTS_KEY = 'nostr-post:evolustr-sync:parts';
@@ -302,7 +310,10 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
       opened = next;
       client = next.client;
       next.onOtherTab((otherTab) => {
-        if (current.state === 'connecting') set({ state: 'connecting', otherTab });
+        if (current.state === 'connecting') set({ ...current, otherTab });
+      });
+      next.onStep((step) => {
+        if (current.state === 'connecting') set(withStep(current, step));
       });
       // The database couldn't start (e.g. its SQLite file didn't load): said, instead of
       // waiting at Unlock; once syncing, an error may pass, and Evolu retries
@@ -315,8 +326,7 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     set({ state: 'connecting' });
     // A signer that doesn't answer leaves connect waiting: said after a while, with a way out
     const slow = setTimeout(() => {
-      if (current.state === 'connecting' && !current.otherTab)
-        set({ state: 'connecting', slow: true });
+      if (current.state === 'connecting' && !current.otherTab) set({ ...current, slow: true });
     }, SLOW_CONNECT_MS);
     const result = await opened.client.connect().finally(() => clearTimeout(slow));
     return result.ok
