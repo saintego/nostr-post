@@ -65,6 +65,8 @@ export interface EventStore {
   capabilities: StoreCapabilities;
   /** Its events matching any of the filters, newest first */
   query: (filters: FetchFilter[], options?: StoreQueryOptions) => Promise<Result<SignedEvent[]>>;
+  /** Whether it has returned or kept the event in this session */
+  has?: (id: string) => boolean;
   /** Calls `onEvent` with each new matching event until the returned function is called */
   subscribe: (filters: FetchFilter[], onEvent: (event: SignedEvent) => void) => () => void;
   /** Keeps or sends a signed event */

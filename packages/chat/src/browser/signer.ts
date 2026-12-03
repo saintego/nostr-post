@@ -21,10 +21,10 @@ export const canEncrypt = (): boolean =>
 export const browserChatSigner = (): ChatSigner => ({
   getPublicKey,
   signEvent: async (event) =>
-    (await signEvent({
-      ...event,
-      pubkey: await getPublicKey(),
-    } as Parameters<typeof signEvent>[0])) as SignedEvent,
+    (await signEvent(
+      { ...event, pubkey: await getPublicKey() } as Parameters<typeof signEvent>[0],
+      { exact: true }
+    )) as SignedEvent,
   nip44: {
     encrypt: async (pubkey, text) => nip44().encrypt(pubkey, text),
     decrypt: async (pubkey, text) => nip44().decrypt(pubkey, text),

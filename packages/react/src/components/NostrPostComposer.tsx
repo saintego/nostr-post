@@ -27,6 +27,7 @@ interface NostrPostComposerElement extends HTMLElement {
   draftId?: string;
   schedule?: boolean;
   uploadLater?: boolean;
+  space?: string;
   rootEventId?: string;
   rootPubkey?: string;
 }
@@ -81,6 +82,8 @@ export interface NostrPostComposerProps {
   schedule?: boolean;
   /** Offer "Upload later, on wifi" in media fields: the post waits in the outbox */
   uploadLater?: boolean;
+  /** The private space to publish to (its id, '' for everyone); default the replied post's */
+  space?: string;
   /** Called after successful publish */
   onPublished?: (events: SignedEvent[], dTag?: string) => void;
   /** The post waits in the outbox (photos to upload later, or a time to publish at) */
@@ -122,6 +125,7 @@ export function NostrPostComposer({
   draftId,
   schedule = false,
   uploadLater = false,
+  space,
   onPublished,
   onQueued,
   onDraftSaved,
@@ -160,7 +164,10 @@ export function NostrPostComposer({
     element.draftId = draftId;
     element.schedule = schedule;
     element.uploadLater = uploadLater;
+    // Left out: the user's choice in the composer stays
+    if (space !== undefined) element.space = space;
   }, [
+    space,
     uploadLater,
     drafts,
     draftId,

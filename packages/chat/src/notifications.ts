@@ -5,6 +5,7 @@
  */
 
 import type { Chat } from './chat';
+import { isShownMessage } from './messages';
 import { now } from './rumor';
 import type { ChatMessage, Conversation } from './types';
 
@@ -23,8 +24,6 @@ export interface PushDriver {
   disable: (chat: Chat) => Promise<void>;
 }
 
-const IS_TEXT = (kind: number): boolean => ![5, 7, 1009].includes(kind);
-
 /** Older messages arrive while the chat loads: they aren't news */
 const FRESH_SECONDS = 120;
 
@@ -39,7 +38,7 @@ export function notifyMessages(
 ): () => void {
   const stops = chats.map((chat) =>
     chat.subscribe(async ({ message }) => {
-      if (!message || message.pubkey === chat.pubkey || !IS_TEXT(message.kind)) return;
+      if (!message || message.pubkey === chat.pubkey || !isShownMessage(message.kind)) return;
       if (message.created_at < now() - FRESH_SECONDS) return;
       const conversation = chat.conversation(message.conversation);
       if (!conversation || (await chat.settings(conversation.id)).muted) return;

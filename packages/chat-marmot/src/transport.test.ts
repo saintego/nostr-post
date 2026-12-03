@@ -1,4 +1,11 @@
-import { type Chat, createChat, nip17Transport, textMessage, timeline } from '@nostr-post/chat';
+import {
+  type Chat,
+  createChat,
+  groupKeys,
+  nip17Transport,
+  textMessage,
+  timeline,
+} from '@nostr-post/chat';
 import type { SignedEvent } from '@nostr-post/signer';
 import * as nip44 from 'nostr-tools/nip44';
 import { finalizeEvent, generateSecretKey, getPublicKey } from 'nostr-tools/pure';
@@ -89,6 +96,34 @@ describe('Marmot chats', () => {
       () => expect(timeline(a.messages(chat.id)).map((e) => e.text)).toContain('Back again'),
       10_000
     );
+  }, 60_000);
+
+  it('hand out the keys of a private space, also to who joins later', async () => {
+    const [alice, bob, carol] = [account(), account(), account()];
+    const [a, b, c] = [await start(alice), await start(bob), await start(carol)];
+    const people = [alice, bob, carol].map((p) => p.pubkey);
+    await vi.waitFor(() => {
+      const ready = relay.filter((e) => e.kind === 30443).map((e) => e.pubkey);
+      expect(people.every((p) => ready.includes(p))).toBe(true);
+    }, 10_000);
+    const { id } = unwrap(await a.create('marmot', { members: [bob.pubkey] }));
+    await vi.waitFor(() => expect(b.conversation(id)).toBeDefined(), 10_000);
+    const [keysA, keysB] = [groupKeys(a, id), groupKeys(b, id)];
+    expect((await keysB.rotate()).success).toBe(false);
+    const first = unwrap(await keysA.rotate());
+    await vi.waitFor(() => expect(keysB.ring()).toEqual([first]), 10_000);
+    expect(timeline(b.messages(id))).toEqual([]);
+
+    unwrap(await a.invite(id, carol.pubkey));
+    await vi.waitFor(() => expect(c.conversation(id)).toBeDefined(), 10_000);
+    const keysC = groupKeys(c, id);
+    expect(keysC.ring()).toEqual([]);
+    unwrap(await keysC.request());
+    await vi.waitFor(() => expect(keysC.ring()).toEqual([first]), 10_000);
+
+    // Someone left: the admin's app makes new keys, and the old ones still open what was written
+    unwrap(await b.leave(id));
+    await vi.waitFor(() => expect(keysC.ring().map((s) => s.generation)).toEqual([2, 1]), 20_000);
   }, 60_000);
 
   it('asks the user when someone has no Marmot, instead of going lower by itself', async () => {

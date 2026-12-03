@@ -4,7 +4,7 @@
  * Nostrautica's `timeline.ts`, MIT): only a message's author edits or deletes it.
  */
 
-import { DELETION_KIND, EDIT_KIND, REACTION_KIND } from './messages';
+import { DELETION_KIND, EDIT_KIND, isShownMessage, REACTION_KIND } from './messages';
 import type { ChatMessage } from './types';
 
 export interface ReactionCount {
@@ -64,7 +64,7 @@ export function timeline(messages: readonly ChatMessage[]): TimelineEntry[] {
   const isDeleted = (m: ChatMessage) =>
     (deletions.get(m.id) ?? []).some((d) => d.pubkey === m.pubkey);
   return sorted
-    .filter((m) => ![REACTION_KIND, EDIT_KIND, DELETION_KIND].includes(m.kind))
+    .filter((m) => isShownMessage(m.kind))
     .map((message) => {
       const edit = (edits.get(message.id) ?? []).filter((e) => e.pubkey === message.pubkey).at(-1);
       const deleted = isDeleted(message);

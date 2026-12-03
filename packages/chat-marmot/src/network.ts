@@ -22,7 +22,9 @@ export const marmotNetwork = (
   fallback: readonly string[]
 ): NostrNetworkInterface => ({
   publish: async (relays, event) => {
-    const sent = await publishToRelays(event as unknown as SignedEvent, relays);
+    const sent = await publishToRelays(event as unknown as SignedEvent, relays, {
+      ignoreCapture: true,
+    });
     const { results } = (await sent.all) ?? sent;
     return Object.fromEntries(
       results.map(({ relay, ok, error }) => [

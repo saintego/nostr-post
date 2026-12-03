@@ -122,6 +122,15 @@ export {
   type OfflineCacheOptions,
   startOfflineCache,
 } from '@nostr-post/local/idb';
+// Private spaces: places to publish to that only a group reads
+export {
+  addSpace,
+  makePublic,
+  publishToSpace,
+  type Space,
+  spaceOf,
+  spaces,
+} from '@nostr-post/local/private';
 export { DEFAULT_OUTBOX_MESSAGES, type OutboxMessages } from '@nostr-post/local/web';
 export { deploySite } from '@nostr-post/nsite';
 // Background work (uploads, relay sends) shown by <np-activity> in a corner of the page

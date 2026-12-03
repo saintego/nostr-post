@@ -1,0 +1,167 @@
+/**
+ * A group's keys for a private space (`@nostr-post/local/private`), handed out in the group chat:
+ * an admin makes a secret from the group's own (Marmot's exporter) and sends it as a message only
+ * the members can read. Someone who joined later asks for the keys; an admin's app answers.
+ */
+
+import { fail, ok, type Result } from '@nostr-post/local';
+import {
+  deriveKey,
+  type GenerationSecret,
+  isGenerationSecret,
+  type KeyRing,
+  mergeRings,
+  type SpaceKeyProvider,
+} from '@nostr-post/local/private';
+import type { Chat } from './chat';
+import { APP_DATA_KIND, typedContent, typedMessage } from './messages';
+import type { ChatMessage } from './types';
+
+const KEYS = 'nostr-post/space-keys';
+const REQUEST = 'nostr-post/space-keys-request';
+const MAX_AHEAD = 100;
+const EXPORT_LABEL = 'nostr-post/private/v1';
+
+/** What an admin shares: the ring, and who was in the group then */
+interface SharedKeys {
+  secrets: readonly GenerationSecret[];
+  members: readonly string[];
+}
+
+const toHex = (bytes: Uint8Array): string =>
+  [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+const sharedIn = (message: ChatMessage): SharedKeys | undefined => {
+  const content = typedContent(message);
+  if (message.kind !== APP_DATA_KIND || content?.type !== KEYS) return undefined;
+  const { secrets, members } = (content.data ?? {}) as Partial<SharedKeys>;
+  if (!Array.isArray(secrets) || !Array.isArray(members)) return undefined;
+  return { secrets: secrets.filter(isGenerationSecret), members };
+};
+
+export interface GroupKeys extends SpaceKeyProvider {
+  stop: () => void;
+}
+
+/**
+ * The keys of a group chat whose members share a secret. While it runs on an admin's device it
+ * answers requests, and starts a new generation when someone left.
+ */
+export function groupKeys(chat: Chat, conversation: string): GroupKeys {
+  const admins = () => chat.conversation(conversation)?.admins ?? [];
+  const members = () => [...(chat.conversation(conversation)?.members ?? [])].sort();
+  const isAdmin = () => admins().includes(chat.pubkey);
+  const messages = () =>
+    [...chat.messages(conversation)].sort((a, b) => a.created_at - b.created_at);
+  const allShares = () =>
+    messages().flatMap((m) => {
+      const keys = m.state === 'failed' ? undefined : sharedIn(m);
+      return keys ? [{ ...keys, message: m }] : [];
+    });
+  const shares = () => allShares().filter((s) => admins().includes(s.message.pubkey));
+  const topOf = (secrets: KeyRing) => Math.max(0, ...secrets.map((s) => s.generation));
+  /**
+   * Only an admin's key is written with: anyone else could hand out one of their own. What others
+   * shared (an admin who left) opens older generations.
+   */
+  const ring = (): KeyRing => {
+    const trusted = mergeRings(...shares().map((s) => s.secrets));
+    const others = allShares().flatMap((s) => s.secrets);
+    return mergeRings(
+      trusted,
+      others.filter((s) => s.generation < topOf(trusted))
+    );
+  };
+
+  const share = async (secrets: KeyRing): Promise<Result<void>> => {
+    const data: SharedKeys = { secrets, members: members() };
+    const sent = await chat.send(conversation, {
+      ...typedMessage({ type: KEYS, data }, ''),
+      kind: APP_DATA_KIND,
+    });
+    return sent.success ? ok(undefined) : sent;
+  };
+
+  const rotate = async (): Promise<Result<GenerationSecret>> => {
+    if (!isAdmin()) return fail("Only the group's admins can change its keys");
+    const exported = await chat.exportSecret(conversation, EXPORT_LABEL);
+    if (!exported.success) return exported;
+    const trusted = topOf(ring());
+    // Also what an admin who left made, but no number someone made up to block the next ones
+    const known = allShares()
+      .flatMap((s) => s.secrets)
+      .filter((s) => s.generation <= trusted + MAX_AHEAD);
+    const id = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const made: GenerationSecret = {
+      generation: topOf(known) + 1,
+      secret: toHex(await deriveKey(Uint8Array.from(exported.data), `space/${id}`)),
+      createdAt: Math.floor(Date.now() / 1000),
+      id,
+    };
+    const shared = await share(mergeRings(known, [made]));
+    return shared.success ? ok(made) : shared;
+  };
+
+  const request = async (): Promise<Result<void>> => {
+    const sent = await chat.send(conversation, {
+      ...typedMessage({ type: REQUEST, data: null }, ''),
+      kind: APP_DATA_KIND,
+    });
+    return sent.success ? ok(undefined) : sent;
+  };
+
+  const answered = new Set<string>();
+  /** An admin's part: new keys when someone left, the keys again for who asked */
+  const maintain = async (): Promise<void> => {
+    const last = shares().at(-1);
+    if (!isAdmin() || allShares().length === 0) return;
+    const here = members();
+    if (!last || last.members.some((m) => !here.includes(m))) {
+      await rotate();
+      return;
+    }
+    const isAsked = messages().some(
+      (m) =>
+        m.kind === APP_DATA_KIND &&
+        typedContent(m)?.type === REQUEST &&
+        m.pubkey !== chat.pubkey &&
+        m.created_at >= last.message.created_at &&
+        !answered.has(m.id)
+    );
+    if (!isAsked) return;
+    for (const m of messages()) answered.add(m.id);
+    await share(ring());
+  };
+  // One after another: each step reads what the one before sent
+  let working: Promise<void> = Promise.resolve();
+  const work = () => {
+    working = working.then(maintain).catch(() => undefined);
+  };
+
+  const listeners = new Set<() => void>();
+  let known = JSON.stringify(ring());
+  const stop = chat.subscribe((change) => {
+    if (change.conversation !== conversation) return;
+    const next = JSON.stringify(ring());
+    if (next !== known) {
+      known = next;
+      for (const listener of listeners) listener();
+    }
+    work();
+  });
+  work();
+
+  return {
+    ring,
+    canRotate: isAdmin,
+    rotate,
+    request,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    stop,
+  };
+}

@@ -33,6 +33,8 @@ export {
   type UnwrapError,
   unwrapGift,
 } from './giftWrap';
+export { type GroupKeys, groupKeys } from './groupKeys';
+export { type GroupSpace, groupSpace } from './groupSpace';
 export type { InboxOptions } from './inbox';
 export {
   type ChatFilter,
@@ -42,6 +44,7 @@ export {
   parseChatFilter,
 } from './listFilter';
 export {
+  APP_DATA_KIND,
   deletion,
   edit,
   FILE_KIND,

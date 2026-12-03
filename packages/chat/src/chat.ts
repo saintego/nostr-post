@@ -5,6 +5,7 @@
 
 import { fail, memorySettings, ok, type Result, type SettingsStore } from '@nostr-post/local';
 import { createInbox, type InboxOptions } from './inbox';
+import { isShownMessage } from './messages';
 import { draftToRumor, now } from './rumor';
 import {
   chooseTransport,
@@ -103,8 +104,6 @@ export interface Chat {
   subscribe: (listener: ChatListener) => () => void;
   stop: () => void;
 }
-
-const isText = (m: ChatMessage): boolean => ![5, 7, 1009].includes(m.kind);
 
 /** Pinned first, then the newest; archived ones last */
 export const sortSummaries = (list: readonly ConversationSummary[]): ConversationSummary[] =>
@@ -210,7 +209,7 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
     const own = await chatSettings(settings, pubkey, conversation.id);
     const last = timeline(all).at(-1);
     const isUnread = (m: ChatMessage) =>
-      isText(m) && m.pubkey !== pubkey && m.created_at > (own.readAt ?? 0);
+      isShownMessage(m.kind) && m.pubkey !== pubkey && m.created_at > (own.readAt ?? 0);
     return {
       conversation,
       level: transportOf(conversation.transport)?.level ?? 'public',

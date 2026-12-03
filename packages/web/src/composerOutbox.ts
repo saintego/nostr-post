@@ -4,13 +4,14 @@
  * and the outbox's `sign` job for posts signed later.
  */
 
-import type { OutboxItem } from '@nostr-post/local';
+import { deferredUploadsIn, type OutboxItem } from '@nostr-post/local';
 import {
   browserOutbox,
   connectionConditions,
   ensureOutboxRunner,
   registerOutboxJobs,
 } from '@nostr-post/local/browser';
+import { publishToSpace, spaceById } from '@nostr-post/local/private';
 import {
   draftForComposer,
   type OpenedDraft,
@@ -23,14 +24,29 @@ import {
 } from '@nostr-post/posts';
 import { html, nothing } from 'lit';
 import { type ComposerMessages, DEFAULT_COMPOSER_MESSAGES } from './composerMessages';
+import { composerSpace, type SpaceComposer } from './composerSpace';
 import { ensurePluginsForManifest } from './pluginAutoLoad';
 import type { MenuComposer } from './postMenu';
 import './postMenu';
 
-/** Publishes, or queues the post in the browser outbox and runs it (on wifi: at once) */
+type QueueArgs = Parameters<typeof queuePost> extends [unknown, ...infer Rest] ? Rest : never;
+
+/**
+ * Publishes to the private space of the composer, if any; else publishes, or queues the post in
+ * the browser outbox and runs it (on wifi: at once)
+ */
 export async function publishOrQueue(
-  ...args: Parameters<typeof queuePost> extends [unknown, ...infer Rest] ? Rest : never
+  composer: SpaceComposer,
+  ...args: QueueArgs
 ): Promise<QueuePostResult> {
+  const space = composerSpace(composer);
+  if (space) {
+    const [formData, , publish, { sendAt } = {}] = args;
+    if (sendAt !== undefined || deferredUploadsIn(formData).length > 0) {
+      throw new Error(DEFAULT_COMPOSER_MESSAGES.notLaterInSpace);
+    }
+    return { published: await publishToSpace(spaceById(space), publish) };
+  }
   const box = browserOutbox();
   const result = await queuePost(box, ...args);
   if (result.queued) {

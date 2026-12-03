@@ -13,6 +13,8 @@ export {
   type SyncPart,
   type SyncParts,
 } from '@nostr-post/local';
+// Private spaces (groupSpace) kept in Evolu and synced between a group's members
+export { evoluRows, openSpaceDatabase } from '@nostr-post/local/evolu';
 export {
   type EvolustrSync,
   type EvolustrSyncOptions,

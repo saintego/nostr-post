@@ -34,6 +34,18 @@
       "types": "./dist/evolustr.d.ts",
       "import": "./dist/evolustr.js"
     },
+    "./private": {
+      "types": "./dist/private.d.ts",
+      "import": "./dist/private.js"
+    },
+    "./evolu": {
+      "types": "./dist/evolu.d.ts",
+      "import": "./dist/evolu.js"
+    },
+    "./web/spaces": {
+      "types": "./dist/web/spaces.d.ts",
+      "import": "./dist/web/spaces.js"
+    },
     "./web/local": {
       "types": "./dist/web/local.d.ts",
       "import": "./dist/web/local.js"

@@ -13,6 +13,7 @@ export {
   type Chat,
   type ChatTransport,
   createChat,
+  groupSpace,
   messageActionsFor,
   nameOf,
   notifyMessages,

@@ -9,6 +9,12 @@ export const REACTION_KIND = 7;
 export const DELETION_KIND = 5;
 export const EDIT_KIND = 1009;
 export const FILE_KIND = 15;
+/** Data for apps, e.g. a group's keys: never shown */
+export const APP_DATA_KIND = 78;
+
+/** Whether an event is a message of its own, not about another one and not data for apps */
+export const isShownMessage = (kind: number): boolean =>
+  ![REACTION_KIND, EDIT_KIND, DELETION_KIND, APP_DATA_KIND].includes(kind);
 
 const tagValue = (tags: readonly string[][], name: string): string | undefined =>
   tags.find((t) => t[0] === name)?.[1];

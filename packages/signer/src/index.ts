@@ -6,7 +6,7 @@
 
 import type { UnsignedNostrEvent } from '@nostr-post/core/types';
 import { isDryRun, logDryRunEvent } from './dryRun';
-import { publishCapture } from './publishSigned';
+import { publishCapture, withCaptureTags } from './publishSigned';
 import { DEFAULT_RELAYS } from './fetch';
 import { setKnownPublicKey } from './knownPubkey';
 import { getPublishRelays } from './relays';
@@ -59,8 +59,12 @@ const notifySigning = (kind?: number): void => {
 /**
  * Sign an event using NIP-07 (window.nostr). While the signer works (e.g. waits for
  * the user to approve), `window` gets SIGNING_EVENT, so UIs can say what they wait for.
+ * `exact`: without the tags a capture adds (chat messages aren't part of a post).
  */
-export async function signEvent(event: UnsignedNostrEvent): Promise<SignedEvent> {
+export async function signEvent(
+  event: UnsignedNostrEvent,
+  { exact = false } = {}
+): Promise<SignedEvent> {
   if (!window.nostr) {
     throw new Error(
       'No Nostr signer available. Please install a browser extension like Alby or use nostr-login.'
@@ -69,7 +73,7 @@ export async function signEvent(event: UnsignedNostrEvent): Promise<SignedEvent>
   pendingSignatures += 1;
   notifySigning(event.kind);
   try {
-    return await window.nostr.signEvent(event);
+    return await window.nostr.signEvent(exact ? event : withCaptureTags(event));
   } finally {
     pendingSignatures -= 1;
     notifySigning();
@@ -452,6 +456,7 @@ export {
 } from './dryRunPublish';
 export {
   type PublishCapture,
+  type PublishCaptureOptions,
   type PublishSignedOptions,
   publishCapture,
   publishSignedEvents,

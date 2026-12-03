@@ -76,7 +76,10 @@ export async function inboxRelays(
 
 /**
  * Sends to every relay; whether at least one took it (known as soon as the first did). Unlike
- * posts, messages don't show up in the page's publishing progress.
+ * posts, messages don't show up in the page's publishing progress, and a post being queued
+ * meanwhile doesn't take them along.
  */
 export const sendTo = (event: SignedEvent, relays: readonly string[]): Promise<boolean> =>
-  Promise.any([...new Set(relays)].map((relay) => publishToRelay(event, relay))).catch(() => false);
+  Promise.any(
+    [...new Set(relays)].map((relay) => publishToRelay(event, relay, { ignoreCapture: true }))
+  ).catch(() => false);

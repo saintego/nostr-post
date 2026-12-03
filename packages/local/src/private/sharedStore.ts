@@ -1,0 +1,226 @@
+/**
+ * An event store shared by a group: wrapped events in rows every member syncs
+ * (`@nostr-post/local/evolu`), read and written with the group's keys. The rows' storage is an
+ * interface, so this works without Evolu too.
+ */
+
+import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
+import { isEphemeral, isNewerVersion, versionKey } from '../memoryStore';
+import { type EventStore, fail, ok, type Result, selectEvents } from '../store';
+import {
+  currentSecret,
+  type GenerationKeys,
+  type GenerationSecret,
+  generationKeys,
+  type SpaceKeyProvider,
+} from './keys';
+import { unwrapEvent, wrapEvent } from './wrap';
+
+/** One generation's rows: wrappers by their `d` tag */
+export interface SharedRows {
+  all: () => Promise<readonly SignedEvent[]>;
+  put: (wrapper: SignedEvent) => Promise<void>;
+  onChange: (listener: () => void) => () => void;
+  /** Bytes they take on this device, for a storage manager */
+  size: () => Promise<number>;
+  /** Removes this device's copy and stops syncing it */
+  remove: () => Promise<void>;
+  stop: () => void;
+}
+
+export interface SharedStoreOptions {
+  /** Shown where an event came from; unique among the stores */
+  name: string;
+  keys: SpaceKeyProvider;
+  /** Opens a generation's rows */
+  open: (keys: GenerationKeys) => SharedRows;
+  /** Can read, not write */
+  readonly?: boolean;
+}
+
+export interface SharedStore extends EventStore {
+  /** Bytes it takes on this device */
+  size: () => Promise<number>;
+  /** Removes it from this device; the other members keep theirs */
+  remove: () => Promise<void>;
+  stop: () => void;
+}
+
+interface Opened {
+  keys: GenerationKeys;
+  rows: SharedRows;
+}
+
+const asError = (error: unknown): Error =>
+  error instanceof Error ? error : new Error(String(error));
+
+/** The newest version of each event */
+export function newestVersions(events: readonly SignedEvent[]): Map<string, SignedEvent> {
+  const newest = new Map<string, SignedEvent>();
+  for (const event of events) {
+    const key = versionKey(event);
+    const current = newest.get(key);
+    if (!current || isNewerVersion(event, current)) newest.set(key, event);
+  }
+  return newest;
+}
+
+export function sharedStore(options: SharedStoreOptions): SharedStore {
+  const { name, keys: provider } = options;
+  const opened = new Map<string, Promise<Opened>>();
+  const unwrapped = new Map<string, SignedEvent | undefined>();
+  const known = new Set<string>();
+  const listeners = new Set<() => void>();
+  const stops: Array<() => void> = [];
+  const changed = () => {
+    for (const listener of listeners) listener();
+  };
+
+  const open = (secret: GenerationSecret): Promise<Opened> => {
+    const id = `${secret.generation}:${secret.secret}`;
+    const existing = opened.get(id);
+    if (existing) return existing;
+    const opening = generationKeys(secret).then((keys): Opened => {
+      const rows = options.open(keys);
+      stops.push(rows.onChange(changed), rows.stop);
+      return { keys, rows };
+    });
+    opened.set(id, opening);
+    return opening;
+  };
+  const openAll = (): Promise<Opened[]> => Promise.all(provider.ring().map(open));
+
+  const eventsIn = async ({ keys, rows }: Opened): Promise<SignedEvent[]> =>
+    (await rows.all()).flatMap((wrapper) => {
+      if (!unwrapped.has(wrapper.id)) {
+        const inner = unwrapEvent(wrapper, [keys]);
+        unwrapped.set(wrapper.id, inner.success ? inner.data : undefined);
+        if (inner.success) known.add(inner.data.id);
+      }
+      return unwrapped.get(wrapper.id) ?? [];
+    });
+  const events = async (): Promise<Map<string, SignedEvent>> =>
+    newestVersions((await Promise.all((await openAll()).map(eventsIn))).flat());
+
+  const write = async ({ keys, rows }: Opened, event: SignedEvent): Promise<Result<void>> => {
+    const wrapper = await wrapEvent(event, keys);
+    if (!wrapper.success) return wrapper;
+    await rows.put(wrapper.data);
+    known.add(event.id);
+    return ok(undefined);
+  };
+
+  /**
+   * Copies what older generations hold to the current one, also what a member who was offline
+   * wrote to them later. Members copying the same event write the same row.
+   */
+  const moveToCurrent = async (): Promise<void> => {
+    const secret = currentSecret(provider.ring());
+    if (options.readonly || !secret.success) return;
+    const current = await open(secret.data);
+    const there = newestVersions(await eventsIn(current));
+    for (const [key, event] of await events()) {
+      if (there.get(key)?.id !== event.id) await write(current, event);
+    }
+  };
+  // One move at a time; a failed one is tried again with the next change
+  let moving: Promise<void> = Promise.resolve();
+  const move = () => {
+    moving = moving.then(moveToCurrent).catch(() => undefined);
+  };
+  stops.push(
+    provider.subscribe(() => {
+      move();
+      changed();
+    })
+  );
+  move();
+
+  return {
+    name,
+    capabilities: { deletion: false, private: true, offline: true },
+    query: async (filters, queryOptions) => {
+      try {
+        const found = selectEvents((await events()).values(), filters);
+        queryOptions?.onUpdate?.(found);
+        return ok(found);
+      } catch (error) {
+        return fail(asError(error));
+      }
+    },
+    has: (id) => known.has(id),
+    subscribe: (filters: FetchFilter[], onEvent) => {
+      const seen = new Set<string>();
+      let stopped = false;
+      const check = async (isFirst: boolean) => {
+        for (const event of selectEvents((await events()).values(), filters).reverse()) {
+          if (seen.has(event.id) || stopped) continue;
+          seen.add(event.id);
+          if (!isFirst) onEvent(event);
+        }
+      };
+      let checking = check(true).catch(() => undefined);
+      const listener = () => {
+        checking = checking.then(() => check(false)).catch(() => undefined);
+      };
+      listeners.add(listener);
+      return () => {
+        stopped = true;
+        listeners.delete(listener);
+      };
+    },
+    publish: async (event) => {
+      if (options.readonly) return fail('You can read this space, not write to it');
+      if (isEphemeral(event.kind)) return ok({ store: name });
+      const secret = currentSecret(provider.ring());
+      if (!secret.success) return secret;
+      try {
+        const current = (await events()).get(versionKey(event));
+        if (current && current.id !== event.id && !isNewerVersion(event, current)) {
+          return ok({ store: name });
+        }
+        const written = await write(await open(secret.data), event);
+        return written.success ? ok({ store: name }) : written;
+      } catch (error) {
+        return fail(asError(error));
+      }
+    },
+    size: async () => {
+      const sizes = await Promise.all((await openAll()).map(({ rows }) => rows.size()));
+      return sizes.reduce((sum, size) => sum + size, 0);
+    },
+    remove: async () => {
+      for (const { rows } of await openAll()) await rows.remove();
+    },
+    stop: () => {
+      for (const stop of stops) stop();
+      listeners.clear();
+    },
+  };
+}
+
+/** Rows in memory, for tests and apps without Evolu; `shared` holds them by generation */
+export function memoryRows(shared: Map<string, Map<string, SignedEvent>>) {
+  const listeners = new Set<() => void>();
+  return (keys: GenerationKeys): SharedRows => {
+    const id = keys.ownerSecret.join();
+    const rows = shared.get(id) ?? new Map<string, SignedEvent>();
+    shared.set(id, rows);
+    return {
+      all: async () => [...rows.values()],
+      put: async (wrapper) => {
+        rows.set(wrapper.tags[0]?.[1] ?? wrapper.id, wrapper);
+        for (const listener of listeners) listener();
+      },
+      onChange: (listener) => {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+      size: async () => JSON.stringify([...rows.values()]).length,
+      remove: async () => rows.clear(),
+      stop: () => {},
+    };
+  };
+}
