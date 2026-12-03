@@ -664,20 +664,22 @@ The bunker must be online when the workflow runs.
 
 ## Deploying an nsite from another repository
 
-Both workflows deploy through the reusable `.github/workflows/nsite-deploy.yml` (nsyte, pinned),
-which other public repositories can call: build the site, upload it as an artifact, then
+Both workflows deploy through the reusable `.github/workflows/nsite-deploy.yml` (nsyte, pinned and
+checked against its SHA-256 before it runs), which other public repositories can call: build the
+site, upload it as an artifact, then
 
 ```yaml
 deploy:
   needs: build
-  uses: saintego/nostr-post/.github/workflows/nsite-deploy.yml@main
+  uses: saintego/nostr-post/.github/workflows/nsite-deploy.yml@<commit sha>  # it runs with your secret
   with: { artifact: site, name: docs, pubkey: npub1… }  # name: the d tag; empty: the root site
   secrets: { sec: ${{ secrets.NSITE_SEC }} }
 ```
 
 Inputs: `artifact`, `name`, `pubkey`, `mode` (`deploy`, or `remove`: a "removed" page,
 `removed-html`, then a deletion where relays accept them), `relays`, `servers`, `gateway`,
-`nsyte-version` (empty: the defaults in the file), `fail-on-missing` (fail when a file reached no
+`nsyte-version` and `nsyte-sha256` (empty: the defaults in the file; another version needs its
+SHA-256), `fail-on-missing` (fail when a file reached no
 Blossom server; otherwise each such file is a warning, as the gateway can't serve it). Output:
 `url`.
 

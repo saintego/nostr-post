@@ -8,7 +8,7 @@ name: nsite deploy (reusable)
 #     build:   # build the site, then: actions/upload-artifact with `name: site`
 #     deploy:
 #       needs: build
-#       uses: saintego/nostr-post/.github/workflows/nsite-deploy.yml@main
+#       uses: saintego/nostr-post/.github/workflows/nsite-deploy.yml@<commit sha>
 #       with: { artifact: site, name: docs, pubkey: npub1… }
 #       secrets: { sec: ${{ secrets.NSITE_SEC }} }
 #
@@ -20,6 +20,8 @@ name: nsite deploy (reusable)
 # - A file that reached no Blossom server (e.g. servers that refuse a file type) is listed as a
 #   warning, or fails the job with `fail-on-missing`: the gateway can't serve it (502).
 # - An unreachable server slows the deploy a lot: nsyte retries every file.
+# - From another repository, pin this workflow to a commit (`@<sha>`), not `@main`: it runs with
+#   your secret. nsyte's download is checked against its SHA-256 before it runs (#510).
 
 on:
   workflow_call:
@@ -61,6 +63,10 @@ on:
         description: Default v0.28.1
         type: string
         default: ''
+      nsyte-sha256:
+        description: SHA-256 of nsyte's linux binary; required with another nsyte-version
+        type: string
+        default: ''
       fail-on-missing:
         description: Fail when a file reached no Blossom server (else a warning)
         type: boolean
@@ -88,12 +94,22 @@ jobs:
       RELAYS: ${{ inputs.relays || 'wss://relay.nsite.lol,wss://relay.primal.net' }}
       SERVERS: ${{ inputs.servers || 'https://cdn.hzrd149.com,https://blossom.primal.net' }}
     steps:
+      # nsyte runs with the key's secret: its download is checked before it runs (#510).
       - env:
           VERSION: ${{ inputs.nsyte-version || 'v0.28.1' }}
+          SHA256: ${{ inputs.nsyte-sha256 }}
         run: |
-          curl -fsSL -o /usr/local/bin/nsyte \
+          if [ -z "$SHA256" ]; then
+            if [ "$VERSION" != "v0.28.1" ]; then
+              echo "::error::nsyte-version $VERSION needs its nsyte-sha256"
+              exit 1
+            fi
+            SHA256=5a06ff4f592a5eccae3008da28cdac272bb7a6dd044e00482e11c47c1dc9d30d
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/nsyte" \
             "https://github.com/sandwichfarm/nsyte/releases/download/${VERSION}/nsyte-linux-${VERSION#v}"
-          chmod +x /usr/local/bin/nsyte
+          echo "$SHA256  $RUNNER_TEMP/nsyte" | sha256sum -c -
+          install -m 755 "$RUNNER_TEMP/nsyte" /usr/local/bin/nsyte
 
       - if: inputs.mode == 'deploy'
         uses: actions/download-artifact@v8
