@@ -5,7 +5,7 @@
  */
 
 import type { Outbox, OutboxItem } from '@nostr-post/local';
-import { browserOutbox, OUTBOX_CHANGED_EVENT } from '@nostr-post/local/web';
+import { browserOutbox, OUTBOX_CHANGED_EVENT } from '@nostr-post/local/browser';
 import { getPublicKey } from '@nostr-post/signer';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';

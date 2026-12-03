@@ -63,15 +63,17 @@ export {
 // Media upload (the user's Blossom servers, then nostr.build) and its text (Add media, photo
 // quality, progress)
 export {
+  prepareUploadLater,
+  type UploadMediaOptions,
+  uploadMedia,
+  uploadPrepared,
+} from '@nostr-post/plugin-media/browser';
+export {
   DEFAULT_MEDIA_GALLERY_MESSAGES,
   DEFAULT_MEDIA_MESSAGES,
   type MediaGalleryMessages,
   type MediaMessages,
-  prepareUploadLater,
   setMediaMessages,
-  type UploadMediaOptions,
-  uploadMedia,
-  uploadPrepared,
 } from '@nostr-post/plugin-media/web';
 // Payments: Lightning (LNURL-pay, NIP-57 zaps, WebLN), on-chain Bitcoin, and methods apps add
 export {

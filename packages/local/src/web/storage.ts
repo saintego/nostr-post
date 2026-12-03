@@ -4,5 +4,4 @@
  */
 
 export { NostrPostStorage } from './storageElement';
-export { type StorageEstimate, storageEstimate } from './storageEstimate';
 export { DEFAULT_STORAGE_MESSAGES, type StorageMessages } from './storageMessages';

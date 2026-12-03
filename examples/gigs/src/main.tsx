@@ -8,6 +8,7 @@ import '@nostr-post/ui/ui.css';
 import './gigs.css';
 import '@nostr-post/web';
 import '@nostr-post/calendar/web';
+import '@nostr-post/embed/web';
 import '@nostr-post/wiki/web';
 import '@nostr-post/plugin-wiki-entity/web';
 import '@nostr-post/plugin-links/web';

@@ -9,6 +9,11 @@ import type { createEvolu, EvoluSchema } from '@evolu/common';
 import type { ConnectResult, Evolustr, SecretCache, Status, UserAction } from '@evolustr/client';
 import type { Nip07, Relays, Signer } from '@evolustr/core';
 import { DEFAULT_RELAYS } from '@nostr-post/signer';
+import { deviceId, notifyOutboxChanged } from '../browser/device';
+import { indexedDbStorage } from '../browser/indexedDb';
+import { localStorageSettings } from '../browser/localSettings';
+import { setBrowserOutboxItems } from '../browser/runner';
+import { setRunningParts } from '../browser/running';
 import { type SettingsStore, type SyncsSetting, splitSettings } from '../settings';
 import type { OutboxItemStore } from '../storage';
 import { type SyncsItem, splitItemStore } from '../sync';
@@ -20,10 +25,6 @@ import {
   secretLabel,
   syncRules,
 } from '../syncParts';
-import { deviceId, notifyOutboxChanged } from '../web/device';
-import { indexedDbStorage } from '../web/indexedDb';
-import { localStorageSettings } from '../web/localSettings';
-import { setBrowserOutboxItems } from '../web/runner';
 import type { ConnectStep } from './connectSteps';
 import { deferredSettings } from './deferredSettings';
 import type { evoluItemStore, SyncEvolu } from './evoluStores';
@@ -387,7 +388,7 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     if (wanted()) void turnOn();
   } else watchSignIn((who) => void follow(who));
 
-  return {
+  const sync: EvolustrSync = {
     state: () => current,
     subscribe: (listener) => {
       listeners.add(listener);
@@ -455,4 +456,6 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     client: () => client,
     evolu: () => (current.state === 'ready' ? syncEvolu() : null),
   };
+  setRunningParts({ sync });
+  return sync;
 }

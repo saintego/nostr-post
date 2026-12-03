@@ -288,7 +288,7 @@ describe('itemActions', () => {
 
 describe('connectionConditions', () => {
   it('reads wifi from the Network Information API where there is one', async () => {
-    const { connectionConditions } = await import('./web/connection');
+    const { connectionConditions } = await import('./browser/connection');
     expect(connectionConditions()).toEqual({});
     const stub = (connection: object) => vi.stubGlobal('navigator', { connection });
     stub({ type: 'wifi' });

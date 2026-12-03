@@ -10,7 +10,7 @@ import {
   connectionConditions,
   ensureOutboxRunner,
   registerOutboxJobs,
-} from '@nostr-post/local/web';
+} from '@nostr-post/local/browser';
 import {
   draftForComposer,
   type OpenedDraft,
@@ -21,8 +21,11 @@ import {
   signedInPubkey,
   signQueuedPost,
 } from '@nostr-post/posts';
+import { html, nothing } from 'lit';
 import { type ComposerMessages, DEFAULT_COMPOSER_MESSAGES } from './composerMessages';
 import { ensurePluginsForManifest } from './pluginAutoLoad';
+import type { MenuComposer } from './postMenu';
+import './postMenu';
 
 /** Publishes, or queues the post in the browser outbox and runs it (on wifi: at once) */
 export async function publishOrQueue(
@@ -58,6 +61,25 @@ export async function saveComposerDraft(
 /** A draft of the browser outbox for a composer (`manifest`/`manifestRef`, `prefill`, `draftId`) */
 export const openDraft = (item: OutboxItem): Promise<OpenedDraft> =>
   draftForComposer(browserOutbox(), item);
+
+/** Opens a draft in the composer whose menu it was chosen in */
+const editHere = async (composer: MenuComposer, item: OutboxItem): Promise<void> => {
+  const { missingFiles: _, ...draft } = await openDraft(item);
+  Object.assign(composer, { manifest: undefined, manifestRef: undefined, dTag: undefined }, draft);
+};
+
+/** The composer's "⋯" menu, as posts have: its queue and the rest on this device, Embed / Share */
+export const renderComposerMenu = (composer: MenuComposer & { hideMenu: boolean }) =>
+  composer.hideMenu
+    ? nothing
+    : html`<nostr-post-menu
+        exportparts="button, menu, dialog, header"
+        .composer=${composer}
+        @outbox-edit=${(e: CustomEvent<OutboxItem>) => {
+          e.stopPropagation();
+          void editHere(composer, e.detail);
+        }}
+      ></nostr-post-menu>`;
 
 /** Removes a draft, once published */
 export const removeDraft = (id: string): Promise<void> => browserOutbox().remove(id);

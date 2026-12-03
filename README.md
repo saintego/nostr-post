@@ -83,6 +83,8 @@ This keeps relay I/O in one place and avoids duplicate network requests.
 | **@nostr-post/plugins** | ✅ **Complete** | Plugin registry + types (extraTags, resolveFromTags)                  |
 | **@nostr-post/posts**   | ✅ **Complete** | Publishing and reading posts without a UI (bundles, threads, feeds) — [README](./packages/posts/README.md) |
 | **@nostr-post/local**   | 🚧 **In progress** | Events on the device; for now the outbox, posts published later: drafts, timed posts, upload later — [README](./packages/local/README.md) |
+| **@nostr-post/embed**   | 🚧 **In progress** | Any component as a copy-paste snippet or a page to share — [README](./packages/embed/README.md) |
+| **@nostr-post/nsite**   | 🚧 **In progress** | Static sites on Nostr (NIP-5A), deployed from the browser — [README](./packages/nsite/README.md) |
 | **@nostr-post/pwa**     | 🚧 **In progress** | Installable apps: manifest from the tokens, service worker (offline, shares from other apps), install, update and offline elements, Vite plugin — [README](./packages/pwa/README.md) |
 | **@nostr-post/web**     | ✅ **Complete** | Lit web components (composer, view, feed)                             |
 | **@nostr-post/react**   | ✅ **Complete** | React hooks + wrapper components                                      |
@@ -388,6 +390,7 @@ Tag values the text already shows (`r` URLs, `t` hashtags) aren't repeated below
 - `show-reply-target` to show current reply target (event ids and pubkeys; hidden otherwise)
 - `hide-header` to leave out the manifest's name and description (`<nostr-post-feed>`'s reply box
   does, with the send button `FeedMessages.sendComment`, "Comment", and no "Publish at")
+- `hide-menu` to leave out the "⋯" menu in its header (what's on this device, Embed / Share)
 - `editable-reply-target` to allow editing reply target directly in the composer
 
 `<nostr-post-composer>` submit feedback: next to the submit button it shows the running step
@@ -500,7 +503,7 @@ Single-file CDN bundle with all components and plugins — no npm required.
 <nostr-post-composer auto-publish></nostr-post-composer>
 ```
 
-**Bundle size:** ~267 KB raw / ~72 KB gzipped
+**Bundle size:** ~1.2 MB raw / under 400 KB gzipped
 
 ## 🎨 Key Features
 

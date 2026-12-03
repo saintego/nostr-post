@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { withHookTags } from './publishSummaries';
+import { withHookTags } from './publishPage';
 
 describe('withHookTags', () => {
   it('adds hook tags the event lacks, once', () => {

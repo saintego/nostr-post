@@ -258,6 +258,7 @@ servers refuse `.wasm` files: the gateway answers 502, #504) the main CDN's copy
 (`DEFAULT_SQLITE_WASM_FALLBACK`), used only if its SHA-256 is the one this build ships. Vite:
 `worker: { format: 'es', plugins: () => [sqliteWasmFallback()] }` (the worker is built on its
 own); esbuild: `withSqliteWasmFallback(code, path)` in an `onLoad` (the CDN's split build).
+For Next: `turbopack: { rules: { 'Sqlite.js': { loaders: [require.resolve('@nostr-post/local/build/loader')] } } }`.
 
 ## `/idb`
 
@@ -351,7 +352,9 @@ files are photos that stay on the device.
 waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (failed or interrupted), `'cancel'` (running), `'remove'` (not while running).
 `pendingBytes(item)`: bytes still to upload.
 
-## `/web`
+## `/browser`
+
+The outbox and the device in the browser, without UI (no Lit), for React or an app's own UI.
 
 - `indexedDbStorage(name?)`: items and their files in IndexedDB (photos are far too big for
   localStorage). `requestPersistentStorage()` asks the browser to keep the site's data.
@@ -366,6 +369,16 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
   saving on; yes where the browser can't tell). `connectionConditions()`: `{ wifi }` from the Network Information API: true on wifi or
   ethernet, false on mobile data or with data saving on, unknown elsewhere (Safari, Firefox,
   desktop Chrome). Items with `wifiOnly` then wait for "Upload now".
+- `deviceId()`: this browser as one of the user's devices (random, in localStorage);
+  `notifyOutboxChanged()` fires `OUTBOX_CHANGED_EVENT`. `localStorageSettings(prefix?)`: a
+  `SettingsStore` in this browser.
+- `waitingCount()`: how many of the user's posts and drafts wait on this device.
+- `runningParts()`, `onRunningPartsChange(listener)`: the offline cache and sync running in this page.
+  `startOfflineCache` and `startEvolustrSync` announce themselves there.
+- `storageEstimate()`: how much this site stores here, and how much it may.
+
+## `/web`
+
 - `<nostr-post-outbox>`: the queue. Each item with its thumbnail, title, state, size to upload,
   how long it has waited, a timed post's time (and "late" when the app was closed then), the
   reason it failed, and its actions; "Send all now". Edit fires `outbox-edit` with the item.
@@ -373,10 +386,12 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
   `OUTBOX_CHANGED_EVENT` (sync starting, another device's change).
   Properties: `outbox` (default `browserOutbox()`), `pubkey` (default the signer's), `messages`
   (`DEFAULT_OUTBOX_MESSAGES`). Dark theme with a `dark` class on an ancestor.
-- `deviceId()`: this browser as one of the user's devices (random, in localStorage);
-  `notifyOutboxChanged()` fires `OUTBOX_CHANGED_EVENT`. `localStorageSettings(prefix?)`: a
-  `SettingsStore` in this browser.
 
+## `/web/local`
+
+- `<nostr-post-local>`: everything kept on this device: the queue and storage, and sync and relay
+  health if the app started them. Posts' and the composer's "⋯" menu opens it as "On this device",
+  with how many posts wait (`no-local` leaves it out). `no-edit` hides drafts' Edit, where no composer opens them. Text: `DEFAULT_LOCAL_MESSAGES`.
 
 ## `/web/sync`
 

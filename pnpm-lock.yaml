@@ -72,6 +72,9 @@ importers:
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@nostr-post/embed':
+        specifier: workspace:*
+        version: link:../../packages/embed
       '@nostr-post/local':
         specifier: workspace:*
         version: link:../../packages/local
@@ -296,12 +299,18 @@ importers:
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../core
+      '@nostr-post/embed':
+        specifier: workspace:*
+        version: link:../embed
       '@nostr-post/list':
         specifier: workspace:*
         version: link:../list
       '@nostr-post/local':
         specifier: workspace:*
         version: link:../local
+      '@nostr-post/nsite':
+        specifier: workspace:*
+        version: link:../nsite
       '@nostr-post/plugin-date':
         specifier: workspace:*
         version: link:../plugin-date
@@ -373,6 +382,52 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  packages/embed:
+    dependencies:
+      '@nostr-post/article':
+        specifier: workspace:*
+        version: link:../article
+      '@nostr-post/calendar':
+        specifier: workspace:*
+        version: link:../calendar
+      '@nostr-post/core':
+        specifier: workspace:*
+        version: link:../core
+      '@nostr-post/list':
+        specifier: workspace:*
+        version: link:../list
+      '@nostr-post/nsite':
+        specifier: workspace:*
+        version: link:../nsite
+      '@nostr-post/plugins':
+        specifier: workspace:*
+        version: link:../plugins
+      '@nostr-post/pwa':
+        specifier: workspace:*
+        version: link:../pwa
+      '@nostr-post/signer':
+        specifier: workspace:*
+        version: link:../signer
+      '@nostr-post/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@nostr-post/web':
+        specifier: workspace:*
+        version: link:../web
+      '@nostr-post/wiki':
+        specifier: workspace:*
+        version: link:../wiki
+      lit:
+        specifier: ^3.3.3
+        version: 3.3.3
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))
+
   packages/list:
     dependencies:
       '@nostr-post/core':
@@ -434,6 +489,22 @@ importers:
       fake-indexeddb:
         specifier: ^6.0.0
         version: 6.2.8
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))
+
+  packages/nsite:
+    dependencies:
+      '@nostr-post/core':
+        specifier: workspace:*
+        version: link:../core
+      '@nostr-post/signer':
+        specifier: workspace:*
+        version: link:../signer
+    devDependencies:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -987,6 +1058,18 @@ importers:
 
   tools/manifest-creator:
     dependencies:
+      '@evolu/common':
+        specifier: ^8.30.0
+        version: 8.30.0
+      '@evolu/web':
+        specifier: ^3.9.1
+        version: 3.9.1(@evolu/common@8.30.0)
+      '@evolustr/client':
+        specifier: ^0.1.1
+        version: 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
+      '@evolustr/core':
+        specifier: ^0.1.1
+        version: 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
       '@nostr-post/article':
         specifier: workspace:*
         version: link:../../packages/article
@@ -996,9 +1079,15 @@ importers:
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@nostr-post/embed':
+        specifier: workspace:*
+        version: link:../../packages/embed
       '@nostr-post/list':
         specifier: workspace:*
         version: link:../../packages/list
+      '@nostr-post/local':
+        specifier: workspace:*
+        version: link:../../packages/local
       '@nostr-post/plugin-geo':
         specifier: workspace:*
         version: link:../../packages/plugin-geo

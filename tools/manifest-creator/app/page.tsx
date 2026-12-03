@@ -4,6 +4,7 @@ import { resolveManifest } from '@nostr-post/core/manifest';
 import type { NostrPostManifest } from '@nostr-post/core/types';
 import { useEffect, useRef, useState } from 'react';
 import { ColorSchemeSwitch } from '../components/ColorSchemeSwitch';
+import { EmbedPanel } from '../components/EmbedPanel';
 import { ManifestEditor } from '../components/ManifestEditor';
 import { ManifestNostrPanel } from '../components/ManifestNostrPanel';
 import { PreviewPane } from '../components/PreviewPane';
@@ -12,6 +13,7 @@ import { ThemePanel } from '../components/ThemePanel';
 import { WikiPreviewPanel } from '../components/WikiPreviewPanel';
 import { registerEntityManifests } from '../lib/entityManifests';
 import { EXAMPLE_MANIFESTS } from '../lib/examples';
+import '../lib/localParts';
 
 const styles = {
   title: {
@@ -150,6 +152,7 @@ export default function Home() {
 
       <div className="creator-container">
         <ThemePanel />
+        <EmbedPanel manifest={resolvedManifest} manifestRef={manifestRef} />
         <div className="creator-grid">
           <div>
             <ManifestEditor

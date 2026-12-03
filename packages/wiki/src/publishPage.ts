@@ -1,5 +1,5 @@
 /**
- * How <nostr-wiki-composer auto-publish> publishes a page: plugins' publish hooks
+ * Publishing a wiki page (<nostr-wiki-composer auto-publish> does it this way): plugins' publish hooks
  * first (e.g. venue fields creating their venue pages), the page built again with
  * what they linked, signed and published, then the plugins' after-publish steps
  * (e.g. saving it to lists).
@@ -15,7 +15,16 @@ import {
   type SignedEvent,
   signEvent,
 } from '@nostr-post/signer';
-import { withHookTags } from './publishSummaries';
+
+/** Tags added to an event, without duplicating any it has */
+export const withHookTags = (
+  tags: [string, ...string[]][],
+  added: [string, ...string[]][]
+): [string, ...string[]][] => {
+  const key = (t: string[]) => t.join('\u0000');
+  const existing = new Set(tags.map(key));
+  return [...tags, ...added.filter((t) => !existing.has(key(t)))];
+};
 
 export interface WikiPublishInput {
   manifest: NostrPostManifest;

@@ -108,7 +108,7 @@ npm install @nostr-post/wiki
 
 | Import                   | Contents                                                     |
 | ------------------------ | ------------------------------------------------------------ |
-| `@nostr-post/wiki`       | Coordinator functions, types                                 |
+| `@nostr-post/wiki`       | Coordinator functions, `publishWikiPage` (with plugins' publish steps), types |
 | `@nostr-post/wiki/web`   | `<nostr-wiki-view>` and `<nostr-wiki-composer>` Lit elements; registers `<nostr-wiki-view>` as the kind view of 30818, so posts linking a page (`nostr:naddr…`) show it |
 | `@nostr-post/wiki/react` | `<WikiView>` and `<WikiComposer>` React wrappers             |
 
@@ -284,6 +284,9 @@ e.g. a brewery's beers, a venue's reviews, photos and videos and upcoming events
 the app loads (the CDN bundle does; the wiki package can't depend on web), over every version of the
 page, with the page for `self` sections, the wiki's roles (`role`), and "Add" filling the field with a
 link to the page (`pageLinkValue(page)`).
+
+The page's header has the "⋯" menu posts have (copy its address, raw data, Embed / Share, …) when
+`@nostr-post/web` is loaded; `hide-menu` leaves it out.
 
 The picker's `metadata` keys (`entityManifest`, `relays`, `minSearchLength`, `emitExtraTags`,
 `multiple`) are listed in [MANIFEST.md](../../MANIFEST.md#plugin-metadata); fields that reference entities in

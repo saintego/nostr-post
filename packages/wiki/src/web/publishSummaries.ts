@@ -22,13 +22,3 @@ export const renderPublishSummaries = (
       @np-value-changed=${(e: CustomEvent) => onFieldChange(field.id, e.detail.value)}
     ></${tag}>`;
   });
-
-/** Tags added to an event, without duplicating any it has */
-export const withHookTags = (
-  tags: [string, ...string[]][],
-  added: [string, ...string[]][]
-): [string, ...string[]][] => {
-  const key = (t: string[]) => t.join('\u0000');
-  const existing = new Set(tags.map(key));
-  return [...tags, ...added.filter((t) => !existing.has(key(t)))];
-};

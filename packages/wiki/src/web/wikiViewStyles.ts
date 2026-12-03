@@ -15,11 +15,12 @@ export const viewStyles = css`
     border: 1px solid var(--np-color-outline-variant);
     border-radius: var(--np-radius-md);
     background: var(--np-color-surface);
-    overflow: hidden;
   }
 
   /* ── Header ── */
   .wiki-header {
+    /* Round like the card, which can't clip: the menu opens over its edge */
+    border-radius: var(--np-radius-md) var(--np-radius-md) 0 0;
     padding: 0.875rem 1.25rem;
     border-bottom: 1px solid var(--np-color-outline-variant);
     background: var(--np-color-surface-container-low);
@@ -34,6 +35,7 @@ export const viewStyles = css`
     margin: 0;
     color: var(--np-color-on-surface);
     flex: 1;
+    flex: 1 1 10rem;
   }
 
   /* ── Infobox table ── */

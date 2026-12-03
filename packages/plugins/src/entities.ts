@@ -37,6 +37,38 @@ export function eventActionsFor(manifest: NostrPostManifest): EventAction[] {
 }
 
 /**
+ * A package's item in events' "⋯" menu (`<nostr-post-menu>`): it opens a dialog with a custom
+ * element, which gets the event as its `event` property. Packages add items without `web`
+ * depending on them, e.g. `@nostr-post/embed`'s "Embed / Share".
+ */
+export interface EventMenuItem {
+  /** The item's id; a later item with the same id replaces it (e.g. translated) */
+  id: string;
+  /** The item's text and the dialog's title */
+  label: string;
+  /** The dialog's content, e.g. `nostr-post-embed` */
+  tagName: string;
+  /** Loads the element when the item is chosen first */
+  load?: () => Promise<unknown>;
+  /** Attributes set on the element */
+  attributes?: Readonly<Record<string, string>>;
+  /** A number shown after the label when it isn't 0, e.g. how many posts wait */
+  count?: () => Promise<number>;
+}
+
+// Module state: items register once when their package's web entry loads
+const menuItems: EventMenuItem[] = [];
+
+export function registerEventMenuItem(item: EventMenuItem): void {
+  const at = menuItems.findIndex((i) => i.id === item.id);
+  if (at >= 0) menuItems[at] = item;
+  else menuItems.push(item);
+}
+
+/** The menu items, in the order they registered */
+export const eventMenuItems = (): readonly EventMenuItem[] => menuItems;
+
+/**
  * A domain package's element for events of `kinds`, e.g. `@nostr-post/calendar`'s event card
  * for 31922/31923. A custom element with an `address` property (`kind:pubkey:d-tag`): it loads
  * and shows the event itself.

@@ -1,0 +1,48 @@
+/**
+ * @nostr-post/plugin-media/browser - Photos in the browser, without UI (no Lit, no elements):
+ * shrinking them, uploading (Blossom, then NIP-96 / nostr.build) now or later, and pasting or
+ * dropping them into a text field. For any UI: the `/web` input, React, an app's own.
+ */
+
+export { pastedFiles } from './browser/clipboard';
+export { compressImage, preferredQuality, rememberQuality } from './browser/compress';
+export { otherServersOf } from './browser/otherServers';
+export {
+  type ContentUploadContext,
+  handleMediaDrop,
+  handleMediaPaste,
+  uploadIntoContent,
+} from './browser/upload';
+export {
+  prefersUploadLater,
+  prepareUploadLater,
+  previewUrl,
+  rememberUploadLater,
+  UPLOAD_LATER_AUTH_SECONDS,
+  uploadLaterServer,
+  uploadPrepared,
+} from './browser/uploadLater';
+export {
+  BLOSSOM_AUTH_SECONDS,
+  imageDim,
+  type UploadMediaOptions,
+  uploadMedia,
+  withoutMetadata,
+} from './browser/uploadMedia';
+export {
+  createNip98AuthToken,
+  NOSTR_BUILD_UPLOAD,
+  type RetryOptions,
+  sendUpload,
+  signerPubkey,
+  signWithBrowser,
+  type UploadFailure,
+  type UploadOptions,
+  uploadBlossom,
+  uploadFailureKind,
+  uploadNip96,
+  uploadToNostrBuild,
+  uploadWithProgress,
+  uploadWithRetry,
+  withRetries,
+} from './browser/uploadRequest';

@@ -11,7 +11,6 @@ import {
   eventEditors,
   suggestedUpdates,
 } from '@nostr-post/core/eventUpdates';
-import { getManifestAvailableKinds } from '@nostr-post/core/manifestMappings';
 import {
   mentionedPubkeys,
   mentionRelayHints,
@@ -22,7 +21,7 @@ import {
   type NostrPostManifest,
   STANDARD_KIND1_POST_MANIFEST,
 } from '@nostr-post/core/types';
-import { authorDisplayName, truncatePubkey } from '@nostr-post/posts';
+import { authorDisplayName, fetchLinkedEvents, truncatePubkey } from '@nostr-post/posts';
 import type { NostrProfile } from '@nostr-post/signer';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
@@ -32,7 +31,6 @@ import { renderPostMenu } from './postMenu';
 import type { PostMenuMessages } from './postMenuMessages';
 import {
   type EventManifest,
-  fetchEvents,
   fetchManifestForEvent,
   fetchProfile,
   fetchProfiles,
@@ -183,14 +181,11 @@ export class NostrPostView extends NostrPostElement {
   @state()
   private _manifestSource?: EventManifest;
 
-  /** Track which event ID we've fetched linked events for */
+  /** The event and manifest whose linked events were fetched */
   private _lastFetchedLinkedId?: string;
 
   /** Track which pubkey we've fetched profile data for */
   private _lastFetchedProfilePubkey?: string;
-
-  /** Static cache of fetched linked events by primary event id */
-  private static _linkedEventsCache = new Map<string, DisplayableEvent[]>();
 
   @state()
   private _authorProfile?: NostrProfile;
@@ -292,54 +287,12 @@ export class NostrPostView extends NostrPostElement {
    * Only fetches when the manifest specifies multiple kinds.
    */
   private async _tryFetchLinkedEvents() {
-    if (!this.event) return;
-
-    const eventId = this.event.id;
-    if (!eventId) return;
-
-    // Only fetch if the manifest has kinds beyond the primary event's kind
-    const m = this.effectiveManifest;
-    if (!m) return;
-    const availableKinds = getManifestAvailableKinds(m);
-    if (availableKinds.length <= 1) return;
-
-    // Skip if we already fetched for this event
-    if (this._lastFetchedLinkedId === eventId) return;
-    this._lastFetchedLinkedId = eventId;
-
-    // Check cache
-    const cached = NostrPostView._linkedEventsCache.get(eventId);
-    if (cached) {
-      this._fetchedLinkedEvents = cached;
-      return;
-    }
-
-    const eventKind = this.event?.kind;
-    const eventPubkey = this.event?.pubkey;
-    if (!eventKind || !eventPubkey) return;
-
-    const otherKinds = availableKinds.filter((k) => k !== eventKind);
-    if (otherKinds.length === 0) return;
-
-    try {
-      const events = await fetchEvents(
-        {
-          kinds: otherKinds,
-          '#e': [eventId],
-          authors: [eventPubkey],
-          limit: 10,
-        },
-        undefined,
-        { waitForAll: true }
-      );
-
-      if (events.length > 0) {
-        NostrPostView._linkedEventsCache.set(eventId, events);
-        this._fetchedLinkedEvents = events;
-      }
-    } catch (err) {
-      console.warn('Failed to fetch linked events:', err);
-    }
+    const { event, effectiveManifest: manifest } = this;
+    const key = `${event?.id}:${manifest?.id}`;
+    if (!event || !manifest || this._lastFetchedLinkedId === key) return;
+    this._lastFetchedLinkedId = key;
+    const linked = await fetchLinkedEvents(event, manifest);
+    if (linked.length > 0 && this.event === event) this._fetchedLinkedEvents = linked;
   }
 
   /**

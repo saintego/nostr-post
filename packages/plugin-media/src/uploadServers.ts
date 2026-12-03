@@ -1,17 +1,29 @@
 /**
  * Where an upload goes, and what servers answer: Blossom servers (the user's own list first,
  * then the field's), then a NIP-96 endpoint (nostr.build by default) as the last resort.
- * Building requests and reading answers is here; sending them (with progress) is in `/web`.
+ * The Blossom upload itself is `@nostr-post/signer`'s, shared with other packages.
  */
 
-import {
-  type BlobDescriptor,
-  type EventTemplate,
-  normalizeServer,
-  readBlobDescriptor,
-} from '@nostr-post/core/blossom';
+import { type EventTemplate, normalizeServer } from '@nostr-post/core/blossom';
 import type { MediaFileInfo } from '@nostr-post/core/imeta';
-import type { MediaPluginConfig, UploadFailureKind } from './core';
+import {
+  parseAnswer,
+  statusFailure,
+  type UploadAnswer,
+  type UploadFailure,
+  type UploadFailureKind,
+  uploadFailure,
+} from '@nostr-post/signer';
+import type { MediaPluginConfig } from './core';
+
+export {
+  blossomResult,
+  blossomUploadUrl,
+  type UploadAnswer,
+  type UploadFailure,
+  uploadFailure,
+  uploadFailureKind,
+} from '@nostr-post/signer';
 
 /** nostr.build's NIP-98 upload: free Nostr media hosting, the URL chosen by the server */
 export const NOSTR_BUILD_UPLOAD = 'https://nostr.build/api/v2/upload/files';
@@ -62,50 +74,6 @@ export const nip98AuthEvent = (
   content: '',
 });
 
-/** Where a Blossom upload is sent */
-export const blossomUploadUrl = (server: string): string => `${normalizeServer(server)}/upload`;
-
-/** An Error saying why an upload failed */
-export type UploadFailure = Error & { kind: UploadFailureKind };
-
-export const uploadFailure = (kind: UploadFailureKind, message: string): UploadFailure =>
-  Object.assign(new Error(message), { kind });
-
-/** Why an upload failed, if `error` is an upload failure */
-export const uploadFailureKind = (error: unknown): UploadFailureKind | undefined =>
-  error instanceof Error && 'kind' in error ? (error as UploadFailure).kind : undefined;
-
-/** A finished request: its status, body and the server's reason (Blossom's `X-Reason`) */
-export interface UploadAnswer {
-  status: number;
-  body: string;
-  reason?: string;
-}
-
-/** The failure an HTTP status means, if it's not a success (`signedIn`: the request had auth) */
-const statusFailure = (
-  { status, reason }: UploadAnswer,
-  signedIn: boolean
-): UploadFailure | undefined => {
-  const why = reason ? `: ${reason}` : '';
-  if (status >= 500) return uploadFailure('server', `Upload failed (HTTP ${status})${why}`);
-  if (!signedIn && (status === 401 || status === 403)) {
-    return uploadFailure('sign-in', 'Sign in to upload');
-  }
-  if (status < 200 || status >= 300) {
-    return uploadFailure('rejected', `Upload failed (HTTP ${status})${why}`);
-  }
-  return undefined;
-};
-
-const parse = (body: string): unknown => {
-  try {
-    return JSON.parse(body);
-  } catch {
-    return undefined;
-  }
-};
-
 type Nip96Response = {
   url?: string;
   data?: Nip96Item | Nip96Item[];
@@ -150,27 +118,8 @@ export const nip96Result = (
   signedIn: boolean
 ): MediaFileInfo | UploadFailure =>
   statusFailure(answer, signedIn) ??
-  readNip96Response(parse(answer.body)) ??
+  readNip96Response(parseAnswer(answer.body)) ??
   uploadFailure('rejected', 'No URL in upload response');
-
-/**
- * The file a Blossom server stored, or why there's none; a server that stored something else
- * than the file sent (another hash) is refused: the post would link another file
- */
-export const blossomResult = (
-  answer: UploadAnswer,
-  sha256: string,
-  signedIn: boolean
-): BlobDescriptor | UploadFailure => {
-  const failed = statusFailure(answer, signedIn);
-  if (failed) return failed;
-  const descriptor = readBlobDescriptor(parse(answer.body));
-  if (!descriptor) return uploadFailure('rejected', 'Invalid upload response');
-  if (descriptor.sha256 !== sha256.toLowerCase()) {
-    return uploadFailure('rejected', 'The server changed the file');
-  }
-  return descriptor;
-};
 
 /** Whether the next server may succeed where this one failed: not when the user cancelled */
 export const tryNextServer = (kind: UploadFailureKind | undefined): boolean => kind !== 'cancelled';

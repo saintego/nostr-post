@@ -5,7 +5,7 @@
 
 import '@nostr-post/local/web/relay-health';
 import '@nostr-post/pwa/web';
-import { ensureOutboxRunner } from '@nostr-post/local/web';
+import { ensureOutboxRunner } from '@nostr-post/local/browser';
 import { setEntityPageHref } from '@nostr-post/plugin-wiki-entity';
 import { setDryRun } from '@nostr-post/signer';
 import { type ColorScheme, colorSchemes, parseColorScheme } from '@nostr-post/ui';

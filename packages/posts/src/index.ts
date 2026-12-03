@@ -128,6 +128,8 @@ export {
   extractPrefillFromEvent,
   formatPrefillAsUpdateComment,
 } from './updates';
+export { publishUpdateComment, type UpdateCommentInput } from './updatePublish';
+export { fetchLinkedEvents } from './linkedEvents';
 export { eventTitle, type RawEventData, rawEventData } from './rawEvent';
 export {
   fetchReferences,

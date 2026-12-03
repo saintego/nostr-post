@@ -55,6 +55,11 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
   functions, so an app can build its own UI on it without importing `/web`; `/web` and `/react`
   keep only components, templates and styles. A function that mixes logic with a template is
   split.
+- Logic that needs the browser but not Lit or React (IndexedDB, `localStorage`, canvas, uploads) goes
+  into the package's `/browser` entry, not `/web` (example: `@nostr-post/pwa/browser`), so React apps
+  and apps with their own UI use it without loading the elements; `/web` and `/react` build on it. A
+  main entry may use a browser API only if it checks for it and also works without it. Code from
+  before this rule is listed in #524: move it when you touch it.
 - The same goes for docs: a package README documents its main entry first (what works without
   any UI), and `/web` and `/react` in their own sections.
 - pnpm workspaces: depend on sibling packages with `workspace:*`.
@@ -87,6 +92,9 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
 - `@nostr-post/local`: events on the device beside the relays; for now the outbox, posts published
   later (drafts, timed posts, upload later). Depends only on
   `signer`, so it could move out of the repo; the other packages use it through its small API.
+- `@nostr-post/nsite`: deploys files as a site on Nostr (NIP-5A); knows nothing of what they are.
+- `@nostr-post/embed`: components as snippets and pages. On top of everything: it may depend on `web`
+  and the domains, and nothing but apps and `cdn` depends on it.
 - `@nostr-post/plugin-*`: field plugins, one `uiPlugin` field type each (main entry: the field's logic;
   `/web`: its input and view).
 - `@nostr-post/<domain>` (`wiki`, `calendar`, `list`): a NIP or domain of its own: its kinds, reading

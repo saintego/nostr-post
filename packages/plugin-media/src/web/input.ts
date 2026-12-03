@@ -14,6 +14,16 @@ import type { PostField } from '@nostr-post/plugins/types';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { pastedFiles } from '../browser/clipboard';
+import { compressImage, rememberQuality } from '../browser/compress';
+import { DEFAULT_MAX_SIZE, uploadFailureText, uploadQuality } from '../browser/upload';
+import {
+  prefersUploadLater,
+  prepareUploadLater,
+  previewUrl,
+  rememberUploadLater,
+} from '../browser/uploadLater';
+import { uploadMedia } from '../browser/uploadMedia';
 import {
   isImageUrl,
   isMediaQuality,
@@ -24,20 +34,10 @@ import {
   toArray,
 } from '../core';
 import { mediaFileOf, rememberMediaFile } from '../mediaFiles';
+import { formatBytes, type MediaMessages, mediaMessages } from '../mediaMessages';
 import { targetHost, uploadTargets } from '../uploadServers';
 import { accepts, hasTouchScreen, renderPhonePicker } from './camera';
-import { pastedFiles } from './clipboard';
-import { compressImage, rememberQuality } from './compress';
 import { mediaInputStyles } from './inputStyles';
-import { formatBytes, type MediaMessages, mediaMessages } from './mediaMessages';
-import { DEFAULT_MAX_SIZE, uploadFailureText, uploadQuality } from './upload';
-import {
-  prefersUploadLater,
-  prepareUploadLater,
-  previewUrl,
-  rememberUploadLater,
-} from './uploadLater';
-import { uploadMedia } from './uploadMedia';
 
 @customElement('np-media-input')
 export class NpMediaInput extends NpElement {

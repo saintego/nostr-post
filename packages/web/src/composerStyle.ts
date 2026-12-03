@@ -52,9 +52,16 @@ export const composerStyle = css`
 
   .composer-header {
     display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--np-space-2);
+    margin-bottom: var(--np-space-4);
+  }
+
+  .composer-header > div {
+    display: flex;
     flex-direction: column;
     gap: var(--np-space-1);
-    margin-bottom: var(--np-space-4);
   }
 
   .np-message {

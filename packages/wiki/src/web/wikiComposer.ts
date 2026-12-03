@@ -22,6 +22,7 @@ import {
   wikiEventToManifestData,
 } from '../nip54';
 import { normalizeDTag } from '../normalizeDTag';
+import { publishWikiPage } from '../publishPage';
 import type { WikiEvent, WikiResolverFunction } from '../resolver';
 import { defaultResolver } from '../resolver';
 import type { WikiManifest } from '../types';
@@ -31,7 +32,6 @@ import { renderNativeControl } from './wikiComposerControls';
 import { DEFAULT_WIKI_COMPOSER_MESSAGES, type WikiComposerMessages } from './wikiComposerMessages';
 import { renderSlugCheck, type SlugStatus } from './wikiComposerSlug';
 import { composerStyles } from './wikiComposerStyles';
-import { publishWikiPage } from './wikiPublish';
 
 @customElement('nostr-wiki-composer')
 export class NostrWikiComposer extends NpElement {

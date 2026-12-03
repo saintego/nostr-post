@@ -12,6 +12,9 @@ import { getPublicKey } from '@nostr-post/signer';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { connectionConditions } from '../browser/connection';
+import { deviceId, OUTBOX_CHANGED_EVENT } from '../browser/device';
+import { browserOutbox, ensureOutboxRunner } from '../browser/runner';
 import {
   isInterrupted,
   isLate,
@@ -25,11 +28,8 @@ import {
 } from '../item';
 import type { Outbox } from '../outbox';
 import { changedElsewhere, filesElsewhere } from '../sync';
-import { connectionConditions } from './connection';
-import { deviceId, OUTBOX_CHANGED_EVENT } from './device';
 import { DEFAULT_OUTBOX_MESSAGES, type OutboxMessages } from './outboxMessages';
 import { outboxStyles } from './outboxStyles';
-import { browserOutbox, ensureOutboxRunner } from './runner';
 
 /** Items waiting this long get the warning that browsers may clear them */
 const OLD_SECONDS = 4 * 86400;
@@ -52,6 +52,8 @@ export class NostrPostOutbox extends NpElement {
   @property({ attribute: false }) outbox?: Outbox;
   /** Whose items; default the signer's pubkey */
   @property() pubkey?: string;
+  /** Leaves out drafts' Edit, where nothing opens them (`outbox-edit`) */
+  @property({ type: Boolean, attribute: 'no-edit' }) noEdit = false;
   /** Overrides of DEFAULT_OUTBOX_MESSAGES (e.g. translations) */
   @property({ type: Object, attribute: false }) messages: Partial<OutboxMessages> = {};
 
@@ -157,8 +159,10 @@ export class NostrPostOutbox extends NpElement {
         ${this._meta(item, now)}
         ${item.error ? html`<div class="np-field-error" part="error">${item.error}</div>` : nothing}
         <div class="actions np-toolbar" part="actions">
-          ${itemActions(item, now).map(
-            (action) => html`<button
+          ${itemActions(item, now)
+            .filter((action) => !(this.noEdit && action === 'edit'))
+            .map(
+              (action) => html`<button
               type="button"
               class="np-button np-small ${action === 'remove' ? 'np-danger np-text' : ''}"
               part="button"
@@ -166,7 +170,7 @@ export class NostrPostOutbox extends NpElement {
             >
               ${m.actions[action]}
             </button>`
-          )}
+            )}
         </div>
       </div>
     </li>`;

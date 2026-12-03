@@ -1,0 +1,59 @@
+{
+  "name": "@nostr-post/embed",
+  "version": "0.1.0",
+  "description": "Any nostr-post component as a copy-paste snippet or a one-page site with a link preview",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "import": "./dist/web.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/web.js",
+    "./dist/web/*Element.js"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --dir src",
+    "test:watch": "vitest --dir src",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "nostr",
+    "embed",
+    "web-components",
+    "nsite"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@nostr-post/article": "workspace:*",
+    "@nostr-post/calendar": "workspace:*",
+    "@nostr-post/core": "workspace:*",
+    "@nostr-post/list": "workspace:*",
+    "@nostr-post/nsite": "workspace:*",
+    "@nostr-post/plugins": "workspace:*",
+    "@nostr-post/pwa": "workspace:*",
+    "@nostr-post/signer": "workspace:*",
+    "@nostr-post/ui": "workspace:*",
+    "@nostr-post/web": "workspace:*",
+    "@nostr-post/wiki": "workspace:*",
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

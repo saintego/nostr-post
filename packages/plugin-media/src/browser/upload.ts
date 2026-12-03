@@ -7,8 +7,8 @@ import { dismissActivity, startActivity } from '@nostr-post/plugins/activity';
 import { requestSignIn } from '@nostr-post/plugins/signIn';
 import type { PostField } from '@nostr-post/plugins/types';
 import type { MediaPluginConfig, MediaQuality } from '../core';
+import { formatBytes, type MediaMessages, mediaMessages } from '../mediaMessages';
 import { compressImage, preferredQuality } from './compress';
-import { formatBytes, type MediaMessages, mediaMessages } from './mediaMessages';
 import { uploadMedia } from './uploadMedia';
 import { uploadFailureKind } from './uploadRequest';
 
