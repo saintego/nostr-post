@@ -320,7 +320,7 @@ The bundle re-exports utilities for advanced usage:
   `{ store, budget, setBudget, precache, stop }`. Also `cacheStore`, `indexedDbCache`,
   `precacheOwnEvents`, `KeepPlan` (see `@nostr-post/local`)
 - Sync between the user's devices, in `split/sync.js` only ([Sync from the CDN](#sync-from-the-cdn)):
-  `startEvolustrSync(options?)`, `DEFAULT_SYNC_PARTS`, `evoluItemStore`, `evoluSettingsStore`,
+  `startEvolustrSync(options?)`, `watchSignIn`, `whoIsSignedIn`, `DEFAULT_SYNC_PARTS`, `evoluItemStore`, `evoluSettingsStore`,
   `localSyncSchema` and `<nostr-post-sync>` (see `@nostr-post/local/evolustr`)
 - Storage budget: `applyBudget(store, budget)`, `budgetFromQuota(quota)` (the default: a share of
   the browser's quota) (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows

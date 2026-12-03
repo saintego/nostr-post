@@ -15,3 +15,4 @@ export {
   type VaultChoice,
 } from './evolustr/evolustrSync';
 export { type LocalSyncSchema, localSyncSchema } from './evolustr/schema';
+export { type SignedIn, watchSignIn, whoIsSignedIn } from './evolustr/signIn';
