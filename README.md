@@ -502,7 +502,7 @@ Single-file CDN bundle with all components and plugins — no npm required.
 <nostr-post-composer auto-publish></nostr-post-composer>
 ```
 
-**Bundle size:** ~267 KB raw / ~72 KB gzipped
+**Bundle size:** ~1.2 MB raw / under 400 KB gzipped
 
 ## 🎨 Key Features
 

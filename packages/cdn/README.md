@@ -49,7 +49,7 @@ with a map field):
 | `split/pwa.js` | an installable app: install, update and offline elements, the service worker's registration, shares from other apps | +4 KB |
 | `split/sync.js` | drafts and settings synced between the user's devices (`startEvolustrSync`, `<nostr-post-sync>`); Evolu loads only when sync turns on | +4 KB (+about 1.5 MB at turn-on) |
 
-The all-in-one `nostr-post.js` is about 345 KB gzipped. Each part exports its own names (the
+The all-in-one `nostr-post.js` is under 400 KB gzipped. Each part exports its own names (the
 lists below, by part); `nostr-post.js` exports all of them. Use either the all-in-one file or the
 split modules on a page, not both: the components would be defined twice. The IIFE build stays
 all-in-one (classic scripts can't share code).
@@ -92,7 +92,7 @@ Loading the bundle automatically registers every custom element:
 | Fields    | `<nostr-post-fields>` (a manifest's fields as a form, without publishing or sign-in: `manifest` or `manifest-ref`, `.value`, `change`; e.g. a preset's values and the composer's options) |
 | View      | `<nostr-post-view>`     |
 | Feed      | `<nostr-post-feed>`     |
-| Post menu | `<nostr-post-menu>` (the "⋯" menu of every post; `hide-menu` on the view or feed turns it off; a post in the test-mode log also gets "Publish for real…"; "On this device" and "Embed / Share" open their dialogs, `no-local` and `no-embed` leave them out) |
+| Post menu | `<nostr-post-menu>` (the "⋯" menu of every post and wiki page, venues' pages too; `hide-menu` on the view, feed or wiki view turns it off; a post in the test-mode log also gets "Publish for real…"; "On this device" and "Embed / Share" open their dialogs, `no-local` and `no-embed` leave them out) |
 | Embed | `<nostr-post-embed>` after `loadEmbed()` (a component as a snippet or a page to share; see [@nostr-post/embed](../embed/README.md)) |
 | Outbox | `<nostr-post-outbox>` (posts published later: drafts, timed posts, upload later; see [@nostr-post/local](../local/README.md)) |
 | Storage | `<nostr-post-storage>` (what is kept on the device and how much space is left; free space; see [@nostr-post/local](../local/README.md)) |
@@ -737,8 +737,8 @@ pnpm dev
 
 | Format | Raw     | Gzipped |
 | ------ | ------- | ------- |
-| ESM    | ~267 KB | ~72 KB  |
-| IIFE   | ~267 KB | ~72 KB  |
+| ESM    | ~1.2 MB | under 400 KB |
+| IIFE   | ~1.2 MB | under 400 KB |
 
 ## Filtering <nostr-post-feed>
 

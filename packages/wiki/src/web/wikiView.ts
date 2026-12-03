@@ -63,6 +63,10 @@ export class NostrWikiView extends NpElement {
   @property({ type: Boolean, attribute: 'hide-sections' })
   hideSections = false;
 
+  /** Leaves out the "⋯" menu */
+  @property({ type: Boolean, attribute: 'hide-menu' })
+  hideMenu = false;
+
   @state() private _loading = false;
   @state() private _error?: string;
   @state() private _formData?: Record<string, unknown>;
@@ -297,6 +301,16 @@ export class NostrWikiView extends NpElement {
     </div>`;
   }
 
+  /**
+   * The page's "⋯" menu, as posts have. The element is `@nostr-post/web`'s, which this package
+   * doesn't depend on: without it nothing shows
+   */
+  private _renderMenu(event: WikiEvent) {
+    return this.hideMenu || !event.sig
+      ? nothing
+      : html`<nostr-post-menu .event=${event}></nostr-post-menu>`;
+  }
+
   /** Plugins' controls for this entity type (registerEventAction), e.g. Save to a list */
   private _renderActions(manifest: NostrPostManifest) {
     const event = this._winningEvent;
@@ -353,6 +367,7 @@ export class NostrWikiView extends NpElement {
               : m.contributors(countContributors(_allEvents))
           }</span>
           ${this._renderActions(manifest)}
+          ${this._renderMenu(this._winningEvent)}
         </header>
 
         ${

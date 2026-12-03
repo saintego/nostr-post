@@ -285,6 +285,9 @@ the app loads (the CDN bundle does; the wiki package can't depend on web), over 
 page, with the page for `self` sections, the wiki's roles (`role`), and "Add" filling the field with a
 link to the page (`pageLinkValue(page)`).
 
+The page's header has the "⋯" menu posts have (copy its address, raw data, Embed / Share, …) when
+`@nostr-post/web` is loaded; `hide-menu` leaves it out.
+
 The picker's `metadata` keys (`entityManifest`, `relays`, `minSearchLength`, `emitExtraTags`,
 `multiple`) are listed in [MANIFEST.md](../../MANIFEST.md#plugin-metadata); fields that reference entities in
 roles (e.g. a beer's breweries and where it was brewed) in
