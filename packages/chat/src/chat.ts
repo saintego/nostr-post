@@ -231,8 +231,12 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
     if (result.success) addConversation(result.data);
     return result;
   };
+  // One after another: each change reads the settings first
+  let configured: Promise<unknown> = Promise.resolve();
   const configure = async (id: string, change: ChatSettings): Promise<void> => {
-    await updateChatSettings(settings, pubkey, id, change);
+    const changed = configured.then(() => updateChatSettings(settings, pubkey, id, change));
+    configured = changed.catch(() => undefined);
+    await changed;
     notify({ conversation: id });
   };
 

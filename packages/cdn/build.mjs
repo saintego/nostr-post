@@ -4,7 +4,20 @@ import { buildEvoluWorkers, checkEvoluChunk, evoluWorkersPlugin } from './evoluW
 const isWatch = process.argv.includes('--watch');
 
 /** The split build's parts (src/<name>.ts → dist/split/<name>.js); index.ts is their sum */
-const SPLIT_ENTRIES = ['base', 'plugins', 'wiki', 'calendar', 'article', 'list', 'pwa', 'sync'];
+const SPLIT_ENTRIES = [
+  'base',
+  'plugins',
+  'wiki',
+  'calendar',
+  'article',
+  'list',
+  'pwa',
+  'sync',
+  'chat',
+];
+
+/** Next to nostr-post.js on a page, the elements both have are registered once */
+const DEFINE_ONCE = `(()=>{const r=globalThis.customElements;if(!r||r.npOnce)return;const d=r.define;r.define=function(n,c,o){if(!this.get(n))d.call(this,n,c,o)};r.npOnce=true})();`;
 
 const shared = {
   entryPoints: ['src/index.ts'],
@@ -61,6 +74,24 @@ if (isWatch) {
     plugins: [evoluWorkersPlugin],
   });
   await checkEvoluChunk(split.metafile, 'dist/split/chunks');
+
+  // The chat alone: ESM (Marmot and posts' forms load on demand) and IIFE (all in one file)
+  const chat = { ...shared, banner: { js: DEFINE_ONCE }, minify: true };
+  await build({
+    ...chat,
+    entryPoints: { 'nostr-post-chat': 'src/chat.ts' },
+    format: 'esm',
+    splitting: true,
+    outdir: 'dist',
+    chunkNames: 'chat-chunks/[name]-[hash]',
+  });
+  await build({
+    ...chat,
+    entryPoints: ['src/chat.ts'],
+    format: 'iife',
+    globalName: 'NostrPostChat',
+    outfile: 'dist/nostr-post-chat.iife.js',
+  });
 
   // The service worker's parts as a classic script (a plain-HTML app's sw.js importScripts it)
   await build({

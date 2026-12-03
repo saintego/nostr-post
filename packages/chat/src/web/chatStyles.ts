@@ -89,6 +89,14 @@ export const chatStyles = css`
   .own .bubble a {
     color: inherit;
   }
+  /* Plugins' and apps' views bring their own colours, made for the page's surface */
+  .own np-chat-lazy {
+    display: block;
+    padding: var(--np-space-2);
+    border-radius: var(--np-radius-md);
+    background: var(--np-color-surface);
+    color: var(--np-color-on-surface);
+  }
   .bubble :is(p, ul, ol, pre, blockquote) {
     margin: 0 0 var(--np-space-1);
   }
@@ -302,6 +310,9 @@ export const panelStyles = css`
   .stacked {
     grid-template-columns: 1fr;
   }
+  .stacked > nostr-chat-list {
+    border: 0;
+  }
   .stacked.open > nostr-chat-list,
   .stacked:not(.open) > :not(nostr-chat-list) {
     display: none;
@@ -319,6 +330,9 @@ export const panelStyles = css`
     }
     .auto {
       grid-template-columns: 1fr;
+    }
+    .auto > nostr-chat-list {
+      border: 0;
     }
     .auto.open > nostr-chat-list,
     .auto:not(.open) > :not(nostr-chat-list) {

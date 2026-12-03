@@ -12,6 +12,7 @@ import { nip29Transport } from '../transports/nip29';
 import type { ChatSigner, ChatTransport } from '../types';
 import { indexedDbChatStore } from './indexedDbStore';
 import { browserChatSigner } from './signer';
+import { followConnection } from './waitingFiles';
 
 type LoadTransport = () => ChatTransport | Promise<ChatTransport>;
 
@@ -41,14 +42,22 @@ const transports = async (): Promise<ChatTransport[]> => {
 export function accountChat(pubkey: string, signer: ChatSigner): Promise<Chat> {
   const open = chats.get(pubkey);
   if (open) return open;
-  const started = transports().then((all) =>
-    createChat({
+  const started = transports().then(async (all) => {
+    const chat = await createChat({
       signer,
       transports: all,
       store: indexedDbChatStore(pubkey),
       settings: localStorageSettings(),
-    })
-  );
+    });
+    const unfollow = followConnection(chat);
+    return {
+      ...chat,
+      stop: () => {
+        unfollow();
+        chat.stop();
+      },
+    };
+  });
   chats.set(pubkey, started);
   started.catch(() => chats.delete(pubkey));
   return started;

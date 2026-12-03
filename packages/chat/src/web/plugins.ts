@@ -7,9 +7,13 @@ import { type FieldValue, fieldForm } from '../fieldMessages';
 import type { TypedContent } from '../messages';
 import type { ChatMessage } from '../types';
 
-export async function fieldView(value: FieldValue): Promise<HTMLElement | undefined> {
+export async function loadPlugin(plugin: string): Promise<void> {
   const { ensurePluginsForManifest } = await import('@nostr-post/web');
-  await ensurePluginsForManifest(fieldForm(value.plugin, value.plugin));
+  await ensurePluginsForManifest(fieldForm(plugin, plugin));
+}
+
+export async function fieldView(value: FieldValue): Promise<HTMLElement | undefined> {
+  await loadPlugin(value.plugin);
   const plugin = pluginRegistry.get(value.plugin);
   if (!plugin?.viewTagName) return plugin?.renderView?.(value.value, value.field);
   const view = document.createElement(plugin.viewTagName);

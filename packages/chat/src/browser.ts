@@ -20,3 +20,4 @@ export {
 } from './browser/notify';
 export { loadFile, sendFile } from './browser/sendFile';
 export { browserChatSigner, canEncrypt } from './browser/signer';
+export { sendFileLater, sendWaitingFiles, waitingFiles } from './browser/waitingFiles';

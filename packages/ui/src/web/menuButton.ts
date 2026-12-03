@@ -1,9 +1,10 @@
 /**
  * <np-menu-button>: a "⋯" button that opens a menu of its children (`np-menu-item` buttons or
- * links, styled by the page or component they belong to). The menu opens under the button,
- * placed against the window (fixed), so a card or a scrolling box around it doesn't cut it off;
+ * links, styled by the page or component they belong to). The menu opens under the button
+ * (above it in the lower half of the window), placed against the window (fixed), so a card or a
+ * scrolling box around it doesn't cut it off;
  * it closes on a choice, a click elsewhere, Escape, scrolling and resizing. `label` names the
- * button (default "More"). Parts: `button`, `menu`.
+ * button (default "More"), `icon` is what it shows. Parts: `button`, `menu`.
  */
 
 import { css, html, nothing } from 'lit';
@@ -13,6 +14,22 @@ import { NpElement } from './npElement';
 import { npStyles } from './styles';
 
 export { DEFAULT_MENU_BUTTON_MESSAGES, type MenuButtonMessages } from './menuButtonMessages';
+
+/** The menu's place next to the button: towards the larger part of the window */
+export const menuPlace = (
+  button: Pick<DOMRect, 'top' | 'bottom' | 'left' | 'right'>,
+  width: number,
+  height: number
+): string => {
+  const above = button.bottom > height / 2 && button.top > height - button.bottom;
+  const room = above ? button.top : height - button.bottom;
+  const vertical = above ? `bottom: ${height - button.top + 4}px` : `top: ${button.bottom + 4}px`;
+  const horizontal =
+    button.right < width / 2
+      ? `left: ${Math.max(8, button.left)}px`
+      : `right: ${Math.max(8, width - button.right)}px`;
+  return `${vertical}; ${horizontal}; max-height: ${room - 12}px; overflow-y: auto`;
+};
 
 @customElement('np-menu-button')
 export class NpMenuButton extends NpElement {
@@ -32,11 +49,13 @@ export class NpMenuButton extends NpElement {
 
   /** The button's accessible name instead of "More" */
   @property() label?: string;
+  /** What the button shows */
+  @property() icon = '⋯';
   @property({ attribute: false }) messages?: Partial<MenuButtonMessages>;
 
   @state() _open = false;
-  /** Where the menu opens: under the button, its right edge at the button's (window pixels) */
-  @state() _place = { top: 0, right: 0 };
+  /** Where the menu opens, as its style: at the button's edges nearest the window's */
+  @state() _place = '';
 
   _onOutside = (e: Event) => {
     if (!e.composedPath().includes(this)) this._open = false;
@@ -52,7 +71,7 @@ export class NpMenuButton extends NpElement {
 
   _toggle(button: HTMLElement): void {
     const box = button.getBoundingClientRect();
-    this._place = { top: box.bottom + 4, right: Math.max(8, window.innerWidth - box.right) };
+    this._place = menuPlace(box, window.innerWidth, window.innerHeight);
     this._open = !this._open;
   }
 
@@ -93,7 +112,7 @@ export class NpMenuButton extends NpElement {
         aria-expanded=${this._open ? 'true' : 'false'}
         @click=${(e: Event) => this._toggle(e.currentTarget as HTMLElement)}
       >
-        ⋯
+        ${this.icon}
       </button>
       ${
         this._open
@@ -101,7 +120,7 @@ export class NpMenuButton extends NpElement {
               class="np-menu"
               part="menu"
               role="menu"
-              style="top: ${this._place.top}px; right: ${this._place.right}px"
+              style=${this._place}
               @click=${() => {
                 this._open = false;
               }}

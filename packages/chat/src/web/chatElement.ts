@@ -11,6 +11,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import type { MessageAction } from '../actions';
 import { guestChat, isGuest, pageChat } from '../browser/chats';
 import { sendFile } from '../browser/sendFile';
+import { sendFileLater, shouldWait } from '../browser/waitingFiles';
 import type { Chat, ChatListener } from '../chat';
 import { DEFAULT_CHAT_PLUGINS } from '../fieldMessages';
 import { deletion, edit, reaction, reshare, textMessage } from '../messages';
@@ -39,6 +40,7 @@ import { chatHeader, securityChoice, transportName } from './chatHeader';
 import { chatStyles } from './chatStyles';
 import './inputElement';
 import { messageList } from './messageList';
+import './waitingElement';
 import type { RowContext } from './messageRow';
 
 const list = (text: string | undefined): string[] => (text ?? '').split(/[\s,]+/).filter(Boolean);
@@ -69,7 +71,7 @@ export class NostrChat extends ChatElement {
   @state() _text = '';
   @state() _replyTo?: TimelineEntry;
   @state() _editing?: TimelineEntry;
-  @state() _progress?: number;
+  @state() _uploading = false;
   @state() _notice = '';
   @state() _upgrade?: TransportId;
   @state() _inviting = false;
@@ -231,12 +233,12 @@ export class NostrChat extends ChatElement {
     const id = this._open?.id;
     const chat = await this._writer();
     if (!chat || !id) return;
-    this._progress = 0;
-    const sent = await sendFile(chat, id, file, (part) => {
-      this._progress = part;
-    });
-    this._progress = undefined;
-    this._report(sent);
+    if (shouldWait()) {
+      return sendFileLater(chat, id, file);
+    }
+    this._uploading = true;
+    this._report(await sendFile(chat, id, file));
+    this._uploading = false;
   }
 
   _setDraft(text: string): void {
@@ -369,7 +371,12 @@ export class NostrChat extends ChatElement {
       conversation.members.length > 0
         ? conversation.members
         : [...new Set(this._chat?.messages(conversation.id).map((e) => e.pubkey))];
-    return html`<np-chat-input
+    return html`<np-chat-waiting
+        .chat=${this._chat}
+        .conversation=${conversation.id}
+        .messages=${m}
+      ></np-chat-waiting>
+      <np-chat-input
       exportparts="input, button, primary, hint"
       .text=${this._text}
       .context=${context}
@@ -377,7 +384,7 @@ export class NostrChat extends ChatElement {
       .plugins=${this._plugins}
       .security=${`${transportName(conversation.transport, m)} · ${m.levels[level]}`}
       .securityHint=${m.levelHints[level]}
-      .progress=${this._progress}
+      ?uploading=${this._uploading}
       .messages=${m}
       @chat-text=${(e: CustomEvent<string>) => this._setDraft(e.detail)}
       @chat-send=${({ detail }: CustomEvent<{ draft?: MessageDraft; text?: string }>) =>

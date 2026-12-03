@@ -5,7 +5,7 @@ import {
   type FetchFilter,
   fetchEvents,
   fetchUserRelays,
-  publishToRelays,
+  publishToRelay,
   type SignedEvent,
   subscribeToRelay,
 } from '@nostr-post/signer';
@@ -74,8 +74,9 @@ export async function inboxRelays(
   return relayTags(events.sort((a, b) => b.created_at - a.created_at)[0]);
 }
 
-/** Sends to every relay; whether at least one took it */
-export async function sendTo(event: SignedEvent, relays: readonly string[]): Promise<boolean> {
-  const { success } = await publishToRelays(event, [...new Set(relays)]);
-  return success > 0;
-}
+/**
+ * Sends to every relay; whether at least one took it (known as soon as the first did). Unlike
+ * posts, messages don't show up in the page's publishing progress.
+ */
+export const sendTo = (event: SignedEvent, relays: readonly string[]): Promise<boolean> =>
+  Promise.any([...new Set(relays)].map((relay) => publishToRelay(event, relay))).catch(() => false);

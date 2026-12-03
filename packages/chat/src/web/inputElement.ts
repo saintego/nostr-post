@@ -17,6 +17,7 @@ import { nameOf } from '../people';
 import type { MessageDraft } from '../types';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { inputStyles } from './chatStyles';
+import { loadPlugin } from './plugins';
 
 /** The name being typed after an `@` at the cursor */
 const typedName = (text: string): string | undefined => /(?:^|\s)@([^\s@]*)$/.exec(text)?.[1];
@@ -35,8 +36,7 @@ export class NpChatInput extends NpElement {
   /** The transport and how well it protects, shown under the text box */
   @property() security = '';
   @property({ attribute: 'security-hint' }) securityHint = '';
-  /** The part of a file uploaded (0–1) */
-  @property({ type: Number }) progress?: number;
+  @property({ type: Boolean }) uploading = false;
   @property({ attribute: false }) messages: ChatMessages = DEFAULT_CHAT_MESSAGES;
 
   /** The plugin whose form is open, and what was entered */
@@ -83,7 +83,8 @@ export class NpChatInput extends NpElement {
   }
 
   async _openField(plugin: string): Promise<void> {
-    await import('@nostr-post/web');
+    // First its plugin: it knows the value's type
+    await loadPlugin(plugin);
     this._value = undefined;
     this._plugin = plugin;
   }
@@ -128,7 +129,7 @@ export class NpChatInput extends NpElement {
     const fields = fieldPlugins(plugins);
     const media = plugins.includes('media');
     if (!media && fields.length === 0) return nothing;
-    return html`<np-menu-button label=${m.attach} part="button">
+    return html`<np-menu-button icon="＋" label=${m.attach}>
         ${
           media
             ? html`<button
@@ -234,9 +235,7 @@ export class NpChatInput extends NpElement {
         </button>
       </div>
       <div class="security" part="hint" title=${this.securityHint}>
-        ${
-          this.progress === undefined ? this.security : m.uploading(Math.round(this.progress * 100))
-        }
+        ${this.uploading ? m.uploading : this.security}
       </div>
       ${this._field()}`;
   }

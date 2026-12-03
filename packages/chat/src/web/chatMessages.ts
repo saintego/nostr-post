@@ -32,7 +32,9 @@ export interface ChatMessages {
   send: string;
   attach: string;
   file: string;
-  uploading: (percent: number) => string;
+  uploading: string;
+  waiting: (count: number) => string;
+  sendNow: string;
   replyingTo: (name: string) => string;
   editing: string;
   cancel: string;
@@ -131,7 +133,10 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   send: 'Send',
   attach: 'Attach',
   file: 'Photo or file',
-  uploading: (percent) => `Uploading… ${percent}%`,
+  uploading: 'Uploading…',
+  waiting: (count) =>
+    count === 1 ? '1 file waits for a connection' : `${count} files wait for a connection`,
+  sendNow: 'Send now',
   replyingTo: (name) => `Reply to ${name}`,
   editing: 'Edit message',
   cancel: 'Cancel',

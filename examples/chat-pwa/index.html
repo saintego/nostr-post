@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
+  <title>Nostr chat</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131318">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <!-- nostr-post from this site's root (GitHub Pages, PR previews); elsewhere use
+       https://saintego.github.io/nostr-post/ -->
+  <link rel="stylesheet" href="../../ui.css">
+  <!-- nostr-shard-signer sign-in: Google/Apple/X, an extension or a bunker. Your own site's accounts:
+       add data-client-id="<Web3Auth client ID>" -->
+  <script src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js" data-layout="floating"></script>
+  <style>
+    /* The theme: Nostr's purple, for every component */
+    :root { --np-color-primary: #8e30eb; --np-radius: 10px; }
+    :root.dark { --np-color-primary: #cfa4ff; --np-color-on-primary: #30005c; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
+    nostr-chat-panel { flex: 1; min-height: 0; }
+    form { display: flex; flex-direction: column; gap: var(--np-space-3); }
+  </style>
+</head>
+<body class="np-app">
+  <nostr-post-offline></nostr-post-offline>
+  <nostr-chat-panel id="panel" layout="auto" create="dm,group,channel">
+    <np-account-switcher id="accounts" slot="start"></np-account-switcher>
+    <button id="open-settings" slot="end" type="button" class="np-icon-button" aria-label="Settings" title="Settings">⚙</button>
+  </nostr-chat-panel>
+
+  <np-dialog id="add-account" heading="Add account">
+    <form id="bunker">
+      <button id="sign-in" type="button" class="np-button np-filled">Sign in with Google, Apple, X or an extension</button>
+      <hr class="np-divider" />
+      <label class="np-field">
+        <span class="np-label">Or connect a bunker (Amber, nsec.app…)</span>
+        <input class="np-input" name="address" placeholder="bunker://…" required />
+        <span class="np-hint">Its messages also arrive while another account is active.</span>
+      </label>
+      <button type="submit" class="np-button np-tonal">Connect</button>
+      <p id="bunker-error" class="np-message np-error" hidden></p>
+    </form>
+  </np-dialog>
+
+  <np-dialog id="settings" heading="Settings">
+    <form id="options">
+      <div class="np-toolbar">
+        <button id="notify" type="button" class="np-button np-tonal">Turn on notifications</button>
+        <nostr-post-install></nostr-post-install>
+      </div>
+      <label class="np-field">
+        <span class="np-label">Theme</span>
+        <select class="np-input" name="scheme">
+          <option value="system">As the device</option><option value="light">Light</option><option value="dark">Dark</option>
+        </select>
+      </label>
+      <!-- The playground: each is an attribute of <nostr-chat-panel>, as set on the page above -->
+      <h3 class="np-title">Try the chat's parameters</h3>
+      <label class="np-field">
+        <span class="np-label">layout</span>
+        <select class="np-input" name="layout"><option>auto</option><option>split</option><option>stacked</option></select>
+      </label>
+      <label class="np-field">
+        <span class="np-label">mode</span>
+        <select class="np-input" name="mode"><option>read-write</option><option>read</option><option>write</option></select>
+      </label>
+      <label class="np-field">
+        <span class="np-label">min-security</span>
+        <select class="np-input" name="min-security"><option>public</option><option>basic</option><option>high</option></select>
+      </label>
+      <label class="np-field">
+        <span class="np-label">allow-downgrade</span>
+        <select class="np-input" name="allow-downgrade"><option>true</option><option>false</option></select>
+      </label>
+      <label class="np-field">
+        <span class="np-label">filter</span>
+        <input class="np-input" name="filter" placeholder="e.g. marmot,unread" />
+      </label>
+      <label class="np-field">
+        <span class="np-label">plugins</span>
+        <input class="np-input" name="plugins" value="markdown,media,links,profile,geo,date,stars" />
+      </label>
+      <label class="np-field">
+        <span class="np-label">create</span>
+        <input class="np-input" name="create" value="dm,group,channel" />
+      </label>
+      <code id="html"></code>
+    </form>
+  </np-dialog>
+
+  <nostr-post-update></nostr-post-update>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
