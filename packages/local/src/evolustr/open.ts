@@ -23,6 +23,7 @@ import {
   webauthnPasskeys,
 } from '@evolustr/core';
 import { knownPublicKey } from '@nostr-post/signer';
+import { type ConnectStep, stepTracker, trackedCapable, trackedSigner } from './connectSteps';
 import { evoluItemStore, evoluSettingsStore, type SyncEvolu } from './evoluStores';
 import { type LocalSyncSchema, localSyncSchema } from './schema';
 
@@ -56,6 +57,8 @@ export type Opened =
        * SQLite file didn't load), as the most specific message it has
        */
       onFailure: (listener: (message: string) => void) => () => void;
+      /** Calls `listener` with the step connect waits on (a signer request, the relays, …) */
+      onStep: (listener: (step: ConnectStep | undefined) => void) => () => void;
     }
   | { ok: false; message: string };
 
@@ -90,10 +93,49 @@ export const withKnownPublicKey = (signer: Signer): Signer =>
     },
   });
 
+/** How long a capable signer may take to say what it can (it needs no user action) */
+export const CAPABILITIES_TIMEOUT_MS = 10_000;
+
+/**
+ * A capable signer whose `capabilities()` gives up after `ms` (evolustr then treats it as a
+ * standard signer): one that never answers would leave connect waiting forever (#514).
+ * `getWrapKey()` keeps waiting: it may wait for the user's click.
+ */
+export function withCapabilitiesTimeout<T extends { capabilities: () => Promise<unknown> }>(
+  capable: T | undefined,
+  ms = CAPABILITIES_TIMEOUT_MS
+): T | undefined {
+  if (!capable) return undefined;
+  return new Proxy(capable, {
+    get(target, key) {
+      if (key === 'capabilities') {
+        return () =>
+          new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('The signer did not answer')), ms);
+            target.capabilities().then(
+              (value) => {
+                clearTimeout(timer);
+                resolve(value);
+              },
+              (error: unknown) => {
+                clearTimeout(timer);
+                reject(error);
+              }
+            );
+          });
+      }
+      const value = (target as unknown as Record<PropertyKey, unknown>)[key];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
 /** The evolustr client over the app's database (its tables and the sync tables) */
 export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Opened {
-  const signer = options.signer ?? (nip07 ? withKnownPublicKey(nip07Signer(nip07)) : undefined);
-  if (!signer) return { ok: false, message: 'Sign in first' };
+  const steps = stepTracker();
+  const given = options.signer ?? (nip07 ? withKnownPublicKey(nip07Signer(nip07)) : undefined);
+  if (!given) return { ok: false, message: 'Sign in first' };
+  const signer = trackedSigner(given, steps);
   const found = options.appId
     ? { ok: true as const, value: options.appId }
     : appIdFromOrigin(location.origin, options.gateways ?? []);
@@ -120,9 +162,16 @@ export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Op
       openDatabase: databases.open,
       cache: options.cache ?? webSecretCache(),
       passkeys: webauthnPasskeys({ rpName: options.passkeyName ?? location.hostname }),
-      ...(nip07 && !options.signer ? { capableSigner: detectCapableSigner(nip07) } : {}),
+      ...(nip07 && !options.signer
+        ? {
+            capableSigner: trackedCapable(
+              withCapabilitiesTimeout(detectCapableSigner(nip07)),
+              steps
+            ),
+          }
+        : {}),
     },
-    { appId: found.value, relayUrls: options.relayUrls }
+    { appId: found.value, relayUrls: options.relayUrls, onProgress: steps.onProgress }
   );
   return {
     ok: true,
@@ -138,5 +187,6 @@ export function openEvolustr(options: OpenOptions, nip07: Nip07 | undefined): Op
         const error = deps.evoluError.get();
         if (error && error.type !== 'OtherBuildRunningError') listener(errorMessage(error));
       }),
+    onStep: steps.subscribe,
   };
 }

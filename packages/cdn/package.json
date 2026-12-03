@@ -34,6 +34,7 @@
     "@nostr-post/plugin-wiki-entity": "workspace:*",
     "@nostr-post/plugins": "workspace:*",
     "@nostr-post/posts": "workspace:*",
+    "@nostr-post/pwa": "workspace:*",
     "@nostr-post/signer": "workspace:*",
     "@nostr-post/ui": "workspace:*",
     "@nostr-post/web": "workspace:*",

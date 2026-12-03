@@ -89,6 +89,27 @@ With `@nostr-post/local`; the outbox is passed in (in a browser `browserOutbox()
 | `draftForComposer(outbox, item)` | A draft's `manifest` or `manifestRef`, `prefill`, `dTag` and `draftId` for a composer; its photos deferred again. `missingFiles`: photos that are on another device (a draft synced from there); they're noted (`missingUploadsIn`), so the composer refuses to publish while the form still uses them |
 | `draftTitle(formData)` | A draft's name: the form's first text |
 
+## Post presets
+
+A composer's setup saved under a name, picked e.g. when something is shared into the app: its
+post type (`manifest`: a published one's `address`, a built-in `id`, or `json` never published)
+and the composer's attributes (`composer`, by property name): `prefill` (the values filled in
+first: hashtags, links, a venue), `readonlyFields` and `excludeFields` (fixed and hidden fields),
+`relays`, `uploadLater`, `drafts`… Posts link the post type itself: a preset is never a manifest
+of its own. `@nostr-post/web` applies one to a composer (`applyPreset`) and makes the form of a
+composer's options from its attributes (`composerOptionsManifest`). Kept in a `SettingsStore` of
+`@nostr-post/local`, one setting per preset (`PRESET_PREFIX` + id), so the last write wins per
+preset when they sync.
+
+| Function | What it does |
+| --- | --- |
+| `newPreset(name, { manifest?, composer? })`, `duplicatePreset(preset, name)` | A preset with a new id (stable across devices) |
+| `validatePreset(value)` | A preset as kept or from another device, or why not (`Result`) |
+| `presetFromForm(name, formData, { manifest?, composer?, skip? })` | "Save as preset": the form's values as `prefill`, without the empty ones and those in `skip` (what was shared), with the other attributes in `composer` |
+| `sharedFormData(manifest, { text?, url? })` | Shared content as form values: in the fields marked `share: 'text'` / `'url'` ([MANIFEST.md](../../MANIFEST.md#field-metadata)); without one, the text (and the link) in `content` |
+| `presetFormData(preset, shared?, edits?)` | A form's start: the preset's `prefill`, then the shared content, then the user's edits (empty ones don't override) |
+| `settingsPresetStore(settings)` | A `PresetStore`: `list`, `get`, `put`, `remove`, `last`/`setLast` (the one used last), `subscribe`. On `localStorageSettings()` they stay on the device; on `startEvolustrSync().settings` with `presetSyncPart(label?)` in its `parts` they sync |
+
 ## Editing with update comments
 
 | Export | Does |

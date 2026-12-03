@@ -1,37 +1,45 @@
-PWA Web Share Target example for nostr-post
+# Share into a post (PWA example)
 
-How to run
+A plain-HTML installable app (no build) on `@nostr-post/pwa` from the CDN: share a link, text or a
+photo from another app and it opens here as a new post (the text in the post, photos in its media
+field).
 
-This demo must be served from localhost or HTTPS to test PWA install and the
-Web Share Target API. Chrome on Android is the recommended test environment.
+- **Post presets** (`app.js`, `@nostr-post/posts` and `/web`): "Post as" picks one: a post type (a
+  manifest's address, id or JSON, never published) with the values filled in first, entered in
+  that post type's own form, and the composer's options (fixed and hidden fields, relays, "Upload
+  later"…), a form generated from the composer's attributes (`composerOptionsManifest`), so a new
+  composer attribute shows up here without a change. New, Edit, Duplicate, Delete, and "Save as
+  preset" from the form as it is (without what was shared). The one used last is picked next time,
+  also when something is shared (`applyPreset`). Test mode is app-wide, in the header (on until
+  turned off).
+- **Sync**: presets and drafts sync between the user's devices from the start once signed in
+  (`split/sync.js`, `<nostr-post-sync>` under "Sync between your devices"); the user can turn either
+  off. Without it they stay on this device.
+- **Shares** (`@nostr-post/pwa`): the shared text and link go into the preset's fields (those its
+  manifest marks `share`, else the post text), photos into its media field (`addFilesToComposer`);
+  the form starts again with them (`composer.restart`). Photos upload at once, signed with the user's key: shared
+  before signing in, they wait, the sign-in opens (`requestSignIn`, `onSignInNeeded`), and they
+  go in once signed in.
+- `sw.js` is the CDN's service worker parts (`importScripts('…/pwa-sw.js')`) and the files kept for
+  offline (the split modules; their shared parts as they're used). They're fetched from the
+  network first (the version is written by hand, not a hash), so a new deploy reaches an installed
+  app at once; changing the version (`'v4'`) drops the old copies.
+- `manifest.webmanifest`: hand-written here; `buildWebManifest` from the package makes one.
 
-Quick run with `npx serve`:
+It loads nostr-post from its site's root (`../../`), as GitHub Pages and the PR previews serve it,
+so a preview tests that PR's build. A copy on another site uses
+`https://saintego.github.io/nostr-post/` instead (in `index.html`, `app.js` and `sw.js`).
+
+## Run it
+
+Service workers need `localhost` or HTTPS:
 
 ```bash
-# from repo root
-npx serve examples/pwa-share -l 8080
-# open http://localhost:8080/examples/pwa-share/
+pnpm preview:pages   # builds the site, then open /examples/pwa-share/
 ```
 
-Alternative using http-server:
+Install it (Chrome or Edge: "Install app"), then share from another app: Android lists it in the
+share sheet. iPhone and iPad don't let web apps receive shares; paste there.
 
-```bash
-npx http-server examples/pwa-share -p 8080
-```
-
-Testing the share target
-
-1. Open the page in Chrome (Android recommended) and install the PWA ("Install app").
-2. From another app (or the OS share sheet), choose "Share" and select this PWA.
-3. The PWA will receive the shared data and present it on the page.
-
-Manual curl test (simulates a share POST):
-
-```bash
-curl -v -X POST -F "title=Hello" -F "text=Shared from curl" http://localhost:8080/examples/pwa-share/share-target
-```
-
-Limitations
-
-- Web Share Target only triggers for installed PWAs. Desktop browsers vary in support.
-- Files uploaded through the share target are available as FormData file objects; this example only enumerates their names and types.
+Without a phone, a form posted to `share-target` from the page itself goes through the service
+worker the same way (a share target is a form post): the page opens with the shared text.

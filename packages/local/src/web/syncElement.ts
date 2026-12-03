@@ -24,6 +24,7 @@ export class NostrPostSync extends NpElement {
 
   @state() _state: SyncState = { state: 'off' };
   @state() _phrase = '';
+  @state() _secrets: Array<{ name: string; label: string; synced: boolean }> = [];
   _unsubscribe?: () => void;
 
   get _m(): SyncMessages {
@@ -50,7 +51,9 @@ export class NostrPostSync extends NpElement {
     this._state = this.sync.state();
     this._unsubscribe = this.sync.subscribe((next) => {
       this._state = next;
+      void this._loadSecrets();
     });
+    void this._loadSecrets();
   }
 
   _button(label: string, onClick: () => unknown, primary = false) {
@@ -92,10 +95,47 @@ export class NostrPostSync extends NpElement {
             .checked=${p.on}
             @change=${async (e: Event) => {
               await this.sync?.setPart(p.name, (e.target as HTMLInputElement).checked);
+              await this._loadSecrets();
               this.requestUpdate();
             }}
           />${p.label}</label
         >`
+      )}
+    </fieldset>`;
+  }
+
+  async _loadSecrets(): Promise<void> {
+    this._secrets = this.sync ? await this.sync.secrets().catch(() => []) : [];
+  }
+
+  /** Secret settings (API keys, passwords): each synced or kept on this device, with a warning */
+  _renderSecrets(strong: boolean) {
+    if (this._secrets.length === 0) return nothing;
+    const m = this._m;
+    const choice = (name: string, synced: boolean, label: string, on: boolean) =>
+      html`<button
+        type="button"
+        class="np-segment"
+        part="button"
+        aria-pressed=${on}
+        @click=${async () => {
+          await this.sync?.setSynced(name, synced);
+          await this._loadSecrets();
+        }}
+      >
+        ${label}
+      </button>`;
+    return html`<fieldset class="parts" part="content">
+      <legend class="note" part="hint">${m.secretsHeading}</legend>
+      <span class="np-message np-warning" part="hint">${m.secretsWarning(strong)}</span>
+      ${this._secrets.map(
+        (s) => html`<div class="secret">
+          <span>${s.label}</span>
+          <div class="np-segmented" role="group" aria-label=${s.label}>
+            ${choice(s.name, false, m.thisDevice, !s.synced)}
+            ${choice(s.name, true, m.allDevices, s.synced)}
+          </div>
+        </div>`
       )}
     </fieldset>`;
   }
@@ -107,6 +147,20 @@ export class NostrPostSync extends NpElement {
     );
   }
 
+  /** "Connecting…", what it waits on, and after a while a way out */
+  _renderConnecting(s: Extract<SyncState, { state: 'connecting' }>) {
+    const m = this._m;
+    const step =
+      s.step && !s.otherTab ? html`<span part="hint">${m.steps[s.step]}</span>` : nothing;
+    if (!s.slow) {
+      return html`<span class="note" part="hint">${s.otherTab ? m.otherTab : m.connecting}</span>${step}`;
+    }
+    return html`<span class="note" part="hint">${m.slow}</span>${step}
+      <div class="np-toolbar" part="actions">
+        ${this._button(m.turnOff, () => this.sync?.turnOff())}
+      </div>`;
+  }
+
   _renderState() {
     const m = this._m;
     const s = this._state;
@@ -115,11 +169,10 @@ export class NostrPostSync extends NpElement {
       return html`<span>${m.off}</span>
         <div class="np-toolbar" part="actions">${this._button(m.turnOn, () => sync?.turnOn(), true)}</div>`;
     }
-    if (s.state === 'connecting')
-      return html`<span class="note" part="hint">${s.otherTab ? m.otherTab : m.connecting}</span>`;
+    if (s.state === 'connecting') return this._renderConnecting(s);
     if (s.state === 'ready') {
       return html`<span>${m.ready(s.status?.level === 'strong')}</span>
-        ${this._renderParts()}
+        ${this._renderParts()} ${this._renderSecrets(s.status?.level === 'strong')}
         <div class="np-toolbar" part="actions">${this._button(m.turnOff, () => sync?.turnOff())}</div>`;
     }
     if (s.state === 'needsUserAction') {

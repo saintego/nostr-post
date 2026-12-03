@@ -1,57 +1,26 @@
-self.addEventListener('install', () => {
-  self.skipWaiting();
+// The app's service worker: nostr-post's parts (@nostr-post/pwa), from this site's root (GitHub
+// Pages, PR previews; elsewhere https://saintego.github.io/nostr-post/pwa-sw.js). It keeps the app
+// for offline and receives shares from other apps. A new version of the page: change 'v3'.
+importScripts('../../pwa-sw.js');
+
+NostrPostPwa.startServiceWorker({
+  app: 'pwa-share',
+  // The split modules' shared parts (and Evolu once sync starts) are kept as they're used
+  plan: NostrPostPwa.precachePlan(
+    [
+      'index.html',
+      'app.js',
+      'manifest.webmanifest',
+      'icon-192.png',
+      'icon-512.png',
+      '../../ui.css',
+      '../../split/base.js',
+      '../../split/pwa.js',
+      '../../split/sync.js',
+    ],
+    'v4',
+    'pwa-share'
+  ),
+  // The sign-in widget, kept for offline too
+  sites: ['https://saintego.github.io/nostr-shard-signer/'],
 });
-self.addEventListener('activate', (e) => {
-  e.waitUntil(self.clients.claim());
-});
-
-self.addEventListener('fetch', (event) => {
-  try {
-    const url = new URL(event.request.url);
-    if (url.pathname.endsWith('/share-target') && event.request.method === 'POST') {
-      event.respondWith(handleShareTarget(event));
-    }
-  } catch {
-    // ignore
-  }
-});
-
-async function handleShareTarget(event) {
-  const req = event.request;
-  let form = {};
-  try {
-    const fd = await req.formData();
-    const title = fd.get('title');
-    const text = fd.get('text');
-    const url = fd.get('url');
-    const files = fd.getAll('files') || [];
-    const filesInfo = [];
-    for (const f of files) {
-      if (f?.name) {
-        filesInfo.push({ name: f.name, type: f.type, file: f });
-      }
-    }
-    form = { title, text, url, files: filesInfo };
-  } catch (err) {
-    form = { error: String(err) };
-  }
-
-  // Broadcast to all controlled clients
-  const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  for (const client of all) {
-    client.postMessage({ type: 'shared', data: form });
-  }
-
-  // Redirect to app start so the PWA opens (preserve same folder path)
-  const shareUrl = new URL(event.request.url);
-  const basePath = shareUrl.pathname.replace(/share-target$/, '');
-  const params = new URLSearchParams();
-  if (title) params.set('title', title);
-  if (text) params.set('text', text);
-  if (url) params.set('url', url);
-  if (filesInfo.length > 0) {
-    params.set('fileNames', JSON.stringify(filesInfo.map((f) => ({ name: f.name, type: f.type }))));
-  }
-  params.set('shared', '1');
-  return Response.redirect(`${basePath}?${params.toString()}`, 303);
-}

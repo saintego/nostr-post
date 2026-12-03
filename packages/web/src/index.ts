@@ -6,6 +6,17 @@
 
 // Components
 export { NostrPostComposer } from './composer';
+export { addFilesToComposer } from './composerFiles';
+export {
+  applyPreset,
+  COMPOSER_OPTION_LABELS,
+  composerOptionsFromForm,
+  composerOptionsManifest,
+  composerOptionsToForm,
+  NOT_PRESET_OPTIONS,
+  presetOptions,
+} from './composerPresets';
+export { NostrPostFields } from './fieldsElement';
 export { NpActivity } from './activityPanel';
 export {
   type ActivityMessages,

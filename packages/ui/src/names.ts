@@ -40,6 +40,7 @@ export const npClass = {
   tabs: 'np-tabs',
   tab: 'np-tab',
   message: 'np-message',
+  snackbar: 'np-snackbar',
   empty: 'np-empty',
   loading: 'np-loading',
   progress: 'np-progress',

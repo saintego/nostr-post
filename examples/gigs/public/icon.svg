@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Gigs</title>
+  <rect width="512" height="512" fill="#4f46e5"/>
+  <g fill="#ffffff">
+    <path d="M318 112v196a64 64 0 1 1-36-57.6V176l-104 26v138a64 64 0 1 1-36-57.6V146z"/>
+  </g>
+</svg>

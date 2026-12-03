@@ -4,7 +4,7 @@ import { buildEvoluWorkers, checkEvoluChunk, evoluWorkersPlugin } from './evoluW
 const isWatch = process.argv.includes('--watch');
 
 /** The split build's parts (src/<name>.ts → dist/split/<name>.js); index.ts is their sum */
-const SPLIT_ENTRIES = ['base', 'plugins', 'wiki', 'calendar', 'article', 'list', 'sync'];
+const SPLIT_ENTRIES = ['base', 'plugins', 'wiki', 'calendar', 'article', 'list', 'pwa', 'sync'];
 
 const shared = {
   entryPoints: ['src/index.ts'],
@@ -61,6 +61,16 @@ if (isWatch) {
     plugins: [evoluWorkersPlugin],
   });
   await checkEvoluChunk(split.metafile, 'dist/split/chunks');
+
+  // The service worker's parts as a classic script (a plain-HTML app's sw.js importScripts it)
+  await build({
+    ...shared,
+    entryPoints: ['src/pwaSw.ts'],
+    format: 'iife',
+    globalName: 'NostrPostPwa',
+    outfile: 'dist/pwa-sw.js',
+    minify: true,
+  });
   await buildEvoluWorkers('dist/split/chunks', shared);
 
   console.log(

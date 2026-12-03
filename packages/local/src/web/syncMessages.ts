@@ -3,6 +3,7 @@
  * its `messages` property (e.g. translations).
  */
 
+import type { ConnectStep } from '../evolustr/connectSteps';
 import type { SyncState, VaultChoice } from '../evolustr/evolustrSync';
 
 type NeedsAction = Extract<SyncState, { state: 'needsUserAction' }>['action'];
@@ -14,6 +15,10 @@ export interface SyncMessages {
   off: string;
   turnOn: string;
   connecting: string;
+  /** Still connecting after a while: the signer may be waiting for the user */
+  slow: string;
+  /** What connecting waits on now, under "Connecting…" (a signer request, the relays, …) */
+  steps: Record<ConnectStep, string>;
   /** Sync runs in another tab; this one takes over when that closes */
   otherTab: string;
   /** Synced; `strong`: only the user can read it (strict mode) */
@@ -21,6 +26,12 @@ export interface SyncMessages {
   turnOff: string;
   /** Above the parts the user can switch off */
   partsHeading: string;
+  /** Above the secret settings (API keys, passwords), each synced or kept on this device */
+  secretsHeading: string;
+  /** What syncing a secret means; `strong`: strict mode (only the user can read it) */
+  secretsWarning: (strong: boolean) => string;
+  thisDevice: string;
+  allDevices: string;
   /** What the user is asked to do */
   actions: Record<NeedsAction, string>;
   unlock: string;
@@ -37,6 +48,19 @@ export const DEFAULT_SYNC_MESSAGES: SyncMessages = {
   off: 'Drafts and settings stay on this device. Turn sync on to have them on every device you sign in on (photos stay where they were added).',
   turnOn: 'Turn sync on',
   connecting: 'Connecting…',
+  slow: 'Still connecting. Your signer may be waiting for you: check its window or app (e.g. Amber), then wait, or turn sync off and on again.',
+  steps: {
+    publicKey: 'Waiting for your signer to say who you are.',
+    signerInfo: 'Asking your signer what it supports.',
+    signerKey: 'Waiting for your signer’s key for this app. It may ask you to approve.',
+    signature: 'Waiting for your signer to sign. Approve it in your signer.',
+    encryption: 'Waiting for your signer to encrypt or decrypt. Approve it in your signer.',
+    passkey: 'Waiting for your passkey.',
+    lookingUpVault: 'Looking for your synced data on the relays.',
+    creatingVault: 'Setting up sync for this app.',
+    publishingVault: 'Saving the sync setup to the relays.',
+    openingDatabase: 'Opening the synced data on this device.',
+  },
   otherTab: 'Sync is on in another tab of this app. It continues here when you close that tab.',
   ready: (strong) =>
     strong
@@ -44,6 +68,13 @@ export const DEFAULT_SYNC_MESSAGES: SyncMessages = {
       : 'Synced. As private as your Nostr direct messages: apps you let decrypt can read it.',
   turnOff: 'Turn sync off on this device',
   partsHeading: 'What syncs',
+  secretsHeading: 'Keys and passwords',
+  secretsWarning: (strong) =>
+    strong
+      ? 'They sync encrypted: only you can read them. Keep one on this device if you never want it elsewhere.'
+      : 'They sync encrypted, readable with your Nostr sign-in: an app or device that has your signer could read them. Keep one on this device if that’s too much.',
+  thisDevice: 'This device',
+  allDevices: 'All devices',
   actions: {
     confirmWeak:
       'First time on this device: your data opens through your Nostr signer. If you made it strict on another device, use your passkey or recovery phrase instead.',

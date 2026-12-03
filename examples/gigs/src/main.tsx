@@ -16,6 +16,7 @@ import { setKnownPublicKey } from '@nostr-post/signer';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { loadStore } from './lib/store';
 
 // Sign-in: start the bridge here instead of relying on its script tag (init() is safe to call
 // again). It installs window.nostr and its sign-in widget in the bottom-right corner
@@ -30,6 +31,8 @@ onSignInNeeded(() => {
 });
 
 const root = document.getElementById('root');
+// The synced settings (AI keys, cities) are read before the pages render
+await loadStore();
 if (root) {
   createRoot(root).render(
     <StrictMode>

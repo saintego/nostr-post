@@ -9,6 +9,7 @@ import type {} from '@nostr-post/local/web';
 import type {} from '@nostr-post/local/web/relay-health';
 import type {} from '@nostr-post/local/web/storage';
 import type {} from '@nostr-post/local/web/sync';
+import type {} from '@nostr-post/pwa/web';
 import type { HTMLAttributes, Ref } from 'react';
 
 type ElementProps<E extends HTMLElement> = Partial<Omit<E, keyof HTMLElement>> &
@@ -22,10 +23,13 @@ type Tags =
   | 'nostr-calendar-event'
   | 'nostr-post-composer'
   | 'nostr-post-feed'
+  | 'nostr-post-install'
+  | 'nostr-post-offline'
   | 'nostr-post-outbox'
   | 'nostr-post-relay-health'
   | 'nostr-post-storage'
   | 'nostr-post-sync'
+  | 'nostr-post-update'
   | 'nostr-post-view'
   | 'nostr-wiki-composer'
   | 'nostr-wiki-view'

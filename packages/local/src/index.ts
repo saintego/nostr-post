@@ -169,6 +169,7 @@ export {
 } from './relays/republish';
 export {
   isSafeSetting,
+  looksSecret,
   memorySettings,
   type SettingsStore,
   type SettingValue,
@@ -192,5 +193,6 @@ export {
   partList,
   type SyncPart,
   type SyncParts,
+  secretLabel,
   syncRules,
 } from './syncParts';

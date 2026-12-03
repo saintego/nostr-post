@@ -41,6 +41,15 @@ players, RSVP, `.ics` import and export.
   stays on the device with the poster), the relays' health with "Check now"
   (`<nostr-post-relay-health show-status>`) and what is kept on this device, with limits to change
   (`<nostr-post-storage>`).
+- **Settings that sync** (`src/lib/sync.ts`, `src/lib/store.ts`): the AI, its API keys, "suggest
+  links" and the cities picked before sync with the drafts ("Settings (AI, cities)" on the Outbox
+  page). The keys are secrets: the Outbox page warns what syncing them means and lets the user keep
+  each on one device. Test mode, the theme and the last filter stay on each device.
+- **Installable** (`src/lib/pwa.ts`, `@nostr-post/pwa`): the Vite plugin writes the manifest and the
+  service worker (the app starts offline); "Install app" in the header (`<nostr-post-install>`),
+  "A new version is available" (`<nostr-post-update>`) and the offline notice
+  (`<nostr-post-offline>`). Sharing a post, link or poster from another app (Android) opens
+  **Add a gig** with it filled in. Icons: `public/icon.svg`, rendered to the PNGs.
 - **On an nsite** (`vite.config.ts`): where the site's `sqlite3.wasm` doesn't load (Blossom servers
   that refuse `.wasm` files), sync's database loads the main CDN's copy of the same build
   (`sqliteWasmFallback` from `@nostr-post/local/build`).

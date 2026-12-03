@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { markMissingUpload, missingUploadsIn } from './deferred';
 import { draftItem, type OutboxItem, signedItem } from './item';
-import { isSafeSetting, memorySettings, splitSettings } from './settings';
+import { isSafeSetting, looksSecret, memorySettings, splitSettings } from './settings';
 import { memoryStorage, type OutboxItemStore } from './storage';
 import { changedElsewhere, filesElsewhere, mergeItems, splitItemStore } from './sync';
-import { partList, syncRules } from './syncParts';
+import { partList, secretLabel, syncRules } from './syncParts';
 
 const draft = (id: string, updatedAt = 1): OutboxItem => ({
   ...draftItem({ pubkey: 'me', draft: { manifest: 'm', formData: {} } }),
@@ -95,7 +95,7 @@ describe('items from another device', () => {
 });
 
 describe('settings', () => {
-  it('sync what the app names, keep the rest local, never keys or secrets', async () => {
+  it('sync what the app names, keep the rest local, never a Nostr secret key', async () => {
     const local = memorySettings();
     const synced = memorySettings();
     const settings = splitSettings(local, synced, (name) => name.startsWith('preset.'));
@@ -104,9 +104,12 @@ describe('settings', () => {
     expect(await synced.all()).toEqual({ 'preset.gig': { tags: ['live'] } });
     expect(await local.all()).toEqual({ theme: 'dark' });
     expect(await settings.all()).toEqual({ theme: 'dark', 'preset.gig': { tags: ['live'] } });
-    const refused = await settings.set('preset.nsec', 'x');
-    expect(refused.success).toBe(false);
+    // An API key syncs (encrypted; the user can keep it on the device), a Nostr key never
+    expect((await settings.set('preset.api-key', 'sk-1')).success).toBe(true);
+    expect((await settings.set('preset.note', 'nsec1abcdef')).success).toBe(false);
     expect(isSafeSetting('preset.note', 'my key is nsec1abcdef')).toBe(false);
+    expect(looksSecret('gigs:api-key')).toBe(true);
+    expect(looksSecret('theme')).toBe(false);
     expect(isSafeSetting('preset.relays', ['wss://a'])).toBe(true);
   });
 });
@@ -129,5 +132,27 @@ describe('sync parts', () => {
     expect(rules.setting('preset.gig')).toBe(false);
     expect(rules.setting('theme')).toBe(true);
     expect(syncRules(parts, { drafts: false }).item(draft('d'))).toBe(false);
+  });
+});
+
+describe('secret settings', () => {
+  const parts = {
+    settings: {
+      label: 'Settings',
+      settings: (n: string) => n.startsWith('app:'),
+      secrets: { 'app:gemini-key': 'Gemini API key' },
+    },
+  };
+
+  it('sync with their part unless the user keeps them on this device', () => {
+    expect(syncRules(parts, {}).setting('app:gemini-key')).toBe(true);
+    expect(syncRules(parts, {}, new Set(['app:gemini-key'])).setting('app:gemini-key')).toBe(false);
+    expect(syncRules(parts, { settings: false }).setting('app:gemini-key')).toBe(false);
+  });
+
+  it('are named by the app, or by how they look', () => {
+    expect(secretLabel(parts, 'app:gemini-key')).toBe('Gemini API key');
+    expect(secretLabel(parts, 'app:password')).toBe('app:password');
+    expect(secretLabel(parts, 'app:theme')).toBeUndefined();
   });
 });
