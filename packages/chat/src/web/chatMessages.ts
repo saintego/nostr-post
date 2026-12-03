@@ -1,0 +1,201 @@
+/** User-facing text of the chat elements, with English defaults apps override (`messages`) */
+
+import type { SecurityLevel } from '../types';
+
+export interface ChatMessages {
+  signIn: string;
+  signInHint: string;
+  loading: string;
+  failed: (reason: string) => string;
+  noMessages: string;
+  nothingOpen: string;
+  deleted: string;
+  edited: string;
+  sending: string;
+  sent: string;
+  notSent: string;
+  retry: string;
+  you: string;
+  today: string;
+  yesterday: string;
+  /** `you, A and B` of a group without a title */
+  members: (count: number) => string;
+  // The transport and how well it protects
+  transports: Record<string, string>;
+  levels: Record<SecurityLevel, string>;
+  levelHints: Record<SecurityLevel, string>;
+  experimental: string;
+  defaultTransport: string;
+  automatic: string;
+  // Writing
+  placeholder: string;
+  send: string;
+  attach: string;
+  file: string;
+  uploading: (percent: number) => string;
+  replyingTo: (name: string) => string;
+  editing: string;
+  cancel: string;
+  plugins: Record<string, string>;
+  // Message menu
+  messageMenu: string;
+  react: (emoji: string) => string;
+  reply: string;
+  edit: string;
+  delete: string;
+  copy: string;
+  shareAgain: string;
+  sharedAgain: (name: string) => string;
+  load: (what: string) => string;
+  loadHint: string;
+  details: string;
+  download: (name: string) => string;
+  // Security choice
+  missingTitle: string;
+  missingText: (names: string) => string;
+  invite: string;
+  inviteText: string;
+  invited: string;
+  continueWith: (transport: string) => string;
+  lessWarning: string;
+  upgradeText: string;
+  upgrade: string;
+  switchDown: string;
+  // Chat menu
+  chatMenu: string;
+  mute: string;
+  unmute: string;
+  pin: string;
+  unpin: string;
+  archive: string;
+  unarchive: string;
+  addPerson: string;
+  add: string;
+  leave: string;
+  leaveConfirm: string;
+  back: string;
+  // Chat list
+  chats: string;
+  noChats: string;
+  noChatsHint: string;
+  search: string;
+  newChat: string;
+  newChannel: string;
+  people: string;
+  peopleHint: string;
+  notPeople: string;
+  groupTitle: string;
+  about: string;
+  create: string;
+  openChannel: string;
+  channelHint: string;
+  locked: (count: number) => string;
+  unlock: string;
+  unread: (count: number) => string;
+  notificationTitle: (name: string, account?: string) => string;
+}
+
+export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
+  signIn: 'Sign in',
+  signInHint: 'Sign in to read and write messages.',
+  loading: 'Loading…',
+  failed: (reason) => `This didn't work: ${reason}`,
+  noMessages: 'No messages yet',
+  nothingOpen: 'Choose a chat',
+  deleted: 'Message deleted',
+  edited: 'edited',
+  sending: 'Sending',
+  sent: 'Sent',
+  notSent: 'Not sent',
+  retry: 'Try again',
+  you: 'You',
+  today: 'Today',
+  yesterday: 'Yesterday',
+  members: (count) => `${count} people`,
+  transports: {
+    marmot: 'Marmot',
+    nip17: 'NIP-17',
+    nip28: 'Public channel',
+    nip29: 'Relay group',
+  },
+  levels: { high: 'Encrypted, high security', basic: 'Encrypted', public: 'Public' },
+  levelHints: {
+    high: 'End-to-end encrypted. Older messages stay safe if a key leaks later.',
+    basic: 'End-to-end encrypted. If a key leaks, older messages can be read too.',
+    public: 'Anyone can read this chat.',
+  },
+  experimental: 'experimental',
+  defaultTransport: 'New private chats use',
+  automatic: 'The most secure one everyone can use',
+  placeholder: 'Message',
+  send: 'Send',
+  attach: 'Attach',
+  file: 'Photo or file',
+  uploading: (percent) => `Uploading… ${percent}%`,
+  replyingTo: (name) => `Reply to ${name}`,
+  editing: 'Edit message',
+  cancel: 'Cancel',
+  plugins: {
+    geo: 'Location',
+    date: 'Date',
+    stars: 'Rating',
+    venue: 'Place',
+    reference: 'Post or page',
+    hashtag: 'Hashtags',
+    payment: 'Payment',
+  },
+  messageMenu: 'Message options',
+  react: (emoji) => `React with ${emoji}`,
+  reply: 'Reply',
+  edit: 'Edit',
+  delete: 'Delete',
+  copy: 'Copy text',
+  shareAgain: 'Share again',
+  sharedAgain: (name) => `First sent by ${name}`,
+  load: (what) => `Show ${what}`,
+  loadHint: 'Loads it from another server, which then sees your IP address.',
+  details: 'details',
+  download: (name) => `Download ${name}`,
+  missingTitle: 'Not everyone can use the most secure chat yet',
+  missingText: (names) => `Their app doesn't support it yet: ${names}`,
+  invite: 'Copy an invitation',
+  inviteText: "Let's chat with better encryption: open a Nostr chat app that supports Marmot.",
+  invited: 'Invitation copied',
+  continueWith: (transport) => `Continue with ${transport}`,
+  lessWarning:
+    'Still end-to-end encrypted, but if a key leaks, older messages can be read, and relays see more about who writes to whom.',
+  upgradeText: 'Everyone here can use a more secure chat now.',
+  upgrade: 'Switch',
+  switchDown: 'Use a less secure chat…',
+  chatMenu: 'Chat options',
+  mute: 'Mute',
+  unmute: 'Unmute',
+  pin: 'Pin',
+  unpin: 'Unpin',
+  archive: 'Archive',
+  unarchive: 'Move out of the archive',
+  addPerson: 'Add a person',
+  add: 'Add',
+  leave: 'Leave chat',
+  leaveConfirm: 'Leave this chat? Its messages are removed from this device.',
+  back: 'Back to the chats',
+  chats: 'Chats',
+  noChats: 'No chats yet',
+  noChatsHint: 'Start one with someone you know.',
+  search: 'Search chats',
+  newChat: 'New chat',
+  newChannel: 'New public channel',
+  people: 'People',
+  peopleHint: 'npub or hex, one or more',
+  notPeople: 'This is not a Nostr account',
+  groupTitle: 'Title (for groups)',
+  about: 'About',
+  create: 'Start',
+  openChannel: 'Open a channel or group',
+  channelHint: "A channel's id, or a group's address (relay'group)",
+  locked: (count) =>
+    count === 1 ? '1 message is still encrypted' : `${count} messages are still encrypted`,
+  unlock: 'Read them',
+  unread: (count) => `${count} unread`,
+  notificationTitle: (name, account) => (account ? `${name} (to ${account})` : name),
+};

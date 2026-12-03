@@ -158,7 +158,7 @@ export interface FileProtection {
 export interface TransportSession {
   create: (input: NewConversation) => Promise<Result<Conversation>>;
   /** The conversation at `target`: an existing group or channel, or the people of a DM */
-  open: (target: string) => Promise<Result<Conversation>>;
+  open: (target: string, relays?: readonly string[]) => Promise<Result<Conversation>>;
   send: (conversation: Conversation, rumor: Rumor) => Promise<Result<void>>;
   /** Reads a conversation the transport doesn't follow by itself (public ones) */
   watch?: (conversation: Conversation) => () => void;

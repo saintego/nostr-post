@@ -1,0 +1,484 @@
+/**
+ * <nostr-chat>: one conversation: a private chat, a group, or a public channel. What it opens:
+ * `conversation` (an id from the list), or `target` / `members` with `transport` (default `auto`:
+ * the most secure one everyone can use). See the README for its attributes, events and parts.
+ */
+
+import { fetchProfiles } from '@nostr-post/signer';
+import { npStyles } from '@nostr-post/ui/web';
+import { html, nothing, type PropertyValues } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
+import type { MessageAction } from '../actions';
+import { guestChat, isGuest, pageChat } from '../browser/chats';
+import { sendFile } from '../browser/sendFile';
+import type { Chat, ChatListener } from '../chat';
+import { DEFAULT_CHAT_PLUGINS } from '../fieldMessages';
+import { deletion, edit, reaction, reshare, textMessage } from '../messages';
+import {
+  type OpenedConversation,
+  openConversation,
+  parsePeople,
+  toPubkey,
+} from '../openConversation';
+import { nameOf } from '../people';
+import { isAtLeast } from '../security';
+import type { ChatSettings } from '../settings';
+import { type TimelineEntry, timeline } from '../timeline';
+import type {
+  ChatMessage,
+  Conversation,
+  MessageDraft,
+  Result,
+  SecurityLevel,
+  TransportId,
+} from '../types';
+import { ChatElement } from './chatBase';
+import { type ChatConfig, configProperties } from './chatConfig';
+import { actionDialog, inviteDialog } from './chatDialogs';
+import { chatHeader, securityChoice, transportName } from './chatHeader';
+import { chatStyles } from './chatStyles';
+import './inputElement';
+import { messageList } from './messageList';
+import type { RowContext } from './messageRow';
+
+const list = (text: string | undefined): string[] => (text ?? '').split(/[\s,]+/).filter(Boolean);
+
+@customElement('nostr-chat')
+export class NostrChat extends ChatElement {
+  static override styles = [...npStyles, chatStyles];
+
+  @property() conversation?: string;
+  @property() transport: TransportId | 'auto' = 'auto';
+  @property() target?: string;
+  @property() members?: string;
+  @property() relays?: string;
+  @property() plugins?: string;
+  @property() mode: 'read' | 'write' | 'read-write' = 'read-write';
+  @property({ attribute: 'min-security' }) minSecurity: SecurityLevel = 'public';
+  @property({
+    attribute: 'allow-downgrade',
+    converter: (value) => value !== 'false',
+  })
+  allowDowngrade = true;
+  @property() heading = '';
+  @property({ type: Object }) config?: ChatConfig;
+
+  @state() _opened: OpenedConversation = { type: 'none' };
+  @state() _opening = false;
+  @state() _settings: ChatSettings = {};
+  @state() _text = '';
+  @state() _replyTo?: TimelineEntry;
+  @state() _editing?: TimelineEntry;
+  @state() _progress?: number;
+  @state() _notice = '';
+  @state() _upgrade?: TransportId;
+  @state() _inviting = false;
+  /** What an action shows in a dialog */
+  @state() _panel?: { label: string; view: HTMLElement };
+  _unwatch?: () => void;
+  _asked = '';
+
+  get _open(): Conversation | undefined {
+    const opened = this._opened;
+    return opened.type === 'open' ? this._chat?.conversation(opened.conversation.id) : undefined;
+  }
+
+  get _transport() {
+    return this._chat?.transports.find((t) => t.id === this._open?.transport);
+  }
+
+  get _plugins(): readonly string[] {
+    return this.plugins === undefined ? DEFAULT_CHAT_PLUGINS : list(this.plugins);
+  }
+
+  override willUpdate(changed: PropertyValues): void {
+    if (changed.has('config') && this.config) {
+      Object.assign(this, configProperties(this.config));
+    }
+    super.willUpdate(changed);
+  }
+
+  override updated(): void {
+    void this._openAsked();
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._unwatch?.();
+    this._asked = '';
+  }
+
+  override _guest(): Promise<Chat> | undefined {
+    return guestChat();
+  }
+
+  override _started(): void {
+    this._asked = '';
+    this._opened = { type: 'none' };
+  }
+
+  /** Opens what the attributes ask for, once for the same ones */
+  async _openAsked(): Promise<void> {
+    const { _chat: chat, conversation, transport, target, members, relays } = this;
+    const { minSecurity, allowDowngrade } = this;
+    const asked = JSON.stringify([
+      conversation,
+      transport,
+      target,
+      members,
+      relays,
+      minSecurity,
+      allowDowngrade,
+    ]);
+    if (!chat || asked === this._asked) return;
+    this._asked = asked;
+    this._opening = true;
+    const opened = await openConversation(chat, {
+      transport,
+      ...(conversation || target ? { target: conversation ?? target } : {}),
+      members: list(members),
+      relays: list(relays),
+      minSecurity,
+      allowDowngrade,
+    });
+    if (this._asked !== asked) return;
+    this._opening = false;
+    await this._show(opened);
+  }
+
+  async _show(opened: OpenedConversation): Promise<void> {
+    const chat = this._chat;
+    this._unwatch?.();
+    this._unwatch = undefined;
+    this._upgrade = undefined;
+    this._replyTo = undefined;
+    this._editing = undefined;
+    this._notice = '';
+    this._opened = opened;
+    if (!chat || opened.type !== 'open') return;
+    const { id, members } = opened.conversation;
+    this._unwatch = chat.watch(id);
+    this._settings = await chat.settings(id);
+    this._text = this._settings.draft ?? '';
+    void fetchProfiles([...members]).then(() => this.requestUpdate());
+    this.dispatchEvent(new CustomEvent('chat-open', { detail: opened.conversation }));
+    void this._read();
+    const own = this._transport;
+    if (own?.level !== 'basic' || this._settings.acceptedDowngrade) return;
+    const others = members.filter((m) => m !== chat.pubkey);
+    const best = await chat.choose(others);
+    if (best.type === 'use' && best.level === 'high' && this._open?.id === id) {
+      this._upgrade = best.transport;
+    }
+  }
+
+  override _changed: ChatListener = ({ conversation, message }) => {
+    if (conversation && conversation !== this._open?.id) return;
+    if (message) {
+      void fetchProfiles([message.pubkey]).then(() => this.requestUpdate());
+      void this._read();
+    }
+    this.requestUpdate();
+  };
+
+  async _read(): Promise<void> {
+    const { _chat: chat, _open: open } = this;
+    if (chat && open && document.visibilityState === 'visible') await chat.markRead(open.id);
+  }
+
+  _report<T>(result: Result<T>): void {
+    if (!result.success) this._notice = this._m.failed(result.error.message);
+  }
+
+  /** The chat to write with: a guest signs in first */
+  async _writer(): Promise<Chat | undefined> {
+    const chat = this._chat;
+    if (!chat || !isGuest(chat)) return chat;
+    const own = await pageChat().catch(() => undefined);
+    if (!own) {
+      this._notice = this._m.signInHint;
+      return undefined;
+    }
+    const at = this._open;
+    if (at) await own.open(at.transport, at.target, at.relays);
+    this.chat = own;
+    return own;
+  }
+
+  async _send(draft: MessageDraft): Promise<void> {
+    const id = this._open?.id;
+    const chat = await this._writer();
+    if (!chat || !id) return;
+    this._notice = '';
+    this._report(await chat.send(id, draft));
+  }
+
+  _sendText(text: string): void {
+    const { _editing: editing, _replyTo: to } = this;
+    this._cancel();
+    this._setDraft('');
+    const mentions = (text.match(/n(?:pub|profile)1[02-9ac-hj-np-z]+/g) ?? []).flatMap(
+      (person) => toPubkey(person) ?? []
+    );
+    void this._send(
+      editing
+        ? edit(editing.message, text)
+        : textMessage(text, { ...(to ? { replyTo: to.message } : {}), mentions })
+    );
+  }
+
+  async _sendFile(file: File): Promise<void> {
+    const id = this._open?.id;
+    const chat = await this._writer();
+    if (!chat || !id) return;
+    this._progress = 0;
+    const sent = await sendFile(chat, id, file, (part) => {
+      this._progress = part;
+    });
+    this._progress = undefined;
+    this._report(sent);
+  }
+
+  _setDraft(text: string): void {
+    this._text = text;
+    const { _chat: chat, _open: open } = this;
+    if (chat && open && !this._editing) void chat.configure(open.id, { draft: text });
+  }
+
+  _cancel(): void {
+    if (this._editing) this._text = '';
+    this._editing = undefined;
+    this._replyTo = undefined;
+  }
+
+  /** Continues with the same people over another transport */
+  async _switchTo(transport: TransportId, members: readonly string[]): Promise<void> {
+    const chat = this._chat;
+    if (!chat) return;
+    const others = members.filter((m) => m !== chat.pubkey);
+    const created = await chat.create(transport, { members: others });
+    this._report(created);
+    if (!created.success) return;
+    const level = chat.transports.find((t) => t.id === transport)?.level;
+    await chat.configure(created.data.id, { acceptedDowngrade: level !== 'high' });
+    await this._show({ type: 'open', conversation: created.data });
+  }
+
+  _switchDown(transport: TransportId): void {
+    if (
+      confirm(`${this._m.continueWith(transportName(transport, this._m))}? ${this._m.lessWarning}`)
+    ) {
+      void this._switchTo(transport, this._open?.members ?? []);
+    }
+  }
+
+  async _configure(change: ChatSettings): Promise<void> {
+    const { _chat: chat, _open: open } = this;
+    if (!chat || !open) return;
+    await chat.configure(open.id, change);
+    this._settings = await chat.settings(open.id);
+  }
+
+  async _leave(): Promise<void> {
+    const { _chat: chat, _open: open } = this;
+    if (!chat || !open || !confirm(this._m.leaveConfirm)) return;
+    const left = await chat.leave(open.id);
+    this._report(left);
+    if (!left.success) return;
+    this._opened = { type: 'none' };
+    this.dispatchEvent(new CustomEvent('chat-left', { detail: open }));
+  }
+
+  async _invite(text: string): Promise<void> {
+    const { _chat: chat, _open: open } = this;
+    const people = parsePeople(text);
+    if (!chat || !open) return;
+    this._inviting = false;
+    if (!people) this._notice = this._m.notPeople;
+    for (const person of people ?? []) this._report(await chat.invite(open.id, person));
+  }
+
+  _act(action: MessageAction, message: ChatMessage): void {
+    const { _chat: chat, _open: conversation, _transport: transport } = this;
+    if (!chat || !conversation || !transport) return;
+    const view = action.run({
+      message,
+      conversation,
+      level: transport.level,
+      pubkey: chat.pubkey,
+      reply: (draft) => chat.send(conversation.id, draft),
+    });
+    if (!(view instanceof HTMLElement)) return;
+    const close = () => {
+      if (this._panel?.view === view) this._panel = undefined;
+    };
+    view.addEventListener('close', close, { once: true });
+    this._panel = { label: action.label, view };
+  }
+
+  _lower(): TransportId[] {
+    const { _chat: chat, _open: open, _transport: own } = this;
+    if (!this.allowDowngrade || own?.level !== 'high' || !open) return [];
+    return (chat?.transports ?? [])
+      .filter((t) => t.level === 'basic' && isAtLeast('basic', this.minSecurity))
+      .map((t) => t.id);
+  }
+
+  _rowContext(chat: Chat, conversation: Conversation, level: SecurityLevel): RowContext {
+    const entries = timeline(chat.messages(conversation.id));
+    return {
+      chat,
+      conversation,
+      level,
+      plugins: this._plugins,
+      messages: this._m,
+      trusted: entries.some((e) => e.message.pubkey === chat.pubkey),
+      canWrite: this.mode !== 'read',
+      entries: new Map(entries.map((e) => [e.message.id, e])),
+      on: {
+        react: (message, emoji, image) => void this._send(reaction(message, emoji, image)),
+        reply: (entry) => {
+          this._editing = undefined;
+          this._replyTo = entry;
+        },
+        edit: (entry) => {
+          this._replyTo = undefined;
+          this._editing = entry;
+          this._text = entry.text;
+        },
+        remove: (message) => void this._send(deletion(message)),
+        shareAgain: (message) => {
+          const again = reshare(message);
+          if (again) void this._send(again);
+        },
+        retry: (message) => void chat.retry(conversation.id, message).then((r) => this._report(r)),
+        act: (action, message) => this._act(action, message),
+      },
+    };
+  }
+
+  _input(conversation: Conversation, level: SecurityLevel) {
+    const m = this._m;
+    const { _replyTo: to, _editing: editing } = this;
+    const context = editing
+      ? m.editing
+      : to
+        ? `${m.replyingTo(nameOf(to.message.pubkey))}: ${to.text}`
+        : '';
+    const people =
+      conversation.members.length > 0
+        ? conversation.members
+        : [...new Set(this._chat?.messages(conversation.id).map((e) => e.pubkey))];
+    return html`<np-chat-input
+      exportparts="input, button, primary, hint"
+      .text=${this._text}
+      .context=${context}
+      .people=${people.filter((p) => p !== this._chat?.pubkey)}
+      .plugins=${this._plugins}
+      .security=${`${transportName(conversation.transport, m)} · ${m.levels[level]}`}
+      .securityHint=${m.levelHints[level]}
+      .progress=${this._progress}
+      .messages=${m}
+      @chat-text=${(e: CustomEvent<string>) => this._setDraft(e.detail)}
+      @chat-send=${({ detail }: CustomEvent<{ draft?: MessageDraft; text?: string }>) =>
+        detail.draft ? void this._send(detail.draft) : this._sendText(detail.text ?? '')}
+      @chat-file=${(e: CustomEvent<File>) => void this._sendFile(e.detail)}
+      @chat-cancel=${() => this._cancel()}
+    ></np-chat-input>`;
+  }
+
+  _dialogs() {
+    if (this._panel) {
+      return actionDialog(this._panel, () => {
+        this._panel = undefined;
+      });
+    }
+    return this._inviting
+      ? inviteDialog(this._m, {
+          add: (people) => void this._invite(people),
+          close: () => {
+            this._inviting = false;
+          },
+        })
+      : nothing;
+  }
+
+  _without() {
+    const m = this._m;
+    const opened = this._opened;
+    if (opened.type === 'choose') {
+      return securityChoice(opened, m, {
+        invite: () => {
+          void navigator.clipboard.writeText(m.inviteText);
+          this._notice = m.invited;
+        },
+        use: (transport) => void this._switchTo(transport, opened.members),
+      });
+    }
+    if (this._opening) return html`<div class="np-loading">${m.loading}</div>`;
+    const guest = this._chat && isGuest(this._chat);
+    // A guest can't open private chats
+    if (guest && (this.members || opened.type === 'error')) return this._signIn();
+    return html`<div class="np-empty">
+      ${opened.type === 'error' ? m.failed(opened.error.message) : m.nothingOpen}
+    </div>`;
+  }
+
+  override render() {
+    const { _chat: chat, _open: conversation, _transport: transport, _m: m } = this;
+    if (!chat) return this._signIn();
+    const notice = this._notice
+      ? html`<div class="notice np-message" role="status">${this._notice}</div>`
+      : nothing;
+    if (!conversation || !transport)
+      return html`<slot name="back"></slot>${this._without()}${notice}`;
+    const { level } = transport;
+    return html`${chatHeader({
+      conversation,
+      level,
+      settings: this._settings,
+      pubkey: chat.pubkey,
+      heading: this.heading,
+      messages: m,
+      canInvite: transport.capabilities.invite,
+      lower: this._lower(),
+      on: {
+        configure: (change) => void this._configure(change),
+        invite: () => {
+          this._inviting = true;
+        },
+        switchTo: (id) => this._switchDown(id),
+        leave: () => void this._leave(),
+      },
+    })}
+      ${this._upgradeOffer(conversation)}
+      <div class="scroll">
+        ${this.mode === 'write' ? nothing : messageList(this._rowContext(chat, conversation, level))}
+      </div>
+      ${notice}${this.mode === 'read' ? nothing : this._input(conversation, level)}
+      ${this._dialogs()}`;
+  }
+
+  _upgradeOffer({ members }: Conversation) {
+    const upgrade = this._upgrade;
+    return upgrade
+      ? html`<div class="notice np-message np-success">
+          <p>${this._m.upgradeText}</p>
+          <button
+            type="button"
+            class="np-button np-tonal np-small"
+            part="button"
+            @click=${() => void this._switchTo(upgrade, members)}
+          >
+            ${this._m.upgrade}
+          </button>
+        </div>`
+      : nothing;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'nostr-chat': NostrChat;
+  }
+}

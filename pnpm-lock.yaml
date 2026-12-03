@@ -387,6 +387,9 @@ importers:
       '@nostr-post/plugin-links':
         specifier: workspace:*
         version: link:../plugin-links
+      '@nostr-post/plugin-markdown':
+        specifier: workspace:*
+        version: link:../plugin-markdown
       '@nostr-post/plugin-media':
         specifier: workspace:*
         version: link:../plugin-media
@@ -993,6 +996,9 @@ importers:
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../core
+      nostr-tools:
+        specifier: ^2.26.0
+        version: 2.26.1(nostr-wasm@0.1.0)(typescript@7.0.2)
     devDependencies:
       typescript:
         specifier: ^7.0.2

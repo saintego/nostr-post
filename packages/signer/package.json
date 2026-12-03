@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./bunker": {
+      "types": "./dist/bunker.d.ts",
+      "default": "./dist/bunker.js"
     }
   },
   "files": [
@@ -22,7 +26,8 @@
     "test:watch": "vitest --dir src"
   },
   "dependencies": {
-    "@nostr-post/core": "workspace:*"
+    "@nostr-post/core": "workspace:*",
+    "nostr-tools": "^2.26.0"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

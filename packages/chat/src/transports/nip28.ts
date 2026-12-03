@@ -30,11 +30,12 @@ export function nip28Transport(options: Nip28Options = {}): ChatTransport {
       ...rest,
     });
     return {
-      open: async (target) => {
+      open: async (target, own) => {
+        const at = own?.length ? own : relays;
         if (!ID.test(target)) return fail('Not a channel id');
         const events = await fetchEvents(
           [{ ids: [target] }, { kinds: [METADATA], '#e': [target] }],
-          [...relays],
+          [...at],
           { waitForAll: true }
         );
         const created = events.find((e) => e.id === target && e.kind === CREATE);
@@ -46,6 +47,7 @@ export function nip28Transport(options: Nip28Options = {}): ChatTransport {
         return ok(
           conversation(target, {
             ...readMetadata((newest ?? created).content),
+            relays: at,
             admins: [created.pubkey],
           })
         );

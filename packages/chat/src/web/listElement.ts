@@ -1,0 +1,259 @@
+/**
+ * <nostr-chat-list>: the user's chats over every transport, in one list. Choosing one fires
+ * `chat-select` with its conversation; `selected` marks the open one. See the README.
+ */
+
+import { fetchProfiles } from '@nostr-post/signer';
+import { npStyles } from '@nostr-post/ui/web';
+import { html, nothing } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
+import { repeat } from 'lit/directives/repeat.js';
+import type { ChatListener, ConversationSummary } from '../chat';
+import {
+  type ChatFilter,
+  matchesFilter,
+  matchesSearch,
+  mergeSamePeople,
+  parseChatFilter,
+} from '../listFilter';
+import { type OpenedConversation, openConversation, parsePeople } from '../openConversation';
+import { conversationName, conversationPicture } from '../people';
+import type { Conversation, Result, TransportId } from '../types';
+import { ChatElement } from './chatBase';
+import { securityChoice, transportName } from './chatHeader';
+import { listStyles } from './chatStyles';
+import { newChatDialog } from './newChat';
+import { avatar, clock, dayName } from './parts';
+
+@customElement('nostr-chat-list')
+export class NostrChatList extends ChatElement {
+  static override styles = [...npStyles, listStyles];
+
+  /** The open conversation's id */
+  @property() selected?: string;
+  /** `nip17,unread`, or an object (`ChatFilter`) */
+  @property() filter: string | ChatFilter = '';
+  /** What can be started: `none`, or some of `dm,group,channel` */
+  @property() create = 'dm,group';
+
+  @state() _list: readonly ConversationSummary[] = [];
+  @state() _query = '';
+  @state() _new = false;
+  @state() _error = '';
+  @state() _default: TransportId | 'auto' = 'auto';
+  /** Not everyone can use the most secure chat: the user decides */
+  @state() _choice?: Extract<OpenedConversation, { type: 'choose' }>;
+  _title = '';
+
+  override _started(): void {
+    this._list = [];
+    void this._load();
+  }
+
+  override _changed: ChatListener = () => void this._load();
+
+  async _load(): Promise<void> {
+    const chat = this._chat;
+    const summaries = (await chat?.list()) ?? [];
+    if (chat !== this._chat) return;
+    this._list = summaries;
+    this._default = (await chat?.defaultTransport()) ?? 'auto';
+    const people = summaries.flatMap((s) => s.conversation.members.slice(0, 8));
+    if ((await fetchProfiles(people)).size > 0) this.requestUpdate();
+  }
+
+  _select(conversation: Conversation): void {
+    this._close();
+    this.dispatchEvent(
+      new CustomEvent('chat-select', { detail: conversation, bubbles: true, composed: true })
+    );
+  }
+
+  _close(): void {
+    this._new = false;
+    this._choice = undefined;
+    this._error = '';
+  }
+
+  _take(result: Result<Conversation>): void {
+    if (result.success) this._select(result.data);
+    else this._error = this._m.failed(result.error.message);
+  }
+
+  async _start(text: string, title: string): Promise<void> {
+    const chat = this._chat;
+    const members = parsePeople(text);
+    if (!chat) return;
+    if (!members) {
+      this._error = this._m.notPeople;
+      return;
+    }
+    this._title = title;
+    const opened = await openConversation(chat, { members, ...(title ? { title } : {}) });
+    if (opened.type === 'open') this._select(opened.conversation);
+    else if (opened.type === 'error') this._error = this._m.failed(opened.error.message);
+    else if (opened.type === 'choose') {
+      await fetchProfiles(members);
+      this._choice = opened;
+      this._new = false;
+    }
+  }
+
+  async _use(transport: TransportId, members: readonly string[]): Promise<void> {
+    const chat = this._chat;
+    const title = this._title;
+    if (!chat) return;
+    const created = await chat.create(transport, { members, ...(title ? { title } : {}) });
+    if (created.success) await chat.configure(created.data.id, { acceptedDowngrade: true });
+    this._take(created);
+  }
+
+  _row(summary: ConversationSummary) {
+    const { conversation, last, lastText, unread, settings, level } = summary;
+    const m = this._m;
+    const self = this._chat?.pubkey ?? '';
+    const name = conversationName(conversation, self, m.you);
+    const isOpen = conversation.id === this.selected;
+    const time = last
+      ? new Date(last.created_at * 1000).toDateString() === new Date().toDateString()
+        ? clock(last.created_at)
+        : dayName(last.created_at, m)
+      : '';
+    return html`<button
+      type="button"
+      class="np-list-item ${isOpen ? 'np-active' : ''} ${unread ? 'unread' : ''}"
+      part="card"
+      aria-current=${isOpen ? 'true' : 'false'}
+      @click=${() => this._select(conversation)}
+    >
+      ${avatar(name, conversationPicture(conversation, self))}
+      <div class="text">
+        <div class="name">${name}</div>
+        <div class="last">
+          ${settings.draft ? `✎ ${settings.draft}` : last?.pubkey === self ? `${m.you}: ${lastText}` : lastText}
+        </div>
+      </div>
+      <div class="side">
+        <span title=${`${transportName(conversation.transport, m)} · ${m.levels[level]}`}
+          >${settings.pinned ? '📌 ' : ''}${settings.muted ? '🔕 ' : ''}${time}</span
+        >
+        ${
+          unread
+            ? html`<span class="np-badge np-primary" part="badge" aria-label=${m.unread(unread)}
+                >${unread}</span
+              >`
+            : nothing
+        }
+      </div>
+    </button>`;
+  }
+
+  _dialogs() {
+    const { _chat: chat, _m: m, _choice: choice } = this;
+    if (choice) {
+      return html`<np-dialog open heading=${m.newChat} @close=${() => this._close()}>
+        ${securityChoice(choice, m, {
+          invite: () => void navigator.clipboard.writeText(m.inviteText),
+          use: (transport) => void this._use(transport, choice.members),
+        })}
+      </np-dialog>`;
+    }
+    if (!this._new || !chat) return nothing;
+    return newChatDialog({
+      messages: m,
+      create: this.create.split(','),
+      transports: chat.transports,
+      defaultTransport: this._default,
+      error: this._error,
+      on: {
+        start: (people, title) => void this._start(people, title),
+        channel: (title, about) =>
+          void chat.create('nip28', { title, about }).then((r) => this._take(r)),
+        open: (target) =>
+          void chat
+            .open(target.includes("'") ? 'nip29' : 'nip28', target)
+            .then((r) => this._take(r)),
+        prefer: (transport) => void chat.setDefaultTransport(transport),
+        close: () => this._close(),
+      },
+    });
+  }
+
+  override render() {
+    const { _chat: chat, _m: m } = this;
+    if (!chat) return this._signIn();
+    const filter = typeof this.filter === 'string' ? parseChatFilter(this.filter) : this.filter;
+    const shown = mergeSamePeople(this._list.filter((s) => matchesFilter(s, filter))).filter((s) =>
+      matchesSearch(s, this._query, chat.pubkey)
+    );
+    const locked = chat.locked();
+    return html`<div class="top" part="header">
+        <slot name="start"></slot>
+        <h2>${m.chats}</h2>
+        ${
+          this.create === 'none'
+            ? nothing
+            : html`<button
+                type="button"
+                class="np-button np-tonal"
+                part="button"
+                @click=${() => {
+                  this._new = true;
+                }}
+              >
+                ${m.newChat}
+              </button>`
+        }
+        <slot name="end"></slot>
+      </div>
+      <div class="search">
+        <input
+          class="np-input"
+          part="input"
+          type="search"
+          aria-label=${m.search}
+          placeholder=${m.search}
+          .value=${this._query}
+          @input=${(e: Event) => {
+            this._query = (e.target as HTMLInputElement).value;
+          }}
+        />
+      </div>
+      ${
+        locked > 0
+          ? html`<div class="top np-message np-info">
+              <span class="text">${m.locked(locked)}</span>
+              <button
+                type="button"
+                class="np-button np-tonal np-small"
+                part="button"
+                @click=${() => void chat.unlock()}
+              >
+                ${m.unlock}
+              </button>
+            </div>`
+          : nothing
+      }
+      <div class="rows" part="content">
+        ${repeat(
+          shown,
+          (s) => s.conversation.id,
+          (s) => this._row(s)
+        )}
+        ${
+          shown.length === 0
+            ? html`<div class="np-empty">
+                ${m.noChats}${this.create === 'none' ? nothing : html`<br />${m.noChatsHint}`}
+              </div>`
+            : nothing
+        }
+      </div>
+      ${this._dialogs()}`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'nostr-chat-list': NostrChatList;
+  }
+}

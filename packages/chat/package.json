@@ -46,6 +46,7 @@
     "@nostr-post/core": "workspace:*",
     "@nostr-post/local": "workspace:*",
     "@nostr-post/plugin-links": "workspace:*",
+    "@nostr-post/plugin-markdown": "workspace:*",
     "@nostr-post/plugin-media": "workspace:*",
     "@nostr-post/plugins": "workspace:*",
     "@nostr-post/signer": "workspace:*",

@@ -17,6 +17,15 @@ export {
   sortSummaries,
 } from './chat';
 export {
+  DEFAULT_CHAT_PLUGINS,
+  FIELD_MESSAGE,
+  type FieldValue,
+  fieldForm,
+  fieldMessage,
+  fieldPlugins,
+  fieldValueOf,
+} from './fieldMessages';
+export {
   GIFT_WRAP_KIND,
   giftWrap,
   isWrapFor,
@@ -25,6 +34,13 @@ export {
   unwrapGift,
 } from './giftWrap';
 export type { InboxOptions } from './inbox';
+export {
+  type ChatFilter,
+  matchesFilter,
+  matchesSearch,
+  mergeSamePeople,
+  parseChatFilter,
+} from './listFilter';
 export {
   deletion,
   edit,
@@ -39,7 +55,22 @@ export {
   typedContent,
   typedMessage,
 } from './messages';
+export {
+  type MessageView,
+  type MessageViewContext,
+  messageViewFor,
+  registerMessageView,
+} from './messageViews';
+export {
+  type ConversationRequest,
+  existingChat,
+  type OpenedConversation,
+  openConversation,
+  parsePeople,
+  toPubkey,
+} from './openConversation';
 export { type ChatNotification, notifyMessages, type PushDriver } from './notifications';
+export { conversationName, conversationPicture, nameOf, pictureOf } from './people';
 export { followRelays, INBOX_RELAYS_KIND, inboxRelays, sendTo } from './relays';
 export { makeRumor, parseRumor } from './rumor';
 export {

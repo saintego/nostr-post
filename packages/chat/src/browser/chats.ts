@@ -1,0 +1,95 @@
+/**
+ * One chat per account, shared by everything on the page: its elements, notifications, an app's
+ * own code. Messages are kept in IndexedDB, settings in localStorage.
+ */
+
+import { localStorageSettings } from '@nostr-post/local/browser';
+import { getPublicKey } from '@nostr-post/signer';
+import { type Chat, createChat } from '../chat';
+import { nip17Transport } from '../transports/nip17';
+import { nip28Transport } from '../transports/nip28';
+import { nip29Transport } from '../transports/nip29';
+import type { ChatSigner, ChatTransport } from '../types';
+import { indexedDbChatStore } from './indexedDbStore';
+import { browserChatSigner } from './signer';
+
+type LoadTransport = () => ChatTransport | Promise<ChatTransport>;
+
+// Module state: what the page's chats are made of, and the chats
+const loaders = new Map<string, LoadTransport>([
+  ['nip17', nip17Transport],
+  ['nip28', nip28Transport],
+  ['nip29', nip29Transport],
+]);
+const chats = new Map<string, Promise<Chat>>();
+let guest: Promise<Chat> | undefined;
+
+/**
+ * Adds a transport to the chats made from now on (or replaces it, e.g. with other relays). It's
+ * loaded with the first chat; when that fails (offline), chats work without it.
+ */
+export function addChatTransport(id: string, load: LoadTransport): void {
+  loaders.set(id, load);
+}
+
+const transports = async (): Promise<ChatTransport[]> => {
+  const loaded = await Promise.allSettled([...loaders.values()].map(async (load) => load()));
+  return loaded.flatMap((t) => (t.status === 'fulfilled' ? [t.value] : []));
+};
+
+/** The account's chat; `signer` answers for it (`Accounts.signer`) */
+export function accountChat(pubkey: string, signer: ChatSigner): Promise<Chat> {
+  const open = chats.get(pubkey);
+  if (open) return open;
+  const started = transports().then((all) =>
+    createChat({
+      signer,
+      transports: all,
+      store: indexedDbChatStore(pubkey),
+      settings: localStorageSettings(),
+    })
+  );
+  chats.set(pubkey, started);
+  started.catch(() => chats.delete(pubkey));
+  return started;
+}
+
+/** Stops an account's chat, e.g. when it's removed from this device */
+export async function closeChat(pubkey: string): Promise<void> {
+  const open = chats.get(pubkey);
+  chats.delete(pubkey);
+  (await open?.catch(() => undefined))?.stop();
+}
+
+/** The chat of whoever is signed in with the page's signer; rejects when no one is */
+export async function pageChat(): Promise<Chat> {
+  const pubkey = await getPublicKey();
+  const signer = browserChatSigner();
+  return accountChat(pubkey, {
+    ...signer,
+    // The page's signer may switch accounts: this chat stays the first one's
+    getPublicKey: async () => pubkey,
+    signEvent: async (event) => {
+      const signed = await signer.signEvent(event);
+      if (signed.pubkey !== pubkey) throw new Error('Another account is signed in now');
+      return signed;
+    },
+  });
+}
+
+const signInFirst = () => Promise.reject(new Error('Sign in first'));
+
+/** For reading public chats without signing in */
+export function guestChat(): Promise<Chat> {
+  guest ??= createChat({
+    signer: {
+      getPublicKey: async () => '0'.repeat(64),
+      signEvent: signInFirst,
+      nip44: { encrypt: signInFirst, decrypt: signInFirst },
+    },
+    transports: [nip28Transport(), nip29Transport()],
+  });
+  return guest;
+}
+
+export const isGuest = (chat: Chat): boolean => /^0+$/.test(chat.pubkey);

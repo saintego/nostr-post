@@ -12,7 +12,13 @@ import {
   type TransportChoice,
   type TransportOption,
 } from './security';
-import { type ChatSettings, chatSettings, updateChatSettings } from './settings';
+import {
+  type ChatSettings,
+  chatSettings,
+  defaultTransport,
+  setDefaultTransport,
+  updateChatSettings,
+} from './settings';
 import { type ChatStore, memoryChatStore } from './store';
 import { timeline } from './timeline';
 import type {
@@ -64,9 +70,16 @@ export interface Chat {
   messages: (id: string) => readonly ChatMessage[];
   /** How a private chat with these people would be sent; the user may have to decide */
   choose: (members: readonly string[], policy?: SecurityPolicy) => Promise<TransportChoice>;
+  /** The user's default for new private chats: `auto` (the most secure) or a transport */
+  defaultTransport: () => Promise<TransportId | 'auto'>;
+  setDefaultTransport: (transport: TransportId | 'auto') => Promise<void>;
   create: (transport: TransportId, input: NewConversation) => Promise<Result<Conversation>>;
   /** Opens a conversation by its transport and target, e.g. a public channel */
-  open: (transport: TransportId, target: string) => Promise<Result<Conversation>>;
+  open: (
+    transport: TransportId,
+    target: string,
+    relays?: readonly string[]
+  ) => Promise<Result<Conversation>>;
   /** Reads a public conversation while it's shown */
   watch: (id: string) => () => void;
   send: (id: string, draft: MessageDraft) => Promise<Result<ChatMessage>>;
@@ -240,10 +253,17 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
             return { id: t.id, level: t.level, missing };
           })
       );
-      return chooseTransport(options, policy);
+      const preferred = policy?.preferred ?? (await defaultTransport(settings, pubkey));
+      return chooseTransport(options, { ...policy, preferred });
+    },
+    defaultTransport: () => defaultTransport(settings, pubkey),
+    setDefaultTransport: async (transport) => {
+      await setDefaultTransport(settings, pubkey, transport);
+      notify({});
     },
     create: (transport, input) => started(transport, (session) => session.create(input)),
-    open: (transport, target) => started(transport, (session) => session.open(target)),
+    open: (transport, target, relays) =>
+      started(transport, (session) => session.open(target, relays)),
     watch: (id) => {
       const at = of(id);
       return at?.session.watch?.(at.conversation) ?? (() => {});

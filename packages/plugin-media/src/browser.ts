@@ -25,6 +25,7 @@ export {
 export {
   BLOSSOM_AUTH_SECONDS,
   imageDim,
+  mediaDim,
   type UploadMediaOptions,
   uploadMedia,
   withoutMetadata,

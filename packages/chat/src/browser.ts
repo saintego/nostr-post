@@ -3,5 +3,20 @@
  * kept in IndexedDB.
  */
 
+export {
+  accountChat,
+  addChatTransport,
+  closeChat,
+  guestChat,
+  isGuest,
+  pageChat,
+} from './browser/chats';
 export { indexedDbChatStore } from './browser/indexedDbStore';
+export {
+  allowNotifications,
+  notificationsAllowed,
+  type ShowNotificationsOptions,
+  showNotifications,
+} from './browser/notify';
+export { loadFile, sendFile } from './browser/sendFile';
 export { browserChatSigner, canEncrypt } from './browser/signer';

@@ -34,6 +34,10 @@
       "types": "./dist/web/dialogButton.d.ts",
       "import": "./dist/web/dialogButton.js"
     },
+    "./web/account-switcher": {
+      "types": "./dist/web/accountSwitcher.d.ts",
+      "import": "./dist/web/accountSwitcher.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./ui.css": "./dist/ui.css"
   },

@@ -1,0 +1,154 @@
+/** A message in the conversation: its bubble, reactions and menu */
+
+import '@nostr-post/ui/web/menu-button';
+import { html, nothing } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
+import { type MessageAction, messageActionsFor } from '../actions';
+import { repliedTo, typedContent } from '../messages';
+import { nameOf, pictureOf } from '../people';
+import type { TimelineEntry } from '../timeline';
+import type { ChatMessage } from '../types';
+import { type BodyContext, messageBody } from './messageBody';
+import { avatar, clock } from './parts';
+
+const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+
+export interface RowContext extends BodyContext {
+  canWrite: boolean;
+  /** The conversation's entries by message id, for quotes */
+  entries: ReadonlyMap<string, TimelineEntry>;
+  on: {
+    react: (message: ChatMessage, emoji: string, image?: string) => void;
+    reply: (entry: TimelineEntry) => void;
+    edit: (entry: TimelineEntry) => void;
+    remove: (message: ChatMessage) => void;
+    shareAgain: (message: ChatMessage) => void;
+    retry: (message: ChatMessage) => void;
+    act: (action: MessageAction, message: ChatMessage) => void;
+  };
+}
+
+const item = (label: string, run: () => void, danger = false) =>
+  html`<button
+    type="button"
+    class="np-menu-item ${danger ? 'np-danger' : ''}"
+    role="menuitem"
+    @click=${run}
+  >
+    ${label}
+  </button>`;
+
+const menu = (entry: TimelineEntry, context: RowContext) => {
+  const { messages: m, on, chat, canWrite, level } = context;
+  const { message, text } = entry;
+  const own = message.pubkey === chat.pubkey;
+  const isText = !typedContent(message) && chat.attachments(message).length === 0;
+  return html`<np-menu-button label=${m.messageMenu}>
+    ${
+      canWrite
+        ? html`<div class="quick">
+              ${QUICK_REACTIONS.map(
+                (emoji) =>
+                  html`<button
+                    type="button"
+                    class="np-icon-button"
+                    aria-label=${m.react(emoji)}
+                    @click=${() => on.react(message, emoji)}
+                  >
+                    ${emoji}
+                  </button>`
+              )}
+            </div>
+            ${item(m.reply, () => on.reply(entry))}`
+        : nothing
+    }
+    ${text ? item(m.copy, () => void navigator.clipboard.writeText(text)) : nothing}
+    ${canWrite && typedContent(message) ? item(m.shareAgain, () => on.shareAgain(message)) : nothing}
+    ${messageActionsFor(message, level).map((a) => item(a.label, () => on.act(a, message)))}
+    ${canWrite && own && isText && level !== 'public' ? item(m.edit, () => on.edit(entry)) : nothing}
+    ${canWrite && own ? item(m.delete, () => on.remove(message), true) : nothing}
+  </np-menu-button>`;
+};
+
+const quote = (message: ChatMessage, context: RowContext) => {
+  const to = context.entries.get(repliedTo(message) ?? '');
+  return to
+    ? html`<span class="quote"
+        >${nameOf(to.message.pubkey)}: ${to.deleted ? context.messages.deleted : to.text.slice(0, 120)}</span
+      >`
+    : nothing;
+};
+
+const status = ({ message, edited }: TimelineEntry, { messages: m, on, chat }: RowContext) => html`
+  <div class="meta">
+    ${edited ? html`<span>${m.edited}</span>` : nothing}
+    <time datetime=${new Date(message.created_at * 1000).toISOString()}
+      >${clock(message.created_at)}</time
+    >
+    ${
+      message.pubkey !== chat.pubkey
+        ? nothing
+        : message.state === 'failed'
+          ? html`<button
+              type="button"
+              class="np-button np-danger np-small"
+              @click=${() => on.retry(message)}
+            >
+              ${m.notSent} · ${m.retry}
+            </button>`
+          : message.state === 'sending'
+            ? html`<span title=${m.sending} aria-label=${m.sending}>◌</span>`
+            : html`<span title=${m.sent} aria-label=${m.sent}>✓</span>`
+    }
+  </div>
+`;
+
+const reactions = ({ message, reactions: all }: TimelineEntry, context: RowContext) =>
+  all.length === 0
+    ? nothing
+    : html`<div class="reactions">
+        ${all.map(
+          ({ emoji, image, pubkeys }) =>
+            html`<button
+              type="button"
+              class="np-chip"
+              part="chip"
+              title=${pubkeys.map(nameOf).join(', ')}
+              aria-pressed=${pubkeys.includes(context.chat.pubkey)}
+              ?disabled=${!context.canWrite || pubkeys.includes(context.chat.pubkey)}
+              @click=${() => context.on.react(message, emoji, image)}
+            >
+              ${
+                image && context.level === 'public'
+                  ? html`<img src=${image} alt=${emoji} referrerpolicy="no-referrer" />`
+                  : emoji
+              }
+              ${pubkeys.length > 1 ? pubkeys.length : nothing}
+            </button>`
+        )}
+      </div>`;
+
+/** `first`: the author's first message in a row, which shows who they are */
+export const messageRow = (entry: TimelineEntry, first: boolean, context: RowContext) => {
+  const { message } = entry;
+  const own = message.pubkey === context.chat.pubkey;
+  const isGroup = context.conversation.members.length !== 2;
+  const name = nameOf(message.pubkey);
+  return html`<div class=${classMap({ row: true, own, first })}>
+    ${
+      own || !isGroup
+        ? nothing
+        : first
+          ? avatar(name, pictureOf(message.pubkey))
+          : html`<span class="indent"></span>`
+    }
+    <div class="column">
+      <div class="bubble" part="card">
+        ${first && !own && isGroup ? html`<div class="author">${name}</div>` : nothing}
+        ${quote(message, context)} ${messageBody(entry, context)} ${status(entry, context)}
+      </div>
+      ${reactions(entry, context)}
+    </div>
+    ${entry.deleted ? nothing : menu(entry, context)}
+  </div>`;
+};

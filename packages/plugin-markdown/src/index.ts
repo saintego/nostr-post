@@ -5,4 +5,4 @@
  * Import '@nostr-post/plugin-markdown/web' for Lit web components.
  */
 export { markdownPlugin, type MarkdownPluginConfig } from './core';
-export { renderMarkdown } from './render';
+export { type RenderMarkdownOptions, renderMarkdown } from './render';

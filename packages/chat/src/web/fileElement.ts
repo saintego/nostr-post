@@ -1,0 +1,114 @@
+/**
+ * <np-chat-file>: a message's photo, video, sound or file. `auto` loads it at once; otherwise it
+ * waits for a click, as the server it's on sees who loads it. Photos open in a lightbox.
+ * Parts: `media`, `button`.
+ */
+
+import { NpElement, npStyles } from '@nostr-post/ui/web';
+import '@nostr-post/ui/web/lightbox';
+import type { NpLightbox } from '@nostr-post/ui/web/lightbox';
+import { css, html, nothing } from 'lit';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import { loadFile } from '../browser/sendFile';
+import type { Chat } from '../chat';
+import type { Attachment, ChatMessage } from '../types';
+import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
+
+@customElement('np-chat-file')
+export class NpChatFile extends NpElement {
+  static override styles = [
+    ...npStyles,
+    css`
+      :host {
+        display: block;
+      }
+      img,
+      video {
+        display: block;
+        max-width: 100%;
+        max-height: 20rem;
+        border-radius: var(--np-radius-md);
+      }
+      .photo {
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: zoom-in;
+      }
+    `,
+  ];
+
+  @property({ attribute: false }) chat?: Chat;
+  @property({ attribute: false }) message?: ChatMessage;
+  @property({ attribute: false }) attachment?: Attachment;
+  @property({ type: Boolean }) auto = false;
+  @property({ attribute: false }) messages: ChatMessages = DEFAULT_CHAT_MESSAGES;
+
+  @state() _url?: string;
+  @state() _state: 'idle' | 'loading' | 'failed' = 'idle';
+  @query('np-lightbox') _lightbox?: NpLightbox;
+
+  override updated(): void {
+    if (this.auto && this._state === 'idle' && !this._url) void this._load();
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    if (this._url) URL.revokeObjectURL(this._url);
+    this._url = undefined;
+    this._state = 'idle';
+  }
+
+  async _load(): Promise<void> {
+    const { chat, message, attachment } = this;
+    if (!chat || !message || !attachment || this._state === 'loading') return;
+    this._state = 'loading';
+    const file = await loadFile(chat, message, attachment);
+    this._state = file.success ? 'idle' : 'failed';
+    if (file.success && this.isConnected) this._url = URL.createObjectURL(file.data);
+  }
+
+  override render() {
+    const { attachment, messages: m, _url: url } = this;
+    if (!attachment) return nothing;
+    const name = attachment.name ?? m.file;
+    if (!url) {
+      return html`<button
+        type="button"
+        class="np-button np-tonal"
+        part="button"
+        title=${m.loadHint}
+        ?disabled=${this._state === 'loading'}
+        @click=${() => void this._load()}
+      >
+        ${this._state === 'loading' ? m.loading : this._state === 'failed' ? m.retry : m.load(name)}
+      </button>`;
+    }
+    if (attachment.type.startsWith('image/') && attachment.type !== 'image/svg+xml') {
+      return html`<button
+          type="button"
+          class="photo"
+          aria-label=${name}
+          @click=${() => void this._lightbox?.open()}
+        >
+          <img part="media" src=${url} alt=${attachment.name ?? ''} />
+        </button>
+        <np-lightbox .slides=${[{ url, media: 'image' as const }]}></np-lightbox>`;
+    }
+    if (attachment.type.startsWith('video/')) {
+      return html`<video part="media" src=${url} controls playsinline></video>`;
+    }
+    if (attachment.type.startsWith('audio/')) {
+      return html`<audio part="media" src=${url} controls></audio>`;
+    }
+    return html`<a class="np-button np-tonal" part="button" href=${url} download=${name}
+      >${m.download(name)}</a
+    >`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'np-chat-file': NpChatFile;
+  }
+}

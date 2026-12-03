@@ -1,0 +1,174 @@
+/**
+ * @nostr-post/signer - Several accounts on one device: their list, the active one, and a signer
+ * for each. Which signers exist is up to backends: the page's signer (`pageBackend`: NIP-07, an
+ * OAuth login) has one account at a time; NIP-46 bunkers (`@nostr-post/signer/bunker`) answer for
+ * each of theirs. The accounts are listed on the device only, nothing about them is published.
+ */
+
+import type { UnsignedNostrEvent } from '@nostr-post/core/types';
+import type { SignedEvent } from './index';
+import { knownPublicKey, onKnownPublicKeyChange } from './knownPubkey';
+
+/** Signs and encrypts as one account */
+export interface AccountSigner {
+  getPublicKey: () => Promise<string>;
+  signEvent: (event: Omit<UnsignedNostrEvent, 'pubkey'>) => Promise<SignedEvent>;
+  nip44: {
+    encrypt: (pubkey: string, plaintext: string) => Promise<string>;
+    decrypt: (pubkey: string, ciphertext: string) => Promise<string>;
+  };
+}
+
+export interface Account {
+  pubkey: string;
+  /** The backend that signs for it, e.g. `page` or `bunker` */
+  via: string;
+  /** What the backend needs to connect again */
+  connection?: string;
+}
+
+export interface AccountBackend {
+  id: string;
+  signer: (account: Account) => AccountSigner;
+  /** Whether it can sign for the account now; the user may have to switch in their signer */
+  ready: (account: Account) => boolean;
+}
+
+/** Where the list is kept; `localStorage` fits */
+export interface AccountStorage {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+}
+
+export interface Accounts {
+  list: () => readonly Account[];
+  active: () => Account | undefined;
+  /** Adds an account (or updates it), without making it the active one */
+  add: (account: Account) => void;
+  remove: (pubkey: string) => void;
+  switchTo: (pubkey: string) => void;
+  /** The account's signer; undefined for an account that isn't listed */
+  signer: (pubkey: string) => AccountSigner | undefined;
+  /** Whether it can sign now (`AccountBackend.ready`) */
+  ready: (pubkey: string) => boolean;
+  subscribe: (listener: () => void) => () => void;
+}
+
+const KEY = 'nostr-post:accounts';
+
+interface Kept {
+  accounts: readonly Account[];
+  active?: string;
+}
+
+const isAccount = (value: unknown): value is Account =>
+  typeof (value as Account | null)?.pubkey === 'string' &&
+  typeof (value as Account | null)?.via === 'string';
+
+export const parseAccounts = (json: string | null): Kept => {
+  try {
+    const kept = JSON.parse(json ?? '') as Kept;
+    const accounts = Array.isArray(kept.accounts) ? kept.accounts.filter(isAccount) : [];
+    return { accounts, ...(kept.active ? { active: kept.active } : {}) };
+  } catch {
+    return { accounts: [] };
+  }
+};
+
+const memory = (): AccountStorage => {
+  const values = new Map<string, string>();
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      values.set(key, value);
+    },
+  };
+};
+
+export function createAccounts(options: {
+  backends: readonly AccountBackend[];
+  storage?: AccountStorage;
+}): Accounts {
+  const storage = options.storage ?? memory();
+  const listeners = new Set<() => void>();
+  let kept = parseAccounts(storage.getItem(KEY));
+
+  const change = (next: Kept): void => {
+    if (JSON.stringify(next) === JSON.stringify(kept)) return;
+    kept = next;
+    storage.setItem(KEY, JSON.stringify(next));
+    for (const listener of listeners) listener();
+  };
+  const find = (pubkey: string) => kept.accounts.find((a) => a.pubkey === pubkey);
+  const backendOf = (account?: Account) => options.backends.find((b) => b.id === account?.via);
+
+  return {
+    list: () => kept.accounts,
+    active: () => find(kept.active ?? '') ?? kept.accounts[0],
+    add: (account) => {
+      const known = find(account.pubkey);
+      const accounts = known
+        ? kept.accounts.map((a) => (a === known ? account : a))
+        : [...kept.accounts, account];
+      change({ ...kept, accounts });
+    },
+    remove: (pubkey) =>
+      change({ ...kept, accounts: kept.accounts.filter((a) => a.pubkey !== pubkey) }),
+    switchTo: (pubkey) => {
+      if (find(pubkey)) change({ ...kept, active: pubkey });
+    },
+    signer: (pubkey) => {
+      const account = find(pubkey);
+      return account && backendOf(account)?.signer(account);
+    },
+    ready: (pubkey) => {
+      const account = find(pubkey);
+      return !!account && !!backendOf(account)?.ready(account);
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
+const SWITCH = 'Switch to this account in your signer, then try again';
+
+/** The page's signer (`window.nostr`). It answers for an account while that one is signed in. */
+export function pageBackend(page: AccountSigner): AccountBackend {
+  const ready = (account: Account) => knownPublicKey() === account.pubkey;
+  return {
+    id: 'page',
+    ready,
+    signer: (account) => {
+      const as = async <T>(run: () => Promise<T>): Promise<T> => {
+        if ((await page.getPublicKey()) !== account.pubkey) throw new Error(SWITCH);
+        return run();
+      };
+      return {
+        getPublicKey: async () => account.pubkey,
+        signEvent: (event) => as(() => page.signEvent(event)),
+        nip44: {
+          encrypt: (pubkey, text) => as(() => page.nip44.encrypt(pubkey, text)),
+          decrypt: (pubkey, text) => as(() => page.nip44.decrypt(pubkey, text)),
+        },
+      };
+    },
+  };
+}
+
+/**
+ * Lists whoever signs in with the page's signer and makes them active, so switching there (an
+ * extension's account, an OAuth identity) switches the app; returns the function that stops
+ */
+export function followPageSigner(accounts: Accounts): () => void {
+  const follow = (pubkey: string | undefined): void => {
+    if (!pubkey) return;
+    if (!accounts.list().some((a) => a.pubkey === pubkey)) accounts.add({ pubkey, via: 'page' });
+    accounts.switchTo(pubkey);
+  };
+  follow(knownPublicKey());
+  return onKnownPublicKeyChange(follow);
+}

@@ -105,6 +105,12 @@ if (typeof document !== 'undefined') {
     if (detail?.type === 'logout') setKnownPublicKey(undefined);
     else if (typeof detail?.pubkey === 'string') setKnownPublicKey(detail.pubkey);
   });
+  // nostr-shard-signer: signed in or out, or switched to another identity
+  globalThis.window?.addEventListener?.('nostr-bridge:auth', (e) => {
+    clearPublicKeyCache();
+    const { pubkey } = (e as CustomEvent<{ pubkey: string | null }>).detail;
+    setKnownPublicKey(pubkey ?? undefined);
+  });
 }
 
 /**
@@ -364,6 +370,16 @@ export interface FetchFilter {
 /**
  * Fetch events from a single relay
  */
+export {
+  type Account,
+  type AccountBackend,
+  type Accounts,
+  type AccountSigner,
+  type AccountStorage,
+  createAccounts,
+  followPageSigner,
+  pageBackend,
+} from './accounts';
 export { fetchBlossomServers, newestBlossomServers } from './blossomServers';
 export {
   type BlobFile,
