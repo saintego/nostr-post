@@ -378,6 +378,18 @@ waiting for wifi), `'send-now'` (a timed post before its time), `'retry'` (faile
   `SettingsStore` in this browser.
 
 
+- `<nostr-post-local-button>`: "Queue (2)", opening `<nostr-post-local>` in a dialog. The composer shows
+  it next to Submit when it uses the outbox (`drafts`, `schedule`, `upload-later`); Edit opens the
+  draft in that composer.
+- `runningParts()`, `onRunningPartsChange(listener)`: the offline cache and sync running in this page.
+  `startOfflineCache` and `startEvolustrSync` announce themselves there.
+
+## `/web/local`
+
+- `<nostr-post-local>`: everything kept on this device: the queue, and sync, storage and relay health
+  if the app started them. Posts' "⋯" menu opens it as "On this device" (`no-local` leaves it out).
+  `no-edit` hides drafts' Edit, where no composer opens them. Text: `DEFAULT_LOCAL_MESSAGES`.
+
 ## `/web/sync`
 
 - `<nostr-post-sync>` (`@nostr-post/local/web/sync`): syncing drafts and settings between the

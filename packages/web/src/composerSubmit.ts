@@ -9,6 +9,7 @@ import type { PublishWithHooksResult } from '@nostr-post/posts';
 import { html, type TemplateResult } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { ComposerMessages } from './composerMessages';
+import { type QueueComposer, renderQueueButton } from './composerOutbox';
 
 // ---------------------------------------------------------------------------
 // Plugin beforePublish hooks
@@ -53,6 +54,8 @@ export interface SubmitAreaState {
   /** Labels of fields that failed validation */
   invalidFields: string[];
   messages: ComposerMessages;
+  /** The composer, for its outbox's queue */
+  composer: QueueComposer;
   /** Set with the composer's `drafts`: saves the form as a draft */
   onSaveDraft?: () => void;
   /** Set with the composer's `schedule`: when to publish (unix seconds; undefined: now) */
@@ -112,6 +115,7 @@ export const renderSubmitArea = (state: SubmitAreaState) => {
             </button>`
           : ''
       }
+      ${renderQueueButton(state.composer)}
       ${state.isSubmitting && state.step ? html`<span class="np-hint">${state.step}</span>` : ''}
     </div>
     ${

@@ -4,15 +4,24 @@
  * A post's "⋯" menu: copy the author's npub, the post's naddr or nevent (with the relays it was
  * found on) and its JSON, or open the raw-data panel (`rawEventData`, `@nostr-post/posts`).
  * <nostr-post-view> shows it in every post's header; `hide-menu` there turns it off. A post in
- * the test-mode log also gets "Publish for real", which opens <nostr-dry-run-publish>.
+ * the test-mode log also gets "Publish for real", which opens <nostr-dry-run-publish>. Packages
+ * add items of their own (`registerEventMenuItem`); "On this device" is one.
+ * `no-<id>` on the menu or anything around it leaves an item out (`no-embed`, `no-local`).
  */
 
 import type { DisplayableEvent } from '@nostr-post/core/types';
+import { DEFAULT_LOCAL_MESSAGES } from '@nostr-post/local/web';
+import {
+  type EventMenuItem,
+  eventMenuItems,
+  registerEventMenuItem,
+} from '@nostr-post/plugins/entities';
 import { type RawEventData, rawEventData } from '@nostr-post/posts';
 import { DRY_RUN_CHANGE_EVENT, getDryRunEntries, type SignedEvent } from '@nostr-post/signer';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import '@nostr-post/ui/web/dialog';
 import type { NpDialog } from '@nostr-post/ui/web/dialog';
 import './dryRunPublish';
@@ -20,6 +29,31 @@ import type { DryRunPublishMessages } from './dryRunPublishMessages';
 import { DEFAULT_POST_MENU_MESSAGES, type PostMenuMessages } from './postMenuMessages';
 import { type CopyTarget, copyText, renderMenuItems, renderRawPanel } from './postMenuPanel';
 import { postMenuStyles } from './postMenuStyles';
+
+registerEventMenuItem({
+  id: 'local',
+  label: DEFAULT_LOCAL_MESSAGES.heading,
+  tagName: 'nostr-post-local',
+  load: () => import('@nostr-post/local/web/local'),
+  attributes: { 'no-edit': '' },
+});
+
+/** An item's element, with the event and its attributes */
+const renderItem = (item: EventMenuItem, event: SignedEvent) => {
+  const attributes = Object.entries(item.attributes ?? {}).map(([k, v]) => `${k}="${v}"`);
+  const tag = unsafeStatic(item.tagName);
+  return staticHtml`<${tag} ${unsafeStatic(attributes.join(' '))} .event=${event}></${tag}>`;
+};
+
+/** Whether the element, or anything around it (through shadow roots), has the attribute */
+const around = (element: Element, attribute: string): boolean => {
+  for (let at: Element | null = element; at; ) {
+    if (at.hasAttribute(attribute)) return true;
+    const root = at.getRootNode();
+    at = at.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+  }
+  return false;
+};
 
 @customElement('nostr-post-menu')
 export class NostrPostMenu extends NpElement {
@@ -40,6 +74,8 @@ export class NostrPostMenu extends NpElement {
   @state() _logged = false;
   /** The "Publish for real" dialog is open: its panel is made fresh each time */
   @state() _publishOpen = false;
+  /** The package's item whose dialog is open */
+  @state() _item?: EventMenuItem;
   @query('np-dialog.raw-dialog') _dialog?: NpDialog;
   @query('np-dialog.publish-dialog') _publishDialog?: NpDialog;
 
@@ -89,6 +125,12 @@ export class NostrPostMenu extends NpElement {
     }, 1500);
   }
 
+  async _showItem(item: EventMenuItem): Promise<void> {
+    this._open = false;
+    await item.load?.();
+    this._item = item;
+  }
+
   _showRaw(): void {
     this._open = false;
     this._dialog?.showModal();
@@ -121,6 +163,8 @@ export class NostrPostMenu extends NpElement {
               copied: this._copied,
               onCopy: (target) => void this._copy(target),
               onRaw: () => this._showRaw(),
+              items: eventMenuItems().filter((item) => !around(this, `no-${item.id}`)),
+              onItem: (item) => void this._showItem(item),
               onPublish: this._logged
                 ? () => {
                     this._open = false;
@@ -148,6 +192,18 @@ export class NostrPostMenu extends NpElement {
               ></nostr-dry-run-publish>`
             : nothing
         }
+      </np-dialog>
+      <np-dialog
+        class="item-dialog"
+        exportparts="dialog, header, button"
+        heading=${this._item?.label ?? ''}
+        .open=${!!this._item}
+        .messages=${{ close: m.close }}
+        @close=${() => {
+          this._item = undefined;
+        }}
+      >
+        ${this._item ? renderItem(this._item, this.event) : nothing}
       </np-dialog>
       <np-dialog
         class="raw-dialog"

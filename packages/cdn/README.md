@@ -92,7 +92,8 @@ Loading the bundle automatically registers every custom element:
 | Fields    | `<nostr-post-fields>` (a manifest's fields as a form, without publishing or sign-in: `manifest` or `manifest-ref`, `.value`, `change`; e.g. a preset's values and the composer's options) |
 | View      | `<nostr-post-view>`     |
 | Feed      | `<nostr-post-feed>`     |
-| Post menu | `<nostr-post-menu>` (the "⋯" menu of every post; `hide-menu` on the view or feed turns it off; a post in the test-mode log also gets "Publish for real…") |
+| Post menu | `<nostr-post-menu>` (the "⋯" menu of every post; `hide-menu` on the view or feed turns it off; a post in the test-mode log also gets "Publish for real…"; "On this device" and "Embed / Share" open their dialogs, `no-local` and `no-embed` leave them out) |
+| Embed | `<nostr-post-embed>` after `loadEmbed()` (a component as a snippet or a page to share; see [@nostr-post/embed](../embed/README.md)) |
 | Outbox | `<nostr-post-outbox>` (posts published later: drafts, timed posts, upload later; see [@nostr-post/local](../local/README.md)) |
 | Storage | `<nostr-post-storage>` (what is kept on the device and how much space is left; free space; see [@nostr-post/local](../local/README.md)) |
 | Sync | `<nostr-post-sync>` (drafts and settings between the user's devices; `split/sync.js` only, see [Sync from the CDN](#sync-from-the-cdn)) |
@@ -513,6 +514,10 @@ The bundle re-exports utilities for advanced usage:
   media (a section's `gallery` view); a photo opens in `<np-lightbox>` (see the design system)
 - `registerEntityCreator({ tagName, matches })`, `entityCreatorFor(manifest)`: a plugin's own "+ Create"
   form in the entity picker for the types it can fill (the venue plugin creates venue pages from OSM)
+- `buildEmbed`, `buildPage`, `EMBED_COMPONENTS`, `embedForEvent`, `loadEmbed` (see `@nostr-post/embed`);
+  `deploySite(files, options)` (see `@nostr-post/nsite`)
+- `registerEventMenuItem({ id, label, tagName, load?, attributes? })`: an item in posts' "⋯" menu (see
+  [PLUGINS.md](../../PLUGINS.md))
 - `registerEventAction({ tagName, matches })`, `eventActionsFor(manifest)`: a plugin's control shown with
   events made with a manifest, in `<nostr-post-view>` and `<nostr-wiki-view>` (the list plugin's Save button)
 - `searchEntities`, `entityTypeAffixes`

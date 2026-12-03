@@ -13,6 +13,7 @@ import type { KeepPlan } from '../keepPlan';
 import { type PrecacheCoverage, type PrecacheOptions, precacheOwnEvents } from '../precache';
 import { readThrough } from '../store';
 import { mayDownload } from '../web/connection';
+import { runningParts, setRunningParts } from '../web/running';
 import { indexedDbCache } from './indexedDbCache';
 
 /** When loading ahead may run: on wifi (or where the browser can't tell), always, or the app's check */
@@ -142,7 +143,7 @@ export function startOfflineCache(options: OfflineCacheOptions = {}): OfflineCac
   onSignIn(knownPublicKey());
   const stopListening = onKnownPublicKeyChange(onSignIn);
 
-  return {
+  const cache: OfflineCache = {
     store,
     budget,
     setBudget: async (next) => {
@@ -163,6 +164,9 @@ export function startOfflineCache(options: OfflineCacheOptions = {}): OfflineCac
     stop: () => {
       stopReading();
       stopListening();
+      if (runningParts().cache === cache) setRunningParts({ cache: undefined });
     },
   };
+  setRunningParts({ cache });
+  return cache;
 }

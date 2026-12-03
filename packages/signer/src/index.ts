@@ -365,6 +365,14 @@ export interface FetchFilter {
  * Fetch events from a single relay
  */
 export { fetchBlossomServers, newestBlossomServers } from './blossomServers';
+export {
+  type BlobFile,
+  type SignTemplate,
+  serverHasBlob,
+  sha256Hex,
+  type UploadedBlob,
+  uploadBlobs,
+} from './blossomUpload';
 export { cachedEvents, clearEventCache } from './eventCache';
 export {
   addReadSource,

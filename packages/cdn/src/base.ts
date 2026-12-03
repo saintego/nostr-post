@@ -8,6 +8,7 @@
  */
 
 import '@nostr-post/web';
+import '@nostr-post/embed/web';
 import '@nostr-post/local/web';
 import '@nostr-post/local/web/relay-health';
 import '@nostr-post/local/web/storage';
@@ -53,6 +54,9 @@ export {
   sourceUrl,
 } from '@nostr-post/core/proxy';
 export { type PostSection, STANDARD_KIND1_POST_MANIFEST } from '@nostr-post/core/types';
+// A component as a snippet or a page to put online (<nostr-post-embed>, "Embed / Share")
+export { buildEmbed, buildPage, EMBED_COMPONENTS, embedForEvent } from '@nostr-post/embed';
+export { loadEmbed } from '@nostr-post/embed/web';
 // Event stores and posts published later: drafts, timed posts, upload later (@nostr-post/local)
 export {
   applyBudget,
@@ -120,6 +124,7 @@ export {
   setBrowserOutboxItems,
   startOutboxRunner,
 } from '@nostr-post/local/web';
+export { deploySite } from '@nostr-post/nsite';
 // Background work (uploads, relay sends) shown by <np-activity> in a corner of the page
 export {
   type Activity,
@@ -134,6 +139,7 @@ export {
 } from '@nostr-post/plugins/activity';
 // How a page section shows (`view`): register your own element under a name
 export {
+  registerEventMenuItem,
   registerSectionView,
   type SectionView,
   sectionViewFor,

@@ -24,6 +24,7 @@ import { deviceId, notifyOutboxChanged } from '../web/device';
 import { indexedDbStorage } from '../web/indexedDb';
 import { localStorageSettings } from '../web/localSettings';
 import { setBrowserOutboxItems } from '../web/runner';
+import { setRunningParts } from '../web/running';
 import type { ConnectStep } from './connectSteps';
 import { deferredSettings } from './deferredSettings';
 import type { evoluItemStore, SyncEvolu } from './evoluStores';
@@ -387,7 +388,7 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     if (wanted()) void turnOn();
   } else watchSignIn((who) => void follow(who));
 
-  return {
+  const sync: EvolustrSync = {
     state: () => current,
     subscribe: (listener) => {
       listeners.add(listener);
@@ -455,4 +456,6 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     client: () => client,
     evolu: () => (current.state === 'ready' ? syncEvolu() : null),
   };
+  setRunningParts({ sync });
+  return sync;
 }

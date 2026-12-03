@@ -24,6 +24,7 @@ A visual tool for creating and testing nostr-post manifests.
   older version) and publish it with your signer (or into the test log in test mode), browse its
   versions and find its reviews
 - 🌗 Light, dark or the system's theme (header switch), for the page and every component in it
+- 🔗 Embed panel: the post type as a snippet for any website, or as a page to share
 - 🖌️ Theme and styling panel: try the three levels of customization of `@nostr-post/ui` live on
   the previews (tokens, `::part()` rules, `registerStyles` overrides, unstyled components), copy
   the CSS, and see every shared primitive in light and dark

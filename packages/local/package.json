@@ -30,6 +30,10 @@
       "types": "./dist/evolustr.d.ts",
       "import": "./dist/evolustr.js"
     },
+    "./web/local": {
+      "types": "./dist/web/local.d.ts",
+      "import": "./dist/web/local.js"
+    },
     "./web/sync": {
       "types": "./dist/web/sync.d.ts",
       "import": "./dist/web/sync.js"

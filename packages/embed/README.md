@@ -1,0 +1,32 @@
+# @nostr-post/embed
+
+Any nostr-post component as a snippet to paste into a website, or as a one-page site with a link
+preview (put online with [@nostr-post/nsite](../nsite/README.md)).
+
+```ts
+import { buildEmbed, buildPage } from '@nostr-post/embed';
+
+const snippet = buildEmbed({ component: 'agenda', attributes: { days: '7' } });
+const files = buildPage({ component: 'feed', attributes: {} }, { title: 'News' });
+```
+
+- `buildEmbed({ component, attributes, signIn?, offline?, sync?, cdn? })`: a `Result` with the HTML.
+  `component` is an id of `EMBED_COMPONENTS` (`feed`, `item`, `composer`, `agenda`, `event`,
+  `article`, `wiki`, `list`). Values are escaped; event handlers (`onclick`) are refused.
+- `buildPage(embed, { title, description?, image?, preview?, source?, openIn?, installable? })`: a
+  `Result` with the page's files. The same options make the same files, so a page someone already
+  put online can be reused.
+- `embedForEvent(event)`: the component and attributes that show an event; `eventPreview(event)`:
+  its title, text and picture.
+- Snippets load the newest nostr-post build from `DEFAULT_CDN`.
+
+## `/web`
+
+Importing `@nostr-post/embed/web` adds "Embed / Share" to posts' "⋯" menu; `no-embed` on the
+component, or on anything around it, leaves it out.
+
+- `loadEmbed()`: loads `<nostr-post-embed>`, to place it yourself. `.event` starts from an event,
+  `component` from a component, `.initial` gives starting attributes, `preview` shows it live. The
+  form comes from the attributes each component declares; others can be typed as text.
+- `messages` overrides `DEFAULT_EMBED_MESSAGES`. Parts: `container`, `content`, `input`, `label`,
+  `button`, `primary`, `hint`, `error`.

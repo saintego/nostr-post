@@ -1,5 +1,6 @@
 /** Template parts of <nostr-post-menu>: the menu's items and the raw-data panel */
 
+import type { EventMenuItem } from '@nostr-post/plugins/entities';
 import type { RawEventData } from '@nostr-post/posts';
 import { html, nothing, type TemplateResult } from 'lit';
 import type { PostMenuMessages } from './postMenuMessages';
@@ -22,6 +23,9 @@ export interface MenuItemsOptions {
   onRaw: () => void;
   /** Set when the post is in the test-mode log: publishes it for real */
   onPublish?: () => void;
+  /** Packages' items (`registerEventMenuItem`) */
+  items: readonly EventMenuItem[];
+  onItem: (item: EventMenuItem) => void;
 }
 
 export const renderMenuItems = ({
@@ -31,6 +35,8 @@ export const renderMenuItems = ({
   onCopy,
   onRaw,
   onPublish,
+  items,
+  onItem,
 }: MenuItemsOptions): TemplateResult => {
   const item = (target: CopyTarget, label: string) => html`<button
     type="button"
@@ -55,6 +61,13 @@ export const renderMenuItems = ({
           </button>`
         : nothing
     }
+    ${items.map(
+      (
+        i
+      ) => html`<button type="button" class="np-menu-item" role="menuitem" @click=${() => onItem(i)}>
+        ${i.label}
+      </button>`
+    )}
   </div>`;
 };
 

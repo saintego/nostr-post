@@ -1,0 +1,28 @@
+# @nostr-post/nsite
+
+Static sites on Nostr (NIP-5A) from the browser: files go to Blossom servers, a signed event lists
+them, and gateways such as nsite.lol serve them. No UI, and it knows nothing of what the files are.
+
+```ts
+import { deploySite } from '@nostr-post/nsite';
+
+const result = await deploySite(
+  [{ path: '/index.html', type: 'text/html', content: '<h1>Hello</h1>' }],
+  { name: 'hello', title: 'Hello' }
+);
+if (result.success) console.log(result.data.url);
+```
+
+- `deploySite(files, { name, title?, description?, signer?, servers?, relays?, gateway?, reuse?, replace?, onStep? })`:
+  returns a `Result` with `{ url, reused, dryRun? }`.
+  - `name`: 1–13 of a–z, 0–9 and `-` (`isSiteName`). The user's site of that name with other files
+    is only replaced with `replace`; otherwise the error's message is `SITE_EXISTS`.
+  - `reuse`: if anyone already deployed exactly these files, returns their page with nothing to
+    sign. Otherwise it also publishes a snapshot, so others can reuse this one. Only snapshots are
+    reused: they can't change, a named site can.
+  - Signatures: one for all uploads (none when the servers have the files), one for the site, one
+    for the snapshot.
+  - `servers`: default the user's Blossom servers and `DEFAULT_SITE_SERVERS`.
+  - In test mode (`setDryRun`) nothing is uploaded or published.
+- `findDeployment(x, { relays?, gateway? })`: a snapshot's URL by its files' hash.
+- `siteTemplate`, `snapshotTemplate`, `sitePaths`, `aggregateHash`, `siteUrl`, `snapshotUrl`.

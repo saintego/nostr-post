@@ -16,6 +16,7 @@
     "@nostr-post/article": "workspace:*",
     "@nostr-post/calendar": "workspace:*",
     "@nostr-post/core": "workspace:*",
+    "@nostr-post/embed": "workspace:*",
     "@nostr-post/list": "workspace:*",
     "@nostr-post/plugin-geo": "workspace:*",
     "@nostr-post/plugin-hashtag": "workspace:*",

@@ -87,6 +87,9 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
 - `@nostr-post/local`: events on the device beside the relays; for now the outbox, posts published
   later (drafts, timed posts, upload later). Depends only on
   `signer`, so it could move out of the repo; the other packages use it through its small API.
+- `@nostr-post/nsite`: deploys files as a site on Nostr (NIP-5A); knows nothing of what they are.
+- `@nostr-post/embed`: components as snippets and pages. On top of everything: it may depend on `web`
+  and the domains, and nothing but apps and `cdn` depends on it.
 - `@nostr-post/plugin-*`: field plugins, one `uiPlugin` field type each (main entry: the field's logic;
   `/web`: its input and view).
 - `@nostr-post/<domain>` (`wiki`, `calendar`, `list`): a NIP or domain of its own: its kinds, reading

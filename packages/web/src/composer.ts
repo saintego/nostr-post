@@ -485,6 +485,7 @@ export class NostrPostComposer extends NostrPostElement {
             error: this._submitError,
             invalidFields: invalidFieldLabels(manifest, this.errors),
             messages: this._m,
+            composer: this,
             onSaveDraft: this.drafts ? () => void this._saveDraft() : undefined,
             sendAt: this.schedule
               ? { value: this._sendAt, onChange: (v) => (this._sendAt = v) }

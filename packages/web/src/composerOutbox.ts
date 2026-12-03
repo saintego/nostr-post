@@ -21,6 +21,7 @@ import {
   signedInPubkey,
   signQueuedPost,
 } from '@nostr-post/posts';
+import { html, nothing } from 'lit';
 import { type ComposerMessages, DEFAULT_COMPOSER_MESSAGES } from './composerMessages';
 import { ensurePluginsForManifest } from './pluginAutoLoad';
 
@@ -58,6 +59,31 @@ export async function saveComposerDraft(
 /** A draft of the browser outbox for a composer (`manifest`/`manifestRef`, `prefill`, `draftId`) */
 export const openDraft = (item: OutboxItem): Promise<OpenedDraft> =>
   draftForComposer(browserOutbox(), item);
+
+/** What the queue button needs of a composer */
+export interface QueueComposer {
+  drafts: boolean;
+  schedule: boolean;
+  uploadLater: boolean;
+}
+
+/** Opens a draft in the composer its queue belongs to */
+const editHere = async (composer: QueueComposer, item: OutboxItem): Promise<void> => {
+  const { missingFiles: _, ...draft } = await openDraft(item);
+  Object.assign(composer, { manifest: undefined, manifestRef: undefined, dTag: undefined }, draft);
+};
+
+/** "Queue", next to Submit, when the composer uses the outbox (#485) */
+export const renderQueueButton = (composer: QueueComposer) =>
+  composer.drafts || composer.schedule || composer.uploadLater
+    ? html`<nostr-post-local-button
+        exportparts="button, dialog, header"
+        @outbox-edit=${(e: CustomEvent<OutboxItem>) => {
+          e.stopPropagation();
+          void editHere(composer, e.detail);
+        }}
+      ></nostr-post-local-button>`
+    : nothing;
 
 /** Removes a draft, once published */
 export const removeDraft = (id: string): Promise<void> => browserOutbox().remove(id);
