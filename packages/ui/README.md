@@ -10,7 +10,7 @@ No UI library dependency: the main entry has no dependencies at all, `/web` need
 | Entry | Contents |
 |---|---|
 | `@nostr-post/ui` | Tokens as data and as CSS, the primitives as CSS, class and part names, the style overrides registry, color scheme choice. No Lit, React or DOM. |
-| `@nostr-post/ui/web` | Lit styles for shadow DOM (`npStyles`), `NpElement` (the components' base class), `installTokens`, `followColorScheme`. |
+| `@nostr-post/ui/web` | Lit styles for shadow DOM (`npStyles`), `NpElement` (the components' base class), `installTokens`, `followColorScheme`, `setSignerColorScheme`. |
 | `@nostr-post/ui/web/dialog` | `<np-dialog>`: a modal dialog with a title, Close and its content. |
 | `@nostr-post/ui/web/lightbox` | `<np-lightbox>`: photos and videos large, one at a time, with previous and next. |
 | `@nostr-post/ui/web/copy` | `<np-copy>`: a button that copies text and says so; `copyText(text)`. |
@@ -186,6 +186,9 @@ const stop = followColorScheme(parseColorScheme(localStorage.getItem('theme')));
 
 `followColorScheme(scheme, target = document.documentElement)` puts the `dark` class on the target
 and, for `'system'`, keeps following `prefers-color-scheme`. `isDarkScheme` is the pure decision.
+
+With nostr-shard-signer on the page, its sign-in widget follows the scheme too. If its script loads
+after `followColorScheme` ran, call `setSignerColorScheme(scheme)` once it has loaded.
 
 ## `/web`: building a component
 

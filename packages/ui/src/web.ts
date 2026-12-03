@@ -5,6 +5,6 @@
  * applies `registerStyles` overrides. The tokens, names and registry come from the main entry.
  */
 
-export { followColorScheme } from './web/colorScheme';
+export { followColorScheme, setSignerColorScheme } from './web/colorScheme';
 export { NpElement } from './web/npElement';
 export { installTokens, npBase, npPrimitives, npStyles } from './web/styles';

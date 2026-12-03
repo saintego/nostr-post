@@ -152,6 +152,8 @@ declare global {
     login(): Promise<void>;
     /** Signs the user out. Resolves once the logged-out state is reported. */
     logout(): Promise<void>;
+    /** The widget's theme: the system's ("auto", default), light or dark. Also before init(). */
+    setTheme(theme: "auto" | "light" | "dark"): void;
     /** Current auth state, synchronously. */
     getAuthState(): NostrBridgeAuthState;
     /** Session cached in localStorage from a previous visit, callable before init(). */
