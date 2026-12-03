@@ -32,8 +32,11 @@ as a classic script, `pwa-sw.js`, for plain-HTML apps (see below).
   same whatever brought it (the share target, a native wrapper, a paste). `parseSharedForm(form)`,
   `sharedText(payload)` (title, text and the link once, as one text), `sharedLinks(payload)` (the
   link and those in the text), `isEmptyShare(payload)`.
-- Offline shell: `precachePlan(urls, version, app?)` (the files kept at install, in a cache named
-  by `version`), `shellFiles(files, exclude?)` (a build's files without maps, the worker and the
+- Offline shell: `precachePlan(urls, version, app?, { byContent? })` (the files kept at install,
+  in a cache named by `version`; `byContent`: the version is a hash of their contents, as the
+  `/vite` plugin makes it, so they're served from the cache; otherwise, a version written by hand,
+  they come from the network first, past the browser's HTTP cache, and from the cache offline, so
+  a deploy that renames files never leaves an installed app on old ones), `shellFiles(files, exclude?)` (a build's files without maps, the worker and the
   manifest), `cachePrefix(app?)`, `PWA_MESSAGE`.
 
 ## `/sw`: the service worker

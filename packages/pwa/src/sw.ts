@@ -56,9 +56,20 @@ export async function deleteOldCaches(plan: PrecachePlan, app = 'app'): Promise<
   );
 }
 
-const fromNetwork = async (request: Request, cache: Cache, fallback?: string) => {
+/**
+ * From the network, kept for offline; from the cache when offline. `revalidate`: past the
+ * browser's HTTP cache too (asking the server whether it changed), for files whose name stays
+ */
+const fromNetwork = async (
+  request: Request,
+  cache: Cache,
+  fallback?: string,
+  revalidate = false
+) => {
   try {
-    const response = await fetch(request);
+    const response = await fetch(
+      revalidate ? new Request(request, { cache: 'no-cache' }) : request
+    );
     // Opaque: another site's script loaded without CORS (e.g. a sign-in widget), kept as it is
     const keep = response.ok || response.type === 'opaque';
     if (keep && request.method === 'GET') await cache.put(request, response.clone());
@@ -72,8 +83,10 @@ const fromNetwork = async (request: Request, cache: Cache, fallback?: string) =>
 };
 
 /**
- * The app shell: the shell's files from the cache (they change name when they change), pages and
- * other files of the app from the network first, kept for offline. `sites`: other sites whose
+ * The app shell: the shell's files from the cache when the plan's version is their contents'
+ * hash (`byContent`), else from the network first; pages and other files of the app from the
+ * network first, kept for offline. Pages and a hand-versioned shell skip the browser's HTTP
+ * cache (a gateway may let it keep a file an hour), so a deploy reaches the app at once. `sites`: other sites whose
  * files the app loads (a CDN, by URL prefix), kept the same way; other requests aren't touched
  */
 export function appShellHandler(plan: PrecachePlan, sites: string[] = []): FetchHandler {
@@ -86,9 +99,10 @@ export function appShellHandler(plan: PrecachePlan, sites: string[] = []): Fetch
     const { request } = event;
     if (request.method !== 'GET' || !ours(request.url)) return undefined;
     return caches.open(plan.cacheName).then(async (cache) => {
-      if (request.mode === 'navigate') return fromNetwork(request, cache, absolute('./'));
-      if (shell.has(request.url))
+      if (request.mode === 'navigate') return fromNetwork(request, cache, absolute('./'), true);
+      if (shell.has(request.url) && plan.byContent)
         return (await cache.match(request)) ?? fromNetwork(request, cache);
+      if (shell.has(request.url)) return fromNetwork(request, cache, undefined, true);
       return fromNetwork(request, cache);
     });
   };

@@ -189,7 +189,9 @@ export function nostrPostPwa(options: PwaPluginOptions): Plugin {
       if (options.serviceWorker === false) return;
       const built = options.precache === 'all' ? Object.keys(bundle) : startFiles(bundle);
       const files = shellFiles([...built, ...publicFiles(publicDir)], options.exclude);
-      const plan = precachePlan(files, contentHash(files, bundle, publicDir), app);
+      const plan = precachePlan(files, contentHash(files, bundle, publicDir), app, {
+        byContent: true,
+      });
       const worker = await buildWorker(plan, root, options, app);
       this.emitFile({ type: 'asset', fileName: SW, source: worker });
     },

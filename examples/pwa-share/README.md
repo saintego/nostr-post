@@ -21,8 +21,9 @@ field).
   before signing in, they wait, the sign-in opens (`requestSignIn`, `onSignInNeeded`), and they
   go in once signed in.
 - `sw.js` is the CDN's service worker parts (`importScripts('…/pwa-sw.js')`) and the files kept for
-  offline (the split modules; their shared parts as they're used); change its version (`'v3'`)
-  when the page changes.
+  offline (the split modules; their shared parts as they're used). They're fetched from the
+  network first (the version is written by hand, not a hash), so a new deploy reaches an installed
+  app at once; changing the version (`'v4'`) drops the old copies.
 - `manifest.webmanifest`: hand-written here; `buildWebManifest` from the package makes one.
 
 It loads nostr-post from its site's root (`../../`), as GitHub Pages and the PR previews serve it,

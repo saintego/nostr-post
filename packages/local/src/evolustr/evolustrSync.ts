@@ -298,7 +298,7 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     });
   };
 
-  const turnOn = async (): Promise<SyncState> => {
+  const connect = async (): Promise<SyncState> => {
     if (!opened) {
       set({ state: 'connecting' });
       const { openEvolustr } = await import('./open');
@@ -333,6 +333,18 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
       ? handle(result.value)
       : set({ state: 'error', message: result.error.message });
   };
+
+  /**
+   * Turns sync on; anything that stops it (e.g. its code didn't load: a deploy replaced it, or
+   * offline) is said as an error with Retry, never left at "Connecting…" (#517)
+   */
+  const turnOn = (): Promise<SyncState> =>
+    connect().catch((error: unknown) =>
+      set({
+        state: 'error',
+        message: `Sync couldn't start: ${error instanceof Error ? error.message : String(error)}`,
+      })
+    );
 
   const settle = async (
     result: { ok: true } | { ok: false; error: { message: string } }
@@ -376,7 +388,7 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
       started = true;
       stopKnown();
       document.removeEventListener('nlAuth', start);
-      void turnOn().catch(() => {});
+      void turnOn();
     };
     if (options.signer || nostr()) start();
     else {

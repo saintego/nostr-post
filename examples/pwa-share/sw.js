@@ -18,7 +18,7 @@ NostrPostPwa.startServiceWorker({
       '../../split/pwa.js',
       '../../split/sync.js',
     ],
-    'v3',
+    'v4',
     'pwa-share'
   ),
   // The sign-in widget, kept for offline too
