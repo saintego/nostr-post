@@ -1,0 +1,109 @@
+import { type Chat, createChat, nip17Transport, textMessage, timeline } from '@nostr-post/chat';
+import type { SignedEvent } from '@nostr-post/signer';
+import * as nip44 from 'nostr-tools/nip44';
+import { finalizeEvent, generateSecretKey, getPublicKey } from 'nostr-tools/pure';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { type MarmotStorage, memoryStorage } from './storage';
+import { installTestRelay } from './testRelay';
+import { marmotTransport } from './transport';
+
+const account = () => {
+  const key = generateSecretKey();
+  const signed: number[] = [];
+  return {
+    pubkey: getPublicKey(key),
+    /** The kinds the account's signer signed */
+    signed,
+    storage: memoryStorage(),
+    signer: {
+      getPublicKey: async () => getPublicKey(key),
+      signEvent: async (event: Parameters<typeof finalizeEvent>[0]) => {
+        signed.push(event.kind);
+        return finalizeEvent(event, key) as unknown as SignedEvent;
+      },
+      nip44: {
+        encrypt: async (to: string, text: string) =>
+          nip44.encrypt(text, nip44.getConversationKey(key, to)),
+        decrypt: async (from: string, text: string) =>
+          nip44.decrypt(text, nip44.getConversationKey(key, from)),
+      },
+    },
+  };
+};
+type Account = ReturnType<typeof account>;
+
+const start = (who: Account, storage: MarmotStorage = who.storage): Promise<Chat> =>
+  createChat({
+    signer: who.signer,
+    transports: [marmotTransport({ storage: () => storage }), nip17Transport()],
+  });
+
+const unwrap = <T>(result: { success: true; data: T } | { success: false; error: Error }): T => {
+  if (!result.success) throw result.error;
+  return result.data;
+};
+
+describe('Marmot chats', () => {
+  let relay: SignedEvent[] = [];
+  beforeAll(() => {
+    relay = installTestRelay();
+  });
+
+  it('carry messages both ways, without the signer for each, also after a restart', async () => {
+    const [alice, bob] = [account(), account()];
+    const [a, b] = [await start(alice), await start(bob)];
+    await vi.waitFor(() => expect(relay.filter((e) => e.kind === 30443)).toHaveLength(2));
+    expect(await a.choose([bob.pubkey])).toMatchObject({ type: 'use', transport: 'marmot' });
+
+    const chat = unwrap(await a.create('marmot', { members: [bob.pubkey] }));
+    expect([...chat.members].sort()).toEqual([alice.pubkey, bob.pubkey].sort());
+    await vi.waitFor(async () => expect(await b.list()).toHaveLength(1), 10_000);
+
+    const before = alice.signed.length;
+    unwrap(await a.send(chat.id, textMessage('Hi from MLS')));
+    await vi.waitFor(() => expect(b.messages(chat.id)).toHaveLength(1), 10_000);
+    unwrap(await b.send(chat.id, textMessage('Hi back')));
+    await vi.waitFor(() => expect(a.messages(chat.id)).toHaveLength(2), 10_000);
+    expect(alice.signed.length).toBe(before);
+    expect(JSON.stringify(relay)).not.toContain('Hi from MLS');
+
+    // Members share a secret others don't have
+    const secrets = await Promise.all([a, b].map((c) => c.exportSecret(chat.id, 'test')));
+    expect(unwrap(secrets[0] as never)).toEqual(unwrap(secrets[1] as never));
+
+    // Files open for members
+    const data = new TextEncoder().encode('a photo');
+    const file = unwrap(await a.prepareFile(chat.id, { data, name: 'p.jpg', type: 'image/jpeg' }));
+    expect(new TextDecoder().decode(file.data)).not.toContain('a photo');
+    const sent = unwrap(await a.send(chat.id, file.toMessage('https://blobs.example/x')));
+    await vi.waitFor(() => expect(b.messages(chat.id).map((m) => m.id)).toContain(sent.id), 10_000);
+    expect(b.attachments(sent)).toMatchObject([{ type: 'image/jpeg', name: 'p.jpg' }]);
+    const opened = unwrap(await b.openFile(sent, file.data));
+    expect(new TextDecoder().decode(opened)).toBe('a photo');
+
+    // A restart keeps the group
+    b.stop();
+    const again = await start(bob);
+    unwrap(await again.send(chat.id, textMessage('Back again')));
+    await vi.waitFor(
+      () => expect(timeline(a.messages(chat.id)).map((e) => e.text)).toContain('Back again'),
+      10_000
+    );
+  }, 60_000);
+
+  it('asks the user when someone has no Marmot, instead of going lower by itself', async () => {
+    const [alice, carol] = [account(), account()];
+    const a = await start(alice);
+    // Carol has only a NIP-17 app
+    const c = await createChat({ signer: carol.signer, transports: [nip17Transport()] });
+    unwrap(await c.create('nip17', { members: [alice.pubkey] }));
+    await c.send((await c.list())[0]?.conversation.id ?? '', textMessage('x'));
+    const choice = await a.choose([carol.pubkey]);
+    expect(choice).toMatchObject({
+      type: 'needsChoice',
+      best: 'marmot',
+      missing: [carol.pubkey],
+      alternatives: [{ id: 'nip17' }],
+    });
+  }, 30_000);
+});

@@ -1,0 +1,312 @@
+/**
+ * The chat of one account: its transports, conversations and messages as one list. No UI and no
+ * DOM: `/web`, React or an app's own UI build on it.
+ */
+
+import { fail, memorySettings, ok, type Result, type SettingsStore } from '@nostr-post/local';
+import { createInbox, type InboxOptions } from './inbox';
+import { draftToRumor, now } from './rumor';
+import {
+  chooseTransport,
+  type SecurityPolicy,
+  type TransportChoice,
+  type TransportOption,
+} from './security';
+import { type ChatSettings, chatSettings, updateChatSettings } from './settings';
+import { type ChatStore, memoryChatStore } from './store';
+import { timeline } from './timeline';
+import type {
+  Attachment,
+  ChatFile,
+  ChatMessage,
+  ChatSigner,
+  ChatTransport,
+  Conversation,
+  MessageDraft,
+  NewConversation,
+  PreparedFile,
+  SecurityLevel,
+  TransportId,
+  TransportSession,
+} from './types';
+
+export interface ChatOptions {
+  signer: ChatSigner;
+  transports: readonly ChatTransport[];
+  /** Where messages are kept (default: in memory) */
+  store?: ChatStore;
+  /** Read markers, drafts and choices (default: in memory) */
+  settings?: SettingsStore;
+  inbox?: InboxOptions;
+}
+
+/** A row of the chat list */
+export interface ConversationSummary {
+  conversation: Conversation;
+  level: SecurityLevel;
+  settings: ChatSettings;
+  last?: ChatMessage;
+  /** The last message's text as shown (edited, or empty when deleted) */
+  lastText: string;
+  unread: number;
+}
+
+/** What changed: one conversation, or (undefined) the whole list */
+export type ChatListener = (change: { conversation?: string; message?: ChatMessage }) => void;
+
+export interface Chat {
+  readonly pubkey: string;
+  readonly signer: ChatSigner;
+  readonly transports: readonly ChatTransport[];
+  /** Every conversation, pinned ones first, then by the last message */
+  list: () => Promise<ConversationSummary[]>;
+  conversation: (id: string) => Conversation | undefined;
+  messages: (id: string) => readonly ChatMessage[];
+  /** How a private chat with these people would be sent; the user may have to decide */
+  choose: (members: readonly string[], policy?: SecurityPolicy) => Promise<TransportChoice>;
+  create: (transport: TransportId, input: NewConversation) => Promise<Result<Conversation>>;
+  /** Opens a conversation by its transport and target, e.g. a public channel */
+  open: (transport: TransportId, target: string) => Promise<Result<Conversation>>;
+  /** Reads a public conversation while it's shown */
+  watch: (id: string) => () => void;
+  send: (id: string, draft: MessageDraft) => Promise<Result<ChatMessage>>;
+  /** Sends a message that failed again */
+  retry: (id: string, message: ChatMessage) => Promise<Result<ChatMessage>>;
+  /** Encrypts a file (in private chats) for uploading; `toMessage(url)` is then its message */
+  prepareFile: (id: string, file: ChatFile) => Promise<Result<PreparedFile>>;
+  attachments: (message: ChatMessage) => readonly Attachment[];
+  /** A message's file, decrypted from what its URL returned */
+  openFile: (message: ChatMessage, data: Uint8Array) => Promise<Result<Uint8Array>>;
+  /** A secret the chat's current members share (Marmot), e.g. for a private store's key */
+  exportSecret: (id: string, label: string) => Promise<Result<Uint8Array>>;
+  invite: (id: string, pubkey: string) => Promise<Result<void>>;
+  leave: (id: string) => Promise<Result<void>>;
+  markRead: (id: string) => Promise<void>;
+  settings: (id: string) => Promise<ChatSettings>;
+  configure: (id: string, change: ChatSettings) => Promise<void>;
+  /** Messages the signer hasn't decrypted yet (the user said no, or wasn't asked) */
+  locked: () => number;
+  unlock: () => Promise<void>;
+  subscribe: (listener: ChatListener) => () => void;
+  stop: () => void;
+}
+
+const isText = (m: ChatMessage): boolean => ![5, 7, 1009].includes(m.kind);
+
+/** Pinned first, then the newest; archived ones last */
+export const sortSummaries = (list: readonly ConversationSummary[]): ConversationSummary[] =>
+  [...list].sort(
+    (a, b) =>
+      Number(a.settings.archived ?? false) - Number(b.settings.archived ?? false) ||
+      Number(b.settings.pinned ?? false) - Number(a.settings.pinned ?? false) ||
+      (b.last?.created_at ?? 0) - (a.last?.created_at ?? 0)
+  );
+
+export async function createChat(options: ChatOptions): Promise<Chat> {
+  const { signer, transports } = options;
+  const store = options.store ?? memoryChatStore();
+  const settings = options.settings ?? memorySettings();
+  const pubkey = await signer.getPublicKey();
+  const conversations = new Map((await store.conversations()).map((c) => [c.id, c]));
+  const messages = new Map<string, Map<string, ChatMessage>>();
+  const listeners = new Set<ChatListener>();
+  const sessions = new Map<TransportId, TransportSession>();
+
+  const notify: ChatListener = (change) => {
+    for (const listener of listeners) listener(change);
+  };
+  const keep = (message: ChatMessage): boolean => {
+    const of = messages.get(message.conversation) ?? new Map<string, ChatMessage>();
+    const isNew = !of.has(message.id);
+    of.set(message.id, message);
+    messages.set(message.conversation, of);
+    return isNew;
+  };
+  for (const message of await store.messages()) keep(message);
+
+  const addConversation = (conversation: Conversation): void => {
+    const before = conversations.get(conversation.id);
+    // A message names no title: what is known about the chat stays
+    const next = { ...before, ...conversation };
+    if (JSON.stringify(before) === JSON.stringify(next)) return;
+    conversations.set(next.id, next);
+    void store.putConversation(next);
+    notify({ conversation: next.id });
+  };
+  const addMessage = (message: ChatMessage): void => {
+    const isNew = keep(message);
+    void store.putMessage(message);
+    notify({ conversation: message.conversation, ...(isNew ? { message } : {}) });
+  };
+
+  const transportOf = (id: TransportId) => transports.find((t) => t.id === id);
+  const of = (id: string) => {
+    const conversation = conversations.get(id);
+    const session = conversation && sessions.get(conversation.transport);
+    const transport = conversation && transportOf(conversation.transport);
+    return conversation && session && transport ? { conversation, session, transport } : undefined;
+  };
+  const NOT_FOUND = 'This chat is not open';
+
+  type Open = NonNullable<ReturnType<typeof of>>;
+  const attempt = async <T>(id: string, run: (at: Open) => Promise<T>): Promise<Result<T>> => {
+    const at = of(id);
+    if (!at) return fail(NOT_FOUND);
+    return run(at).then(ok, (error: unknown) =>
+      fail(error instanceof Error ? error : String(error))
+    );
+  };
+
+  const deliver = async (id: string, message: ChatMessage): Promise<Result<ChatMessage>> => {
+    const at = of(id);
+    if (!at) return fail(NOT_FOUND);
+    addMessage({ ...message, state: 'sending' });
+    const { conversation: _c, state: _s, ...rumor } = message;
+    const sent = await at.session.send(at.conversation, rumor);
+    const result: ChatMessage = { ...message, state: sent.success ? 'sent' : 'failed' };
+    addMessage(result);
+    return sent.success ? ok(result) : sent;
+  };
+
+  const inbox = createInbox({
+    ...options.inbox,
+    signer,
+    pubkey,
+    store,
+    onLocked: () => notify({}),
+  });
+  const connected = await Promise.allSettled(
+    transports.map(async (transport) => {
+      const session = await transport.connect({
+        signer,
+        pubkey,
+        inbox,
+        markKnown: store.markKnown,
+        onMessage: addMessage,
+        onConversation: addConversation,
+      });
+      sessions.set(transport.id, session);
+    })
+  );
+  inbox.start();
+  const failures = connected.flatMap((c) => (c.status === 'rejected' ? [c.reason as Error] : []));
+  if (transports.length > 0 && failures.length === transports.length) throw failures[0];
+
+  const summary = async (conversation: Conversation): Promise<ConversationSummary> => {
+    const all = [...(messages.get(conversation.id)?.values() ?? [])];
+    const own = await chatSettings(settings, pubkey, conversation.id);
+    const last = timeline(all).at(-1);
+    const isUnread = (m: ChatMessage) =>
+      isText(m) && m.pubkey !== pubkey && m.created_at > (own.readAt ?? 0);
+    return {
+      conversation,
+      level: transportOf(conversation.transport)?.level ?? 'public',
+      settings: own,
+      ...(last ? { last: last.message } : {}),
+      lastText: last?.text ?? '',
+      unread: all.filter(isUnread).length,
+    };
+  };
+
+  const started = async (
+    transport: TransportId,
+    run: (session: TransportSession) => Promise<Result<Conversation>>
+  ): Promise<Result<Conversation>> => {
+    const session = sessions.get(transport);
+    if (!session) return fail(`The ${transport} transport isn't available`);
+    const result = await run(session);
+    if (result.success) addConversation(result.data);
+    return result;
+  };
+  const configure = async (id: string, change: ChatSettings): Promise<void> => {
+    await updateChatSettings(settings, pubkey, id, change);
+    notify({ conversation: id });
+  };
+
+  return {
+    pubkey,
+    signer,
+    transports,
+    list: async () => sortSummaries(await Promise.all([...conversations.values()].map(summary))),
+    conversation: (id) => conversations.get(id),
+    messages: (id) => [...(messages.get(id)?.values() ?? [])],
+    choose: async (members, policy) => {
+      const options = await Promise.all(
+        transports
+          .filter((t) => t.level !== 'public' && sessions.has(t.id))
+          .map(async (t): Promise<TransportOption> => {
+            const reached = (await sessions.get(t.id)?.reaches?.(members)) ?? members;
+            const missing = members.filter((m) => !reached.includes(m));
+            return { id: t.id, level: t.level, missing };
+          })
+      );
+      return chooseTransport(options, policy);
+    },
+    create: (transport, input) => started(transport, (session) => session.create(input)),
+    open: (transport, target) => started(transport, (session) => session.open(target)),
+    watch: (id) => {
+      const at = of(id);
+      return at?.session.watch?.(at.conversation) ?? (() => {});
+    },
+    send: async (id, draft) => {
+      const at = of(id);
+      if (!at) return fail(NOT_FOUND);
+      const { conversation, transport } = at;
+      const kind = draft.kind ?? transport.textKind;
+      const tags = [...transport.tagsFor(conversation, pubkey, kind), ...(draft.tags ?? [])];
+      const rumor = draftToRumor({ ...draft, tags }, pubkey, transport.textKind);
+      return deliver(id, { ...rumor, conversation: id });
+    },
+    retry: deliver,
+    prepareFile: (id, file) =>
+      attempt(id, ({ session, conversation }) => session.files.prepare(conversation, file)),
+    attachments: (message) => of(message.conversation)?.session.files.attachments(message) ?? [],
+    openFile: (message, data) =>
+      attempt(message.conversation, ({ session, conversation }) =>
+        session.files.open(conversation, message, data)
+      ),
+    exportSecret: async (id, label) => {
+      const at = of(id);
+      return (
+        (await at?.session.exportSecret?.(at.conversation, label)) ??
+        fail("This chat's members share no secret")
+      );
+    },
+    invite: async (id, member) => {
+      const at = of(id);
+      return (await at?.session.invite?.(at.conversation, member)) ?? fail("Can't add people here");
+    },
+    leave: async (id) => {
+      const at = of(id);
+      const left = (await at?.session.leave?.(at.conversation)) ?? ok(undefined);
+      if (!left.success) return left;
+      conversations.delete(id);
+      messages.delete(id);
+      await store.removeConversation(id);
+      notify({});
+      return left;
+    },
+    markRead: (id) => {
+      const newest = Math.max(
+        0,
+        ...[...(messages.get(id)?.values() ?? [])].map((m) => m.created_at)
+      );
+      return configure(id, { readAt: Math.min(newest, now()) });
+    },
+    settings: (id) => chatSettings(settings, pubkey, id),
+    configure,
+    locked: inbox.locked,
+    unlock: inbox.unlock,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    stop: () => {
+      for (const session of sessions.values()) session.stop();
+      inbox.stop();
+      listeners.clear();
+    },
+  };
+}

@@ -47,6 +47,13 @@ export {
   rememberMediaFile,
   writesImeta,
 } from './mediaFiles';
+export {
+  decryptFile,
+  encryptFile,
+  type FileSecret,
+  fileSecretOf,
+  fileSecretTags,
+} from './encryptedFile';
 export { sha256Hex } from './hash';
 export { exifOrientation, stripJpegMetadata } from './exif';
 export {

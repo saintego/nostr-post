@@ -1,0 +1,73 @@
+/**
+ * Per-chat settings: the read marker, muted, pinned, the draft, and the user's default transport.
+ * They live in a `SettingsStore` (`@nostr-post/local`): on the device, or synced between the
+ * user's devices with evolustr (`chatSyncPart`).
+ */
+
+import type { SettingsStore, SettingValue, SyncPart } from '@nostr-post/local';
+import type { TransportId } from './types';
+
+export const CHAT_PREFIX = 'chat:';
+
+export interface ChatSettings {
+  /** Messages up to this time are read (s) */
+  readAt?: number;
+  muted?: boolean;
+  pinned?: boolean;
+  archived?: boolean;
+  draft?: string;
+  /** The user chose a less secure transport here, knowing it */
+  acceptedDowngrade?: boolean;
+}
+
+const settingName = (pubkey: string, conversation: string): string =>
+  `${CHAT_PREFIX}${pubkey}:${conversation}`;
+const defaultName = (pubkey: string): string => `${CHAT_PREFIX}${pubkey}:default-transport`;
+
+const isObject = (value: SettingValue | undefined): value is { [key: string]: SettingValue } =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+export async function chatSettings(
+  store: SettingsStore,
+  pubkey: string,
+  conversation: string
+): Promise<ChatSettings> {
+  const value = await store.get(settingName(pubkey, conversation));
+  return isObject(value) ? (value as ChatSettings) : {};
+}
+
+export async function updateChatSettings(
+  store: SettingsStore,
+  pubkey: string,
+  conversation: string,
+  change: ChatSettings
+): Promise<ChatSettings> {
+  const before = await chatSettings(store, pubkey, conversation);
+  // A read marker never goes back, whichever device wrote last
+  const readAt = Math.max(before.readAt ?? 0, change.readAt ?? 0);
+  const kept = { ...before, ...change, readAt };
+  const clean = JSON.parse(JSON.stringify(kept)) as { [key: string]: SettingValue };
+  await store.set(settingName(pubkey, conversation), clean);
+  return kept;
+}
+
+/** The transport new chats use: `auto` (the most secure) or the user's choice */
+export async function defaultTransport(
+  store: SettingsStore,
+  pubkey: string
+): Promise<TransportId | 'auto'> {
+  const value = await store.get(defaultName(pubkey));
+  return typeof value === 'string' ? value : 'auto';
+}
+
+export const setDefaultTransport = (
+  store: SettingsStore,
+  pubkey: string,
+  transport: TransportId | 'auto'
+) => store.set(defaultName(pubkey), transport);
+
+/** Chat settings as a part of what syncs between the user's devices (`startEvolustrSync`) */
+export const chatSyncPart = (label = 'Chats: read markers, drafts and settings'): SyncPart => ({
+  label,
+  settings: (name) => name.startsWith(CHAT_PREFIX),
+});

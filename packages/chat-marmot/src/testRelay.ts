@@ -1,0 +1,61 @@
+/** Test helper: every relay URL is one Nostr relay in memory, behind the global WebSocket */
+
+import { type FetchFilter, matchesFilter, type SignedEvent } from '@nostr-post/signer';
+
+const isReplaceable = (kind: number) =>
+  kind === 0 || kind === 3 || (kind >= 10000 && kind < 20000) || (kind >= 30000 && kind < 40000);
+
+const addressOf = (event: SignedEvent) =>
+  `${event.kind}:${event.pubkey}:${event.tags.find((t) => t[0] === 'd')?.[1] ?? ''}`;
+
+/** Installs the relay; returns the events it holds */
+export function installTestRelay(): SignedEvent[] {
+  const events: SignedEvent[] = [];
+  const subscriptions = new Set<{ send: (event: SignedEvent) => void; filters: FetchFilter[] }>();
+  const matches = (event: SignedEvent, filters: FetchFilter[]) =>
+    filters.some((f) => matchesFilter(event, f));
+  const store = (event: SignedEvent) => {
+    const same = isReplaceable(event.kind)
+      ? events.findIndex((e) => addressOf(e) === addressOf(event))
+      : -1;
+    if (same >= 0) events.splice(same, 1);
+    events.push(event);
+    for (const s of subscriptions) if (matches(event, s.filters)) s.send(event);
+  };
+
+  // biome-ignore lint/complexity/useArrowFunction: called with `new`
+  const FakeSocket = function () {
+    const own = new Map<string, { send: (event: SignedEvent) => void; filters: FetchFilter[] }>();
+    const socket = {
+      onopen: undefined as (() => void) | undefined,
+      onmessage: undefined as ((message: { data: string }) => void) | undefined,
+      onclose: undefined as (() => void) | undefined,
+      send: (raw: string) => {
+        const [type, id, ...rest] = JSON.parse(raw) as [string, unknown, ...unknown[]];
+        const answer = (data: unknown) =>
+          queueMicrotask(() => socket.onmessage?.({ data: JSON.stringify(data) }));
+        if (type === 'EVENT') {
+          store(id as SignedEvent);
+          answer(['OK', (id as SignedEvent).id, true, '']);
+        } else if (type === 'REQ') {
+          const filters = rest as FetchFilter[];
+          const subscription = { filters, send: (e: SignedEvent) => answer(['EVENT', id, e]) };
+          for (const event of events) if (matches(event, filters)) subscription.send(event);
+          answer(['EOSE', id]);
+          subscriptions.add(subscription);
+          own.set(String(id), subscription);
+        } else if (type === 'CLOSE') {
+          const subscription = own.get(String(id));
+          if (subscription) subscriptions.delete(subscription);
+        }
+      },
+      close: () => {
+        for (const s of own.values()) subscriptions.delete(s);
+      },
+    };
+    setTimeout(() => socket.onopen?.(), 0);
+    return socket;
+  };
+  (globalThis as Record<string, unknown>).WebSocket = FakeSocket;
+  return events;
+}

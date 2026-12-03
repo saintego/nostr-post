@@ -1,0 +1,86 @@
+/**
+ * Which transport a private chat uses: the most secure one everyone can use. Never a weaker one
+ * silently: when someone can't use the best one, the user decides (`needsChoice`).
+ */
+
+import type { SecurityLevel, TransportId } from './types';
+
+const RANK: Record<SecurityLevel, number> = { public: 0, basic: 1, high: 2 };
+
+export const isAtLeast = (level: SecurityLevel, min: SecurityLevel): boolean =>
+  RANK[level] >= RANK[min];
+
+/** A private transport and whom it reaches */
+export interface TransportOption {
+  id: TransportId;
+  level: SecurityLevel;
+  /** The members it can't write to */
+  missing: readonly string[];
+}
+
+export interface SecurityPolicy {
+  /** The lowest level allowed (default `basic`: any private transport) */
+  minSecurity?: SecurityLevel;
+  /** Whether the user may choose a less secure transport than the best (default true) */
+  allowDowngrade?: boolean;
+  /** The user's default for new chats: `auto` (the most secure), or a transport's id */
+  preferred?: TransportId | 'auto';
+}
+
+export type TransportChoice =
+  /** Use this one */
+  | { type: 'use'; transport: TransportId; level: SecurityLevel }
+  /**
+   * The best one doesn't reach `missing`: invite them to an app that has it, or let the user
+   * continue with one of `alternatives`
+   */
+  | {
+      type: 'needsChoice';
+      best: TransportId;
+      missing: readonly string[];
+      alternatives: readonly TransportOption[];
+    }
+  | { type: 'none' };
+
+export function chooseTransport(
+  options: readonly TransportOption[],
+  policy: SecurityPolicy = {}
+): TransportChoice {
+  const min = policy.minSecurity ?? 'basic';
+  const allowed = options
+    .filter((o) => o.level !== 'public' && isAtLeast(o.level, min))
+    .sort((a, b) => RANK[b.level] - RANK[a.level]);
+  const best = allowed[0];
+  if (!best) return { type: 'none' };
+  const use = (o: TransportOption): TransportChoice => ({
+    type: 'use',
+    transport: o.id,
+    level: o.level,
+  });
+  // The user's own default counts as their choice, where downgrades are allowed
+  const preferred = allowed.find((o) => o.id === policy.preferred);
+  const mayPrefer = preferred?.level === best.level || policy.allowDowngrade !== false;
+  if (preferred && preferred.missing.length === 0 && mayPrefer) return use(preferred);
+  const same = allowed.find((o) => o.level === best.level && o.missing.length === 0);
+  if (same) return use(same);
+  return {
+    type: 'needsChoice',
+    best: best.id,
+    missing: best.missing,
+    alternatives:
+      policy.allowDowngrade === false
+        ? []
+        : allowed.filter((o) => o.level !== best.level && o.missing.length === 0),
+  };
+}
+
+/** A more secure transport every member can use by now, to offer the user */
+export const upgradeFor = (
+  current: SecurityLevel,
+  options: readonly TransportOption[]
+): TransportOption | undefined =>
+  current === 'public'
+    ? undefined
+    : options
+        .filter((o) => o.missing.length === 0 && RANK[o.level] > RANK[current])
+        .sort((a, b) => RANK[b.level] - RANK[a.level])[0];

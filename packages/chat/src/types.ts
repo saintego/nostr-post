@@ -1,0 +1,187 @@
+/**
+ * @nostr-post/chat - The chat's model: transports carry messages of conversations.
+ *
+ * A message is always a Nostr event without a signature of its own (a "rumor"): private
+ * transports send it encrypted, public ones sign it. So one timeline, one set of plugins and one
+ * list of chats serve every transport.
+ */
+
+import type { Result } from '@nostr-post/local';
+import type { SignedEvent } from '@nostr-post/signer';
+
+export type { Result } from '@nostr-post/local';
+
+/** The transports of this repo; an app may add its own under another id */
+export type TransportId = 'marmot' | 'nip17' | 'nip28' | 'nip29' | (string & {});
+
+/**
+ * How well a chat is protected: `high` (Marmot: end-to-end encrypted, old messages stay safe if
+ * a key leaks), `basic` (NIP-17: end-to-end encrypted), `public` (anyone can read).
+ */
+export type SecurityLevel = 'public' | 'basic' | 'high';
+
+/** Signs and encrypts as one account. `browserChatSigner` uses the page's signer (NIP-07). */
+export interface ChatSigner {
+  getPublicKey: () => Promise<string>;
+  signEvent: (event: EventTemplate) => Promise<SignedEvent>;
+  nip44: {
+    encrypt: (pubkey: string, plaintext: string) => Promise<string>;
+    decrypt: (pubkey: string, ciphertext: string) => Promise<string>;
+  };
+}
+
+export interface EventTemplate {
+  kind: number;
+  created_at: number;
+  tags: string[][];
+  content: string;
+}
+
+/** An event as private transports carry it: an id and an author, no signature */
+export interface Rumor extends EventTemplate {
+  id: string;
+  pubkey: string;
+}
+
+export interface Conversation {
+  /** `<transport>:<target>`, the same on every device */
+  id: string;
+  transport: TransportId;
+  /** What the transport knows it by: members, a group's or channel's id, `relay'group` */
+  target: string;
+  /** Hex pubkeys, the user's own included; empty when a public channel doesn't list them */
+  members: readonly string[];
+  title?: string;
+  about?: string;
+  picture?: string;
+  relays?: readonly string[];
+  /** Pubkeys that may manage members and settings, where the transport has them */
+  admins?: readonly string[];
+}
+
+export type MessageState = 'sending' | 'sent' | 'failed';
+
+/** An event in a conversation: a message, or a reaction, edit or deletion of one */
+export interface ChatMessage extends Rumor {
+  conversation: string;
+  /** The user's own message until it's sent */
+  state?: MessageState;
+}
+
+/** What a message is made of; `messages.ts` makes them */
+export interface MessageDraft {
+  kind?: number;
+  content: string;
+  tags?: string[][];
+}
+
+export interface NewConversation {
+  /** The other people; the user is added */
+  members?: readonly string[];
+  title?: string;
+  about?: string;
+  relays?: readonly string[];
+}
+
+export interface TransportCapabilities {
+  /** Can start chats with two people, with more, or a public channel */
+  create: ReadonlyArray<'dm' | 'group' | 'channel'>;
+  /** Members can be added after the chat started */
+  invite: boolean;
+  files: boolean;
+  reactions: boolean;
+}
+
+/** What a connected transport tells the chat */
+export interface TransportEvents {
+  onMessage: (message: ChatMessage) => void;
+  onConversation: (conversation: Conversation) => void;
+}
+
+export interface TransportContext extends TransportEvents {
+  signer: ChatSigner;
+  /** The account's pubkey (hex) */
+  pubkey: string;
+  inbox: Inbox;
+  /** The gift wrap is the user's own: it needs no reading */
+  markKnown: (id: string) => Promise<void>;
+}
+
+/**
+ * The account's private inbox (NIP-59 gift wraps), read once for every transport, so the signer
+ * isn't asked twice for the same message
+ */
+export interface Inbox {
+  /** Gets the rumors of these kinds; returns the function that stops */
+  read: (kinds: readonly number[], handler: (rumor: Rumor) => void | Promise<void>) => () => void;
+  /** Where a person (also the user) reads private messages */
+  relaysOf: (pubkey: string) => Promise<readonly string[]>;
+  /** Publishes the user's inbox relays (kind 10050) if they have none */
+  announce: () => Promise<void>;
+}
+
+/** A file to send */
+export interface ChatFile {
+  data: Uint8Array;
+  name: string;
+  /** Its media type, e.g. `image/jpeg` */
+  type: string;
+  /** `WxH` of a photo or video */
+  dim?: string;
+}
+
+/** A file a message carries */
+export interface Attachment {
+  url: string;
+  type: string;
+  name?: string;
+  dim?: string;
+}
+
+/** A file ready to upload, and the message that carries it once it's at `url` */
+export interface PreparedFile {
+  /** What the server gets: encrypted in private chats */
+  data: Uint8Array;
+  type: string;
+  toMessage: (url: string) => MessageDraft;
+}
+
+/** How a transport protects files */
+export interface FileProtection {
+  prepare: (conversation: Conversation, file: ChatFile) => Promise<PreparedFile>;
+  attachments: (message: Rumor) => readonly Attachment[];
+  /** The file from what the server returned; throws when it was changed */
+  open: (conversation: Conversation, message: Rumor, data: Uint8Array) => Promise<Uint8Array>;
+}
+
+/** A transport working for one account */
+export interface TransportSession {
+  create: (input: NewConversation) => Promise<Result<Conversation>>;
+  /** The conversation at `target`: an existing group or channel, or the people of a DM */
+  open: (target: string) => Promise<Result<Conversation>>;
+  send: (conversation: Conversation, rumor: Rumor) => Promise<Result<void>>;
+  /** Reads a conversation the transport doesn't follow by itself (public ones) */
+  watch?: (conversation: Conversation) => () => void;
+  invite?: (conversation: Conversation, pubkey: string) => Promise<Result<void>>;
+  leave?: (conversation: Conversation) => Promise<Result<void>>;
+  /** Which of the pubkeys it can write to privately */
+  reaches?: (pubkeys: readonly string[]) => Promise<readonly string[]>;
+  files: FileProtection;
+  /**
+   * A secret every member can derive now, and no one else (Marmot: the MLS exporter). It changes
+   * when the members change.
+   */
+  exportSecret?: (conversation: Conversation, label: string) => Promise<Result<Uint8Array>>;
+  stop: () => void;
+}
+
+export interface ChatTransport {
+  id: TransportId;
+  level: SecurityLevel;
+  capabilities: TransportCapabilities;
+  /** The kind of its text messages */
+  textKind: number;
+  /** The tags its events of a conversation carry (recipients, the channel or group) */
+  tagsFor: (conversation: Conversation, pubkey: string, kind: number) => string[][];
+  connect: (context: TransportContext) => Promise<TransportSession>;
+}

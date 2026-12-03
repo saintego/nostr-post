@@ -1,0 +1,94 @@
+/** NIP-28: public channels anyone can read and write. `target` is the channel's kind 40 event. */
+
+import { fail, ok } from '@nostr-post/local';
+import { DEFAULT_RELAYS, fetchEvents } from '@nostr-post/signer';
+import { publicFiles } from '../files';
+import { DELETION_KIND, REACTION_KIND } from '../messages';
+import { now } from '../rumor';
+import type { ChatTransport, Conversation, TransportContext, TransportSession } from '../types';
+import { readMetadata, signAndSend, watchMessages } from './publicEvents';
+
+export const NIP28_TEXT_KIND = 42;
+const CREATE = 40;
+const METADATA = 41;
+
+const ID = /^[0-9a-f]{64}$/;
+
+export interface Nip28Options {
+  relays?: readonly string[];
+}
+
+export function nip28Transport(options: Nip28Options = {}): ChatTransport {
+  const relays = options.relays ?? DEFAULT_RELAYS;
+  const connect = async (context: TransportContext): Promise<TransportSession> => {
+    const conversation = (target: string, rest: Partial<Conversation>): Conversation => ({
+      id: `nip28:${target}`,
+      transport: 'nip28',
+      target,
+      members: [],
+      relays,
+      ...rest,
+    });
+    return {
+      open: async (target) => {
+        if (!ID.test(target)) return fail('Not a channel id');
+        const events = await fetchEvents(
+          [{ ids: [target] }, { kinds: [METADATA], '#e': [target] }],
+          [...relays],
+          { waitForAll: true }
+        );
+        const created = events.find((e) => e.id === target && e.kind === CREATE);
+        if (!created) return fail('Channel not found');
+        // Only its creator changes a channel's details
+        const newest = events
+          .filter((e) => e.kind === METADATA && e.pubkey === created.pubkey)
+          .sort((a, b) => b.created_at - a.created_at)[0];
+        return ok(
+          conversation(target, {
+            ...readMetadata((newest ?? created).content),
+            admins: [created.pubkey],
+          })
+        );
+      },
+      create: async ({ title = '', about = '', relays: own }) => {
+        const to = own ?? relays;
+        const template = {
+          kind: CREATE,
+          created_at: now(),
+          tags: [],
+          content: JSON.stringify({ name: title, about, picture: '', relays: to }),
+        };
+        const sent = await signAndSend(template, to, context);
+        return sent.success
+          ? ok(conversation(sent.data.id, { title, about, relays: to, admins: [context.pubkey] }))
+          : sent;
+      },
+      send: async (to, rumor) => {
+        const sent = await signAndSend(rumor, to.relays ?? relays, context);
+        return sent.success ? ok(undefined) : sent;
+      },
+      watch: (to) =>
+        watchMessages(
+          to,
+          [
+            { kinds: [NIP28_TEXT_KIND], '#e': [to.target], limit: 200 },
+            { kinds: [REACTION_KIND, DELETION_KIND], '#e': [to.target], limit: 200 },
+          ],
+          context
+        ),
+      files: publicFiles,
+      stop: () => {},
+    };
+  };
+  return {
+    id: 'nip28',
+    level: 'public',
+    capabilities: { create: ['channel'], invite: false, files: true, reactions: true },
+    textKind: NIP28_TEXT_KIND,
+    tagsFor: (conversation, _pubkey, kind) =>
+      kind === NIP28_TEXT_KIND
+        ? [['e', conversation.target, conversation.relays?.[0] ?? '', 'root']]
+        : [],
+    connect,
+  };
+}
