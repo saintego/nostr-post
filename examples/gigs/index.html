@@ -7,6 +7,15 @@
   <!-- nostr-shard-signer sign-in (the button in the bottom-right corner): Nostr-only (extension,
        NIP-46 bunker) without a client ID -->
   <script src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js" data-layout="floating"></script>
+  <script>
+    // The remembered theme, before the sign-in widget loads (src/App.tsx passes on later changes)
+    try {
+      const theme = localStorage.getItem('gigs:theme');
+      if (theme === 'light' || theme === 'dark') window.NostrBridge?.setTheme(theme);
+    } catch {
+      // No storage: the system's
+    }
+  </script>
 </head>
 <body>
   <div id="root"></div>

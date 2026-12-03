@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 const KEY = 'manifest-creator:color-scheme';
 const LABELS: Record<ColorScheme, string> = { system: 'Auto', light: 'Light', dark: 'Dark' };
 
-const stored = (): ColorScheme => {
+export const storedColorScheme = (): ColorScheme => {
   try {
     return parseColorScheme(localStorage.getItem(KEY));
   } catch {
@@ -19,7 +19,7 @@ const stored = (): ColorScheme => {
 
 export function ColorSchemeSwitch() {
   const [scheme, setScheme] = useState<ColorScheme>('system');
-  useEffect(() => setScheme(stored()), []);
+  useEffect(() => setScheme(storedColorScheme()), []);
   useEffect(() => {
     try {
       localStorage.setItem(KEY, scheme);
