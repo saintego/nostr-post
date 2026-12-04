@@ -85,7 +85,8 @@ Composers then offer the space as a destination. Keys travel in the group's own 
 - `pageChat()`: the chat of whoever is signed in on the page (NIP-07). `accountChat(pubkey, signer)`:
   another account's; `closeChat(pubkey)` stops it. Messages are kept in IndexedDB.
 - `addChatTransport(id, load)`: adds a transport to every chat made from then on.
-- `sendFile(chat, conversation, file)`, `loadFile`: through the user's media servers (Blossom).
+- `sendFile(chat, conversation, file)`, `loadFile`: through the user's media servers (Blossom),
+  or public ones that take encrypted files when theirs don't.
   `sendFileLater` keeps a file until the device is online.
 - `allowNotifications()`, `showNotifications(chats, { icon, isShown, onClick })`: while the app is
   open, for every account. Reaching a closed app needs a push server: write a `PushDriver` for it.
