@@ -7,15 +7,22 @@ import { fetchBlossomServers, uploadBlobs } from '@nostr-post/signer';
 import type { Chat } from '../chat';
 import type { Attachment, ChatMessage } from '../types';
 
-/** Where files go when the user has no media servers of their own (kind 10063) */
-const DEFAULT_SERVERS = ['https://blossom.primal.net', 'https://blossom.band'];
+/**
+ * Servers that take any file, also encrypted ones (many take only photos and videos): for users
+ * without media servers of their own (kind 10063), and when theirs refuse the file
+ */
+const ANY_FILE_SERVERS = [
+  'https://blossom.primal.net',
+  'https://blossom.ditto.pub',
+  'https://nostr.download',
+];
 
 const asError = (error: unknown): Error =>
   error instanceof Error ? error : new Error(String(error));
 
 const serversOf = async (pubkey: string): Promise<string[]> => {
   const own = await fetchBlossomServers(pubkey).catch(() => []);
-  return own.length > 0 ? own : DEFAULT_SERVERS;
+  return own.length > 0 ? own : ANY_FILE_SERVERS;
 };
 
 /**
@@ -39,8 +46,11 @@ export async function sendFile(
     if (!prepared.success) return prepared;
     const { data, type, toMessage } = prepared.data;
     const servers = await serversOf(chat.pubkey);
-    const uploaded = await uploadBlobs([{ data, type }], servers, (event) =>
-      chat.signer.signEvent(event)
+    const uploaded = await uploadBlobs(
+      [{ data, type }],
+      servers,
+      (event) => chat.signer.signEvent(event),
+      ANY_FILE_SERVERS
     );
     if (!uploaded.success) return fail(uploaded.error);
     const [blob] = uploaded.data;

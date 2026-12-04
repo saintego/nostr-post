@@ -46,22 +46,28 @@ export const fieldForm = (plugin: string, label: string): NostrPostManifest => (
 const textOf = (value: unknown): string =>
   typeof value === 'string' || typeof value === 'number' ? String(value) : JSON.stringify(value);
 
-/** The value as a message; other clients show its text */
+/** Plugins whose views load nothing from other servers: shown without asking */
+export const loadsNothing = (plugin: string): boolean => ['date', 'stars'].includes(plugin);
+
+/** The value as a message; `label`: what it's about. Other clients show its text. */
 export const fieldMessage = (plugin: string, value: unknown, label: string): MessageDraft => {
   const text = pluginRegistry.get(plugin)?.formatValue?.(value) ?? textOf(value);
-  return typedMessage({ type: FIELD_MESSAGE, data: { plugin, value } }, `${label}: ${text}`);
+  return typedMessage({ type: FIELD_MESSAGE, data: { plugin, value, label } }, `${label}: ${text}`);
 };
 
 export interface FieldValue {
   plugin: string;
   value: unknown;
   field: PostField;
+  /** What the value is about */
+  label: string;
 }
 
 /** The plugin value a message carries */
 export function fieldValueOf(message: Pick<Rumor, 'tags'>): FieldValue | undefined {
   const typed = typedContent(message);
   if (typed?.type !== FIELD_MESSAGE) return undefined;
-  const { plugin, value } = (typed.data ?? {}) as { plugin?: unknown; value?: unknown };
-  return typeof plugin === 'string' ? { plugin, value, field: fieldOf(plugin) } : undefined;
+  const { plugin, value, label } = (typed.data ?? {}) as Record<string, unknown>;
+  if (typeof plugin !== 'string') return undefined;
+  return { plugin, value, field: fieldOf(plugin), label: typeof label === 'string' ? label : '' };
 }

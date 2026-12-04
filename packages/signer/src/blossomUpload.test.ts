@@ -49,4 +49,12 @@ describe('uploadBlobs', () => {
     expect(result.success).toBe(true);
     expect(sign).toHaveBeenCalledTimes(1);
   });
+
+  it('puts a file the servers refuse on a fallback one, with the same signature', async () => {
+    const puts = servers((host) => (host === 'photos.example' ? 415 : 200));
+    const any = ['https://any.example', 'https://other.example'];
+    const result = await uploadBlobs([file], ['https://photos.example'], sign, any);
+    expect(result.success && result.data[0]?.servers).toEqual(['https://any.example']);
+    expect([puts, sign.mock.calls.length]).toEqual([['photos.example', 'any.example'], 1]);
+  });
 });

@@ -40,6 +40,8 @@ export interface ChatMessages {
   replyingTo: (name: string) => string;
   editing: string;
   cancel: string;
+  /** Under a date, rating…: what it's about */
+  fieldAbout: string;
   plugins: Record<string, string>;
   // Message menu
   messageMenu: string;
@@ -146,6 +148,7 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   replyingTo: (name) => `Reply to ${name}`,
   editing: 'Edit message',
   cancel: 'Cancel',
+  fieldAbout: 'What is it about? (optional)',
   plugins: {
     geo: 'Location',
     date: 'Date',

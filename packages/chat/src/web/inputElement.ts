@@ -42,6 +42,7 @@ export class NpChatInput extends NpElement {
   /** The plugin whose form is open, and what was entered */
   @state() _plugin?: string;
   @state() _value?: unknown;
+  @state() _about = '';
   @query('textarea') _box?: HTMLTextAreaElement;
   @query('input[type=file]') _files?: HTMLInputElement;
 
@@ -86,11 +87,12 @@ export class NpChatInput extends NpElement {
     // First its plugin: it knows the value's type
     await loadPlugin(plugin);
     this._value = undefined;
+    this._about = '';
     this._plugin = plugin;
   }
 
   _sendField(plugin: string, label: string): void {
-    const draft: MessageDraft = fieldMessage(plugin, this._value, label);
+    const draft: MessageDraft = fieldMessage(plugin, this._value, this._about.trim() || label);
     this._plugin = undefined;
     this._fire('chat-send', { draft });
   }
@@ -180,6 +182,17 @@ export class NpChatInput extends NpElement {
         .manifest=${fieldForm(plugin, label)}
         @change=${onChange}
       ></nostr-post-fields>
+      <label class="np-field">
+        <span class="np-label">${m.fieldAbout}</span>
+        <input
+          class="np-input"
+          part="input"
+          .value=${live(this._about)}
+          @input=${(e: Event) => {
+            this._about = (e.target as HTMLInputElement).value;
+          }}
+        />
+      </label>
       <div class="np-dialog-actions">
         <button
           type="button"

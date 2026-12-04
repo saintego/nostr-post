@@ -5,7 +5,7 @@
  */
 
 import { NpElement, npStyles } from '@nostr-post/ui/web';
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 
@@ -16,6 +16,8 @@ export class NpChatLazy extends NpElement {
   /** Makes the view; undefined when there is none */
   @property({ attribute: false }) load?: () => Promise<HTMLElement | undefined>;
   @property() text = '';
+  /** Shown above the view */
+  @property() heading = '';
   /** What the button says it shows */
   @property() what = '';
   @property({ type: Boolean }) auto = false;
@@ -34,7 +36,10 @@ export class NpChatLazy extends NpElement {
   }
 
   override render() {
-    if (this._view) return this._view;
+    if (this._view) {
+      return html`${this.heading ? html`<div class="np-label">${this.heading}</div>` : nothing}
+        ${this._view}`;
+    }
     if (this._asked) return html`<div>${this.text}</div>`;
     return html`<div>${this.text}</div>
       <button

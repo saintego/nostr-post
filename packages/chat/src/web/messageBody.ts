@@ -10,7 +10,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { guard } from 'lit/directives/guard.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Chat } from '../chat';
-import { fieldValueOf } from '../fieldMessages';
+import { fieldValueOf, loadsNothing } from '../fieldMessages';
 import { typedContent } from '../messages';
 import { messageViewFor } from '../messageViews';
 import { toPubkey } from '../openConversation';
@@ -78,12 +78,17 @@ const richView = ({ message }: TimelineEntry, { plugins, messages: m }: BodyCont
   const value = fieldValueOf(message);
   if (value) {
     return plugins.includes(value.plugin)
-      ? { load: () => fieldView(value), what: m.plugins[value.plugin] ?? value.plugin }
+      ? {
+          load: () => fieldView(value),
+          what: m.plugins[value.plugin] ?? value.plugin,
+          heading: value.label,
+          auto: loadsNothing(value.plugin),
+        }
       : undefined;
   }
   const typed = typedContent(message);
   return typed?.manifest
-    ? { load: () => manifestView(message, typed), what: m.details }
+    ? { load: () => manifestView(message, typed), what: m.details, heading: '', auto: false }
     : undefined;
 };
 
@@ -114,8 +119,9 @@ export const messageBody = (entry: TimelineEntry, context: BodyContext): unknown
         .load=${rich.load}
         .text=${text}
         .what=${rich.what}
+        .heading=${rich.heading}
         .messages=${m}
-        ?auto=${isPublic || own}
+        ?auto=${isPublic || own || rich.auto}
       ></np-chat-lazy
       >${resharedNote(entry, m)}`;
   }
