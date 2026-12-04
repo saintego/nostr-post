@@ -3,6 +3,7 @@
  * own code. Messages are kept in IndexedDB, settings in localStorage.
  */
 
+import type { Result } from '@nostr-post/local';
 import { localStorageSettings } from '@nostr-post/local/browser';
 import { getPublicKey, onKnownPublicKeyChange } from '@nostr-post/signer';
 import { type Chat, createChat } from '../chat';
@@ -10,6 +11,7 @@ import { nip17Transport } from '../transports/nip17';
 import { nip28Transport } from '../transports/nip28';
 import { nip29Transport } from '../transports/nip29';
 import type { ChatSigner, ChatTransport } from '../types';
+import { canSaveChat, followHistory, signOutHistory } from './history';
 import { indexedDbChatStore } from './indexedDbStore';
 import { browserChatSigner } from './signer';
 import { followConnection, removeWaitingFiles } from './waitingFiles';
@@ -23,6 +25,7 @@ const loaders = new Map<string, LoadTransport>([
   ['nip29', nip29Transport],
 ]);
 const chats = new Map<string, Promise<Chat>>();
+const saving = new Map<string, Promise<Result<unknown>>>();
 let guest: Promise<Chat> | undefined;
 
 /**
@@ -49,26 +52,49 @@ export async function forgetChat(pubkey: string): Promise<void> {
   await removeWaitingFiles(pubkey);
 }
 
+/**
+ * After signing out: moves the account's chats, with this browser's keys, to the user's own sync
+ * (`canSaveChat`), and removes them here. The next sign-in brings them back. When it fails, they
+ * stay in this browser.
+ */
+export function saveChat(pubkey: string): Promise<Result<unknown>> {
+  const save = async (): Promise<Result<unknown>> => {
+    const saved = await signOutHistory(pubkey);
+    await closeChat(pubkey);
+    if (saved.success) await removeWaitingFiles(pubkey);
+    return saved;
+  };
+  const started = saving.get(pubkey) ?? save().finally(() => saving.delete(pubkey));
+  saving.set(pubkey, started);
+  return started;
+}
+
 /** The account's chat; `signer` answers for it (`Accounts.signer`) */
 export function accountChat(pubkey: string, signer: ChatSigner): Promise<Chat> {
   const open = chats.get(pubkey);
   if (open) return open;
-  const started = transports().then(async (all) => {
-    const chat = await createChat({
-      signer,
-      transports: all,
-      store: indexedDbChatStore(pubkey),
-      settings: localStorageSettings(),
+  // Signed in again while the chats were still being saved
+  const started = Promise.resolve(saving.get(pubkey))
+    .then(transports)
+    .then(async (all) => {
+      const chat = await createChat({
+        signer,
+        transports: all,
+        store: indexedDbChatStore(pubkey),
+        settings: localStorageSettings(),
+      });
+      const unfollow = followConnection(chat);
+      const stops = [unfollow];
+      const opened: Chat = {
+        ...chat,
+        stop: () => {
+          for (const stop of stops.splice(0)) stop();
+          chat.stop();
+        },
+      };
+      stops.push(followHistory(opened));
+      return opened;
     });
-    const unfollow = followConnection(chat);
-    return {
-      ...chat,
-      stop: () => {
-        unfollow();
-        chat.stop();
-      },
-    };
-  });
   chats.set(pubkey, started);
   started.catch(() => chats.delete(pubkey));
   return started;
@@ -91,7 +117,7 @@ export async function pageChat(): Promise<Chat> {
     const unfollow = onKnownPublicKeyChange((now) => {
       if (now) return;
       unfollow();
-      void closeChat(pubkey);
+      void (canSaveChat(pubkey) ? saveChat(pubkey) : closeChat(pubkey));
     });
   }
   const signer = browserChatSigner();

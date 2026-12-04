@@ -296,7 +296,7 @@ opens a Marmot group's space in one call.
 - `makePublic(event, relays?)`: the author signs it again without the `-` tag and publishes it.
 - `sharedStore({ name, keys, open, readonly? })`: the event store of a group. `keys` is a
   `SpaceKeyProvider`, `open` keeps the rows (`memoryRows`, or `evoluRows` below). `size()` and
-  `remove()` are for storage managers. `readonly` is a setting of this device: whoever has the keys
+  `remove()` are for storage managers. Rows may have `synced()`: whether a relay has everything. `readonly` is a setting of this device: whoever has the keys
   could write.
 - `wrapEvent(event, keys)`, `unwrapEvent(wrapper, keys)`: the format of the rows
   ([conventions](../../NOSTR_CONVENTIONS.md#private-spaces)).
@@ -307,6 +307,7 @@ Syncs spaces between the members through [Evolu](https://www.evolu.dev) relays, 
 encrypted changes. Needs `@evolu/common` and `@evolu/web`.
 
 - `evoluRows(evolu, relays)`: the `open` of `sharedStore`.
+- `spaceRows(relays)`: the same with the page's own database, opened on first use.
 - `openSpaceDatabase()`: a database for it. An app with its own Evolu database merges `spaceSchema`
   into its schema instead.
 

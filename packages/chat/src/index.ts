@@ -35,6 +35,8 @@ export {
 } from './giftWrap';
 export { type GroupKeys, groupKeys } from './groupKeys';
 export { type GroupSpace, groupSpace } from './groupSpace';
+export { type ChatHistory, chatHistory, type HistoryOptions } from './history';
+export type { OpenRows } from './historyLog';
 export type { InboxOptions } from './inbox';
 export {
   type ChatFilter,
@@ -75,6 +77,7 @@ export {
   toPubkey,
 } from './openConversation';
 export { type ChatNotification, notifyMessages, type PushDriver } from './notifications';
+export { chatHistoryPart } from './ownHistory';
 export { conversationName, conversationPicture, nameOf, pictureOf } from './people';
 export { followRelays, INBOX_RELAYS_KIND, inboxRelays, sendTo } from './relays';
 export { draftToRumor, makeRumor, parseRumor } from './rumor';

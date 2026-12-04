@@ -85,28 +85,22 @@ const leafKey = ({ state }: MarmotGroup, index: number): string => {
 const isAdmin = (group: MarmotGroup, pubkey: string): boolean =>
   group.snapshot.groupData?.adminPubkeys.includes(pubkey) ?? false;
 
+/** How often an admin's app tries to take a device out that left */
+const REMOVE_TRIES = 5;
+
 type Invited = Parameters<MarmotClient['groups']['invite']>[1];
 
-/** Takes these of the account's devices out of the group (an admin's client) */
+/** Takes these devices out of the group (an admin's client); Marmot updates its admins */
 async function removeLeaves(
   client: MarmotClient,
   group: MarmotGroup,
-  pubkey: string,
   leaves: readonly number[]
 ): Promise<void> {
-  const admins = group.snapshot.groupData?.adminPubkeys ?? [];
-  const all = getPubkeyLeafNodeIndexes(group.state, pubkey);
-  const others = admins.filter((a) => a !== pubkey);
-  // A group's admins are members
-  const demoted = leaves.length === all.length && others.length < admins.length;
   await client.groups.commit(group.id, {
-    extraProposals: [
-      ...leaves.map((removed) => ({
-        proposalType: defaultProposalTypes.remove,
-        remove: { removed },
-      })),
-      ...(demoted ? [Proposals.proposeUpdateMetadata({ adminPubkeys: others })] : []),
-    ] as NonNullable<Parameters<MarmotClient['groups']['commit']>[1]>['extraProposals'],
+    extraProposals: leaves.map((removed) => ({
+      proposalType: defaultProposalTypes.remove,
+      remove: { removed },
+    })) as NonNullable<Parameters<MarmotClient['groups']['commit']>[1]>['extraProposals'],
   });
 }
 
@@ -119,7 +113,7 @@ export async function leaveGroup(
   if (isAdmin(group, pubkey)) {
     const own = group.state.privatePath.leafIndex;
     const siblings = getPubkeyLeafNodeIndexes(group.state, pubkey).filter((i) => i !== own);
-    if (siblings.length > 0) await removeLeaves(client, group, pubkey, siblings);
+    if (siblings.length > 0) await removeLeaves(client, group, siblings);
     // Admins can't leave: the others take over
     const admins = group.snapshot.groupData?.adminPubkeys.filter((a) => a !== pubkey) ?? [];
     const people = group.snapshot.members.filter((m) => m !== pubkey);
@@ -253,17 +247,25 @@ export function deviceLinks({ context, storage, client }: DeviceLinksOptions) {
       const message = parseDeviceMessage(rumor);
       const c = client();
       if (!message || !c || !isAdmin(group, pubkey)) return true;
+      // Several admins may hear it: the first one's change is enough
+      const wait = () => new Promise((resolve) => setTimeout(resolve, Math.random() * 2_000));
       const act = async (): Promise<void> => {
+        await wait();
         if (message.type === 'join') {
           await c.groups.invite(group.id, message.keyPackage as unknown as Invited);
           return;
         }
-        const leaves = getPubkeyLeafNodeIndexes(group.state, rumor.pubkey);
-        const leaving = leaves.filter((index) => leafKey(group, index) === message.key);
-        if (leaving.length > 0) await removeLeaves(c, group, rumor.pubkey, leaving);
+        // Another change at the same time may undo this one: until the device is out
+        for (let tries = 0; tries < REMOVE_TRIES; tries++) {
+          if (!c.groups.loaded.includes(group)) return; // signed out here too
+          const leaves = getPubkeyLeafNodeIndexes(group.state, rumor.pubkey);
+          const leaving = leaves.filter((index) => leafKey(group, index) === message.key);
+          if (leaving.length === 0) return;
+          await removeLeaves(c, group, leaving).catch(() => undefined);
+          await wait();
+        }
       };
-      // Several admins may hear it: the first one's change is enough
-      setTimeout(() => void act().catch(() => undefined), Math.random() * 2_000);
+      void act().catch(() => undefined);
       return true;
     },
     /** Takes this device out of its groups */

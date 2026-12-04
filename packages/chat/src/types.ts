@@ -196,8 +196,15 @@ export interface TransportSession {
   /** Which of the pubkeys it can write to privately */
   reaches?: (pubkeys: readonly string[]) => Promise<readonly string[]>;
   devices?: DeviceLinks;
-  /** Takes this device out of its chats and deletes their keys, without the signer */
-  forget?: () => Promise<void>;
+  /**
+   * Takes this device out of its chats (unless `stay`: its keys were saved) and deletes their keys,
+   * without the signer
+   */
+  forget?: (stay?: boolean) => Promise<void>;
+  /** Stops, and returns this device's groups and keys as text, for one other device to take over */
+  pack?: () => Promise<string | undefined>;
+  /** Takes over what `pack` returned */
+  unpack?: (device: string) => Promise<Result<void>>;
   files: FileProtection;
   /**
    * A secret every member can derive now, and no one else (Marmot: the MLS exporter). It changes
@@ -211,6 +218,8 @@ export interface ChatTransport {
   id: TransportId;
   level: SecurityLevel;
   capabilities: TransportCapabilities;
+  /** Its messages can be read once: later they are only where they were kept */
+  readOnce?: boolean;
   /** The kind of its text messages */
   textKind: number;
   /** The tags its events of a conversation carry (recipients, the channel or group) */

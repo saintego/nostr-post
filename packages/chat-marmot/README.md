@@ -25,13 +25,15 @@ marmotTransport({ storage: indexedDbMarmotStorage, exclusive: oneTab });
 - A new chat is on the devices its people have then (the last 5 of each). A device set up later asks the
   others (`chat.devices`), and the user compares a code there. Any site that can sign as the user could
   ask, so it's never added without that.
-- `chat.forget()` takes this device out of its chats and deletes their keys.
+- `chat.forget()` takes this device out of its chats and deletes their keys. `chat.forget(save)` gives them
+  to `save` first, for one other device to take over (`chat.unpack`); the device stays in its chats.
 - `relays` and `mediaServers` are for new groups. One tab at a time runs the groups (`exclusive`).
 
 ## Limits
 
 - Invitations are joined automatically.
-- A new device reads messages from when it was added, not older ones.
+- A new device reads messages from when it was added. Older ones come from the user's sync or the group's
+  [history](../chat/README.md#where-messages-are-kept), if the app has them.
 - Where the user isn't an admin, an admin's app adds their later devices, once it's open. Other Marmot
   apps don't do that.
 - Apps on marmot-ts 0.9 without this package refuse a second device of the same account.

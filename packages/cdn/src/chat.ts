@@ -12,6 +12,7 @@ import '@nostr-post/ui/web/account-switcher';
 export {
   type Chat,
   type ChatTransport,
+  chatHistoryPart,
   createChat,
   groupSpace,
   messageActionsFor,
@@ -31,11 +32,14 @@ export {
   addChatTransport,
   allowNotifications,
   browserChatSigner,
+  canSaveChat,
   closeChat,
   forgetChat,
   notificationsAllowed,
   pageChat,
+  saveChat,
   showNotifications,
+  startChatHistory,
 } from '@nostr-post/chat/browser';
 export { DEFAULT_CHAT_MESSAGES } from '@nostr-post/chat/web';
 export {

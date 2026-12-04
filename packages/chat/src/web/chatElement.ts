@@ -4,9 +4,9 @@
  * the most secure one everyone can use). See the README for its attributes, events and parts.
  */
 
-import { type EventMenuItem, eventMenuItems } from '@nostr-post/plugins/entities';
+import type { EventMenuItem } from '@nostr-post/plugins/entities';
 import { fetchProfiles } from '@nostr-post/signer';
-import { isWithin, npStyles } from '@nostr-post/ui/web';
+import { npStyles } from '@nostr-post/ui/web';
 import { html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { MessageAction } from '../actions';
@@ -37,7 +37,7 @@ import { ChatElement } from './chatBase';
 import { type ChatConfig, configProperties } from './chatConfig';
 import { actionDialog, inviteDialog } from './chatDialogs';
 import { chatHeader, securityChoice, transportName } from './chatHeader';
-import { lowerTransports, menuItemView } from './chatMenu';
+import { lowerTransports, menuItems, menuItemView } from './chatMenu';
 import { chatStyles } from './chatStyles';
 import './inputElement';
 import { messageList } from './messageList';
@@ -319,9 +319,8 @@ export class NostrChat extends ChatElement {
     this._panel = { label: action.label, view };
   }
 
-  async _showItem(item: EventMenuItem, open: Conversation, level: SecurityLevel): Promise<void> {
-    const pubkey = this._chat?.pubkey ?? '';
-    this._panel = { label: item.label, view: await menuItemView(item, open, level, pubkey) };
+  async _showItem(item: EventMenuItem, chat: Chat, open: Conversation): Promise<void> {
+    this._panel = { label: item.label, view: await menuItemView(item, chat, open, this._m) };
   }
 
   _rowContext(chat: Chat, conversation: Conversation, level: SecurityLevel): RowContext {
@@ -448,14 +447,14 @@ export class NostrChat extends ChatElement {
       messages: m,
       canInvite: transport.capabilities.invite,
       lower: this.allowDowngrade ? lowerTransports(chat, level, this.minSecurity) : [],
-      items: eventMenuItems().filter((item) => !isWithin(this, `no-${item.id}`)),
+      items: menuItems(this, chat, conversation, m),
       on: {
         configure: (change) => void this._configure(change),
         invite: () => {
           this._inviting = true;
         },
         switchTo: (id) => this._switchDown(id),
-        show: (item) => void this._showItem(item, conversation, level),
+        show: (item) => void this._showItem(item, chat, conversation),
         leave: () => void this._leave(),
       },
     })}

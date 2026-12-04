@@ -10,9 +10,12 @@ import {
   createSharedOwner,
   type Evolu,
   OwnerSecret,
+  type ReadonlyStore,
   RelayUrl,
   type SharedOwner,
+  type SyncState,
 } from '@evolu/common';
+import { syncStateToOwnerSyncStatus } from '@evolu/common/local-first';
 import type { SignedEvent } from '@nostr-post/signer';
 import type { GenerationKeys } from '../private/keys';
 import type { SharedRows } from '../private/sharedStore';
@@ -40,9 +43,39 @@ const parse = (json: string | null): SignedEvent[] => {
   }
 };
 
-/** Opens generations' rows in `evolu`, synced through `relays` (Evolu relays, `wss://…`) */
+const SYNC_TIMEOUT_MS = 20_000;
+/** A change just made may not have started uploading yet (ms) */
+const SETTLE_MS = 500;
+
+/** Waits until a relay has the owner's changes */
+async function isSynced(
+  evolu: SpaceEvolu,
+  owner: SharedOwner,
+  states: ReadonlyStore<SyncState | null>
+): Promise<boolean> {
+  const status = () => syncStateToOwnerSyncStatus(states.get(), evolu.name, owner.id).type;
+  await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+  return new Promise((resolve) => {
+    const check = () => {
+      if (status() === 'Synced') finish(true);
+    };
+    const finish = (synced: boolean) => {
+      clearTimeout(timer);
+      unsubscribe();
+      resolve(synced);
+    };
+    const timer = setTimeout(() => finish(false), SYNC_TIMEOUT_MS);
+    const unsubscribe = states.subscribe(check);
+    check();
+  });
+}
+
+/**
+ * Opens generations' rows in `evolu`, synced through `relays` (Evolu relays, `wss://…`); `states`
+ * is the `syncState` of the database's deps, to know what was uploaded (`spaceRows` passes it)
+ */
 export const evoluRows =
-  (evolu: SpaceEvolu, relays: readonly string[]) =>
+  (evolu: SpaceEvolu, relays: readonly string[], states?: ReadonlyStore<SyncState | null>) =>
   (keys: GenerationKeys): SharedRows => {
     const owner = createSharedOwner(OwnerSecret.orThrow(keys.ownerSecret));
     const [first, ...others] = relays.map((url) =>
@@ -75,6 +108,7 @@ export const evoluRows =
         const deleted = await evolu.deleteOwner(owner);
         if (!deleted.ok) throw new Error(`Couldn't remove the space: ${deleted.error.type}`);
       },
+      ...(states ? { synced: () => isSynced(evolu, owner, states) } : {}),
       stop,
     };
   };

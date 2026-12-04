@@ -25,6 +25,7 @@ import { listStyles } from './chatStyles';
 import { deviceNotices } from './deviceNotices';
 import { newChatDialog } from './newChat';
 import { avatar, clock, dayName } from './parts';
+import './syncNotice';
 
 @customElement('nostr-chat-list')
 export class NostrChatList extends ChatElement {
@@ -269,6 +270,7 @@ export class NostrChatList extends ChatElement {
             </div>`
           : nothing
       }
+      <np-chat-sync .pubkey=${chat.pubkey} .messages=${m}></np-chat-sync>
       ${
         this._starting
           ? html`<div class="np-message np-info" role="status">${m.starting}</div>`

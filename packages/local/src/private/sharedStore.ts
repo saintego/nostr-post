@@ -25,6 +25,8 @@ export interface SharedRows {
   size: () => Promise<number>;
   /** Removes this device's copy and stops syncing it */
   remove: () => Promise<void>;
+  /** Waits until a relay has everything; false when it doesn't in time (offline, or it's full) */
+  synced?: () => Promise<boolean>;
   stop: () => void;
 }
 

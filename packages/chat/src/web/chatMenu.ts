@@ -2,10 +2,13 @@
 
 import '@nostr-post/web/local-menu-item';
 import { encodeNpub } from '@nostr-post/core/nip19';
-import type { EventMenuItem } from '@nostr-post/plugins/entities';
+import { type EventMenuItem, eventMenuItems } from '@nostr-post/plugins/entities';
+import { isWithin } from '@nostr-post/ui/web';
+import { historyOf } from '../browser/history';
 import type { Chat } from '../chat';
 import { isAtLeast } from '../security';
 import type { Conversation, SecurityLevel, TransportId } from '../types';
+import type { ChatMessages } from './chatMessages';
 
 /** Less secure private transports the user may switch a chat of the highest level to */
 export const lowerTransports = (
@@ -27,18 +30,42 @@ const chatAttributes = (
     ? { transport, target, ...(relays?.length ? { relays: relays.join(',') } : {}) }
     : { members: encodeNpub(pubkey) ?? pubkey };
 
+const HISTORY = 'np-chat-history';
+
+/** The items for a conversation shown in `element`; its history where it can have one */
+export const menuItems = (
+  element: Element,
+  chat: Chat,
+  { id }: Conversation,
+  m: ChatMessages
+): EventMenuItem[] => [
+  ...(historyOf(chat.pubkey)?.shared(id)
+    ? [
+        {
+          id: 'history',
+          label: m.history,
+          tagName: HISTORY,
+          load: () => import('./historyElement'),
+        },
+      ]
+    : []),
+  ...eventMenuItems().filter((item) => !isWithin(element, `no-${item.id}`)),
+];
+
 /** An item's element, for a dialog */
 export async function menuItemView(
   item: EventMenuItem,
+  chat: Chat,
   conversation: Conversation,
-  level: SecurityLevel,
-  pubkey: string
+  messages: ChatMessages
 ): Promise<HTMLElement> {
   await item.load?.();
   const view = document.createElement(item.tagName);
   for (const [name, value] of Object.entries(item.attributes ?? {})) view.setAttribute(name, value);
-  return Object.assign(view, {
-    component: 'chat',
-    initial: chatAttributes(conversation, level, pubkey),
-  });
+  if (item.tagName === HISTORY) {
+    return Object.assign(view, { chat, conversation: conversation.id, messages });
+  }
+  const level = chat.transports.find((t) => t.id === conversation.transport)?.level ?? 'public';
+  const initial = chatAttributes(conversation, level, chat.pubkey);
+  return Object.assign(view, { component: 'chat', initial });
 }

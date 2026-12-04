@@ -26,6 +26,8 @@ const EXPORT_LABEL = 'nostr-post/private/v1';
 interface SharedKeys {
   secrets: readonly GenerationSecret[];
   members: readonly string[];
+  /** Messages since then (s) are kept for everyone who has the keys; an admin turned it on */
+  history?: number;
 }
 
 const toHex = (bytes: Uint8Array): string =>
@@ -34,20 +36,56 @@ const toHex = (bytes: Uint8Array): string =>
 const sharedIn = (message: ChatMessage): SharedKeys | undefined => {
   const content = typedContent(message);
   if (message.kind !== APP_DATA_KIND || content?.type !== KEYS) return undefined;
-  const { secrets, members } = (content.data ?? {}) as Partial<SharedKeys>;
+  const { secrets, members, history } = (content.data ?? {}) as Partial<SharedKeys>;
   if (!Array.isArray(secrets) || !Array.isArray(members)) return undefined;
-  return { secrets: secrets.filter(isGenerationSecret), members };
+  return {
+    secrets: secrets.filter(isGenerationSecret),
+    members,
+    ...(typeof history === 'number' ? { history } : {}),
+  };
 };
 
+/** Whether the message only carries a space's keys, or asks for them */
+export const isKeyMessage = (message: ChatMessage): boolean =>
+  message.kind === APP_DATA_KIND && [KEYS, REQUEST].includes(typedContent(message)?.type ?? '');
+
 export interface GroupKeys extends SpaceKeyProvider {
+  /** Since when (s) the chat keeps a shared history; undefined: it doesn't */
+  history: () => number | undefined;
+  /** An admin's choice; members' apps follow it */
+  setHistory: (on: boolean) => Promise<Result<void>>;
   stop: () => void;
 }
 
+// Module state: one per conversation, or two would answer each request
+const running = new WeakMap<Chat, Map<string, { keys: GroupKeys; users: number }>>();
+
 /**
  * The keys of a group chat whose members share a secret. While it runs on an admin's device it
- * answers requests, and starts a new generation when someone left.
+ * answers requests, and starts a new generation when someone left. Callers of the same
+ * conversation share it, until the last one stops it.
  */
 export function groupKeys(chat: Chat, conversation: string): GroupKeys {
+  const all = running.get(chat) ?? new Map<string, { keys: GroupKeys; users: number }>();
+  running.set(chat, all);
+  const entry = all.get(conversation) ?? { keys: startKeys(chat, conversation), users: 0 };
+  all.set(conversation, entry);
+  entry.users += 1;
+  let stopped = false;
+  return {
+    ...entry.keys,
+    stop: () => {
+      if (stopped) return;
+      stopped = true;
+      entry.users -= 1;
+      if (entry.users > 0) return;
+      all.delete(conversation);
+      entry.keys.stop();
+    },
+  };
+}
+
+function startKeys(chat: Chat, conversation: string): GroupKeys {
   const admins = () => chat.conversation(conversation)?.admins ?? [];
   const members = () => [...(chat.conversation(conversation)?.members ?? [])].sort();
   const isAdmin = () => admins().includes(chat.pubkey);
@@ -73,8 +111,14 @@ export function groupKeys(chat: Chat, conversation: string): GroupKeys {
     );
   };
 
-  const share = async (secrets: KeyRing): Promise<Result<void>> => {
-    const data: SharedKeys = { secrets, members: members() };
+  const history = () => shares().at(-1)?.history;
+
+  const share = async (secrets: KeyRing, since = history()): Promise<Result<void>> => {
+    const data: SharedKeys = {
+      secrets,
+      members: members(),
+      ...(since ? { history: since } : {}),
+    };
     const sent = await chat.send(conversation, {
       ...typedMessage({ type: KEYS, data }, ''),
       kind: APP_DATA_KIND,
@@ -123,6 +167,11 @@ export function groupKeys(chat: Chat, conversation: string): GroupKeys {
       await rotate();
       return;
     }
+    // Who was added later can read the shared history
+    if (last.history && here.some((m) => !last.members.includes(m))) {
+      await share(ring());
+      return;
+    }
     const isAsked = messages().some(
       (m) =>
         m.kind === APP_DATA_KIND &&
@@ -141,10 +190,11 @@ export function groupKeys(chat: Chat, conversation: string): GroupKeys {
   };
 
   const listeners = new Set<() => void>();
-  let known = JSON.stringify(ring());
+  const state = () => JSON.stringify([ring(), history()]);
+  let known = state();
   const stop = chat.subscribe((change) => {
     if (change.conversation !== conversation) return;
-    const next = JSON.stringify(ring());
+    const next = state();
     if (next !== known) {
       known = next;
       for (const listener of listeners) listener();
@@ -158,6 +208,15 @@ export function groupKeys(chat: Chat, conversation: string): GroupKeys {
     canRotate: isAdmin,
     rotate,
     request,
+    history,
+    setHistory: async (on) => {
+      if (!isAdmin()) return fail("Only the group's admins can change this");
+      if (ring().length === 0) {
+        const made = await rotate();
+        if (!made.success) return made;
+      }
+      return share(ring(), on ? Math.floor(Date.now() / 1000) : 0);
+    },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {

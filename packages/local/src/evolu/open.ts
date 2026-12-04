@@ -1,9 +1,17 @@
 /** The device's database of private spaces, for apps without an Evolu database of their own */
 
-import { AppName, createAppOwner, createEvolu, OwnerSecret } from '@evolu/common';
+import {
+  AppName,
+  createAppOwner,
+  createEvolu,
+  OwnerSecret,
+  type ReadonlyStore,
+  type SyncState,
+} from '@evolu/common';
 import { createEvoluDeps, createRun } from '@evolu/web';
-import { toHex } from '../private/keys';
-import type { SpaceEvolu } from './rows';
+import { type GenerationKeys, toHex } from '../private/keys';
+import type { SharedRows } from '../private/sharedStore';
+import { evoluRows, type SpaceEvolu } from './rows';
 import { spaceSchema } from './schema';
 
 const KEY = 'nostr-post:spaces-owner';
@@ -17,13 +25,40 @@ const deviceSecret = (): Uint8Array => {
   return made;
 };
 
-export async function openSpaceDatabase(): Promise<SpaceEvolu> {
-  const run = createRun(createEvoluDeps());
-  return run.ok(
+interface SpaceDatabase {
+  evolu: SpaceEvolu;
+  states: ReadonlyStore<SyncState | null>;
+}
+
+// Module state: the page's one database, opened on first use
+let database: Promise<SpaceDatabase> | undefined;
+
+const open = async (): Promise<SpaceDatabase> => {
+  const deps = createEvoluDeps();
+  const evolu = await createRun(deps).ok(
     createEvolu(spaceSchema, {
       appName: AppName.orThrow('nostr-post-spaces'),
       appOwner: createAppOwner(OwnerSecret.orThrow(deviceSecret())),
       transports: [],
     })
   );
+  return { evolu, states: deps.syncState };
+};
+
+const openOnce = (): Promise<SpaceDatabase> => {
+  database ??= open().catch((error: unknown) => {
+    database = undefined; // tried again next time
+    throw error;
+  });
+  return database;
+};
+
+export const openSpaceDatabase = async (): Promise<SpaceEvolu> => (await openOnce()).evolu;
+
+/** Opens generations' rows in the device's database, synced through `relays` (Evolu relays) */
+export async function spaceRows(
+  relays: readonly string[]
+): Promise<(keys: GenerationKeys) => SharedRows> {
+  const { evolu, states } = await openOnce();
+  return evoluRows(evolu, relays, states);
 }

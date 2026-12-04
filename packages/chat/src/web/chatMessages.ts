@@ -80,6 +80,16 @@ export interface ChatMessages {
   unarchive: string;
   addPerson: string;
   add: string;
+  history: string;
+  historyShared: string;
+  historyNotShared: string;
+  historyShare: string;
+  historyStop: string;
+  historyAdmins: string;
+  historyOwn: string;
+  historyDevice: string;
+  syncWaits: string;
+  syncOpen: string;
   leave: string;
   leaveConfirm: string;
   back: string;
@@ -200,6 +210,19 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   unarchive: 'Move out of the archive',
   addPerson: 'Add a person',
   add: 'Add',
+  history: 'Message history',
+  historyShared:
+    'This chat keeps a shared history, encrypted for its members. They can read it on new devices, and so can people added later.',
+  historyNotShared: 'This chat keeps no shared history. People added later see only new messages.',
+  historyShare: 'Keep a shared history from now on',
+  historyStop: 'Stop the shared history',
+  historyAdmins: "Only the chat's admins can change this.",
+  historyOwn:
+    'Your copy is in your own sync too: it is on your other devices, and comes back when you sign in again.',
+  historyDevice:
+    'Your copy is only in this browser. Turn sync on under "On this device" to keep it there too.',
+  syncWaits: 'Your private chats are in your sync. Unlock it to have them here.',
+  syncOpen: 'Unlock',
   leave: 'Leave chat',
   leaveConfirm: 'Leave this chat? Its messages are removed from this device.',
   back: 'Back to the chats',

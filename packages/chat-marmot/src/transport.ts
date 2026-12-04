@@ -29,6 +29,7 @@ import { allowSeveralDevices } from './devices';
 import { groupFiles } from './files';
 import { fetchKeyPackages } from './keyPackages';
 import { marmotNetwork } from './network';
+import { packStores, unpackStores } from './pack';
 import { type KeyValueStore, type MarmotStorage, memoryStorage } from './storage';
 
 export const MARMOT_TEXT_KIND = 9;
@@ -41,7 +42,7 @@ const DEFAULT_MEDIA_SERVERS = ['https://blossom.primal.net'];
 const PENDING_CHECK_MS = 30_000;
 
 /** Everything kept but the device's slot (`device`), which its next keys replace these in */
-const STORES = [
+const GROUP_STORES = [
   'groups',
   'key-packages',
   'lifecycle',
@@ -50,9 +51,8 @@ const STORES = [
   'removed',
   'invitations',
   'files',
-  'device-requests',
-  'device-link',
 ];
+const STORES = [...GROUP_STORES, 'device-requests', 'device-link'];
 
 export interface MarmotOptions {
   /** Where groups and keys are kept (`indexedDbMarmotStorage`; default: in memory, for tests) */
@@ -63,7 +63,7 @@ export interface MarmotOptions {
    * Runs `run` while no other tab does (`oneTab`): two tabs changing the same group break it.
    * The other tabs show what is kept on the device.
    */
-  exclusive?: (name: string, run: () => Promise<void>) => void;
+  exclusive?: (name: string, run: () => Promise<void>) => (() => void) | undefined;
   /** Let others add the user to Marmot chats (publishes a key package); default true */
   reachable?: boolean;
   /** Media servers members may keep encrypted files on */
@@ -191,6 +191,7 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
         () => clearInterval(timer)
       );
       await joinInvitations();
+      context.onChange(); // what waited for the groups
       if (options.reachable !== false) {
         // The user may say no: then others can't add them yet
         void started.keyPackages
@@ -207,8 +208,18 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
         await joinInvitations();
       })
     );
-    if (options.exclusive) options.exclusive(`nostr-post-marmot:${context.pubkey}`, run);
-    else await run();
+    if (options.exclusive) {
+      const release = options.exclusive(`nostr-post-marmot:${context.pubkey}`, run);
+      if (release) stops.push(release);
+    } else await run();
+
+    /** Stops for good: nothing is written to the stores afterwards */
+    const end = async (): Promise<void> => {
+      for (const stop of stops.splice(0)) stop();
+      for (const group of [...(client?.groups.loaded ?? [])]) {
+        await client?.groups.unload(group.id).catch(() => undefined);
+      }
+    };
 
     const withClient = async <T>(use: (c: Client) => Promise<Result<T>>): Promise<Result<T>> => {
       if (!client) return fail('These chats are open in another tab. Close it, then try again.');
@@ -303,11 +314,23 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
         return pubkeys.filter((p) => p === context.pubkey || packages.has(p));
       },
       devices: devices.links,
-      forget: async () => {
-        await devices.remove();
-        for (const stop of stops.splice(0)) stop();
+      forget: async (stay) => {
+        if (!stay) await devices.remove();
+        await end();
         for (const name of STORES) await storage(name).clear();
       },
+      pack: async () => {
+        if (!client) return undefined; // another tab runs the groups
+        await end();
+        return packStores(storage, GROUP_STORES);
+      },
+      unpack: (device) =>
+        withClient(async (c) => {
+          await unpackStores(storage, GROUP_STORES, device);
+          for (const group of await c.groups.loadAll()) attach(group);
+          await devices.links.dismiss();
+          return ok(undefined);
+        }),
       files,
       exportSecret: (conversation, label) =>
         withClient(async (c) => {
@@ -315,15 +338,14 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
           const secret = state.keySchedule.exporterSecret;
           return ok(await mlsExporter(secret, label, new Uint8Array(), 32, ciphersuite));
         }),
-      stop: () => {
-        for (const stop of stops) stop();
-      },
+      stop: () => void end(),
     };
   };
 
   return {
     id: 'marmot',
     level: 'high',
+    readOnce: true,
     capabilities: { create: ['dm', 'group'], invite: true, files: true, reactions: true },
     textKind: MARMOT_TEXT_KIND,
     tagsFor: () => [],

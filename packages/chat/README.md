@@ -71,9 +71,9 @@ A Marmot group can have a private space: normal posts only its members read.
 
 ```ts
 import { groupSpace } from '@nostr-post/chat';
-import { evoluRows, openSpaceDatabase } from '@nostr-post/local/evolu';
+import { spaceRows } from '@nostr-post/local/evolu';
 
-const rows = evoluRows(await openSpaceDatabase(), ['wss://free.evoluhq.com']);
+const rows = await spaceRows(['wss://free.evoluhq.com']);
 const space = groupSpace(chat, conversation.id, 'Our group', rows);
 await space.start(); // an admin makes the first keys, others ask for them
 ```
@@ -82,11 +82,41 @@ Composers then offer the space as a destination. Keys travel in the group's own 
 (`groupKeys`). When someone leaves, an admin's app makes new ones and moves the posts. See
 [private spaces](../local/README.md#private-spaces).
 
+## Where messages are kept
+
+Marmot messages can be read once, so afterwards they are only where they were kept. Besides this
+browser, that can be:
+
+- **the user's own sync:** on all their devices, and back after signing out and in. At sign-out the
+  browser's chat keys move there too, and one browser takes them back at the next sign-in.
+- **a history the group shares:** for new devices and people added later. An admin turns it on, and it
+  starts with the messages sent from then on. Turning it off doesn't delete what members have.
+
+```ts
+import { chatHistoryPart } from '@nostr-post/chat';
+import { startChatHistory } from '@nostr-post/chat/browser';
+import { DEFAULT_SYNC_PARTS } from '@nostr-post/local';
+import { startEvolustrSync } from '@nostr-post/local/evolustr';
+
+const sync = startEvolustrSync({ parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart() } });
+startChatHistory({
+  sync, // the user turns it on, in <nostr-post-sync>
+  open: async () => (await import('@nostr-post/local/evolu')).spaceRows(['wss://your-evolu-relay']),
+});
+```
+
+Both are encrypted; Evolu relays see only that something changed. After sign-out the chats are only on
+those relays, so use one that keeps data: `wss://free.evoluhq.com` is for testing and may delete it.
+Without a browser, `chatHistory(chat, { open, settings })` does the same for one chat.
+
 ## `/browser`
 
 - `pageChat()`: the chat of whoever is signed in on the page (NIP-07). `accountChat(pubkey, signer)`:
   another account's; `closeChat(pubkey)` stops it. Messages are kept in IndexedDB;
   `forgetChat(pubkey)` removes them, e.g. after signing out.
+- `startChatHistory({ open, sync })`: [where messages are kept](#where-messages-are-kept). After
+  signing out, `saveChat(pubkey)` moves the account's chats to the user's sync, if `canSaveChat(pubkey)`.
+  If that fails, they stay in this browser. `pageChat` does this by itself.
 - `addChatTransport(id, load)`: adds a transport to every chat made from then on.
 - `sendFile(chat, conversation, file)`, `loadFile`: through the user's media servers (Blossom),
   or public ones that take encrypted files when theirs don't.
@@ -98,8 +128,8 @@ Composers then offer the space as a destination. Keys travel in the group's own 
 `bunkerBackend` (`@nostr-post/signer/bunker`) adds NIP-46 bunkers, which also answer for accounts that
 aren't active. The page's own signer has one account at a time. `<np-account-switcher>`
 (`@nostr-post/ui/web/account-switcher`) shows them. [examples/chat-pwa](../../examples/chat-pwa) puts
-it together. Signing out of the page's signer hides its accounts' chats; they stay on the device, for the next
-sign-in.
+it together. Signing out of the page's signer hides its accounts' chats. Without sync they stay on the
+device, for the next sign-in.
 
 ## `/web`
 
@@ -134,6 +164,9 @@ Set `.chat` to show another account's chat, and `.messages` (`DEFAULT_CHAT_MESSA
 Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `button`, `primary`,
 `input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
+
+With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
+sync must be unlocked to get their chats back.
 
 The chat's "⋯" menu has packages' items too, as posts do: "On this device", and "Embed / Share" with
 `@nostr-post/embed/web`. `no-local` and `no-embed` leave them out.

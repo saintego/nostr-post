@@ -89,6 +89,9 @@
           <option value="system">As the device</option><option value="light">Light</option><option value="dark">Dark</option>
         </select>
       </label>
+      <h3 class="np-title">Your chats on your devices</h3>
+      <p class="np-hint">Marmot messages are only in this browser. With sync they are on your other devices too, encrypted, and come back after you sign out and in. This example's sync relay is for testing and may delete data.</p>
+      <nostr-post-sync id="sync"></nostr-post-sync>
       <!-- The playground: each is an attribute of <nostr-chat-panel>, as set on the page above -->
       <h3 class="np-title">Try the chat's parameters</h3>
       <label class="np-field">
@@ -122,6 +125,8 @@
       <code id="html"></code>
     </form>
   </np-dialog>
+
+  <np-dialog id="saving" heading="Signing out"><p>Moving your chats to your sync…</p></np-dialog>
 
   <np-dialog id="signed-out" heading="Signed out">
     <p>Your chats are hidden, but still saved in this browser for your next sign-in. Remove them if others use it.</p>

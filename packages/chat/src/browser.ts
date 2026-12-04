@@ -11,7 +11,15 @@ export {
   guestChat,
   isGuest,
   pageChat,
+  saveChat,
 } from './browser/chats';
+export {
+  type ChatHistoryOptions,
+  canSaveChat,
+  type HistorySync,
+  historyOf,
+  startChatHistory,
+} from './browser/history';
 export { indexedDbChatStore } from './browser/indexedDbStore';
 export {
   allowNotifications,

@@ -6,6 +6,8 @@ import {
   allowNotifications,
   browserChatSigner,
   bunkerBackend,
+  canSaveChat,
+  chatHistoryPart,
   closeChat,
   connectBunker,
   createAccounts,
@@ -18,13 +20,30 @@ import {
   notificationsAllowed,
   pageBackend,
   pictureOf,
+  saveChat,
   showNotifications,
+  startChatHistory,
 } from '../../split/chat.js';
 import { registerServiceWorker } from '../../split/pwa.js';
+import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from '../../split/sync.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
 const switcher = $('accounts');
+
+// Where Marmot messages are kept besides this browser (Evolu loads on first use): in the user's own
+// sync, once they turn it on, and in a history a chat shares
+const openRows = () => spaceRows(['wss://free.evoluhq.com']);
+const sync = startEvolustrSync({
+  gateways: ['nsite.lol'],
+  parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart() },
+});
+$('sync').sync = sync;
+// Turning it on or unlocking asks the signer, whose questions a dialog would cover
+$('sync').addEventListener('click', (event) => {
+  if (event.composedPath().some((e) => e.part?.contains('primary'))) $('settings').close();
+});
+startChatHistory({ open: openRows, sync });
 
 // Accounts: the page's signer has one at a time, each bunker answers for its own
 const openPage = (url) => window.open(url, '_blank', 'noopener');
@@ -65,10 +84,16 @@ async function showAccounts() {
   switcher.hidden = items.length === 0 || (items.length === 1 && signedIn);
 }
 
-// After signing out: the messages are still in this browser
+// After signing out: the chats move to the user's sync, or they choose what to do with them
 const left = $('signed-out');
 const leaving = new Set();
-function askToForget(pubkey) {
+async function leave(pubkey) {
+  if (canSaveChat(pubkey)) {
+    $('saving').showModal();
+    const saved = await saveChat(pubkey);
+    $('saving').close();
+    if (saved.success) return;
+  }
   leaving.add(pubkey);
   if (!left.open) left.showModal();
 }
@@ -92,7 +117,7 @@ async function update() {
     chats.delete(pubkey);
     // Another account is being added: the ones before come back
     if (others.some((a) => a.pubkey === pubkey)) void closeChat(pubkey);
-    else askToForget(pubkey);
+    else void leave(pubkey);
   }
   await Promise.all(accounts.list().map(openChat));
   for (const stop of stops) stop();
@@ -225,19 +250,13 @@ const showSpaceButton = () => {
 };
 panel.addEventListener('chat-select', showSpaceButton);
 panel.addEventListener('chat-open', showSpaceButton);
-let database;
 const spacesOpen = new Map();
 spaceButton.addEventListener('click', async () => {
   const { chat, conversation: id } = panel;
   const dialog = $('space');
   dialog.replaceChildren('Opening…');
   dialog.showModal();
-  const [{ evoluRows, openSpaceDatabase }] = await Promise.all([
-    import('../../split/sync.js'),
-    import('../../split/base.js'),
-  ]);
-  database ??= await openSpaceDatabase();
-  const rows = evoluRows(database, ['wss://free.evoluhq.com']);
+  const [rows] = await Promise.all([openRows(), import('../../split/base.js')]);
   const name = chat.conversation(id)?.title || 'This chat';
   const key = `${chat.pubkey}:${id}`;
   if (!spacesOpen.has(key)) spacesOpen.set(key, groupSpace(chat, id, name, rows));

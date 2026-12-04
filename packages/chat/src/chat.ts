@@ -104,8 +104,16 @@ export interface Chat {
   unlock: () => Promise<void>;
   /** Adding the account's devices to chats that are on each device (Marmot) */
   readonly devices: DeviceLinks | undefined;
-  /** Removes the account's chats from this device, and this device from them; then it's stopped */
-  forget: () => Promise<void>;
+  /** Adds messages kept elsewhere (a shared history, the user's sync), without notifying */
+  restore: (messages: readonly ChatMessage[]) => void;
+  /**
+   * Removes the account's chats from this device, and this device from them; then it's stopped.
+   * With `save`, the device's keys go there instead, for `unpack` on one other device; when that
+   * fails, everything stays here.
+   */
+  forget: (save?: (device: string) => Promise<boolean>) => Promise<Result<void>>;
+  /** Takes over the keys of a device that was saved */
+  unpack: (device: string) => Promise<Result<void>>;
   subscribe: (listener: ChatListener) => () => void;
   stop: () => void;
 }
@@ -339,13 +347,36 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
       };
     },
     devices: [...sessions.values()].find((session) => session.devices)?.devices,
-    forget: async () => {
+    restore: (restored) => {
+      const added = restored.filter((m) => !messages.get(m.conversation)?.has(m.id));
+      for (const message of added) {
+        keep(message);
+        void store.putMessage(message);
+      }
+      for (const id of new Set(added.map((m) => m.conversation))) notify({ conversation: id });
+    },
+    forget: async (save) => {
       inbox.stop();
-      await Promise.allSettled([...sessions.values()].map(async (s) => s.forget?.()));
+      const all = [...sessions.values()];
+      if (save) {
+        const device = await all
+          .find((s) => s.pack)
+          ?.pack?.()
+          .catch(() => undefined);
+        if (device === undefined || !(await save(device).catch(() => false))) {
+          stop();
+          return fail("Your chats couldn't be saved. They are still in this browser.");
+        }
+      }
+      await Promise.allSettled(all.map(async (s) => s.forget?.(!!save)));
       stop();
       await store.clear();
       await clearChatSettings(settings, pubkey);
+      return ok(undefined);
     },
+    unpack: async (device) =>
+      (await [...sessions.values()].find((s) => s.unpack)?.unpack?.(device)) ??
+      fail('No chats here are kept on each device'),
     stop,
   };
 }

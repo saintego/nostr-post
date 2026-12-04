@@ -98,10 +98,11 @@ the files from its own site and needs none of this.
 
 They register `<nostr-chat>`, `<nostr-chat-list>`, `<nostr-chat-panel>` and `<np-account-switcher>`.
 Exports: `accountChat`, `addChatTransport`, `allowNotifications`, `browserChatSigner`, `bunkerBackend`,
-`closeChat`, `connectBunker`, `createAccounts`, `createChat`, `DEFAULT_CHAT_MESSAGES`, `fetchProfiles`,
+`canSaveChat`, `chatHistoryPart`, `closeChat`, `connectBunker`, `createAccounts`, `createChat`, `DEFAULT_CHAT_MESSAGES`, `fetchProfiles`,
 `followColorScheme`, `followPageSigner`, `forgetChat`, `groupSpace`, `messageActionsFor`, `nameOf`,
 `notificationsAllowed`, `notifyMessages`, `openConversation`, `pageBackend`, `pageChat`, `parsePeople`,
-`pictureOf`, `registerMessageAction`, `registerMessageView`, `showNotifications`, `textMessage`,
+`pictureOf`, `registerMessageAction`, `registerMessageView`, `saveChat`, `showNotifications`,
+`startChatHistory`, `textMessage`,
 `typedContent`, `typedMessage`. See [@nostr-post/chat](../chat/README.md).
 
 ## What's Included
@@ -346,7 +347,7 @@ The bundle re-exports utilities for advanced usage:
   `startEvolustrSync(options?)`, `watchSignIn`, `whoIsSignedIn`, `DEFAULT_SYNC_PARTS`, `evoluItemStore`, `evoluSettingsStore`,
   `localSyncSchema` and `<nostr-post-sync>` (see `@nostr-post/local/evolustr`)
 - Private spaces, posts only a group can read: `addSpace`, `spaces`, `spaceOf`, `publishToSpace`,
-  `makePublic`; `evoluRows` and `openSpaceDatabase` in `split/sync.js` (see
+  `makePublic`; `evoluRows`, `openSpaceDatabase` and `spaceRows` in `split/sync.js` (see
   [@nostr-post/local](../local/README.md#private-spaces))
 - Storage budget: `applyBudget(store, budget)`, `budgetFromQuota(quota)` (the default: a share of
   the browser's quota) (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows

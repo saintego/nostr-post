@@ -49,15 +49,24 @@ export function indexedDbMarmotStorage(pubkey: string): MarmotStorage {
   };
 }
 
-/** Runs `run` in one tab at a time (Web Locks); another tab takes over when this one closes */
-export function oneTab(name: string, run: () => Promise<void>): void {
+/**
+ * Runs `run` in one tab at a time (Web Locks), until the returned function is called; another tab
+ * takes over then, or when this one closes
+ */
+export function oneTab(name: string, run: () => Promise<void>): () => void {
   if (!navigator.locks) {
     void run();
-    return;
+    return () => {};
   }
-  // Held until the tab closes
-  void navigator.locks.request(name, async () => {
-    await run();
-    await new Promise<never>(() => {});
+  const stop = new AbortController();
+  const stopped = new Promise<void>((resolve) => {
+    stop.signal.addEventListener('abort', () => resolve());
   });
+  void navigator.locks
+    .request(name, { signal: stop.signal }, async () => {
+      await run();
+      await stopped;
+    })
+    .catch(() => undefined); // stopped while it waited
+  return () => stop.abort();
 }
