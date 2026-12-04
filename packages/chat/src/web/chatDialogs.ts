@@ -1,4 +1,4 @@
-/** Dialogs inside the conversation: an action's view, and adding people */
+/** Dialogs inside the conversation (an action's view, adding people), and the offer to upgrade */
 
 import '@nostr-post/ui/web/dialog';
 import { html } from 'lit';
@@ -26,3 +26,12 @@ export const inviteDialog = (
     <button type="submit" class="np-button np-filled">${m.add}</button>
   </form>
 </np-dialog>`;
+
+export const upgradeOffer = (m: ChatMessages, use: () => void) => html`<div
+  class="notice np-message np-success"
+>
+  <p>${m.upgradeText}</p>
+  <button type="button" class="np-button np-tonal np-small" part="button" @click=${use}>
+    ${m.upgrade}
+  </button>
+</div>`;

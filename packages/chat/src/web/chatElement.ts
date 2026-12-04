@@ -35,12 +35,12 @@ import type {
 } from '../types';
 import { ChatElement } from './chatBase';
 import { type ChatConfig, configProperties } from './chatConfig';
-import { actionDialog, inviteDialog } from './chatDialogs';
+import { actionDialog, inviteDialog, upgradeOffer } from './chatDialogs';
 import { chatHeader, securityChoice, transportName } from './chatHeader';
 import { lowerTransports, menuItems, menuItemView } from './chatMenu';
 import { chatStyles } from './chatStyles';
 import './inputElement';
-import { messageList } from './messageList';
+import { messageList, showMessage } from './messageList';
 import './waitingElement';
 import type { RowContext } from './messageRow';
 
@@ -311,16 +311,24 @@ export class NostrChat extends ChatElement {
       pubkey: chat.pubkey,
       reply: (draft) => chat.send(conversation.id, draft),
     });
-    if (!(view instanceof HTMLElement)) return;
+    if (view instanceof HTMLElement) this._showPanel(action.label, view);
+  }
+
+  /** Shows `view` in a dialog until it fires `close`, or `chat-jump` with a message's id */
+  _showPanel(label: string, view: HTMLElement): void {
     const close = () => {
       if (this._panel?.view === view) this._panel = undefined;
     };
     view.addEventListener('close', close, { once: true });
-    this._panel = { label: action.label, view };
+    view.addEventListener('chat-jump', (e) => {
+      close();
+      void this.updateComplete.then(() => showMessage(this, (e as CustomEvent<string>).detail));
+    });
+    this._panel = { label, view };
   }
 
   async _showItem(item: EventMenuItem, chat: Chat, open: Conversation): Promise<void> {
-    this._panel = { label: item.label, view: await menuItemView(item, chat, open, this._m) };
+    this._showPanel(item.label, await menuItemView(item, chat, open, this._m));
   }
 
   _rowContext(chat: Chat, conversation: Conversation, level: SecurityLevel): RowContext {
@@ -353,6 +361,8 @@ export class NostrChat extends ChatElement {
         },
         retry: (message) => void chat.retry(conversation.id, message).then((r) => this._report(r)),
         act: (action, message) => this._act(action, message),
+        show: (label, view) => this._showPanel(label, view),
+        report: (result) => this._report(result),
       },
     };
   }
@@ -458,29 +468,12 @@ export class NostrChat extends ChatElement {
         leave: () => void this._leave(),
       },
     })}
-      ${this._upgradeOffer(conversation)}
+      ${this._upgrade ? upgradeOffer(m, () => void this._switchTo(this._upgrade ?? '', conversation.members)) : nothing}
       <div class="scroll">
         ${this.mode === 'write' ? nothing : messageList(this._rowContext(chat, conversation, level))}
       </div>
       ${notice}${this.mode === 'read' ? nothing : this._input(conversation, level)}
       ${this._dialogs()}`;
-  }
-
-  _upgradeOffer({ members }: Conversation) {
-    const upgrade = this._upgrade;
-    return upgrade
-      ? html`<div class="notice np-message np-success">
-          <p>${this._m.upgradeText}</p>
-          <button
-            type="button"
-            class="np-button np-tonal np-small"
-            part="button"
-            @click=${() => void this._switchTo(upgrade, members)}
-          >
-            ${this._m.upgrade}
-          </button>
-        </div>`
-      : nothing;
   }
 }
 

@@ -21,7 +21,7 @@ import {
   updateChatSettings,
 } from './settings';
 import { type ChatStore, memoryChatStore } from './store';
-import { timeline } from './timeline';
+import { MS_TAG, timeline } from './timeline';
 import type {
   Attachment,
   ChatFile,
@@ -296,7 +296,11 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
       if (!at) return fail(NOT_FOUND);
       const { conversation, transport } = at;
       const kind = draft.kind ?? transport.textKind;
-      const tags = [...transport.tagsFor(conversation, pubkey, kind), ...(draft.tags ?? [])];
+      const tags = [
+        ...transport.tagsFor(conversation, pubkey, kind),
+        ...(draft.tags ?? []),
+        [MS_TAG, String(Date.now() % 1000)],
+      ];
       const rumor = draftToRumor({ ...draft, tags }, pubkey, transport.textKind);
       return deliver(id, { ...rumor, conversation: id });
     },
@@ -334,7 +338,7 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
         0,
         ...[...(messages.get(id)?.values() ?? [])].map((m) => m.created_at)
       );
-      return configure(id, { readAt: Math.min(newest, now()) });
+      return configure(id, { readAt: Math.min(newest, now()), unread: false });
     },
     settings: (id) => chatSettings(settings, pubkey, id),
     configure,

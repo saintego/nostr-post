@@ -230,7 +230,7 @@ export class NostrPostMenu extends NpElement {
         heading=${m.rawData}
         .messages=${{ close: m.close }}
       >
-        ${raw ? renderRawPanel(raw, m, (target) => void this._copy(target)) : nothing}
+        ${raw ? renderRawPanel(raw, m) : nothing}
       </np-dialog>
     `;
   }

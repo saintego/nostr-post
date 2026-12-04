@@ -111,6 +111,8 @@ Without a browser, `chatHistory(chat, { open, settings })` does the same for one
 
 ## `/browser`
 
+- `forwardMessage(chat, message, to)`: sends it to another chat as the user's own, files included.
+  `saveFiles(chat, message)` saves its files on the device.
 - `pageChat()`: the chat of whoever is signed in on the page (NIP-07). `accountChat(pubkey, signer)`:
   another account's; `closeChat(pubkey)` stops it. Messages are kept in IndexedDB;
   `forgetChat(pubkey)` removes them, e.g. after signing out.
@@ -164,6 +166,9 @@ Set `.chat` to show another account's chat, and `.messages` (`DEFAULT_CHAT_MESSA
 Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `button`, `primary`,
 `input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
+
+The menus have Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info
+(with the raw data) for a message. Forwarding to a chat that protects less asks first.
 
 With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
 sync must be unlocked to get their chats back.

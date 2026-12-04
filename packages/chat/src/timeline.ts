@@ -33,8 +33,13 @@ export interface TimelineEntry {
 const target = (message: ChatMessage): string | undefined =>
   message.tags.filter((t) => t[0] === 'e').at(-1)?.[1];
 
+/** The milliseconds of a message's time, which orders those of the same second */
+export const MS_TAG = 'ms';
+
+const ms = ({ tags }: ChatMessage): number => Number(tags.find((t) => t[0] === MS_TAG)?.[1]) || 0;
+
 const byTime = (a: ChatMessage, b: ChatMessage): number =>
-  a.created_at - b.created_at || (a.id < b.id ? -1 : 1);
+  a.created_at - b.created_at || ms(a) - ms(b) || (a.id < b.id ? -1 : 1);
 
 const groupByTarget = (messages: readonly ChatMessage[]): Map<string, ChatMessage[]> => {
   const groups = new Map<string, ChatMessage[]>();
@@ -111,4 +116,11 @@ export function byDay(
     else days.push({ day, entries: [entry] });
   }
   return days;
+}
+
+/** Entries whose text has `query`, the newest first */
+export function searchTimeline(entries: readonly TimelineEntry[], query: string): TimelineEntry[] {
+  const wanted = query.trim().toLowerCase();
+  if (!wanted) return [];
+  return entries.filter((e) => e.text.toLowerCase().includes(wanted)).reverse();
 }

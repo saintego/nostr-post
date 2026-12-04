@@ -53,6 +53,21 @@ export interface ChatMessages {
   hide: string;
   hidePerson: (name: string) => string;
   copy: string;
+  info: string;
+  forward: string;
+  forwardTo: (name: string) => string;
+  /** Before forwarding to a chat that protects less */
+  forwardLess: string;
+  save: string;
+  // Info
+  from: string;
+  sentAt: string;
+  sentWith: string;
+  reactions: string;
+  link: string;
+  copyLink: string;
+  copyNpub: string;
+  kind: string;
   shareAgain: string;
   sharedAgain: (name: string) => string;
   load: (what: string) => string;
@@ -80,6 +95,11 @@ export interface ChatMessages {
   unarchive: string;
   addPerson: string;
   add: string;
+  markUnread: string;
+  searchChat: string;
+  nothingFound: string;
+  allMedia: string;
+  noMedia: string;
   history: string;
   historyShared: string;
   historyNotShared: string;
@@ -119,6 +139,7 @@ export interface ChatMessages {
   deviceRefuse: string;
   notNow: string;
   unread: (count: number) => string;
+  markedUnread: string;
   notificationTitle: (name: string, account?: string) => string;
 }
 
@@ -184,6 +205,19 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   hide: 'Hide for me',
   hidePerson: (name) => `Hide ${name}`,
   copy: 'Copy text',
+  info: 'Info',
+  forward: 'Forward',
+  forwardTo: (name) => `Forward to ${name}`,
+  forwardLess: 'This chat protects messages less than the one it comes from. Forward it anyway?',
+  save: 'Save file',
+  from: 'From',
+  sentAt: 'Sent',
+  sentWith: 'Sent with',
+  reactions: 'Reactions',
+  link: 'Link',
+  copyLink: 'Copy link',
+  copyNpub: 'Copy npub',
+  kind: 'Kind',
   shareAgain: 'Share again',
   sharedAgain: (name) => `First sent by ${name}`,
   load: (what) => `Show ${what}`,
@@ -210,6 +244,11 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   unarchive: 'Move out of the archive',
   addPerson: 'Add a person',
   add: 'Add',
+  markUnread: 'Mark as unread',
+  searchChat: 'Search messages',
+  nothingFound: 'Nothing found',
+  allMedia: 'All media',
+  noMedia: 'No photos or files yet',
   history: 'Message history',
   historyShared:
     'This chat keeps a shared history, encrypted for its members. They can read it on new devices, and so can people added later.',
@@ -253,5 +292,6 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   deviceRefuse: "It's not mine",
   notNow: 'Not now',
   unread: (count) => `${count} unread`,
+  markedUnread: 'Marked as unread',
   notificationTitle: (name, account) => (account ? `${name} (to ${account})` : name),
 };

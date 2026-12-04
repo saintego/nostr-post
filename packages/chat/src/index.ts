@@ -99,7 +99,13 @@ export {
   updateChatSettings,
 } from './settings';
 export { type ChatStore, memoryChatStore } from './store';
-export { byDay, type ReactionCount, type TimelineEntry, timeline } from './timeline';
+export {
+  byDay,
+  type ReactionCount,
+  type TimelineEntry,
+  searchTimeline,
+  timeline,
+} from './timeline';
 export { nip17Transport } from './transports/nip17';
 export { type Nip28Options, nip28Transport } from './transports/nip28';
 export { nip29Transport, parseGroup } from './transports/nip29';

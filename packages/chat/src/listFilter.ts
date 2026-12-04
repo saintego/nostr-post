@@ -31,7 +31,7 @@ export const matchesFilter = (
   filter: ChatFilter
 ): boolean =>
   (settings.archived ?? false) === (filter.archived ?? false) &&
-  (!filter.unread || unread > 0) &&
+  (!filter.unread || unread > 0 || !!settings.unread) &&
   (!filter.transports || filter.transports.includes(conversation.transport)) &&
   (filter.members ?? []).every((m) => conversation.members.includes(m)) &&
   (!filter.anyOf || filter.anyOf.some((m) => conversation.members.includes(m)));

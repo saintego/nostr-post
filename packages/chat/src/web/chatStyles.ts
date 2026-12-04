@@ -62,6 +62,10 @@ export const chatStyles = css`
     flex-direction: row-reverse;
     align-self: flex-end;
   }
+  .row.found .bubble {
+    outline: 3px solid var(--np-color-primary);
+    outline-offset: 2px;
+  }
   .row.first {
     margin-top: var(--np-space-2);
   }

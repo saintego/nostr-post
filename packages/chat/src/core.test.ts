@@ -15,7 +15,7 @@ import {
 import { draftToRumor } from './rumor';
 import { chooseTransport, upgradeFor } from './security';
 import { chatSettings, updateChatSettings } from './settings';
-import { timeline } from './timeline';
+import { searchTimeline, timeline } from './timeline';
 import { parseGroup } from './transports/nip29';
 import type { ChatMessage, MessageDraft } from './types';
 
@@ -82,6 +82,26 @@ describe('timeline', () => {
     expect(entry?.reactions).toEqual([{ emoji: '❤️', pubkeys: [B] }]);
     const other = [one, two].find((e) => e?.message.id === second.id);
     expect(other).toMatchObject({ text: 'bye', deleted: false });
+  });
+});
+
+describe('messages of the same second', () => {
+  it('are in the order they were sent', () => {
+    const texts = ['a', 'b', 'c', 'd'];
+    const sent = texts.map((text, i) => ({
+      ...message(textMessage(text, { tags: [['ms', String(i * 100)]] })),
+      created_at: 1,
+    }));
+    expect(timeline(sent.reverse()).map((e) => e.text)).toEqual(texts);
+  });
+});
+
+describe('searching a conversation', () => {
+  it('finds the text as shown: edited, not deleted', () => {
+    const [first, gone] = [message(textMessage('Helo')), message(textMessage('Hello gone'))];
+    const all = timeline([first, gone, message(edit(first, 'Hello')), message(deletion(gone))]);
+    expect(searchTimeline(all, ' hello ').map((e) => e.message.id)).toEqual([first.id]);
+    expect(searchTimeline(all, ' ')).toEqual([]);
   });
 });
 

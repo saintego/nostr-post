@@ -182,5 +182,6 @@ Posts only a group can read (`@nostr-post/local/private`). Version 1:
 - **Typed messages** carry `["nostr-post-type", <type>]` and `["nostr-post-data", <JSON>]`; `content` is
   the text for other clients. Shared again for people who joined later:
   `["nostr-post-reshared", <id>, <pubkey>, <created_at>]`.
+- Messages carry `["ms", <0-999>]`, the milliseconds of their time: it orders those of the same second.
 - **Kind 78** inside a private chat is data for apps and never shown: a space's keys
   (`nostr-post/space-keys`) and the request for them (`nostr-post/space-keys-request`).

@@ -31,6 +31,8 @@ const chatAttributes = (
     : { members: encodeNpub(pubkey) ?? pubkey };
 
 const HISTORY = 'np-chat-history';
+/** The chat's own elements: they get the conversation */
+const OWN = [HISTORY, 'np-chat-search', 'np-chat-media'];
 
 /** The items for a conversation shown in `element`; its history where it can have one */
 export const menuItems = (
@@ -39,6 +41,18 @@ export const menuItems = (
   { id }: Conversation,
   m: ChatMessages
 ): EventMenuItem[] => [
+  {
+    id: 'search',
+    label: m.searchChat,
+    tagName: 'np-chat-search',
+    load: () => import('./searchElement'),
+  },
+  {
+    id: 'media',
+    label: m.allMedia,
+    tagName: 'np-chat-media',
+    load: () => import('./mediaElement'),
+  },
   ...(historyOf(chat.pubkey)?.shared(id)
     ? [
         {
@@ -62,7 +76,7 @@ export async function menuItemView(
   await item.load?.();
   const view = document.createElement(item.tagName);
   for (const [name, value] of Object.entries(item.attributes ?? {})) view.setAttribute(name, value);
-  if (item.tagName === HISTORY) {
+  if (OWN.includes(item.tagName)) {
     return Object.assign(view, { chat, conversation: conversation.id, messages });
   }
   const level = chat.transports.find((t) => t.id === conversation.transport)?.level ?? 'public';

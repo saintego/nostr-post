@@ -18,6 +18,10 @@
       "types": "./dist/web/copy.d.ts",
       "import": "./dist/web/copy.js"
     },
+    "./web/event-data": {
+      "types": "./dist/web/eventData.d.ts",
+      "import": "./dist/web/eventData.js"
+    },
     "./web/dialog": {
       "types": "./dist/web/dialog.d.ts",
       "import": "./dist/web/dialog.js"

@@ -68,6 +68,7 @@ export const chatHeader = (context: HeaderContext) => {
       >${level === 'public' ? '' : '🔒 '}${m.levels[level]}</span
     >
     <np-menu-button label=${m.chatMenu}>
+      ${item(m.markUnread, () => on.configure({ unread: true }))}
       ${item(muted ? m.unmute : m.mute, () => on.configure({ muted: !muted }))}
       ${item(pinned ? m.unpin : m.pin, () => on.configure({ pinned: !pinned }))}
       ${item(archived ? m.unarchive : m.archive, () => on.configure({ archived: !archived }))}

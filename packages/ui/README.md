@@ -13,6 +13,7 @@ No UI library dependency: the main entry has no dependencies at all, `/web` need
 | `@nostr-post/ui/web` | Lit styles for shadow DOM (`npStyles`), `NpElement` (the components' base class), `installTokens`, `followColorScheme`, `setSignerColorScheme`. |
 | `@nostr-post/ui/web/dialog` | `<np-dialog>`: a modal dialog with a title, Close and its content. |
 | `@nostr-post/ui/web/lightbox` | `<np-lightbox>`: photos and videos large, one at a time, with previous and next. |
+| `@nostr-post/ui/web/event-data` | `<np-event-data>`: an event's data: `.facts` (`{ label, value, code?, copy? }`), `.tags`, `.json`, `.signature`. |
 | `@nostr-post/ui/web/copy` | `<np-copy>`: a button that copies text and says so; `copyText(text)`. |
 | `@nostr-post/ui/web/dialog-button` | `<np-dialog-button>`: a button that opens its children in a dialog. |
 | `@nostr-post/ui/web/menu-button` | `<np-menu-button>`: a ⋯ button that opens a menu of its children. |

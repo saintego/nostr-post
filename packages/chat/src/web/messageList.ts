@@ -34,3 +34,11 @@ export const messageList = (context: RowContext) => {
     )}
   </div>`;
 };
+
+/** Scrolls to a message in `element` and marks it for a moment */
+export const showMessage = (element: Element, id: string): void => {
+  const row = element.shadowRoot?.querySelector(`[data-id="${CSS.escape(id)}"]`);
+  row?.scrollIntoView({ block: 'center' });
+  row?.classList.add('found');
+  setTimeout(() => row?.classList.remove('found'), 2_000);
+};

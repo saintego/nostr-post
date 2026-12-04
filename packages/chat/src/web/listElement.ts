@@ -21,11 +21,20 @@ import { conversationName, conversationPicture } from '../people';
 import type { Conversation, DeviceState, Result, TransportId } from '../types';
 import { ChatElement } from './chatBase';
 import { securityChoice, transportName } from './chatHeader';
+import type { ChatMessages } from './chatMessages';
 import { listStyles } from './chatStyles';
 import { deviceNotices } from './deviceNotices';
 import { newChatDialog } from './newChat';
 import { avatar, clock, dayName } from './parts';
 import './syncNotice';
+
+/** How many messages are unread, or a dot where the user marked the chat */
+const unreadBadge = (count: number, m: ChatMessages) => html`<span
+  class="np-badge np-primary"
+  part="badge"
+  aria-label=${count ? m.unread(count) : m.markedUnread}
+  >${count || '•'}</span
+>`;
 
 @customElement('nostr-chat-list')
 export class NostrChatList extends ChatElement {
@@ -71,6 +80,7 @@ export class NostrChatList extends ChatElement {
 
   _select(conversation: Conversation): void {
     this._close();
+    void this._chat?.markRead(conversation.id);
     this.dispatchEvent(
       new CustomEvent('chat-select', { detail: conversation, bubbles: true, composed: true })
     );
@@ -140,12 +150,21 @@ export class NostrChatList extends ChatElement {
     this._take(created);
   }
 
+  /** The draft, or the last message */
+  _lastLine({ last, lastText, settings }: ConversationSummary): string {
+    if (settings.draft) return `✎ ${settings.draft}`;
+    const isFile = last && !lastText && (this._chat?.attachments(last).length ?? 0) > 0;
+    const text = isFile ? this._m.file : lastText;
+    return last?.pubkey === this._chat?.pubkey && text ? `${this._m.you}: ${text}` : text;
+  }
+
   _row(summary: ConversationSummary) {
-    const { conversation, last, lastText, unread, settings, level } = summary;
+    const { conversation, last, unread, settings, level } = summary;
     const m = this._m;
     const self = this._chat?.pubkey ?? '';
     const name = conversationName(conversation, self, m.you);
     const isOpen = conversation.id === this.selected;
+    const isUnread = unread > 0 || !!settings.unread;
     const time = last
       ? new Date(last.created_at * 1000).toDateString() === new Date().toDateString()
         ? clock(last.created_at)
@@ -153,7 +172,7 @@ export class NostrChatList extends ChatElement {
       : '';
     return html`<button
       type="button"
-      class="np-list-item ${isOpen ? 'np-active' : ''} ${unread ? 'unread' : ''}"
+      class="np-list-item ${isOpen ? 'np-active' : ''} ${isUnread ? 'unread' : ''}"
       part="card"
       aria-current=${isOpen ? 'true' : 'false'}
       @click=${() => this._select(conversation)}
@@ -162,20 +181,14 @@ export class NostrChatList extends ChatElement {
       <div class="text">
         <div class="name">${name}</div>
         <div class="last">
-          ${settings.draft ? `✎ ${settings.draft}` : last?.pubkey === self ? `${m.you}: ${lastText}` : lastText}
+          ${this._lastLine(summary)}
         </div>
       </div>
       <div class="side">
         <span title=${`${transportName(conversation.transport, m)} · ${m.levels[level]}`}
           >${settings.pinned ? '📌 ' : ''}${settings.muted ? '🔕 ' : ''}${time}</span
         >
-        ${
-          unread
-            ? html`<span class="np-badge np-primary" part="badge" aria-label=${m.unread(unread)}
-                >${unread}</span
-              >`
-            : nothing
-        }
+        ${isUnread ? unreadBadge(unread, m) : nothing}
       </div>
     </button>`;
   }

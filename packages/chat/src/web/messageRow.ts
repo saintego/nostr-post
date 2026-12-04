@@ -7,8 +7,9 @@ import { type MessageAction, messageActionsFor } from '../actions';
 import { hide, mute, repliedTo, typedContent } from '../messages';
 import { nameOf, pictureOf } from '../people';
 import type { TimelineEntry } from '../timeline';
-import type { ChatMessage, MessageDraft } from '../types';
+import type { ChatMessage, MessageDraft, Result } from '../types';
 import { type BodyContext, messageBody } from './messageBody';
+import { messageItems } from './messageItems';
 import { avatar, clock } from './parts';
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -27,6 +28,9 @@ export interface RowContext extends BodyContext {
     shareAgain: (message: ChatMessage) => void;
     retry: (message: ChatMessage) => void;
     act: (action: MessageAction, message: ChatMessage) => void;
+    /** Shows an element in a dialog */
+    show: (label: string, view: HTMLElement) => void;
+    report: (result: Result<unknown>) => void;
   };
 }
 
@@ -65,6 +69,7 @@ const menu = (entry: TimelineEntry, context: RowContext) => {
         : nothing
     }
     ${text ? item(m.copy, () => void navigator.clipboard.writeText(text)) : nothing}
+    ${messageItems(entry, context).map(({ label, run }) => item(label, run))}
     ${canWrite && typedContent(message) ? item(m.shareAgain, () => on.shareAgain(message)) : nothing}
     ${messageActionsFor(message, level).map((a) => item(a.label, () => on.act(a, message)))}
     ${canWrite && own && isText && level !== 'public' ? item(m.edit, () => on.edit(entry)) : nothing}
@@ -137,7 +142,7 @@ export const messageRow = (entry: TimelineEntry, first: boolean, context: RowCon
   const own = message.pubkey === context.chat.pubkey;
   const isGroup = context.conversation.members.length !== 2;
   const name = nameOf(message.pubkey);
-  return html`<div class=${classMap({ row: true, own, first })}>
+  return html`<div class=${classMap({ row: true, own, first })} data-id=${message.id}>
     ${
       own || !isGroup
         ? nothing

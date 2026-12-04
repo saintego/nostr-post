@@ -12,6 +12,8 @@ export const CHAT_PREFIX = 'chat:';
 export interface ChatSettings {
   /** Messages up to this time are read (s) */
   readAt?: number;
+  /** The user marked it as unread; reading it ends that */
+  unread?: boolean;
   muted?: boolean;
   pinned?: boolean;
   archived?: boolean;
