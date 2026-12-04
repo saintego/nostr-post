@@ -159,16 +159,34 @@ export function pageBackend(page: AccountSigner): AccountBackend {
   };
 }
 
+interface AuthSource {
+  onAuthChange: (listener: (state: { pubkey?: string | null }) => void) => () => void;
+}
+
 /**
  * Lists whoever signs in with the page's signer and makes them active, so switching there (an
- * extension's account, an OAuth identity) switches the app; returns the function that stops
+ * extension's account, an OAuth identity) switches the app. Signing out there removes the page
+ * signer's accounts: what they read isn't for who comes next. Returns the function that stops.
  */
 export function followPageSigner(accounts: Accounts): () => void {
   const follow = (pubkey: string | undefined): void => {
-    if (!pubkey) return;
+    if (!pubkey) {
+      for (const account of accounts.list()) {
+        if (account.via === 'page') accounts.remove(account.pubkey);
+      }
+      return;
+    }
     if (!accounts.list().some((a) => a.pubkey === pubkey)) accounts.add({ pubkey, via: 'page' });
     accounts.switchTo(pubkey);
   };
-  follow(knownPublicKey());
-  return onKnownPublicKeyChange(follow);
+  const known = knownPublicKey();
+  if (known) follow(known); // else no one, or not known yet
+  const stop = onKnownPublicKeyChange(follow);
+  // nostr-shard-signer also says so when a session from before is over
+  const { NostrBridge: bridge } = globalThis as { NostrBridge?: AuthSource };
+  const stopBridge = bridge?.onAuthChange((state) => follow(state.pubkey ?? undefined));
+  return () => {
+    stop();
+    stopBridge?.();
+  };
 }

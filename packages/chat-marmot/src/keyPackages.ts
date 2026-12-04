@@ -4,16 +4,19 @@ import { fetchEvents, fetchUserRelays, type SignedEvent } from '@nostr-post/sign
 
 export const KEY_PACKAGE_KIND = 30443;
 
-/**
- * Each person's newest key package: the device they set up last. marmot-ts takes one device of a
- * person into a group (#536).
- */
-export function newestKeyPackages(events: readonly SignedEvent[]): Map<string, SignedEvent> {
-  const people = new Map<string, SignedEvent>();
-  for (const event of events) {
-    if ((people.get(event.pubkey)?.created_at ?? -1) < event.created_at) {
-      people.set(event.pubkey, event);
-    }
+/** How many devices of a person are added to a chat: the ones set up last */
+const MAX_DEVICES = 5;
+
+/** The newest key package of each device (`d` tag), by person, the device set up last first */
+export function devicePackages(events: readonly SignedEvent[]): Map<string, SignedEvent[]> {
+  const people = new Map<string, SignedEvent[]>();
+  const seen = new Set<string>();
+  for (const event of [...events].sort((a, b) => b.created_at - a.created_at)) {
+    const slot = `${event.pubkey}:${event.tags.find((t) => t[0] === 'd')?.[1] ?? ''}`;
+    const devices = people.get(event.pubkey) ?? [];
+    if (seen.has(slot) || devices.length >= MAX_DEVICES) continue;
+    seen.add(slot);
+    people.set(event.pubkey, [...devices, event]);
   }
   return people;
 }
@@ -21,9 +24,9 @@ export function newestKeyPackages(events: readonly SignedEvent[]): Map<string, S
 export async function fetchKeyPackages(
   pubkeys: readonly string[],
   relays: readonly string[]
-): Promise<Map<string, SignedEvent>> {
+): Promise<Map<string, SignedEvent[]>> {
   if (pubkeys.length === 0) return new Map();
   const from = await fetchUserRelays([...pubkeys], [...relays]);
   const filter = { kinds: [KEY_PACKAGE_KIND], authors: [...pubkeys] };
-  return newestKeyPackages(await fetchEvents(filter, from, { waitForAll: true }));
+  return devicePackages(await fetchEvents(filter, from, { waitForAll: true }));
 }

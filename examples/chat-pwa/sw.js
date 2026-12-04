@@ -1,5 +1,5 @@
 // The app's service worker: nostr-post's parts (@nostr-post/pwa). It keeps the app for offline;
-// conversations are on the device already. A new version of the page: change 'v2'.
+// conversations are on the device already. A new version of the page: change 'v3'.
 importScripts('../../pwa-sw.js');
 
 NostrPostPwa.startServiceWorker({
@@ -15,7 +15,7 @@ NostrPostPwa.startServiceWorker({
       '../../split/chat.js',
       '../../split/pwa.js',
     ],
-    'v2',
+    'v3',
     'chat-pwa'
   ),
   // The sign-in widget, kept for offline too

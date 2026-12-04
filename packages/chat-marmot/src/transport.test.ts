@@ -98,22 +98,34 @@ describe('Marmot chats', () => {
     );
   }, 60_000);
 
-  it('start with someone who has several devices: on the one set up last', async () => {
+  it("reach every device of the people in them, also the sender's own", async () => {
     const [alice, bob] = [account(), account()];
     const packages = () =>
       relay.filter((e) => e.kind === 30443 && [alice.pubkey, bob.pubkey].includes(e.pubkey));
     const a = await start(alice);
-    await start(alice, memoryStorage());
-    await start(bob);
-    await vi.waitFor(() => expect(packages()).toHaveLength(3), 10_000);
-    await new Promise((resolve) => setTimeout(resolve, 1100)); // events are dated in seconds
-    const newest = await start(bob, memoryStorage());
+    const others = [
+      await start(alice, memoryStorage()),
+      await start(bob),
+      await start(bob, memoryStorage()),
+    ];
     await vi.waitFor(() => expect(packages()).toHaveLength(4), 10_000);
+    const { id, members } = unwrap(await a.create('marmot', { members: [bob.pubkey] }));
+    expect([...members].sort()).toEqual([alice.pubkey, bob.pubkey].sort());
 
-    const { id } = unwrap(await a.create('marmot', { members: [bob.pubkey] }));
-    await vi.waitFor(() => expect(newest.conversation(id)).toBeDefined(), 10_000);
-    unwrap(await a.send(id, textMessage('Hi')));
-    await vi.waitFor(() => expect(newest.messages(id)).toHaveLength(1), 10_000);
+    const texts = (chat: Chat) => timeline(chat.messages(id)).map((e) => e.text);
+    for (const device of others) {
+      await vi.waitFor(() => expect(device.conversation(id)).toBeDefined(), 10_000);
+    }
+    unwrap(await a.send(id, textMessage('To all of you')));
+    for (const device of others) {
+      await vi.waitFor(() => expect(texts(device)).toEqual(['To all of you']), 10_000);
+    }
+    // Any of them answers, and all read it
+    unwrap(await (others[2] as Chat).send(id, textMessage('From the second phone')));
+    for (const device of [a, ...others]) {
+      await vi.waitFor(() => expect(texts(device)).toHaveLength(2), 10_000);
+    }
+    expect((await a.list())[0]?.conversation.members).toHaveLength(2);
   }, 60_000);
 
   it('hand out the keys of a private space, also to who joins later', async () => {

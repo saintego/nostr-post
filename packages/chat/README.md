@@ -95,7 +95,8 @@ Composers then offer the space as a destination. Keys travel in the group's own 
 `bunkerBackend` (`@nostr-post/signer/bunker`) adds NIP-46 bunkers, which also answer for accounts that
 aren't active. The page's own signer has one account at a time. `<np-account-switcher>`
 (`@nostr-post/ui/web/account-switcher`) shows them. [examples/chat-pwa](../../examples/chat-pwa) puts
-it together.
+it together. Signing out of the page's signer hides its accounts' chats; they stay on the device, for the next
+sign-in.
 
 ## `/web`
 
@@ -138,6 +139,7 @@ to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 
 ## Limits
 
-- Relays that ask for a login (NIP-42) aren't supported yet. Some inbox relays and NIP-29 groups do.
+- Relays that ask for a login (NIP-42) get one: the signer may ask about it. Messages are sent with a
+  one-time key, which relays that only take messages from people they know refuse.
 - With a page signer, private NIP-17 messages of an account that isn't active stay locked until the
   user switches to it.

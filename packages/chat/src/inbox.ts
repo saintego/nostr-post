@@ -2,7 +2,7 @@
 
 import { DEFAULT_RELAYS, type SignedEvent } from '@nostr-post/signer';
 import { GIFT_WRAP_KIND, isWrapFor, unwrapGift } from './giftWrap';
-import { followRelays, INBOX_RELAYS_KIND, inboxRelays, sendTo } from './relays';
+import { accountLogin, announceInbox, followRelays, inboxRelays } from './relays';
 import { now } from './rumor';
 import type { ChatStore } from './store';
 import type { ChatSigner, Inbox, Rumor } from './types';
@@ -117,7 +117,8 @@ export function createInbox(context: InboxContext): AccountInbox {
       () => [{ kinds: [GIFT_WRAP_KIND], '#p': [pubkey], since }],
       (wrap) => {
         if (isWrapFor(wrap, pubkey)) void queue.add(wrap);
-      }
+      },
+      accountLogin(pubkey, signer)
     );
   };
   return {
@@ -133,15 +134,7 @@ export function createInbox(context: InboxContext): AccountInbox {
       if (announced) return;
       announced = true;
       if ((await published(pubkey)).length > 0) return;
-      const event = await signer
-        .signEvent({
-          kind: INBOX_RELAYS_KIND,
-          created_at: now(),
-          tags: base.map((relay) => ['relay', relay]),
-          content: '',
-        })
-        .catch(() => undefined);
-      if (event) await sendTo(event, base);
+      await announceInbox(pubkey, base, signer.signEvent).catch(() => undefined);
     },
     start: () => {
       if (readers.size > 0) void follow();

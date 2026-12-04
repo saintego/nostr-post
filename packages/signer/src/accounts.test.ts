@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { type AccountSigner, createAccounts, pageBackend, parseAccounts } from './accounts';
+import {
+  type AccountSigner,
+  createAccounts,
+  followPageSigner,
+  pageBackend,
+  parseAccounts,
+} from './accounts';
 import { setKnownPublicKey } from './knownPubkey';
 
 const page = (pubkey: () => string): AccountSigner => ({
@@ -46,6 +52,28 @@ describe('accounts', () => {
     setKnownPublicKey('b');
     expect(accounts.ready('a')).toBe(false);
     await expect(accounts.signer('a')?.signEvent(event)).rejects.toThrow('Switch');
+  });
+
+  it('removes the accounts of the page signer when the user signs out there', () => {
+    const accounts = createAccounts({ backends: [] });
+    accounts.add({ pubkey: 'a', via: 'page' });
+    accounts.add({ pubkey: 'b', via: 'bunker' });
+    type Listener = (state: { pubkey: string | null }) => void;
+    const listeners: Listener[] = [];
+    vi.stubGlobal('NostrBridge', {
+      onAuthChange: (listener: Listener) => {
+        listeners.push(listener);
+        return () => {};
+      },
+    });
+    const stop = followPageSigner(accounts);
+    expect(accounts.list()).toHaveLength(2); // not known yet
+    for (const listener of listeners) listener({ pubkey: 'c' });
+    expect(accounts.active()?.pubkey).toBe('c');
+    for (const listener of listeners) listener({ pubkey: null });
+    expect(accounts.list().map((a) => a.pubkey)).toEqual(['b']);
+    stop();
+    vi.unstubAllGlobals();
   });
 
   it('starts empty from a broken list', () => {

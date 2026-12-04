@@ -24,6 +24,7 @@ import type {
 } from '@nostr-post/chat';
 import { fail, ok, type Result } from '@nostr-post/local';
 import { DEFAULT_RELAYS, type SignedEvent } from '@nostr-post/signer';
+import { allowSeveralDevices } from './devices';
 import { groupFiles } from './files';
 import { fetchKeyPackages } from './keyPackages';
 import { marmotNetwork } from './network';
@@ -105,6 +106,7 @@ async function createClient(
 }
 
 export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
+  allowSeveralDevices();
   const relays = options.relays ?? DEFAULT_RELAYS;
   const mediaServers = options.mediaServers ?? DEFAULT_MEDIA_SERVERS;
 
@@ -181,14 +183,31 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
     };
     const groupOf = (c: Client, conversation: Conversation): Promise<Group> =>
       c.groups.get(conversation.target);
-    /** How to add these people; fails when someone can't be added */
-    const invitationsFor = async (members: readonly string[]): Promise<SignedEvent[]> => {
-      const others = unique(members).filter((m) => m !== context.pubkey);
-      const packages = await fetchKeyPackages(others, relays);
-      if (others.some((m) => !packages.has(m))) {
+    /** Every device of these people and the user's other ones; fails when someone has none */
+    const devicesOf = async (c: Client, members: readonly string[]): Promise<SignedEvent[]> => {
+      const packages = await fetchKeyPackages(unique([...members, context.pubkey]), relays);
+      if (members.some((m) => m !== context.pubkey && !packages.has(m))) {
         throw new Error("Some of these people can't use this chat yet");
       }
-      return [...packages.values()];
+      const isThisDevice = (event: SignedEvent) =>
+        event.tags.some((t) => t[0] === 'd' && t[1] === c.keyPackages.clientId);
+      return [...packages.values()].flat().filter((event) => !isThisDevice(event));
+    };
+
+    /** A device that can't be added (its keys are too old) doesn't keep the others out */
+    const addDevices = async (c: Client, group: string, devices: readonly SignedEvent[]) => {
+      type KeyPackage = Parameters<Client['groups']['invite']>[1];
+      const added: boolean[] = [];
+      for (const device of devices) {
+        const invited = c.groups.invite(group, device as unknown as KeyPackage);
+        added.push(
+          await invited.then(
+            () => true,
+            () => false
+          )
+        );
+      }
+      return added.includes(true);
     };
 
     const files = groupFiles(async (conversation) => {
@@ -199,7 +218,12 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
     return {
       create: ({ members = [], title = '', about }) =>
         withClient(async (c) => {
-          const invitees = await invitationsFor(members);
+          // A new group takes one device of each person; the rest are added before anyone writes
+          const devices = await devicesOf(c, members);
+          const isFirst = (event: SignedEvent, i: number) =>
+            event.pubkey !== context.pubkey &&
+            devices.findIndex((e) => e.pubkey === event.pubkey) === i;
+          const invitees = devices.filter(isFirst);
           const group = await c.groups.create(title, {
             relays: [...relays],
             ...(about ? { description: about } : {}),
@@ -210,6 +234,11 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
           });
           attach(group);
           await c.groups.connect(group.id);
+          await addDevices(
+            c,
+            group.idStr,
+            devices.filter((event, i) => !isFirst(event, i))
+          );
           return ok(conversationOf(group));
         }),
       open: (target) =>
@@ -232,11 +261,10 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
         }),
       invite: (conversation, pubkey) =>
         withClient(async (c) => {
-          type KeyPackage = Parameters<Client['groups']['invite']>[1];
-          for (const event of await invitationsFor([pubkey])) {
-            await c.groups.invite(conversation.target, event as unknown as KeyPackage);
-          }
-          return ok(undefined);
+          const devices = (await devicesOf(c, [pubkey])).filter((e) => e.pubkey === pubkey);
+          return (await addDevices(c, conversation.target, devices))
+            ? ok(undefined)
+            : fail("None of this person's devices could be added");
         }),
       leave: (conversation) =>
         withClient(async (c) => {

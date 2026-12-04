@@ -15,7 +15,7 @@ export const FIELD_MESSAGE = 'nostr-post/field';
 const BUILT_IN = ['markdown', 'media', 'links', 'profile'];
 
 /** The plugins of a chat unless it names others */
-export const DEFAULT_CHAT_PLUGINS: readonly string[] = [...BUILT_IN, 'geo', 'date', 'stars'];
+export const DEFAULT_CHAT_PLUGINS: readonly string[] = [...BUILT_IN, 'geo'];
 
 /** The plugins whose values can be attached to a message */
 export const fieldPlugins = (plugins: readonly string[]): string[] =>

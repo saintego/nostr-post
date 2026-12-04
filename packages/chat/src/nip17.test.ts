@@ -18,6 +18,8 @@ vi.mock('./relays', () => {
       now().followRelays(...args),
     sendTo: (event: SignedEvent) => now().sendTo(event),
     inboxRelays: () => now().inboxRelays(),
+    announceInbox: async () => {},
+    accountLogin: () => undefined,
   };
 });
 

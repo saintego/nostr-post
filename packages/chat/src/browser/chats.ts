@@ -4,7 +4,7 @@
  */
 
 import { localStorageSettings } from '@nostr-post/local/browser';
-import { getPublicKey } from '@nostr-post/signer';
+import { getPublicKey, onKnownPublicKeyChange } from '@nostr-post/signer';
 import { type Chat, createChat } from '../chat';
 import { nip17Transport } from '../transports/nip17';
 import { nip28Transport } from '../transports/nip28';
@@ -70,9 +70,19 @@ export async function closeChat(pubkey: string): Promise<void> {
   (await open?.catch(() => undefined))?.stop();
 }
 
-/** The chat of whoever is signed in with the page's signer; rejects when no one is */
+/**
+ * The chat of whoever is signed in with the page's signer, until they sign out; rejects when no
+ * one is
+ */
 export async function pageChat(): Promise<Chat> {
   const pubkey = await getPublicKey();
+  if (!chats.has(pubkey)) {
+    const unfollow = onKnownPublicKeyChange((now) => {
+      if (now) return;
+      unfollow();
+      void closeChat(pubkey);
+    });
+  }
   const signer = browserChatSigner();
   return accountChat(pubkey, {
     ...signer,

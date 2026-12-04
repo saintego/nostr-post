@@ -1,13 +1,8 @@
 /** marmot-ts' view of the relays, on nostr-post's shared connections */
 
 import type { NostrNetworkInterface } from '@internet-privacy/marmot-ts';
-import { followRelays, type Inbox } from '@nostr-post/chat';
-import {
-  type FetchFilter,
-  fetchEvents,
-  publishToRelay,
-  type SignedEvent,
-} from '@nostr-post/signer';
+import { followRelays, type Inbox, sendTo } from '@nostr-post/chat';
+import { type FetchFilter, fetchEvents, type SignedEvent } from '@nostr-post/signer';
 
 type Filters = Parameters<NostrNetworkInterface['request']>[1];
 type MarmotEvent = Awaited<ReturnType<NostrNetworkInterface['request']>>[number];
@@ -22,14 +17,9 @@ export const marmotNetwork = (
   fallback: readonly string[]
 ): NostrNetworkInterface => ({
   publish: async (relays, event) => {
-    // Relay by relay: these don't show up in the page's publishing progress
     const answers = relays.map(async (relay) => {
-      const sent = publishToRelay(event as unknown as SignedEvent, relay, { ignoreCapture: true });
-      const error = await sent.then(
-        () => undefined,
-        (e: Error) => e.message
-      );
-      return [relay, { from: relay, ok: !error, ...(error ? { message: error } : {}) }] as const;
+      const ok = await sendTo(event as unknown as SignedEvent, [relay]);
+      return [relay, { from: relay, ok }] as const;
     });
     return Object.fromEntries(await Promise.all(answers));
   },

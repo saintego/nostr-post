@@ -9,6 +9,13 @@ import { pageChat } from '../browser/chats';
 import type { Chat, ChatListener } from '../chat';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 
+interface Bridge {
+  login: () => Promise<void>;
+  getAuthState: () => { loggedIn: boolean };
+}
+
+const bridge = () => (globalThis as { NostrBridge?: Bridge }).NostrBridge;
+
 export abstract class ChatElement extends NpElement {
   /** The chat shown; default: the one of whoever is signed in on the page */
   @property({ attribute: false }) chat?: Chat;
@@ -19,6 +26,8 @@ export abstract class ChatElement extends NpElement {
 
   @state() _chat?: Chat;
   @state() _ready = false;
+  /** The user signed out: the signer isn't asked again, it would open its sign-in */
+  _signedOut = false;
   _stop?: () => void;
   _unfollow?: () => void;
 
@@ -28,7 +37,10 @@ export abstract class ChatElement extends NpElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this._unfollow = onKnownPublicKeyChange(() => void this._connect());
+    this._unfollow = onKnownPublicKeyChange((pubkey) => {
+      this._signedOut = !pubkey;
+      void this._connect();
+    });
     void this._connect();
   }
 
@@ -50,8 +62,10 @@ export abstract class ChatElement extends NpElement {
   }
 
   async _connect(): Promise<void> {
-    const signedIn = hasNostrSigner() ? pageChat() : Promise.reject(new Error('No signer'));
-    const own = this.chat ?? (await signedIn.catch(() => undefined));
+    const isOut = () => this._signedOut || bridge()?.getAuthState().loggedIn === false;
+    const asked = this.chat || isOut() || !hasNostrSigner() ? undefined : pageChat();
+    const found = await asked?.catch(() => undefined);
+    const own = this.chat ?? (isOut() ? undefined : found);
     const chat = own ?? (await this._guest()?.catch(() => undefined));
     this._ready = true;
     if (!this.isConnected || chat === this._chat) return;
@@ -77,9 +91,8 @@ export abstract class ChatElement extends NpElement {
         class="np-button np-filled"
         part="button primary"
         @click=${() => {
-          const bridge = (globalThis as { NostrBridge?: { login: () => Promise<void> } })
-            .NostrBridge;
-          if (!requestSignIn('chat')) void bridge?.login();
+          this._signedOut = false;
+          if (!requestSignIn('chat')) void bridge()?.login();
           void this._connect();
         }}
       >

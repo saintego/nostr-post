@@ -203,7 +203,7 @@ export class NostrChat extends ChatElement {
     }
     const at = this._open;
     if (at) await own.open(at.transport, at.target, at.relays);
-    this.chat = own;
+    void this._connect();
     return own;
   }
 

@@ -36,7 +36,8 @@ let stops = [];
 
 const openChat = async ({ pubkey }) => {
   const chat = await accountChat(pubkey, accounts.signer(pubkey)).catch(() => undefined);
-  if (chat) chats.set(pubkey, chat);
+  if (!accounts.list().some((a) => a.pubkey === pubkey)) await closeChat(pubkey);
+  else if (chat) chats.set(pubkey, chat);
 };
 
 async function showAccounts() {
@@ -54,11 +55,21 @@ async function showAccounts() {
       };
     })
   );
+  if (items.length !== accounts.list().length) return; // changed meanwhile: shown again
   switcher.accounts = items;
   switcher.active = active?.pubkey ?? '';
+  // With one account, the signer's widget is all it needs
+  const signedIn = document.body.classList.contains('signed-in');
+  switcher.hidden = items.length === 0 || (items.length === 1 && signedIn);
 }
 
 async function update() {
+  // Removed, or signed out
+  for (const pubkey of chats.keys()) {
+    if (accounts.list().some((a) => a.pubkey === pubkey)) continue;
+    chats.delete(pubkey);
+    void closeChat(pubkey);
+  }
   await Promise.all(accounts.list().map(openChat));
   for (const stop of stops) stop();
   const all = [...chats.values()];
@@ -86,6 +97,19 @@ async function openConversation(pubkey, id) {
   panel.conversation = id;
 }
 
+// Where the signer's widget is (see the page's styles)
+let others = []; // accounts that stay when one more signs in
+const placeSigner = ({ loggedIn }) => {
+  document.body.classList.toggle('signed-in', loggedIn);
+  document.body.classList.toggle('signed-out', !loggedIn);
+  if (loggedIn) for (const account of others.splice(0)) accounts.add(account);
+  void showAccounts();
+};
+if (window.NostrBridge) {
+  placeSigner(window.NostrBridge.getAuthState());
+  window.NostrBridge.onAuthChange(placeSigner);
+}
+
 accounts.subscribe(() => void update());
 followPageSigner(accounts);
 void update();
@@ -96,15 +120,20 @@ switcher.addEventListener('account-remove', async (e) => {
   const pubkey = e.detail;
   if (!confirm(`Remove ${nameOf(pubkey)} from this device?`)) return;
   if (window.NostrBridge?.getAuthState().pubkey === pubkey) await window.NostrBridge.logout();
-  chats.delete(pubkey);
-  await closeChat(pubkey);
   accounts.remove(pubkey);
 });
 
+$('open-accounts').addEventListener('click', () => {
+  $('settings').close();
+  $('add-account').showModal();
+});
 $('sign-in').addEventListener('click', async () => {
   $('add-account').close();
-  // The signer has one account at a time: the one it has now stays in the list
-  if (window.NostrBridge?.getAuthState().loggedIn) await window.NostrBridge.logout();
+  // The signer has one account at a time: the ones it had are listed again after the sign-in
+  if (window.NostrBridge?.getAuthState().loggedIn) {
+    others = [...accounts.list()];
+    await window.NostrBridge.logout();
+  }
   await window.NostrBridge?.login();
 });
 $('bunker').addEventListener('submit', async (event) => {

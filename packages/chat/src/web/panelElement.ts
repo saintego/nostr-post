@@ -3,6 +3,7 @@
  * one at a time (`stacked`), or by the width it has (`auto`). See the README.
  */
 
+import { onKnownPublicKeyChange } from '@nostr-post/signer';
 import { npExportParts } from '@nostr-post/ui';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html } from 'lit';
@@ -22,7 +23,7 @@ export class NostrChatPanel extends NpElement {
   @property({ attribute: false }) chat?: Chat;
   @property({ attribute: false }) messages?: Partial<ChatMessages>;
   /** The open conversation's id */
-  @property() conversation?: string;
+  @property({ reflect: true }) conversation?: string;
   @property() layout: 'split' | 'stacked' | 'auto' = 'auto';
   @property() filter: string | ChatFilter = '';
   @property() create = 'dm,group';
@@ -32,6 +33,20 @@ export class NostrChatPanel extends NpElement {
   @property({ attribute: 'allow-downgrade', converter: (value) => value !== 'false' })
   allowDowngrade = true;
   @property({ reflect: true }) theme?: string;
+
+  _unfollow?: () => void;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this._unfollow = onKnownPublicKeyChange((pubkey) => {
+      if (!pubkey && !this.chat) this.conversation = undefined; // signed out
+    });
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._unfollow?.();
+  }
 
   override willUpdate(changed: Map<string, unknown>): void {
     if (changed.has('theme')) this.classList.toggle('dark', this.theme === 'dark');

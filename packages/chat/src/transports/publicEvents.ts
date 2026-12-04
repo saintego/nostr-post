@@ -2,7 +2,7 @@
 
 import { fail, ok, type Result } from '@nostr-post/local';
 import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
-import { followRelays, sendTo } from '../relays';
+import { accountLogin, followRelays, sendTo } from '../relays';
 import type { ChatMessage, Conversation, EventTemplate, TransportContext } from '../types';
 
 export const asMessage = (event: SignedEvent, conversation: string): ChatMessage => ({
@@ -24,7 +24,9 @@ export async function signAndSend(
   try {
     const { kind, created_at, tags, content } = template;
     const event = await context.signer.signEvent({ kind, created_at, tags, content });
-    return (await sendTo(event, relays)) ? ok(event) : fail('No relay took the message');
+    return (await sendTo(event, relays, accountLogin(context.pubkey, context.signer)))
+      ? ok(event)
+      : fail('No relay took the message');
   } catch (error) {
     return fail(error instanceof Error ? error : String(error));
   }
@@ -39,7 +41,8 @@ export const watchMessages = (
   followRelays(
     conversation.relays ?? [],
     () => filters,
-    (event) => context.onMessage(asMessage(event, conversation.id))
+    (event) => context.onMessage(asMessage(event, conversation.id)),
+    accountLogin(context.pubkey, context.signer)
   );
 
 /** JSON metadata (`name`, `about`, `picture`) of a channel or group */

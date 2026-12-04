@@ -5,24 +5,48 @@ import {
   type FetchFilter,
   fetchEvents,
   fetchUserRelays,
+  getPublishRelays,
   publishToRelay,
+  type RelayLogin,
   type SignedEvent,
   subscribeToRelay,
 } from '@nostr-post/signer';
-import { verifyEvent } from 'nostr-tools/pure';
+import { finalizeEvent, generateSecretKey, getPublicKey, verifyEvent } from 'nostr-tools/pure';
+import { now } from './rumor';
+import type { ChatSigner } from './types';
 
 export const INBOX_RELAYS_KIND = 10050;
+
+/** Logs the account in to relays that ask for it (NIP-42), to read what's only for it */
+export const accountLogin = (pubkey: string, signer: ChatSigner): RelayLogin => ({
+  pubkey,
+  sign: (event) => signer.signEvent(event),
+});
+
+/**
+ * Logs in with a key made for it: enough for many relays to take an event, without a question from
+ * the signer and without telling them who writes to whom
+ */
+const anonymousLogin = (): RelayLogin => {
+  const key = generateSecretKey();
+  return {
+    pubkey: getPublicKey(key),
+    sign: async (event) => finalizeEvent(event, key) as unknown as SignedEvent,
+  };
+};
 
 const RETRY_MS = [1_000, 5_000, 15_000, 60_000];
 
 /**
  * Calls `onEvent` with every valid event of the relays, each once, until the returned function
- * is called. A relay that drops the connection is asked again, less and less often.
+ * is called. A relay that drops the connection is asked again, less and less often. `login` logs
+ * in to relays that ask for it.
  */
 export function followRelays(
   relays: readonly string[],
   filters: () => FetchFilter[],
-  onEvent: (event: SignedEvent, relay: string) => void
+  onEvent: (event: SignedEvent, relay: string) => void,
+  login?: RelayLogin
 ): () => void {
   const seen = new Set<string>();
   const stops = new Map<string, () => void>();
@@ -35,8 +59,8 @@ export function followRelays(
       stops.set(relay, () => clearTimeout(timer));
     };
     try {
-      const unsubscribe = subscribeToRelay(relay, filters(), {
-        onEvent: (raw) => {
+      const handlers = {
+        onEvent: (raw: unknown) => {
           const event = raw as SignedEvent;
           if (typeof event?.id !== 'string' || seen.has(event.id)) return;
           if (!verifyEvent(event)) return;
@@ -46,7 +70,8 @@ export function followRelays(
         onEose: () => {},
         onClosed: again,
         onError: again,
-      });
+      };
+      const unsubscribe = subscribeToRelay(relay, filters(), handlers, login);
       stops.set(relay, unsubscribe);
     } catch {
       again(); // not a relay URL, or the browser refused the connection
@@ -74,12 +99,63 @@ export async function inboxRelays(
   return relayTags(events.sort((a, b) => b.created_at - a.created_at)[0]);
 }
 
+/** Whether the relay answers, and has no inbox list of the person */
+const hasNoList = (relay: string, pubkey: string): Promise<boolean> =>
+  new Promise((resolve) => {
+    const answer = (empty: boolean) => {
+      clearTimeout(timer);
+      stop();
+      resolve(empty);
+    };
+    const timer = setTimeout(() => answer(false), 8_000);
+    const stop = subscribeToRelay(
+      relay,
+      [{ kinds: [INBOX_RELAYS_KIND], authors: [pubkey], limit: 1 }],
+      {
+        onEvent: () => answer(false),
+        onEose: () => answer(true),
+        onClosed: () => answer(false),
+        onError: () => answer(false),
+      }
+    );
+  });
+
+/**
+ * Publishes the person's inbox relays when they have none. The list is replaced as a whole, so
+ * it's left alone unless most of their relays answered that there is none.
+ */
+export async function announceInbox(
+  pubkey: string,
+  relays: readonly string[],
+  sign: ChatSigner['signEvent']
+): Promise<void> {
+  const from = await fetchUserRelays(pubkey, [...relays]);
+  const empty = await Promise.all(from.map((relay) => hasNoList(relay, pubkey)));
+  if (empty.filter(Boolean).length * 2 <= from.length) return;
+  if ((await inboxRelays(pubkey, relays)).length > 0) return;
+  const event = await sign({
+    kind: INBOX_RELAYS_KIND,
+    created_at: now(),
+    tags: relays.map((relay) => ['relay', relay]),
+    content: '',
+  });
+  // Where other apps look for it: the person's own relays too
+  await sendTo(event, await getPublishRelays(pubkey, [...relays]));
+}
+
 /**
  * Sends to every relay; whether at least one took it (known as soon as the first did). Unlike
  * posts, messages don't show up in the page's publishing progress, and a post being queued
- * meanwhile doesn't take them along.
+ * meanwhile doesn't take them along. Relays that ask for a login get a one-time key's, unless
+ * `login` says who writes.
  */
-export const sendTo = (event: SignedEvent, relays: readonly string[]): Promise<boolean> =>
+export const sendTo = (
+  event: SignedEvent,
+  relays: readonly string[],
+  login: RelayLogin = anonymousLogin()
+): Promise<boolean> =>
   Promise.any(
-    [...new Set(relays)].map((relay) => publishToRelay(event, relay, { ignoreCapture: true }))
+    [...new Set(relays)].map((relay) =>
+      publishToRelay(event, relay, { ignoreCapture: true, login })
+    )
   ).catch(() => false);
