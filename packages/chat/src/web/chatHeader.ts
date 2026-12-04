@@ -1,5 +1,6 @@
 /** The conversation's header, and the choices about its security */
 
+import type { EventMenuItem } from '@nostr-post/plugins/entities';
 import '@nostr-post/ui/web/menu-button';
 import { html, nothing } from 'lit';
 import type { OpenedConversation } from '../openConversation';
@@ -29,10 +30,13 @@ export interface HeaderContext {
   canInvite: boolean;
   /** Less secure transports the user may switch to */
   lower: readonly TransportId[];
+  /** Packages' items, e.g. Embed / Share */
+  items: readonly EventMenuItem[];
   on: {
     configure: (change: ChatSettings) => void;
     invite: () => void;
     switchTo: (transport: TransportId) => void;
+    show: (item: EventMenuItem) => void;
     leave: () => void;
   };
 }
@@ -69,6 +73,7 @@ export const chatHeader = (context: HeaderContext) => {
       ${item(archived ? m.unarchive : m.archive, () => on.configure({ archived: !archived }))}
       ${context.canInvite ? item(m.addPerson, on.invite) : nothing}
       ${context.lower.length > 0 ? item(m.switchDown, () => on.switchTo(context.lower[0] ?? '')) : nothing}
+      ${context.items.map((i) => item(i.label, () => on.show(i)))}
       ${item(m.leave, on.leave, true)}
     </np-menu-button>
   </div>`;

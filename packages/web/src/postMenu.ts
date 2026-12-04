@@ -10,16 +10,10 @@
  */
 
 import type { DisplayableEvent } from '@nostr-post/core/types';
-import { waitingCount } from '@nostr-post/local/browser';
-import { DEFAULT_LOCAL_MESSAGES } from '@nostr-post/local/web';
-import {
-  type EventMenuItem,
-  eventMenuItems,
-  registerEventMenuItem,
-} from '@nostr-post/plugins/entities';
+import { type EventMenuItem, eventMenuItems } from '@nostr-post/plugins/entities';
 import { type RawEventData, rawEventData } from '@nostr-post/posts';
 import { DRY_RUN_CHANGE_EVENT, getDryRunEntries, type SignedEvent } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { isWithin, NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { ref } from 'lit/directives/ref.js';
@@ -27,19 +21,11 @@ import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import '@nostr-post/ui/web/dialog';
 import type { NpDialog } from '@nostr-post/ui/web/dialog';
 import './dryRunPublish';
+import './localMenuItem';
 import type { DryRunPublishMessages } from './dryRunPublishMessages';
 import { DEFAULT_POST_MENU_MESSAGES, type PostMenuMessages } from './postMenuMessages';
 import { type CopyTarget, copyText, renderMenuItems, renderRawPanel } from './postMenuPanel';
 import { postMenuStyles } from './postMenuStyles';
-
-registerEventMenuItem({
-  id: 'local',
-  label: DEFAULT_LOCAL_MESSAGES.heading,
-  tagName: 'nostr-post-local',
-  load: () => import('@nostr-post/local/web/local'),
-  attributes: { 'no-edit': '' },
-  count: waitingCount,
-});
 
 /** A composer, for its own menu */
 export interface MenuComposer {
@@ -67,16 +53,6 @@ const renderItem = (item: EventMenuItem, properties: object) => {
     ${unsafeStatic(attributes.join(' '))}
     ${ref((element) => void (element && Object.assign(element, properties)))}
   ></${tag}>`;
-};
-
-/** Whether the element, or anything around it (through shadow roots), has the attribute */
-const around = (element: Element, attribute: string): boolean => {
-  for (let at: Element | null = element; at; ) {
-    if (at.hasAttribute(attribute)) return true;
-    const root = at.getRootNode();
-    at = at.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
-  }
-  return false;
 };
 
 @customElement('nostr-post-menu')
@@ -202,7 +178,7 @@ export class NostrPostMenu extends NpElement {
               copied: this._copied,
               onCopy: (target) => void this._copy(target),
               onRaw: () => this._showRaw(),
-              items: eventMenuItems().filter((item) => !around(this, `no-${item.id}`)),
+              items: eventMenuItems().filter((item) => !isWithin(this, `no-${item.id}`)),
               onItem: (item) => void this._showItem(item),
               counts: this._counts,
               onPublish: this._logged

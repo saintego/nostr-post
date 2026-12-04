@@ -2,7 +2,7 @@
 
 import { isAddressableKind } from '@nostr-post/core/comments';
 
-export type EmbedModule = 'base' | 'wiki' | 'calendar' | 'article' | 'list';
+export type EmbedModule = 'base' | 'wiki' | 'calendar' | 'article' | 'list' | 'chat';
 
 export interface EmbedComponent {
   id: string;
@@ -21,6 +21,7 @@ export const EMBED_COMPONENTS: readonly EmbedComponent[] = [
   { id: 'article', label: 'Article', tagName: 'nostr-article', module: 'article' },
   { id: 'wiki', label: 'Wiki page', tagName: 'nostr-wiki-view', module: 'wiki' },
   { id: 'list', label: 'Bookmark list', tagName: 'np-list-view', module: 'list' },
+  { id: 'chat', label: 'Chat', tagName: 'nostr-chat', module: 'chat' },
 ];
 
 export const embedComponent = (id: string): EmbedComponent | undefined =>

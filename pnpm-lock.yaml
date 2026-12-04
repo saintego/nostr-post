@@ -482,6 +482,9 @@ importers:
       '@nostr-post/calendar':
         specifier: workspace:*
         version: link:../calendar
+      '@nostr-post/chat':
+        specifier: workspace:*
+        version: link:../chat
       '@nostr-post/core':
         specifier: workspace:*
         version: link:../core

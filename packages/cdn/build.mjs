@@ -4,17 +4,7 @@ import { buildEvoluWorkers, checkEvoluChunk, evoluWorkersPlugin } from './evoluW
 const isWatch = process.argv.includes('--watch');
 
 /** The split build's parts (src/<name>.ts → dist/split/<name>.js); index.ts is their sum */
-const SPLIT_ENTRIES = [
-  'base',
-  'plugins',
-  'wiki',
-  'calendar',
-  'article',
-  'list',
-  'pwa',
-  'sync',
-  'chat',
-];
+const SPLIT_ENTRIES = ['base', 'plugins', 'wiki', 'calendar', 'article', 'list', 'pwa', 'sync'];
 
 /** Next to nostr-post.js on a page, the elements both have are registered once */
 const DEFINE_ONCE = `(()=>{const r=globalThis.customElements;if(!r||r.npOnce)return;const d=r.define;r.define=function(n,c,o){if(!this.get(n))d.call(this,n,c,o)};r.npOnce=true})();`;
@@ -63,7 +53,10 @@ if (isWatch) {
   // its workers and wasm are files of their own (evoluWorkers.mjs)
   const split = await build({
     ...shared,
-    entryPoints: SPLIT_ENTRIES.map((name) => `src/${name}.ts`),
+    entryPoints: {
+      ...Object.fromEntries(SPLIT_ENTRIES.map((name) => [name, `src/${name}.ts`])),
+      chat: 'src/chatSplit.ts',
+    },
     format: 'esm',
     splitting: true,
     outdir: 'dist/split',

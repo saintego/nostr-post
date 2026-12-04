@@ -33,7 +33,11 @@
     #nostr-signer-container iframe { pointer-events: auto; }
     body.signed-in #signer-place { width: 2.75rem; height: 2.5rem; }
     body.signed-out { padding-bottom: 5.5rem; }
-    /* On phones an open chat has its Back button there: only requests show */
+    /* Where an open chat has its Back button there (phones, stacked), only requests show */
+    body:has(nostr-chat-panel[conversation][layout='stacked']) #nostr-signer-container::before { visibility: hidden; }
+    @container (max-width: 4rem) {
+      body:has(nostr-chat-panel[conversation][layout='stacked']) #nostr-signer-container iframe { visibility: hidden; }
+    }
     @media (max-width: 44rem) {
       body:has(nostr-chat-panel[conversation]) #nostr-signer-container::before { visibility: hidden; }
       @container (max-width: 4rem) {

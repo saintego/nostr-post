@@ -135,6 +135,9 @@ Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `butto
 `input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 
+The chat's "⋯" menu has packages' items too, as posts do: "On this device", and "Embed / Share" with
+`@nostr-post/embed/web`. `no-local` and `no-embed` leave them out.
+
 ## `/react`
 
 `NostrChat`, `NostrChatList` and `NostrChatPanel` take the same options as properties

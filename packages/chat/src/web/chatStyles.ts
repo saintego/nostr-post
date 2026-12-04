@@ -335,11 +335,11 @@ export const panelStyles = css`
     display: none;
   }
   .stacked .back {
-    display: inline-flex;
+    display: inline-grid;
   }
   @container (max-width: 44rem) {
     .auto .back {
-      display: inline-flex;
+      display: inline-grid;
     }
     .auto {
       grid-template-columns: 1fr;
