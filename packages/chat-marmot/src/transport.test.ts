@@ -98,6 +98,24 @@ describe('Marmot chats', () => {
     );
   }, 60_000);
 
+  it('start with someone who has several devices: on the one set up last', async () => {
+    const [alice, bob] = [account(), account()];
+    const packages = () =>
+      relay.filter((e) => e.kind === 30443 && [alice.pubkey, bob.pubkey].includes(e.pubkey));
+    const a = await start(alice);
+    await start(alice, memoryStorage());
+    await start(bob);
+    await vi.waitFor(() => expect(packages()).toHaveLength(3), 10_000);
+    await new Promise((resolve) => setTimeout(resolve, 1100)); // events are dated in seconds
+    const newest = await start(bob, memoryStorage());
+    await vi.waitFor(() => expect(packages()).toHaveLength(4), 10_000);
+
+    const { id } = unwrap(await a.create('marmot', { members: [bob.pubkey] }));
+    await vi.waitFor(() => expect(newest.conversation(id)).toBeDefined(), 10_000);
+    unwrap(await a.send(id, textMessage('Hi')));
+    await vi.waitFor(() => expect(newest.messages(id)).toHaveLength(1), 10_000);
+  }, 60_000);
+
   it('hand out the keys of a private space, also to who joins later', async () => {
     const [alice, bob, carol] = [account(), account(), account()];
     const [a, b, c] = [await start(alice), await start(bob), await start(carol)];

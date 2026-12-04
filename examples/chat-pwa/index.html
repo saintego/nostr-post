@@ -11,6 +11,12 @@
   <!-- nostr-post from this site's root (GitHub Pages, PR previews); elsewhere use
        https://saintego.github.io/nostr-post/ -->
   <link rel="stylesheet" href="../../ui.css">
+  <!-- The theme before anything shows; app.js follows it from then on -->
+  <script>
+    const scheme = localStorage.getItem('chat-pwa:scheme') ?? 'system';
+    const systemIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', scheme === 'dark' || (scheme === 'system' && systemIsDark));
+  </script>
   <!-- nostr-shard-signer sign-in: Google/Apple/X, an extension or a bunker. Your own site's accounts:
        add data-client-id="<Web3Auth client ID>" -->
   <script src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js" data-layout="floating"></script>
@@ -20,7 +26,13 @@
     :root.dark { --np-color-primary: #cfa4ff; --np-color-on-primary: #30005c; }
     html, body { height: 100%; margin: 0; }
     body { display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
-    nostr-chat-panel { flex: 1; min-height: 0; }
+    /* Send stays next to the sign-in widget, which floats over the corner */
+    nostr-chat-panel { flex: 1; min-height: 0; --np-chat-end-space: 5rem; }
+    /* Until the chat has loaded */
+    nostr-chat-panel:not(:defined) { display: grid; place-items: center; }
+    nostr-chat-panel:not(:defined) > * { display: none; }
+    nostr-chat-panel:not(:defined)::before { content: 'Loading…'; }
+    [hidden] { display: none; }
     form { display: flex; flex-direction: column; gap: var(--np-space-3); }
   </style>
 </head>

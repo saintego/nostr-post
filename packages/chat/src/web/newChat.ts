@@ -12,6 +12,8 @@ export interface NewChatContext {
   transports: readonly ChatTransport[];
   defaultTransport: TransportId | 'auto';
   error: string;
+  /** Out of the way while the chat starts: the signer may ask, and a dialog would cover it */
+  hidden: boolean;
   on: {
     start: (people: string, title: string) => void;
     channel: (title: string, about: string) => void;
@@ -72,9 +74,9 @@ const channels = ({ messages: m, on }: NewChatContext) =>
     </form>`;
 
 export const newChatDialog = (context: NewChatContext) => {
-  const { messages: m, create, error, on } = context;
+  const { messages: m, create, error, hidden, on } = context;
   const isPrivate = create.includes('dm') || create.includes('group');
-  return html`<np-dialog open heading=${m.newChat} @close=${on.close}>
+  return html`<np-dialog .open=${!hidden} heading=${m.newChat} @close=${on.close}>
     ${error ? html`<div class="np-message np-error" role="alert">${error}</div>` : nothing}
     ${isPrivate ? people(context) : nothing}
     ${isPrivate && create.includes('channel') ? html`<hr class="np-divider" />` : nothing}

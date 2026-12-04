@@ -27,6 +27,7 @@ marmotTransport({ storage: indexedDbMarmotStorage, exclusive: oneTab });
 ## Limits
 
 - Invitations are joined automatically.
-- A device added later reads only messages sent from then on.
+- A chat is on one device of each person: the one they set up last when it started
+  ([#536](https://github.com/saintego/nostr-post/issues/536)).
 - A file not opened before the group changed a few times can't be opened anymore.
 - Groups of more than about 150 people are too big for relays.

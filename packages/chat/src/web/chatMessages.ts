@@ -6,6 +6,8 @@ export interface ChatMessages {
   signIn: string;
   signInHint: string;
   loading: string;
+  /** While a new chat is being made */
+  starting: string;
   failed: (reason: string) => string;
   noMessages: string;
   nothingOpen: string;
@@ -104,6 +106,7 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   signIn: 'Sign in',
   signInHint: 'Sign in to read and write messages.',
   loading: 'Loading…',
+  starting: 'Starting the chat… Your signer may ask you.',
   failed: (reason) => `This didn't work: ${reason}`,
   noMessages: 'No messages yet',
   nothingOpen: 'Choose a chat',

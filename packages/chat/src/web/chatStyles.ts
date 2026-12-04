@@ -181,6 +181,8 @@ export const inputStyles = css`
   :host {
     display: block;
     padding: var(--np-space-2) var(--np-space-3);
+    /* Room for a button floating over the page's corner, e.g. the sign-in widget's */
+    padding-inline-end: calc(var(--np-space-3) + var(--np-chat-end-space, 0px));
     border-top: 1px solid var(--np-color-outline-variant);
   }
   .line {

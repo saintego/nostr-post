@@ -40,6 +40,8 @@ export class NostrChatList extends ChatElement {
   @state() _query = '';
   @state() _new = false;
   @state() _error = '';
+  /** A chat is being started: its dialog is hidden, so the signer's questions can be answered */
+  @state() _starting = false;
   @state() _default: TransportId | 'auto' = 'auto';
   /** Not everyone can use the most secure chat: the user decides */
   @state() _choice?: Extract<OpenedConversation, { type: 'choose' }>;
@@ -67,6 +69,22 @@ export class NostrChatList extends ChatElement {
     this.dispatchEvent(
       new CustomEvent('chat-select', { detail: conversation, bubbles: true, composed: true })
     );
+  }
+
+  /** The user closed the dialog, or it's hidden while a chat starts */
+  _closed(): void {
+    if (!this._starting) this._close();
+  }
+
+  /** Runs what may ask the signer, without the dialog over it */
+  async _startWith(run: () => Promise<void>): Promise<void> {
+    if (this._starting) return;
+    this._error = '';
+    this._starting = true;
+    await run().catch((e: unknown) => {
+      this._error = this._m.failed(e instanceof Error ? e.message : String(e));
+    });
+    this._starting = false;
   }
 
   _close(): void {
@@ -151,10 +169,11 @@ export class NostrChatList extends ChatElement {
   _dialogs() {
     const { _chat: chat, _m: m, _choice: choice } = this;
     if (choice) {
-      return html`<np-dialog open heading=${m.newChat} @close=${() => this._close()}>
+      return html`<np-dialog .open=${!this._starting} heading=${m.newChat} @close=${() => this._closed()}>
+        ${this._error ? html`<div class="np-message np-error" role="alert">${this._error}</div>` : nothing}
         ${securityChoice(choice, m, {
           invite: () => void navigator.clipboard.writeText(m.inviteText),
-          use: (transport) => void this._use(transport, choice.members),
+          use: (transport) => void this._startWith(() => this._use(transport, choice.members)),
         })}
       </np-dialog>`;
     }
@@ -165,16 +184,19 @@ export class NostrChatList extends ChatElement {
       transports: chat.transports,
       defaultTransport: this._default,
       error: this._error,
+      hidden: this._starting,
       on: {
-        start: (people, title) => void this._start(people, title),
+        start: (people, title) => void this._startWith(() => this._start(people, title)),
         channel: (title, about) =>
-          void chat.create('nip28', { title, about }).then((r) => this._take(r)),
+          void this._startWith(async () =>
+            this._take(await chat.create('nip28', { title, about }))
+          ),
         open: (target) =>
-          void chat
-            .open(target.includes("'") ? 'nip29' : 'nip28', target)
-            .then((r) => this._take(r)),
+          void this._startWith(async () =>
+            this._take(await chat.open(target.includes("'") ? 'nip29' : 'nip28', target))
+          ),
         prefer: (transport) => void chat.setDefaultTransport(transport),
-        close: () => this._close(),
+        close: () => this._closed(),
       },
     });
   }
@@ -232,6 +254,11 @@ export class NostrChatList extends ChatElement {
                 ${m.unlock}
               </button>
             </div>`
+          : nothing
+      }
+      ${
+        this._starting
+          ? html`<div class="np-message np-info" role="status">${m.starting}</div>`
           : nothing
       }
       <div class="rows" part="content">

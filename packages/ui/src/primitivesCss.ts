@@ -10,6 +10,7 @@
  */
 
 import { cardRules } from './cardCss';
+import { dialogRules } from './dialogCss';
 import { npClass } from './names';
 import { snackbarRules } from './snackbarCss';
 
@@ -321,44 +322,7 @@ button.${c.listItem}:hover,
   border-top: 1px solid var(--np-color-outline-variant);
 }
 
-.${c.dialog} {
-  width: min(36rem, calc(100vw - 2 * var(--np-space-4)));
-  max-height: calc(100vh - 2 * var(--np-space-8));
-  padding: 0;
-  border: 0;
-  border-radius: var(--np-radius-lg);
-  background: var(--np-color-surface-container-high);
-  color: var(--np-color-on-surface);
-  box-shadow: var(--np-elevation-3);
-  font-family: var(--np-font-family);
-  font-size: var(--np-text-md);
-}
-.${c.dialog}::backdrop {
-  background: color-mix(in srgb, var(--np-color-scrim) 40%, transparent);
-}
-.${c.dialogHeader} {
-  display: flex;
-  align-items: center;
-  gap: var(--np-space-2);
-  padding: var(--np-space-4) var(--np-space-4) var(--np-space-2) var(--np-space-6);
-}
-.${c.dialogTitle} {
-  flex: 1;
-  margin: 0;
-  font-size: var(--np-text-xl);
-  font-weight: 500;
-}
-.${c.dialogBody} {
-  padding: var(--np-space-2) var(--np-space-6);
-  overflow: auto;
-}
-.${c.dialogActions} {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--np-space-2);
-  padding: var(--np-space-4) var(--np-space-6) var(--np-space-5);
-}
+${dialogRules()}
 .${c.menu} {
   display: flex;
   flex-direction: column;
@@ -457,6 +421,7 @@ button.${c.listItem}:hover,
   background: var(--np-color-surface-container);
   color: var(--np-color-on-surface);
   font-size: var(--np-text-md);
+  overflow-wrap: anywhere;
 }
 ${toneRules(`.${c.message}`)}
 .${c.empty},

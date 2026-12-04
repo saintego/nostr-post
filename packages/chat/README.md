@@ -127,7 +127,8 @@ it together.
 
 Set `.chat` to show another account's chat, and `.messages` (`DEFAULT_CHAT_MESSAGES`) to translate.
 Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `button`, `primary`,
-`input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`).
+`input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
+to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 
 ## `/react`
 
