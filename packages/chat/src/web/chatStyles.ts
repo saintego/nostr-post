@@ -250,6 +250,17 @@ export const listStyles = css`
   .search {
     padding: 0 var(--np-space-3) var(--np-space-2);
   }
+  .device {
+    margin: 0 var(--np-space-3) var(--np-space-2);
+  }
+  .device p {
+    margin: 0;
+  }
+  .device code {
+    display: block;
+    margin: var(--np-space-2) 0;
+    font-size: var(--np-text-lg);
+  }
   .rows {
     flex: 1;
     overflow-y: auto;

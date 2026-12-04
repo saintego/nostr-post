@@ -77,7 +77,7 @@ export {
 export { type ChatNotification, notifyMessages, type PushDriver } from './notifications';
 export { conversationName, conversationPicture, nameOf, pictureOf } from './people';
 export { followRelays, INBOX_RELAYS_KIND, inboxRelays, sendTo } from './relays';
-export { makeRumor, parseRumor } from './rumor';
+export { draftToRumor, makeRumor, parseRumor } from './rumor';
 export {
   chooseTransport,
   isAtLeast,
@@ -107,6 +107,9 @@ export type {
   ChatSigner,
   ChatTransport,
   Conversation,
+  DeviceLinks,
+  DeviceRequest,
+  DeviceState,
   EventTemplate,
   FileProtection,
   Inbox,

@@ -43,6 +43,12 @@ const waitingOf = async (pubkey: string): Promise<WaitingFile[]> => {
   return all.filter((waiting) => waiting.pubkey === pubkey);
 };
 
+export async function removeWaitingFiles(pubkey: string): Promise<void> {
+  for (const { id } of await waitingOf(pubkey)) {
+    if (id !== undefined) await request((await store('readwrite')).delete(id));
+  }
+}
+
 export const waitingFiles = async (chat: Chat, conversation: string): Promise<number> =>
   (await waitingOf(chat.pubkey)).filter((w) => w.conversation === conversation).length;
 

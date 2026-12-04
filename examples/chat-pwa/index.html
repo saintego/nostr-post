@@ -76,6 +76,7 @@
       <div class="np-toolbar">
         <button id="notify" type="button" class="np-button np-tonal">Turn on notifications</button>
         <button id="open-accounts" type="button" class="np-button np-tonal">Add account</button>
+        <button id="get-chats" type="button" class="np-button np-tonal">Get chats from my other devices</button>
         <nostr-post-install></nostr-post-install>
       </div>
       <label class="np-field">
@@ -116,6 +117,15 @@
       </label>
       <code id="html"></code>
     </form>
+  </np-dialog>
+
+  <np-dialog id="signed-out" heading="Signed out">
+    <p>Your chats are hidden, but still saved in this browser for your next sign-in. Remove them if others use it.</p>
+    <p class="np-hint">Marmot chats that aren't on another device of yours can't be read again afterwards.</p>
+    <div class="np-dialog-actions">
+      <button id="forget" type="button" class="np-button np-danger">Remove them</button>
+      <button id="keep" type="button" class="np-button np-filled">Keep them</button>
+    </div>
   </np-dialog>
 
   <!-- A group's private posts: only its members can read them -->

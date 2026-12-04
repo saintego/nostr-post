@@ -15,6 +15,7 @@ import {
 import {
   type ChatSettings,
   chatSettings,
+  clearChatSettings,
   defaultTransport,
   setDefaultTransport,
   updateChatSettings,
@@ -28,6 +29,7 @@ import type {
   ChatSigner,
   ChatTransport,
   Conversation,
+  DeviceLinks,
   MessageDraft,
   NewConversation,
   PreparedFile,
@@ -100,6 +102,10 @@ export interface Chat {
   /** Messages the signer hasn't decrypted yet (the user said no, or wasn't asked) */
   locked: () => number;
   unlock: () => Promise<void>;
+  /** Adding the account's devices to chats that are on each device (Marmot) */
+  readonly devices: DeviceLinks | undefined;
+  /** Removes the account's chats from this device, and this device from them; then it's stopped */
+  forget: () => Promise<void>;
   subscribe: (listener: ChatListener) => () => void;
   stop: () => void;
 }
@@ -195,6 +201,7 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
         markKnown: store.markKnown,
         onMessage: addMessage,
         onConversation: addConversation,
+        onChange: () => notify({}),
       });
       sessions.set(transport.id, session);
     })
@@ -236,6 +243,12 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
     configured = changed.catch(() => undefined);
     await changed;
     notify({ conversation: id });
+  };
+
+  const stop = (): void => {
+    for (const session of sessions.values()) session.stop();
+    inbox.stop();
+    listeners.clear();
   };
 
   return {
@@ -325,10 +338,14 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
         listeners.delete(listener);
       };
     },
-    stop: () => {
-      for (const session of sessions.values()) session.stop();
+    devices: [...sessions.values()].find((session) => session.devices)?.devices,
+    forget: async () => {
       inbox.stop();
-      listeners.clear();
+      await Promise.allSettled([...sessions.values()].map(async (s) => s.forget?.()));
+      stop();
+      await store.clear();
+      await clearChatSettings(settings, pubkey);
     },
+    stop,
   };
 }

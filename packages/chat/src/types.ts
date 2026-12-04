@@ -96,6 +96,35 @@ export interface TransportCapabilities {
 export interface TransportEvents {
   onMessage: (message: ChatMessage) => void;
   onConversation: (conversation: Conversation) => void;
+  /** Something else did, e.g. a device asks to be added */
+  onChange: () => void;
+}
+
+/** A device of the account that asks for its chats */
+export interface DeviceRequest {
+  /** Shown on both devices, for the user to compare */
+  code: string;
+  /** When it asked (s) */
+  at: number;
+}
+
+export interface DeviceState {
+  /** Other devices of the account have chats this one may lack */
+  isNew: boolean;
+  /** This device asked for them: the code to compare on another one */
+  code?: string;
+  requests: readonly DeviceRequest[];
+}
+
+/** For transports whose chats are on each device (Marmot): adding a device to them */
+export interface DeviceLinks {
+  state: () => Promise<DeviceState>;
+  /** Asks the account's other devices for their chats; returns the code to compare there */
+  ask: () => Promise<Result<string>>;
+  /** Doesn't ask, or not anymore */
+  dismiss: () => Promise<void>;
+  /** The user compared the codes (`add`), or it isn't their device */
+  answer: (code: string, add: boolean) => Promise<Result<void>>;
 }
 
 export interface TransportContext extends TransportEvents {
@@ -166,6 +195,9 @@ export interface TransportSession {
   leave?: (conversation: Conversation) => Promise<Result<void>>;
   /** Which of the pubkeys it can write to privately */
   reaches?: (pubkeys: readonly string[]) => Promise<readonly string[]>;
+  devices?: DeviceLinks;
+  /** Takes this device out of its chats and deletes their keys, without the signer */
+  forget?: () => Promise<void>;
   files: FileProtection;
   /**
    * A secret every member can derive now, and no one else (Marmot: the MLS exporter). It changes

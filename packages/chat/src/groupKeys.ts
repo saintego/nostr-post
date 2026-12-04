@@ -102,15 +102,18 @@ export function groupKeys(chat: Chat, conversation: string): GroupKeys {
     return shared.success ? ok(made) : shared;
   };
 
+  /** Requests this device made or answered; another device of the account may ask too */
+  const answered = new Set<string>();
   const request = async (): Promise<Result<void>> => {
     const sent = await chat.send(conversation, {
       ...typedMessage({ type: REQUEST, data: null }, ''),
       kind: APP_DATA_KIND,
     });
-    return sent.success ? ok(undefined) : sent;
+    if (!sent.success) return sent;
+    answered.add(sent.data.id);
+    return ok(undefined);
   };
 
-  const answered = new Set<string>();
   /** An admin's part: new keys when someone left, the keys again for who asked */
   const maintain = async (): Promise<void> => {
     const last = shares().at(-1);
@@ -124,7 +127,6 @@ export function groupKeys(chat: Chat, conversation: string): GroupKeys {
       (m) =>
         m.kind === APP_DATA_KIND &&
         typedContent(m)?.type === REQUEST &&
-        m.pubkey !== chat.pubkey &&
         m.created_at >= last.message.created_at &&
         !answered.has(m.id)
     );

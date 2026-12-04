@@ -30,6 +30,8 @@ if (opened.type === 'open') {
   `typedMessage`. `retry` sends a failed one again.
 - `create(transport, { members, title })`, `open(transport, target)`, `invite`, `leave`.
 - `prepareFile` and `openFile` encrypt and decrypt files in private chats.
+- `devices` adds another device of the account to chats that are on each device (Marmot): `ask` there,
+  `answer` here. `<nostr-chat-list>` shows both. `forget()` removes the chats from this device.
 - `subscribe(listener)` hears every change. `locked()` is how many messages the signer hasn't
   decrypted yet, after the user refused; `unlock()` asks again.
 
@@ -83,7 +85,8 @@ Composers then offer the space as a destination. Keys travel in the group's own 
 ## `/browser`
 
 - `pageChat()`: the chat of whoever is signed in on the page (NIP-07). `accountChat(pubkey, signer)`:
-  another account's; `closeChat(pubkey)` stops it. Messages are kept in IndexedDB.
+  another account's; `closeChat(pubkey)` stops it. Messages are kept in IndexedDB;
+  `forgetChat(pubkey)` removes them, e.g. after signing out.
 - `addChatTransport(id, load)`: adds a transport to every chat made from then on.
 - `sendFile(chat, conversation, file)`, `loadFile`: through the user's media servers (Blossom),
   or public ones that take encrypted files when theirs don't.

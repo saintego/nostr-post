@@ -99,7 +99,7 @@ the files from its own site and needs none of this.
 They register `<nostr-chat>`, `<nostr-chat-list>`, `<nostr-chat-panel>` and `<np-account-switcher>`.
 Exports: `accountChat`, `addChatTransport`, `allowNotifications`, `browserChatSigner`, `bunkerBackend`,
 `closeChat`, `connectBunker`, `createAccounts`, `createChat`, `DEFAULT_CHAT_MESSAGES`, `fetchProfiles`,
-`followColorScheme`, `followPageSigner`, `groupSpace`, `messageActionsFor`, `nameOf`,
+`followColorScheme`, `followPageSigner`, `forgetChat`, `groupSpace`, `messageActionsFor`, `nameOf`,
 `notificationsAllowed`, `notifyMessages`, `openConversation`, `pageBackend`, `pageChat`, `parsePeople`,
 `pictureOf`, `registerMessageAction`, `registerMessageView`, `showNotifications`, `textMessage`,
 `typedContent`, `typedMessage`. See [@nostr-post/chat](../chat/README.md).

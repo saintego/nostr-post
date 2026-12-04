@@ -7,6 +7,7 @@ export {
   accountChat,
   addChatTransport,
   closeChat,
+  forgetChat,
   guestChat,
   isGuest,
   pageChat,

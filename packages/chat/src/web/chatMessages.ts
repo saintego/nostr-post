@@ -100,6 +100,14 @@ export interface ChatMessages {
   channelHint: string;
   locked: (count: number) => string;
   unlock: string;
+  // Adding a device to Marmot chats
+  deviceNew: string;
+  deviceAsk: string;
+  deviceCompare: string;
+  deviceAsks: string;
+  deviceAdd: string;
+  deviceRefuse: string;
+  notNow: string;
   unread: (count: number) => string;
   notificationTitle: (name: string, account?: string) => string;
 }
@@ -212,6 +220,15 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   locked: (count) =>
     count === 1 ? '1 message is still encrypted' : `${count} messages are still encrypted`,
   unlock: 'Read them',
+  deviceNew: "Marmot chats from your other devices aren't here yet.",
+  deviceAsk: 'Get them',
+  deviceCompare:
+    'Open your chats on another device and add this one there. It must show the same code:',
+  deviceAsks:
+    'A new device wants your Marmot chats. Add it only if it is yours and shows this code now:',
+  deviceAdd: 'Add it',
+  deviceRefuse: "It's not mine",
+  notNow: 'Not now',
   unread: (count) => `${count} unread`,
   notificationTitle: (name, account) => (account ? `${name} (to ${account})` : name),
 };

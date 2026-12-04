@@ -12,7 +12,7 @@ import { nip29Transport } from '../transports/nip29';
 import type { ChatSigner, ChatTransport } from '../types';
 import { indexedDbChatStore } from './indexedDbStore';
 import { browserChatSigner } from './signer';
-import { followConnection } from './waitingFiles';
+import { followConnection, removeWaitingFiles } from './waitingFiles';
 
 type LoadTransport = () => ChatTransport | Promise<ChatTransport>;
 
@@ -37,6 +37,17 @@ const transports = async (): Promise<ChatTransport[]> => {
   const loaded = await Promise.allSettled([...loaders.values()].map(async (load) => load()));
   return loaded.flatMap((t) => (t.status === 'fulfilled' ? [t.value] : []));
 };
+
+/**
+ * Removes an account's chats from this browser: messages, drafts, waiting files and keys. Where it
+ * was one of the account's devices (Marmot), it leaves.
+ */
+export async function forgetChat(pubkey: string): Promise<void> {
+  const open = await chats.get(pubkey)?.catch(() => undefined);
+  await open?.forget();
+  await closeChat(pubkey);
+  await removeWaitingFiles(pubkey);
+}
 
 /** The account's chat; `signer` answers for it (`Accounts.signer`) */
 export function accountChat(pubkey: string, signer: ChatSigner): Promise<Chat> {

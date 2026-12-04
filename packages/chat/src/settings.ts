@@ -66,6 +66,13 @@ export const setDefaultTransport = (
   transport: TransportId | 'auto'
 ) => store.set(defaultName(pubkey), transport);
 
+/** Removes the account's chat settings, drafts included, from the device */
+export async function clearChatSettings(store: SettingsStore, pubkey: string): Promise<void> {
+  for (const name of Object.keys(await store.all())) {
+    if (name.startsWith(`${CHAT_PREFIX}${pubkey}:`)) await store.remove(name);
+  }
+}
+
 /** Chat settings as a part of what syncs between the user's devices (`startEvolustrSync`) */
 export const chatSyncPart = (label = 'Chats: read markers, drafts and settings'): SyncPart => ({
   label,

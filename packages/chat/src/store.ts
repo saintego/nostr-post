@@ -11,6 +11,7 @@ export interface ChatStore {
   /** Events read before (gift wraps): the signer isn't asked to decrypt them again */
   isKnown: (id: string) => Promise<boolean>;
   markKnown: (id: string) => Promise<void>;
+  clear: () => Promise<void>;
 }
 
 /** Messages in memory (tests, or a chat that leaves nothing on the device) */
@@ -35,6 +36,9 @@ export function memoryChatStore(): ChatStore {
     isKnown: async (id) => known.has(id),
     markKnown: async (id) => {
       known.add(id);
+    },
+    clear: async () => {
+      for (const values of [conversations, messages, known]) values.clear();
     },
   };
 }

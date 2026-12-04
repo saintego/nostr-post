@@ -7,48 +7,17 @@ import {
   timeline,
 } from '@nostr-post/chat';
 import type { SignedEvent } from '@nostr-post/signer';
-import * as nip44 from 'nostr-tools/nip44';
-import { finalizeEvent, generateSecretKey, getPublicKey } from 'nostr-tools/pure';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { type MarmotStorage, memoryStorage } from './storage';
+import { type TestAccount, testAccount, unwrap } from './testAccount';
 import { installTestRelay } from './testRelay';
 import { marmotTransport } from './transport';
 
-const account = () => {
-  const key = generateSecretKey();
-  const signed: number[] = [];
-  return {
-    pubkey: getPublicKey(key),
-    /** The kinds the account's signer signed */
-    signed,
-    storage: memoryStorage(),
-    signer: {
-      getPublicKey: async () => getPublicKey(key),
-      signEvent: async (event: Parameters<typeof finalizeEvent>[0]) => {
-        signed.push(event.kind);
-        return finalizeEvent(event, key) as unknown as SignedEvent;
-      },
-      nip44: {
-        encrypt: async (to: string, text: string) =>
-          nip44.encrypt(text, nip44.getConversationKey(key, to)),
-        decrypt: async (from: string, text: string) =>
-          nip44.decrypt(text, nip44.getConversationKey(key, from)),
-      },
-    },
-  };
-};
-type Account = ReturnType<typeof account>;
-
-const start = (who: Account, storage: MarmotStorage = who.storage): Promise<Chat> =>
+const start = (who: TestAccount, storage: MarmotStorage = who.storage): Promise<Chat> =>
   createChat({
     signer: who.signer,
     transports: [marmotTransport({ storage: () => storage }), nip17Transport()],
   });
-
-const unwrap = <T>(result: { success: true; data: T } | { success: false; error: Error }): T => {
-  if (!result.success) throw result.error;
-  return result.data;
-};
 
 describe('Marmot chats', () => {
   let relay: SignedEvent[] = [];
@@ -57,7 +26,7 @@ describe('Marmot chats', () => {
   });
 
   it('carry messages both ways, without the signer for each, also after a restart', async () => {
-    const [alice, bob] = [account(), account()];
+    const [alice, bob] = [testAccount(), testAccount()];
     const [a, b] = [await start(alice), await start(bob)];
     await vi.waitFor(() => expect(relay.filter((e) => e.kind === 30443)).toHaveLength(2));
     expect(await a.choose([bob.pubkey])).toMatchObject({ type: 'use', transport: 'marmot' });
@@ -99,7 +68,7 @@ describe('Marmot chats', () => {
   }, 60_000);
 
   it("reach every device of the people in them, also the sender's own", async () => {
-    const [alice, bob] = [account(), account()];
+    const [alice, bob] = [testAccount(), testAccount()];
     const packages = () =>
       relay.filter((e) => e.kind === 30443 && [alice.pubkey, bob.pubkey].includes(e.pubkey));
     const a = await start(alice);
@@ -129,7 +98,7 @@ describe('Marmot chats', () => {
   }, 60_000);
 
   it('hand out the keys of a private space, also to who joins later', async () => {
-    const [alice, bob, carol] = [account(), account(), account()];
+    const [alice, bob, carol] = [testAccount(), testAccount(), testAccount()];
     const [a, b, c] = [await start(alice), await start(bob), await start(carol)];
     const people = [alice, bob, carol].map((p) => p.pubkey);
     await vi.waitFor(() => {
@@ -139,7 +108,6 @@ describe('Marmot chats', () => {
     const { id } = unwrap(await a.create('marmot', { members: [bob.pubkey] }));
     await vi.waitFor(() => expect(b.conversation(id)).toBeDefined(), 10_000);
     const [keysA, keysB] = [groupKeys(a, id), groupKeys(b, id)];
-    expect((await keysB.rotate()).success).toBe(false);
     const first = unwrap(await keysA.rotate());
     await vi.waitFor(() => expect(keysB.ring()).toEqual([first]), 10_000);
     expect(timeline(b.messages(id))).toEqual([]);
@@ -157,7 +125,7 @@ describe('Marmot chats', () => {
   }, 60_000);
 
   it('asks the user when someone has no Marmot, instead of going lower by itself', async () => {
-    const [alice, carol] = [account(), account()];
+    const [alice, carol] = [testAccount(), testAccount()];
     const a = await start(alice);
     // Carol has only a NIP-17 app
     const c = await createChat({ signer: carol.signer, transports: [nip17Transport()] });

@@ -12,6 +12,7 @@ import {
   fetchProfiles,
   followColorScheme,
   followPageSigner,
+  forgetChat,
   groupSpace,
   nameOf,
   notificationsAllowed,
@@ -33,6 +34,7 @@ const accounts = createAccounts({
 });
 const chats = new Map(); // by pubkey
 let stops = [];
+let others = []; // accounts that stay when one more signs in
 
 const openChat = async ({ pubkey }) => {
   const chat = await accountChat(pubkey, accounts.signer(pubkey)).catch(() => undefined);
@@ -63,12 +65,34 @@ async function showAccounts() {
   switcher.hidden = items.length === 0 || (items.length === 1 && signedIn);
 }
 
+// After signing out: the messages are still in this browser
+const left = $('signed-out');
+const leaving = new Set();
+function askToForget(pubkey) {
+  leaving.add(pubkey);
+  if (!left.open) left.showModal();
+}
+left.addEventListener('close', () => {
+  for (const pubkey of leaving) void closeChat(pubkey);
+  leaving.clear();
+});
+$('forget').addEventListener('click', async ({ target }) => {
+  target.disabled = true;
+  for (const pubkey of leaving) await forgetChat(pubkey);
+  leaving.clear();
+  target.disabled = false;
+  left.close();
+});
+$('keep').addEventListener('click', () => left.close());
+
 async function update() {
   // Removed, or signed out
   for (const pubkey of chats.keys()) {
     if (accounts.list().some((a) => a.pubkey === pubkey)) continue;
     chats.delete(pubkey);
-    void closeChat(pubkey);
+    // Another account is being added: the ones before come back
+    if (others.some((a) => a.pubkey === pubkey)) void closeChat(pubkey);
+    else askToForget(pubkey);
   }
   await Promise.all(accounts.list().map(openChat));
   for (const stop of stops) stop();
@@ -98,7 +122,6 @@ async function openConversation(pubkey, id) {
 }
 
 // Where the signer's widget is (see the page's styles)
-let others = []; // accounts that stay when one more signs in
 const placeSigner = ({ loggedIn }) => {
   document.body.classList.toggle('signed-in', loggedIn);
   document.body.classList.toggle('signed-out', !loggedIn);
@@ -123,6 +146,11 @@ switcher.addEventListener('account-remove', async (e) => {
   accounts.remove(pubkey);
 });
 
+$('get-chats').addEventListener('click', async () => {
+  $('settings').close();
+  const asked = await panel.chat?.devices?.ask();
+  if (asked && !asked.success) alert(asked.error.message);
+});
 $('open-accounts').addEventListener('click', () => {
   $('settings').close();
   $('add-account').showModal();

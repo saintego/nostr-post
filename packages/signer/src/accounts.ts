@@ -136,6 +136,14 @@ export function createAccounts(options: {
 
 const SWITCH = 'Switch to this account in your signer, then try again';
 
+/** nostr-shard-signer's widget */
+interface AuthSource {
+  onAuthChange: (listener: (state: { pubkey?: string | null }) => void) => () => void;
+  getAuthState?: () => { loggedIn: boolean };
+}
+
+const authSource = () => (globalThis as { NostrBridge?: AuthSource }).NostrBridge;
+
 /** The page's signer (`window.nostr`). It answers for an account while that one is signed in. */
 export function pageBackend(page: AccountSigner): AccountBackend {
   const ready = (account: Account) => knownPublicKey() === account.pubkey;
@@ -144,6 +152,8 @@ export function pageBackend(page: AccountSigner): AccountBackend {
     ready,
     signer: (account) => {
       const as = async <T>(run: () => Promise<T>): Promise<T> => {
+        // Asking it while signed out would open its sign-in
+        if (authSource()?.getAuthState?.().loggedIn === false) throw new Error(SWITCH);
         if ((await page.getPublicKey()) !== account.pubkey) throw new Error(SWITCH);
         return run();
       };
@@ -157,10 +167,6 @@ export function pageBackend(page: AccountSigner): AccountBackend {
       };
     },
   };
-}
-
-interface AuthSource {
-  onAuthChange: (listener: (state: { pubkey?: string | null }) => void) => () => void;
 }
 
 /**
@@ -183,8 +189,7 @@ export function followPageSigner(accounts: Accounts): () => void {
   if (known) follow(known); // else no one, or not known yet
   const stop = onKnownPublicKeyChange(follow);
   // nostr-shard-signer also says so when a session from before is over
-  const { NostrBridge: bridge } = globalThis as { NostrBridge?: AuthSource };
-  const stopBridge = bridge?.onAuthChange((state) => follow(state.pubkey ?? undefined));
+  const stopBridge = authSource()?.onAuthChange((state) => follow(state.pubkey ?? undefined));
   return () => {
     stop();
     stopBridge?.();

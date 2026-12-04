@@ -32,6 +32,7 @@ export {
   allowNotifications,
   browserChatSigner,
   closeChat,
+  forgetChat,
   notificationsAllowed,
   pageChat,
   showNotifications,

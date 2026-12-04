@@ -24,6 +24,7 @@ import type {
 } from '@nostr-post/chat';
 import { fail, ok, type Result } from '@nostr-post/local';
 import { DEFAULT_RELAYS, type SignedEvent } from '@nostr-post/signer';
+import { deviceLinks, leaveGroup } from './deviceLinks';
 import { allowSeveralDevices } from './devices';
 import { groupFiles } from './files';
 import { fetchKeyPackages } from './keyPackages';
@@ -38,6 +39,20 @@ const DEFAULT_MEDIA_SERVERS = ['https://blossom.primal.net'];
 
 /** How often invitations another tab received are looked for (ms) */
 const PENDING_CHECK_MS = 30_000;
+
+/** Everything kept but the device's slot (`device`), which its next keys replace these in */
+const STORES = [
+  'groups',
+  'key-packages',
+  'lifecycle',
+  'ingest',
+  'rewind',
+  'removed',
+  'invitations',
+  'files',
+  'device-requests',
+  'device-link',
+];
 
 export interface MarmotOptions {
   /** Where groups and keys are kept (`indexedDbMarmotStorage`; default: in memory, for tests) */
@@ -116,12 +131,15 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
     const stops: Array<() => void> = [];
     const attached = new Set<string>();
     let client: Client | undefined;
+    const devices = deviceLinks({ context, storage, client: () => client });
+    stops.push(devices.stop);
 
     const attach = (group: Group): void => {
       if (attached.has(group.idStr)) return;
       attached.add(group.idStr);
       const show = () => context.onConversation(conversationOf(group));
       group.on('applicationMessage', (data) => {
+        if (devices.take(group, data)) return;
         const conversation = conversationOf(group).id;
         context.onMessage({
           ...(deserializeApplicationData(data) as Rumor),
@@ -141,11 +159,25 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
         type Welcome = Parameters<Client['joinGroupFromWelcome']>[0]['welcomeRumor'];
         await client
           .joinGroupFromWelcome({ welcomeRumor: welcomeRumor as unknown as Welcome })
-          .then(({ group }) => attach(group))
+          .then(({ group }) => {
+            attach(group);
+            return devices.joined();
+          })
           // Made for another device, or for keys this one no longer has
           .catch(() => undefined);
         await invitations.removeItem(id);
       }
+    };
+
+    /** Every device of these people and the user's other ones; fails when someone has none */
+    const devicesOf = async (c: Client, members: readonly string[]): Promise<SignedEvent[]> => {
+      const packages = await fetchKeyPackages(unique([...members, context.pubkey]), relays);
+      if (members.some((m) => m !== context.pubkey && !packages.has(m))) {
+        throw new Error("Some of these people can't use this chat yet");
+      }
+      const isThisDevice = (event: SignedEvent) =>
+        event.tags.some((t) => t[0] === 'd' && t[1] === c.keyPackages.clientId);
+      return [...packages.values()].flat().filter((event) => !isThisDevice(event));
     };
 
     const run = async (): Promise<void> => {
@@ -164,6 +196,7 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
         void started.keyPackages
           .ensurePublished({ relays: [...relays] })
           .then(() => context.inbox.announce()) // where invitations (and NIP-17 messages) go
+          .then(() => devices.start(async () => (await devicesOf(started, [])).length > 0))
           .catch(() => undefined);
       }
     };
@@ -183,17 +216,6 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
     };
     const groupOf = (c: Client, conversation: Conversation): Promise<Group> =>
       c.groups.get(conversation.target);
-    /** Every device of these people and the user's other ones; fails when someone has none */
-    const devicesOf = async (c: Client, members: readonly string[]): Promise<SignedEvent[]> => {
-      const packages = await fetchKeyPackages(unique([...members, context.pubkey]), relays);
-      if (members.some((m) => m !== context.pubkey && !packages.has(m))) {
-        throw new Error("Some of these people can't use this chat yet");
-      }
-      const isThisDevice = (event: SignedEvent) =>
-        event.tags.some((t) => t[0] === 'd' && t[1] === c.keyPackages.clientId);
-      return [...packages.values()].flat().filter((event) => !isThisDevice(event));
-    };
-
     /** A device that can't be added (its keys are too old) doesn't keep the others out */
     const addDevices = async (c: Client, group: string, devices: readonly SignedEvent[]) => {
       type KeyPackage = Parameters<Client['groups']['invite']>[1];
@@ -227,6 +249,8 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
           const group = await c.groups.create(title, {
             relays: [...relays],
             ...(about ? { description: about } : {}),
+            // Admins add their own later devices: in a chat of two, both do
+            ...(members.length === 1 ? { adminPubkeys: [...members] } : {}),
             encryptedMedia: encryptedMediaBlossomDefault([...mediaServers]),
             invitees: invitees as unknown as NonNullable<
               Parameters<Client['groups']['create']>[1]
@@ -268,7 +292,7 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
         }),
       leave: (conversation) =>
         withClient(async (c) => {
-          await c.groups.leave(conversation.target);
+          await leaveGroup(c, await groupOf(c, conversation), context.pubkey);
           return ok(undefined);
         }),
       reaches: async (pubkeys) => {
@@ -277,6 +301,12 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
           relays
         );
         return pubkeys.filter((p) => p === context.pubkey || packages.has(p));
+      },
+      devices: devices.links,
+      forget: async () => {
+        await devices.remove();
+        for (const stop of stops.splice(0)) stop();
+        for (const name of STORES) await storage(name).clear();
       },
       files,
       exportSecret: (conversation, label) =>

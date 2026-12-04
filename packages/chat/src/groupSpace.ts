@@ -37,7 +37,10 @@ export function groupSpace(
     keys,
     start: async () => {
       if (keys.ring().length > 0) return { success: true, data: undefined };
-      return keys.canRotate() ? keys.rotate() : keys.request();
+      if (!keys.canRotate()) return keys.request();
+      const made = await keys.rotate();
+      // The space may have older keys, from before this device was in the chat
+      return made.success ? keys.request() : made;
     },
     stop: () => {
       remove();

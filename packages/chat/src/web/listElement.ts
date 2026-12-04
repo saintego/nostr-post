@@ -18,10 +18,11 @@ import {
 } from '../listFilter';
 import { type OpenedConversation, openConversation, parsePeople } from '../openConversation';
 import { conversationName, conversationPicture } from '../people';
-import type { Conversation, Result, TransportId } from '../types';
+import type { Conversation, DeviceState, Result, TransportId } from '../types';
 import { ChatElement } from './chatBase';
 import { securityChoice, transportName } from './chatHeader';
 import { listStyles } from './chatStyles';
+import { deviceNotices } from './deviceNotices';
 import { newChatDialog } from './newChat';
 import { avatar, clock, dayName } from './parts';
 
@@ -45,6 +46,8 @@ export class NostrChatList extends ChatElement {
   @state() _default: TransportId | 'auto' = 'auto';
   /** Not everyone can use the most secure chat: the user decides */
   @state() _choice?: Extract<OpenedConversation, { type: 'choose' }>;
+  @state() _devices?: DeviceState;
+  @state() _deviceError = '';
   _title = '';
 
   override _started(): void {
@@ -60,6 +63,7 @@ export class NostrChatList extends ChatElement {
     if (chat !== this._chat) return;
     this._list = summaries;
     this._default = (await chat?.defaultTransport()) ?? 'auto';
+    this._devices = await chat?.devices?.state();
     const people = summaries.flatMap((s) => s.conversation.members.slice(0, 8));
     if ((await fetchProfiles(people)).size > 0) this.requestUpdate();
   }
@@ -85,6 +89,15 @@ export class NostrChatList extends ChatElement {
       this._error = this._m.failed(e instanceof Error ? e.message : String(e));
     });
     this._starting = false;
+  }
+
+  async _device(action: () => Promise<Result<unknown>>): Promise<void> {
+    this._deviceError = '';
+    const result = await action().catch((e: unknown) => ({
+      success: false as const,
+      error: e instanceof Error ? e : new Error(String(e)),
+    }));
+    if (!result.success) this._deviceError = this._m.failed(result.error.message);
   }
 
   _close(): void {
@@ -259,6 +272,17 @@ export class NostrChatList extends ChatElement {
       ${
         this._starting
           ? html`<div class="np-message np-info" role="status">${m.starting}</div>`
+          : nothing
+      }
+      ${
+        chat.devices && this._devices
+          ? deviceNotices({
+              state: this._devices,
+              devices: chat.devices,
+              messages: m,
+              error: this._deviceError,
+              run: (action) => void this._device(action),
+            })
           : nothing
       }
       <div class="rows" part="content">

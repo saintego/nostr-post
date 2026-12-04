@@ -57,5 +57,10 @@ export function indexedDbChatStore(pubkey: string): ChatStore {
     markKnown: async (id) => {
       await request((await store('known', 'readwrite')).put(1, id));
     },
+    clear: async () => {
+      for (const name of ['conversations', 'messages', 'known'] as const) {
+        await request((await store(name, 'readwrite')).clear());
+      }
+    },
   };
 }
