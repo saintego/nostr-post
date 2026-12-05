@@ -59,17 +59,39 @@ export async function publishSignedEvents(
 /** Where captured publishes go */
 export type PublishCapture = (event: SignedEvent, relays: string[]) => void;
 
+export interface PublishCaptureOptions {
+  /** Added to every event signed for publishing meanwhile, e.g. `['-']` for private ones */
+  tags?: [string, ...string[]][];
+}
+
 let capture: PublishCapture | undefined;
+let captureTags: [string, ...string[]][] = [];
 
 /**
  * Hand every publish (publishToRelay, publishToRelays) to `handler` instead of the relays, also
  * in test mode, until it's called again without one. Each relay reports success.
  */
-export function setPublishCapture(handler?: PublishCapture): void {
+export function setPublishCapture(
+  handler?: PublishCapture,
+  options: PublishCaptureOptions = {}
+): void {
   capture = handler;
+  captureTags = (handler && options.tags) || [];
 }
 
 /** The capture now on, if any */
 export function publishCapture(): PublishCapture | undefined {
   return capture;
 }
+
+/** Signed only to ask a server for something, never published: ephemeral kinds (Blossom's too) */
+const isAuthorization = (kind: number): boolean => kind >= 20000 && kind < 30000;
+
+/** An event to sign, with the tags the capture now on adds */
+export const withCaptureTags = <T extends { kind: number; tags: string[][] }>(event: T): T => {
+  const missing = captureTags.filter(
+    (tag) => !event.tags.some((t) => t.join('\u0000') === tag.join('\u0000'))
+  );
+  if (missing.length === 0 || isAuthorization(event.kind)) return event;
+  return { ...event, tags: [...event.tags, ...missing] };
+};

@@ -37,6 +37,8 @@ export interface ComposerMessages extends PublishMessages {
   /** Shown at the button when fields failed validation; the field labels follow */
   invalidFields: string;
   unknownError: string;
+  /** A timed post, or files uploaded later, in a private space */
+  notLaterInSpace: string;
   /** Publishing a draft whose photos are on another device (synced drafts) */
   filesElsewhere: string;
 }
@@ -63,6 +65,7 @@ export const DEFAULT_COMPOSER_MESSAGES: ComposerMessages = {
   signInToPublish: 'Sign in to publish: posts are signed with your Nostr key.',
   invalidFields: 'Please fix these fields:',
   unknownError: 'Unknown error occurred',
+  notLaterInSpace: 'Posts in a private space are published now, with their files uploaded first.',
   filesElsewhere:
     'Photos of this draft are on another device: publish it there, or remove those photos to publish it here.',
 };

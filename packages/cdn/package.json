@@ -16,6 +16,8 @@
     "@evolustr/core": "^0.1.1",
     "@nostr-post/article": "workspace:*",
     "@nostr-post/calendar": "workspace:*",
+    "@nostr-post/chat": "workspace:*",
+    "@nostr-post/chat-marmot": "workspace:*",
     "@nostr-post/core": "workspace:*",
     "@nostr-post/embed": "workspace:*",
     "@nostr-post/list": "workspace:*",

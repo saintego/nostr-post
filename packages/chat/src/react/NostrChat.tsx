@@ -1,0 +1,36 @@
+import { createElement } from 'react';
+import '../web/chatElement'; // Register <nostr-chat>
+import type { Chat } from '../chat';
+import type { Conversation, SecurityLevel } from '../types';
+import type { NostrChat as NostrChatElement } from '../web/chatElement';
+import type { ChatMessages } from '../web/chatMessages';
+import { useElement } from './useElement';
+
+export interface NostrChatProps {
+  /** Default: the chat of whoever is signed in on the page */
+  chat?: Chat;
+  conversation?: string;
+  transport?: string;
+  target?: string;
+  /** Pubkeys or npubs, separated by commas */
+  members?: string;
+  relays?: string;
+  plugins?: string;
+  mode?: 'read' | 'write' | 'read-write';
+  minSecurity?: SecurityLevel;
+  allowDowngrade?: boolean;
+  heading?: string;
+  theme?: string;
+  messages?: Partial<ChatMessages>;
+  onOpen?: (conversation: Conversation) => void;
+  onLeft?: (conversation: Conversation) => void;
+  className?: string;
+}
+
+export function NostrChat({ onOpen, onLeft, className, ...properties }: NostrChatProps) {
+  const ref = useElement<NostrChatElement>(properties, {
+    'chat-open': onOpen,
+    'chat-left': onLeft,
+  });
+  return createElement('nostr-chat', { ref, class: className });
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
+  <title>Nostr chat</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131318">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <!-- nostr-post from this site's root (GitHub Pages, PR previews); elsewhere use
+       https://saintego.github.io/nostr-post/ -->
+  <link rel="stylesheet" href="../../ui.css">
+  <!-- The theme before anything shows; app.js follows it from then on -->
+  <script>
+    const scheme = localStorage.getItem('chat-pwa:scheme') ?? 'system';
+    const systemIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', scheme === 'dark' || (scheme === 'system' && systemIsDark));
+  </script>
+  <!-- nostr-shard-signer sign-in: Google/Apple/X, an extension or a bunker. Your own site's accounts:
+       add data-client-id="<Web3Auth client ID>" -->
+  <script src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js" data-layout="floating"></script>
+  <style>
+    /* The theme: Nostr's purple, for every component */
+    :root { --np-color-primary: #8e30eb; --np-radius: 10px; }
+    :root.dark { --np-color-primary: #cfa4ff; --np-color-on-primary: #30005c; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
+    nostr-chat-panel { flex: 1; min-height: 0; }
+    /* The signer's widget: signed in, it's the account's picture at the top left (its requests open
+       there too); signed out, its button is below the chat */
+    body.signed-in #nostr-signer-container { inset: calc(0.25rem + env(safe-area-inset-top)) auto auto 0.5rem; container-type: inline-size; pointer-events: none; }
+    #nostr-signer-container iframe { pointer-events: auto; }
+    body.signed-in #signer-place { width: 2.75rem; height: 2.5rem; }
+    body.signed-out { padding-bottom: 5.5rem; }
+    /* Where an open chat has its Back button there (phones, stacked), only requests show */
+    body:has(nostr-chat-panel[conversation][layout='stacked']) #nostr-signer-container::before { visibility: hidden; }
+    @container (max-width: 4rem) {
+      body:has(nostr-chat-panel[conversation][layout='stacked']) #nostr-signer-container iframe { visibility: hidden; }
+    }
+    @media (max-width: 44rem) {
+      body:has(nostr-chat-panel[conversation]) #nostr-signer-container::before { visibility: hidden; }
+      @container (max-width: 4rem) {
+        body:has(nostr-chat-panel[conversation]) #nostr-signer-container iframe { visibility: hidden; }
+      }
+    }
+    /* Until the chat has loaded */
+    nostr-chat-panel:not(:defined) { display: grid; place-items: center; }
+    nostr-chat-panel:not(:defined) > * { display: none; }
+    nostr-chat-panel:not(:defined)::before { content: 'Loading…'; }
+    [hidden] { display: none; }
+    form { display: flex; flex-direction: column; gap: var(--np-space-3); }
+  </style>
+</head>
+<body class="np-app">
+  <nostr-post-offline></nostr-post-offline>
+  <nostr-chat-panel id="panel" layout="auto" create="dm,group,channel">
+    <span id="signer-place" slot="start"></span>
+    <np-account-switcher id="accounts" slot="start" hidden></np-account-switcher>
+    <button id="open-space" slot="end" type="button" class="np-icon-button" aria-label="Private posts" title="Private posts" hidden>🔒</button>
+    <button id="open-settings" slot="end" type="button" class="np-icon-button" aria-label="Settings" title="Settings">⚙</button>
+  </nostr-chat-panel>
+
+  <np-dialog id="add-account" heading="Add account">
+    <form id="bunker">
+      <button id="sign-in" type="button" class="np-button np-filled">Sign in with Google, Apple, X or an extension</button>
+      <hr class="np-divider" />
+      <label class="np-field">
+        <span class="np-label">Or connect a bunker (Amber, nsec.app…)</span>
+        <input class="np-input" name="address" placeholder="bunker://…" required />
+        <span class="np-hint">Its messages also arrive while another account is active.</span>
+      </label>
+      <button type="submit" class="np-button np-tonal">Connect</button>
+      <p id="bunker-error" class="np-message np-error" hidden></p>
+    </form>
+  </np-dialog>
+
+  <np-dialog id="settings" heading="Settings">
+    <form id="options">
+      <div class="np-toolbar">
+        <button id="notify" type="button" class="np-button np-tonal">Turn on notifications</button>
+        <button id="open-accounts" type="button" class="np-button np-tonal">Add account</button>
+        <button id="get-chats" type="button" class="np-button np-tonal">Get chats from my other devices</button>
+        <nostr-post-install></nostr-post-install>
+      </div>
+      <label class="np-field">
+        <span class="np-label">Theme</span>
+        <select class="np-input" name="scheme">
+          <option value="system">As the device</option><option value="light">Light</option><option value="dark">Dark</option>
+        </select>
+      </label>
+      <h3 class="np-title">Your chats on your devices</h3>
+      <p class="np-hint">Marmot messages are only in this browser. With sync they are also on your other devices and on the sync relay, encrypted. After you sign out, they are only there, and come back when you sign in.</p>
+      <p class="np-message np-warning">This example syncs through Evolu's test relay, which may delete data. Keep important chats on another device too.</p>
+      <nostr-post-sync id="sync"></nostr-post-sync>
+      <!-- The playground: each is an attribute of <nostr-chat-panel>, as set on the page above -->
+      <h3 class="np-title">Try the chat's parameters</h3>
+      <label class="np-field">
+        <span class="np-label">layout</span>
+        <select class="np-input" name="layout"><option>auto</option><option>split</option><option>stacked</option></select>
+      </label>
+      <label class="np-field">
+        <span class="np-label">mode</span>
+        <select class="np-input" name="mode"><option>read-write</option><option>read</option><option>write</option></select>
+      </label>
+      <label class="np-field">
+        <span class="np-label">min-security</span>
+        <select class="np-input" name="min-security"><option>public</option><option>basic</option><option>high</option></select>
+      </label>
+      <label class="np-field">
+        <span class="np-label">allow-downgrade</span>
+        <select class="np-input" name="allow-downgrade"><option>true</option><option>false</option></select>
+      </label>
+      <label class="np-field">
+        <span class="np-label">filter</span>
+        <input class="np-input" name="filter" placeholder="e.g. marmot,unread" />
+      </label>
+      <label class="np-field">
+        <span class="np-label">plugins</span>
+        <input class="np-input" name="plugins" value="markdown,media,links,profile,geo" />
+      </label>
+      <label class="np-field">
+        <span class="np-label">create</span>
+        <input class="np-input" name="create" value="dm,group,channel" />
+      </label>
+      <code id="html"></code>
+    </form>
+  </np-dialog>
+
+  <np-dialog id="saving" heading="Signing out"><p>Moving your chats to your sync…</p></np-dialog>
+
+  <np-dialog id="signed-out" heading="Signed out">
+    <p>Your chats are hidden, but still saved in this browser for your next sign-in. Remove them if others use it.</p>
+    <p class="np-hint">Marmot chats that aren't on another device of yours can't be read again afterwards.</p>
+    <div class="np-dialog-actions">
+      <button id="forget" type="button" class="np-button np-danger">Remove them</button>
+      <button id="keep" type="button" class="np-button np-filled">Keep them</button>
+    </div>
+  </np-dialog>
+
+  <!-- A group's private posts: only its members can read them -->
+  <np-dialog id="space" heading="Private posts"></np-dialog>
+
+  <nostr-post-update></nostr-post-update>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 
 import { commentTags } from '@nostr-post/core/comments';
 import type { DisplayableEvent, NostrPostManifest, Result } from '@nostr-post/core/types';
+import { publishBeside } from '@nostr-post/local/private';
 import { type SignedEvent, signAndPublish } from '@nostr-post/signer';
 import { getUserRelays } from './relays';
 import { addressOf } from './threads';
@@ -38,7 +39,8 @@ export async function publishUpdateComment({
   const created_at = Math.floor(Date.now() / 1000);
   try {
     const comment = { kind, tags, content, created_at, pubkey: '' };
-    const { signedEvent } = await signAndPublish(comment, await getUserRelays());
+    const relays = await getUserRelays();
+    const { signedEvent } = await publishBeside(event, () => signAndPublish(comment, relays));
     return { success: true, data: signedEvent };
   } catch (error) {
     return { success: false, error: error instanceof Error ? error : new Error(String(error)) };

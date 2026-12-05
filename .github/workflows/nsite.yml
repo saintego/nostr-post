@@ -66,6 +66,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Served from the site root (no base path, unlike GitHub Pages' /nostr-post)
       - run: pnpm build:pages
+      # A site's event lists every file, and relays refuse large events: source maps are left out
+      - run: find .pages-local -name '*.map' -delete
       - uses: actions/upload-artifact@v7
         with:
           name: site

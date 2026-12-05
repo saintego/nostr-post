@@ -1,0 +1,71 @@
+{
+  "name": "@nostr-post/chat",
+  "version": "0.1.0",
+  "description": "Nostr chat: private chats (NIP-17, Marmot through @nostr-post/chat-marmot), public channels (NIP-28) and relay groups (NIP-29), with elements for any page",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "import": "./dist/web.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --dir src",
+    "test:watch": "vitest --dir src",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "nostr",
+    "chat",
+    "nip-17",
+    "nip-28",
+    "nip-29",
+    "marmot",
+    "web-components"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@nostr-post/core": "workspace:*",
+    "@nostr-post/local": "workspace:*",
+    "@nostr-post/plugin-links": "workspace:*",
+    "@nostr-post/plugin-markdown": "workspace:*",
+    "@nostr-post/plugin-media": "workspace:*",
+    "@nostr-post/plugins": "workspace:*",
+    "@nostr-post/signer": "workspace:*",
+    "@nostr-post/ui": "workspace:*",
+    "@nostr-post/web": "workspace:*",
+    "lit": "^3.3.3",
+    "nostr-tools": "^2.26.0"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "typescript": "^7.0.2"
+  }
+}

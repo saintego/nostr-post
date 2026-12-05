@@ -50,7 +50,7 @@ export {
   viewLink,
 } from '@nostr-post/plugin-links';
 // Markdown as safe HTML (raw HTML shown as text, no script links)
-export { renderMarkdown } from '@nostr-post/plugin-markdown';
+export { formatMarkdown, renderMarkdown, shortcutFormat } from '@nostr-post/plugin-markdown';
 // Photos and videos of posts (galleries), and the posts referencing events
 export {
   eventMedia,

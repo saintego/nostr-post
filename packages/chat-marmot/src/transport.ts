@@ -1,0 +1,373 @@
+/**
+ * Marmot: private chats and groups with MLS encryption over Nostr relays (marmot-ts). Members are
+ * Nostr accounts; each of their devices has keys of its own, made here and kept on the device.
+ * Experimental: marmot-ts is alpha software, and a new version may not read older groups.
+ *
+ * Inspired by Nostrautica's browser client (MIT, https://github.com/jooray/nostrautica).
+ */
+
+import {
+  createApplicationMessageIntent,
+  deserializeApplicationData,
+  encryptedMediaBlossomDefault,
+  MarmotClient,
+  type MarmotClientOptions,
+  type MarmotGroup,
+  Proposals,
+} from '@internet-privacy/marmot-ts';
+import { mlsExporter } from '@internet-privacy/marmot-ts/mls';
+import type {
+  ChatTransport,
+  Conversation,
+  Rumor,
+  TransportContext,
+  TransportSession,
+} from '@nostr-post/chat';
+import { fail, ok, type Result } from '@nostr-post/local';
+import { DEFAULT_RELAYS, type SignedEvent } from '@nostr-post/signer';
+import { deviceLinks, isAdmin, leaveGroup } from './deviceLinks';
+import { allowSeveralDevices } from './devices';
+import { groupFiles } from './files';
+import { fetchKeyPackages } from './keyPackages';
+import { marmotNetwork } from './network';
+import { packStores, unpackStores } from './pack';
+import { type KeyValueStore, type MarmotStorage, memoryStorage } from './storage';
+
+export const MARMOT_TEXT_KIND = 9;
+const WELCOME_KIND = 444;
+
+/** Where encrypted files are looked for when a message's own link fails */
+const DEFAULT_MEDIA_SERVERS = ['https://blossom.primal.net'];
+
+/** How often invitations another tab received are looked for (ms) */
+const PENDING_CHECK_MS = 30_000;
+
+/** Everything kept but the device's slot (`device`), which its next keys replace these in */
+const GROUP_STORES = [
+  'groups',
+  'key-packages',
+  'lifecycle',
+  'ingest',
+  'rewind',
+  'removed',
+  'invitations',
+  'files',
+];
+const STORES = [...GROUP_STORES, 'device-requests', 'device-link'];
+
+export interface MarmotOptions {
+  /** Where groups and keys are kept (`indexedDbMarmotStorage`; default: in memory, for tests) */
+  storage?: (pubkey: string) => MarmotStorage;
+  /** Relays of new groups and of the user's key packages */
+  relays?: readonly string[];
+  /**
+   * Runs `run` while no other tab does (`oneTab`): two tabs changing the same group break it.
+   * The other tabs show what is kept on the device.
+   */
+  exclusive?: (name: string, run: () => Promise<void>) => (() => void) | undefined;
+  /** Let others add the user to Marmot chats (publishes a key package); default true */
+  reachable?: boolean;
+  /** Media servers members may keep encrypted files on */
+  mediaServers?: readonly string[];
+}
+
+type Group = MarmotGroup;
+type Client = MarmotClient;
+
+const unique = (values: readonly string[]): string[] => [...new Set(values)];
+
+const toHex = (bytes: Uint8Array): string =>
+  [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+const asError = (error: unknown): Error =>
+  error instanceof Error ? error : new Error(String(error));
+
+const conversationOf = (group: Group): Conversation => {
+  const { members, groupData } = group.snapshot;
+  return {
+    id: `marmot:${group.idStr}`,
+    transport: 'marmot',
+    target: group.idStr,
+    members: unique(members),
+    admins: groupData ? [...groupData.adminPubkeys] : [],
+    relays: group.relays ?? [],
+    ...(groupData?.name ? { title: groupData.name } : {}),
+    ...(groupData?.description ? { about: groupData.description } : {}),
+    // The group's timer (MIP message retention), for every member's app
+    ...(groupData?.messageRetention ? { disappearAfter: Number(groupData.messageRetention) } : {}),
+  };
+};
+
+/** The slot this device's key packages replace each other in */
+async function deviceSlot(store: KeyValueStore<string>): Promise<string> {
+  const kept = await store.getItem('slot');
+  return kept ?? store.setItem('slot', toHex(crypto.getRandomValues(new Uint8Array(32))));
+}
+
+async function createClient(
+  context: TransportContext,
+  storage: MarmotStorage,
+  relays: readonly string[]
+): Promise<Client> {
+  type Options = MarmotClientOptions;
+  return new MarmotClient({
+    signer: context.signer as unknown as Options['signer'],
+    network: marmotNetwork(context.inbox, relays),
+    groupStateStore: storage('groups'),
+    keyPackageStore: storage('key-packages'),
+    lifecycleStore: storage('lifecycle'),
+    ingestStateStore: storage('ingest'),
+    rewindStore: storage('rewind'),
+    removedMarkerStore: storage('removed'),
+    clientId: await deviceSlot(storage('device')),
+  } as Options);
+}
+
+export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
+  allowSeveralDevices();
+  const relays = options.relays ?? DEFAULT_RELAYS;
+  const mediaServers = options.mediaServers ?? DEFAULT_MEDIA_SERVERS;
+
+  const connect = async (context: TransportContext): Promise<TransportSession> => {
+    const storage = (options.storage ?? (() => memoryStorage()))(context.pubkey);
+    const invitations = storage<Rumor>('invitations');
+    const stops: Array<() => void> = [];
+    const attached = new Set<string>();
+    let client: Client | undefined;
+    const devices = deviceLinks({ context, storage, client: () => client });
+    stops.push(devices.stop);
+
+    const attach = (group: Group): void => {
+      if (attached.has(group.idStr)) return;
+      attached.add(group.idStr);
+      const show = () => context.onConversation(conversationOf(group));
+      group.on('applicationMessage', (data) => {
+        if (devices.take(group, data)) return;
+        const conversation = conversationOf(group).id;
+        context.onMessage({
+          ...(deserializeApplicationData(data) as Rumor),
+          conversation,
+          state: 'sent',
+        });
+      });
+      group.on('stateChanged', show);
+      show();
+    };
+
+    const joinInvitations = async (): Promise<void> => {
+      if (!client) return;
+      for (const id of await invitations.keys()) {
+        const welcomeRumor = await invitations.getItem(id);
+        if (!welcomeRumor) continue;
+        type Welcome = Parameters<Client['joinGroupFromWelcome']>[0]['welcomeRumor'];
+        await client
+          .joinGroupFromWelcome({ welcomeRumor: welcomeRumor as unknown as Welcome })
+          .then(({ group }) => {
+            attach(group);
+            return devices.joined();
+          })
+          // Made for another device, or for keys this one no longer has
+          .catch(() => undefined);
+        await invitations.removeItem(id);
+      }
+    };
+
+    /** Every device of these people and the user's other ones; fails when someone has none */
+    const devicesOf = async (c: Client, members: readonly string[]): Promise<SignedEvent[]> => {
+      const packages = await fetchKeyPackages(unique([...members, context.pubkey]), relays);
+      if (members.some((m) => m !== context.pubkey && !packages.has(m))) {
+        throw new Error("Some of these people can't use this chat yet");
+      }
+      const isThisDevice = (event: SignedEvent) =>
+        event.tags.some((t) => t[0] === 'd' && t[1] === c.keyPackages.clientId);
+      return [...packages.values()].flat().filter((event) => !isThisDevice(event));
+    };
+
+    const run = async (): Promise<void> => {
+      const started = await createClient(context, storage, relays);
+      client = started;
+      for (const group of await started.groups.loadAll()) attach(group);
+      const connection = started.groups.connectAll({ fallbackRelays: [...relays] });
+      const timer = setInterval(() => void joinInvitations(), PENDING_CHECK_MS);
+      stops.push(
+        () => connection.unsubscribe(),
+        () => clearInterval(timer)
+      );
+      await joinInvitations();
+      context.onChange(); // what waited for the groups
+      if (options.reachable !== false) {
+        // The user may say no: then others can't add them yet
+        void Promise.resolve(context.ready)
+          .then(() => started.keyPackages.ensurePublished({ relays: [...relays] }))
+          .then(() => context.inbox.announce()) // where invitations (and NIP-17 messages) go
+          .then(() => devices.start(async () => (await devicesOf(started, [])).length > 0))
+          .catch(() => undefined);
+      }
+    };
+
+    stops.push(
+      context.inbox.read([WELCOME_KIND], async (rumor) => {
+        await invitations.setItem(rumor.id, rumor);
+        await joinInvitations();
+      })
+    );
+    if (options.exclusive) {
+      const release = options.exclusive(`nostr-post-marmot:${context.pubkey}`, run);
+      if (release) stops.push(release);
+    } else await run();
+
+    /** Stops for good: nothing is written to the stores afterwards */
+    const end = async (): Promise<void> => {
+      for (const stop of stops.splice(0)) stop();
+      for (const group of [...(client?.groups.loaded ?? [])]) {
+        await client?.groups.unload(group.id).catch(() => undefined);
+      }
+    };
+
+    const withClient = async <T>(use: (c: Client) => Promise<Result<T>>): Promise<Result<T>> => {
+      if (!client) return fail('These chats are open in another tab. Close it, then try again.');
+      return use(client).catch((error: unknown) => fail(asError(error)));
+    };
+    const groupOf = (c: Client, conversation: Conversation): Promise<Group> =>
+      c.groups.get(conversation.target);
+    /** A device that can't be added (its keys are too old) doesn't keep the others out */
+    const addDevices = async (c: Client, group: string, devices: readonly SignedEvent[]) => {
+      type KeyPackage = Parameters<Client['groups']['invite']>[1];
+      const added: boolean[] = [];
+      for (const device of devices) {
+        const invited = c.groups.invite(group, device as unknown as KeyPackage);
+        added.push(
+          await invited.then(
+            () => true,
+            () => false
+          )
+        );
+      }
+      return added.includes(true);
+    };
+
+    const files = groupFiles(async (conversation) => {
+      if (!client) throw new Error('These chats are open in another tab');
+      return groupOf(client, conversation);
+    }, storage('files'));
+
+    return {
+      create: ({ members = [], title = '', about }) =>
+        withClient(async (c) => {
+          // A new group takes one device of each person; the rest are added before anyone writes
+          const devices = await devicesOf(c, members);
+          const isFirst = (event: SignedEvent, i: number) =>
+            event.pubkey !== context.pubkey &&
+            devices.findIndex((e) => e.pubkey === event.pubkey) === i;
+          const invitees = devices.filter(isFirst);
+          const group = await c.groups.create(title, {
+            relays: [...relays],
+            ...(about ? { description: about } : {}),
+            // Admins add their own later devices: in a chat of two, both do
+            ...(members.length === 1 ? { adminPubkeys: [...members] } : {}),
+            encryptedMedia: encryptedMediaBlossomDefault([...mediaServers]),
+            invitees: invitees as unknown as NonNullable<
+              Parameters<Client['groups']['create']>[1]
+            >['invitees'],
+          });
+          attach(group);
+          await c.groups.connect(group.id);
+          await addDevices(
+            c,
+            group.idStr,
+            devices.filter((event, i) => !isFirst(event, i))
+          );
+          return ok(conversationOf(group));
+        }),
+      open: (target) =>
+        withClient(async (c) =>
+          (await c.groups.has(target))
+            ? ok(conversationOf(await c.groups.get(target)))
+            : fail('You are not in this chat')
+        ),
+      send: (conversation, rumor) =>
+        withClient(async (c) => {
+          type Message = Parameters<typeof createApplicationMessageIntent>[0];
+          const expectedParent = files.parentOf(rumor);
+          const intent = createApplicationMessageIntent(
+            rumor as unknown as Message,
+            expectedParent ? { expectedParent } : undefined
+          );
+          const results = await c.groups.send(conversation.target, intent);
+          const taken = results.some((r) => Object.values(r.response).some((answer) => answer.ok));
+          return taken ? ok(undefined) : fail('No relay took the message');
+        }),
+      invite: (conversation, pubkey) =>
+        withClient(async (c) => {
+          const devices = (await devicesOf(c, [pubkey])).filter((e) => e.pubkey === pubkey);
+          return (await addDevices(c, conversation.target, devices))
+            ? ok(undefined)
+            : fail("None of this person's devices could be added");
+        }),
+      leave: (conversation) =>
+        withClient(async (c) => {
+          await leaveGroup(c, await groupOf(c, conversation), context.pubkey);
+          return ok(undefined);
+        }),
+      setDisappearing: (conversation, seconds) =>
+        withClient(async (c) => {
+          const group = await groupOf(c, conversation);
+          if (!isAdmin(group, context.pubkey))
+            return fail("Only the chat's admins can change this");
+          await c.groups.commit(group.id, {
+            extraProposals: [Proposals.proposeUpdateMetadata({ messageRetention: seconds })],
+          });
+          return ok(undefined);
+        }),
+      reaches: async (pubkeys) => {
+        const packages = await fetchKeyPackages(
+          pubkeys.filter((p) => p !== context.pubkey),
+          relays
+        );
+        return pubkeys.filter((p) => p === context.pubkey || packages.has(p));
+      },
+      devices: devices.links,
+      forget: async (stay) => {
+        if (!stay) await devices.remove();
+        await end();
+        for (const name of STORES) await storage(name).clear();
+      },
+      pack: async () => {
+        if (!client) return undefined; // another tab runs the groups
+        await end();
+        return packStores(storage, GROUP_STORES);
+      },
+      unpack: (device) =>
+        withClient(async (c) => {
+          await unpackStores(storage, GROUP_STORES, device);
+          for (const group of await c.groups.loadAll()) attach(group);
+          await devices.links.dismiss();
+          return ok(undefined);
+        }),
+      files,
+      exportSecret: (conversation, label) =>
+        withClient(async (c) => {
+          const { state, ciphersuite } = await groupOf(c, conversation);
+          const secret = state.keySchedule.exporterSecret;
+          return ok(await mlsExporter(secret, label, new Uint8Array(), 32, ciphersuite));
+        }),
+      stop: () => void end(),
+    };
+  };
+
+  return {
+    id: 'marmot',
+    level: 'high',
+    readOnce: true,
+    capabilities: {
+      create: ['dm', 'group'],
+      invite: true,
+      files: true,
+      reactions: true,
+      disappearing: 'chat',
+    },
+    textKind: MARMOT_TEXT_KIND,
+    tagsFor: () => [],
+    connect,
+  };
+}

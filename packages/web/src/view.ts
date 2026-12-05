@@ -27,6 +27,7 @@ import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles, NostrPostElement } from './baseComponent';
 import { ensurePluginsForManifest } from './pluginAutoLoad';
+import '@nostr-post/local/web/spaces';
 import { renderPostMenu } from './postMenu';
 import type { PostMenuMessages } from './postMenuMessages';
 import {
@@ -394,6 +395,7 @@ export class NostrPostView extends NostrPostElement {
           <span class="view-timestamp"
             >${this.formatTimestamp(created_at)}</span
           >
+          <nostr-post-private .event=${event}></nostr-post-private>
           ${renderEventActions(event, this.effectiveManifest)}
           ${this.hideMenu ? '' : renderPostMenu(event, this.menuMessages)}
         </div>

@@ -1,0 +1,203 @@
+# @nostr-post/chat
+
+Private chats, groups and public channels on Nostr, for any app. The main entry has no UI and no
+browser code; `/web` has the elements, `/react` their components.
+
+| Transport | Protocol | Protection |
+| --- | --- | --- |
+| `marmot` | Marmot (MLS groups), **experimental**; from [`@nostr-post/chat-marmot`](../chat-marmot/README.md) | High: end-to-end encrypted, and old messages stay safe if a key leaks |
+| `nip17` | NIP-17 private messages | Basic: end-to-end encrypted |
+| `nip28` | NIP-28 public channels | Public: anyone can read |
+| `nip29` | NIP-29 relay groups | Public: the relay decides who reads |
+
+```ts
+import { createChat, nip17Transport, openConversation, textMessage } from '@nostr-post/chat';
+
+const chat = await createChat({ signer, transports: [nip17Transport()] });
+const opened = await openConversation(chat, { members: ['npub1…'] });
+if (opened.type === 'open') {
+  await chat.send(opened.conversation.id, textMessage('Hello!'));
+}
+```
+
+`signer` signs and encrypts as one account (`ChatSigner`: `getPublicKey`, `signEvent`, `nip44`).
+
+## The chat
+
+- `list()`: every conversation with its last message and unread count. `messages(id)` are its
+  events; `timeline(messages)` folds edits, reactions and deletions into what to show.
+- `send(id, draft)`: drafts come from `textMessage`, `reaction`, `edit`, `deletion` and
+  `typedMessage`. `retry` sends a failed one again.
+- `create(transport, { members, title })`, `open(transport, target)`, `invite`, `leave`.
+- `prepareFile` and `openFile` encrypt and decrypt files in private chats.
+- `devices` adds another device of the account to chats that are on each device (Marmot): `ask` there,
+  `answer` here. `<nostr-chat-list>` shows both. `forget()` removes the chats from this device.
+- `subscribe(listener)` hears every change. `locked()` is how many messages the signer hasn't
+  decrypted yet, after the user refused; `unlock()` asks again.
+
+**Disappearing messages.** `disappearing(id)` says how a chat's messages disappear and whether the
+user may change it; `setDisappearing(id, seconds)` changes it (0 is off, `DISAPPEAR_CHOICES` are the
+usual times). Where the chat has a timer for everyone (`scope: 'chat'`, Marmot), its admins set it and
+it applies to older messages too. Elsewhere (`'message'`: NIP-17, channels, relay groups) it's the user's
+own choice: what they send gets a NIP-40 `expiration` tag, and apps that don't support it may keep the
+message. The chat removes what's due from the store and its history. `expiresAt(message, conversation)`
+says when.
+
+**Security.** A private chat uses the most secure transport everyone has. When someone lacks it, the
+user decides (`choose` returns `needsChoice`): it never gets weaker silently. `minSecurity` and
+`allowDowngrade` limit the choice, `setDefaultTransport` is the user's own default.
+
+**Public channels.** The user can hide a message or a person for themselves (`hide`, `mute`; NIP-28), in
+the message's menu.
+
+## Typed messages, actions and views
+
+Messages can carry data other code reads. Clients that don't know the type show the text.
+
+```ts
+import { registerMessageAction, registerMessageView, typedMessage } from '@nostr-post/chat';
+
+await chat.send(id, typedMessage({ type: 'my-app/offer', data: { price: 20 } }, 'Offer: 20 €'));
+
+registerMessageView('my-app/offer', ({ data }) => offerElement(data));
+registerMessageAction({
+  id: 'accept',
+  label: 'Accept',
+  types: ['my-app/offer'],
+  minSecurity: 'basic', // not offered in public chats
+  run: ({ reply }) => reply(typedMessage({ type: 'my-app/accepted', data: null }, 'Accepted')),
+});
+```
+
+An action applies to message `kinds`, `types` or `manifests` (none: to all). An element it returns
+opens in a dialog until it fires `close`. Field plugins' values (a rating, a place, a date…) are typed
+messages too. `reshare(message)` sends one again for people who joined later.
+
+## Private posts of a group
+
+A Marmot group can have a private space: normal posts only its members read.
+
+```ts
+import { groupSpace } from '@nostr-post/chat';
+import { spaceRows } from '@nostr-post/local/evolu';
+
+const rows = await spaceRows(['wss://free.evoluhq.com']);
+const space = groupSpace(chat, conversation.id, 'Our group', rows);
+await space.start(); // an admin makes the first keys, others ask for them
+```
+
+Composers then offer the space as a destination. Keys travel in the group's own messages
+(`groupKeys`). When someone leaves, an admin's app makes new ones and moves the posts. See
+[private spaces](../local/README.md#private-spaces).
+
+## Where messages are kept
+
+Marmot messages can be read once, so afterwards they are only where they were kept. Besides this
+browser, that can be:
+
+- **the user's own sync:** on all their devices, and back after signing out and in. At sign-out the
+  browser's chat keys move there too, and one browser takes them back at the next sign-in.
+- **a history the group shares:** for new devices and people added later. An admin turns it on, and it
+  starts with the messages sent from then on. Turning it off doesn't delete what members have.
+
+```ts
+import { chatHistoryPart } from '@nostr-post/chat';
+import { startChatHistory } from '@nostr-post/chat/browser';
+import { DEFAULT_SYNC_PARTS } from '@nostr-post/local';
+import { startEvolustrSync } from '@nostr-post/local/evolustr';
+
+const sync = startEvolustrSync({ parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart() } });
+startChatHistory({
+  sync, // the user turns it on, in <nostr-post-sync>
+  open: async () => (await import('@nostr-post/local/evolu')).spaceRows(['wss://your-evolu-relay']),
+});
+```
+
+Both are encrypted; Evolu relays see only that something changed. After sign-out the chats are only on
+those relays, so use one that keeps data: `wss://free.evoluhq.com` is for testing and may delete it.
+Without a browser, `chatHistory(chat, { open, settings })` does the same for one chat.
+
+## `/browser`
+
+- `keepChatInAddress(panel)`: the open chat in the page's address (`#chat=<id>`), so a reload or a link
+  opens it, and Back goes to the list.
+- `forwardMessage(chat, message, to)`: sends it to another chat as the user's own, files included.
+  `saveFiles(chat, message)` saves its files on the device.
+- `pageChat()`: the chat of whoever is signed in on the page (NIP-07). `accountChat(pubkey, signer)`:
+  another account's; `closeChat(pubkey)` stops it. Messages are kept in IndexedDB;
+  `forgetChat(pubkey)` removes them, e.g. after signing out.
+- `startChatHistory({ open, sync })`: [where messages are kept](#where-messages-are-kept). After
+  signing out, `saveChat(pubkey)` moves the account's chats to the user's sync, if `canSaveChat(pubkey)`.
+  If that fails, they stay in this browser. `pageChat` does this by itself.
+- `addChatTransport(id, load)`: adds a transport to every chat made from then on.
+- `sendFile(chat, conversation, file)`, `loadFile`: through the user's media servers (Blossom),
+  or public ones that take encrypted files when theirs don't.
+  `sendFileLater` keeps a file until the device is online.
+- `allowNotifications()`, `showNotifications(chats, { icon, isShown, onClick })`: while the app is
+  open, for every account. Reaching a closed app needs a push server: write a `PushDriver` for it.
+
+**Several accounts.** `createAccounts` (`@nostr-post/signer`) lists them and gives each a signer;
+`bunkerBackend` (`@nostr-post/signer/bunker`) adds NIP-46 bunkers, which also answer for accounts that
+aren't active. The page's own signer has one account at a time. `<np-account-switcher>`
+(`@nostr-post/ui/web/account-switcher`) shows them. [examples/chat-pwa](../../examples/chat-pwa) puts
+it together. Signing out of the page's signer hides its accounts' chats. Without sync they stay on the
+device, for the next sign-in.
+
+## `/web`
+
+```html
+<nostr-chat-panel layout="auto"></nostr-chat-panel>
+<nostr-chat members="npub1…" heading="Ask us"></nostr-chat>
+<nostr-chat transport="nip28" target="<channel id>" mode="read"></nostr-chat>
+```
+
+- `<nostr-chat-panel>`: the list and the open chat, beside each other or one at a time.
+- `<nostr-chat-list>`: the list. Fires `chat-select`.
+- `<nostr-chat>`: one chat. Fires `chat-open` and `chat-left`. Public ones can be read without
+  signing in.
+
+| Attribute | On | Values |
+| --- | --- | --- |
+| `conversation` | chat, panel | The open conversation's id |
+| `members` | chat | npubs or hex keys, separated by commas |
+| `transport`, `target`, `relays` | chat | A channel or group to open |
+| `mode` | chat, panel | `read-write` (default), `read`, `write` |
+| `min-security` | chat, panel | `public` (default), `basic`, `high` |
+| `allow-downgrade` | chat, panel | `true` (default), `false` |
+| `plugins` | chat, panel | Which plugins messages use, e.g. `markdown,media,links` |
+| `heading` | chat | Its title |
+| `config` | chat | The attributes above as JSON |
+| `layout` | panel | `auto` (default), `split`, `stacked` |
+| `filter` | list, panel | e.g. `marmot,unread`, or `archived` |
+| `create` | list, panel | What can be started: some of `dm,group,channel`, or `none` |
+| `theme` | all | `light`, `dark`; default: the page's |
+
+Set `.chat` to show another account's chat, and `.messages` (`DEFAULT_CHAT_MESSAGES`) to translate.
+Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `button`, `primary`,
+`input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
+to Send for a button that floats over the page's corner, e.g. a sign-in widget.
+
+With the `markdown` plugin, "Aa" next to the text box opens a format bar (bold, italic, strikethrough,
+code, quote, list, link), also as Ctrl/⌘ B, I, Shift X, E and K: it writes the Markdown signs.
+
+The menus have Disappearing messages, Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info
+(with the raw data) for a message. Forwarding to a chat that protects less asks first. A chat whose
+messages disappear shows ⏱ and the time in its header, and on each message that will.
+
+With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
+sync must be unlocked to get their chats back.
+
+The chat's "⋯" menu has packages' items too, as posts do: "On this device", and "Embed / Share" with
+`@nostr-post/embed/web`. `no-local` and `no-embed` leave them out.
+
+## `/react`
+
+`NostrChat`, `NostrChatList` and `NostrChatPanel` take the same options as properties
+(`minSecurity`, `onOpen`, `onSelect`…). In plain HTML, use the [CDN bundle](../cdn/README.md#chat).
+
+## Limits
+
+- Relays that ask for a login (NIP-42) get one: the signer may ask about it. Messages are sent with a
+  one-time key, which relays that only take messages from people they know refuse.
+- With a page signer, private NIP-17 messages of an account that isn't active stay locked until the
+  user switches to it.

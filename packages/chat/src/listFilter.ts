@@ -1,0 +1,60 @@
+/** Which chats a list shows */
+
+import type { ConversationSummary } from './chat';
+import { conversationName } from './people';
+
+export interface ChatFilter {
+  /** Only chats over these transports */
+  transports?: readonly string[];
+  unread?: boolean;
+  /** Only chats with all of these people (hex), e.g. from a NIP-51 list's `p` tags */
+  members?: readonly string[];
+  /** Only chats with anyone of these people */
+  anyOf?: readonly string[];
+  archived?: boolean;
+}
+
+/** `nip17,unread`: transports and `unread` or `archived`, as an attribute lists them */
+export function parseChatFilter(text: string): ChatFilter {
+  const words = text.split(/[\s,]+/).filter(Boolean);
+  const flags = ['unread', 'archived'];
+  const transports = words.filter((word) => !flags.includes(word));
+  return {
+    ...(transports.length > 0 ? { transports } : {}),
+    ...(words.includes('unread') ? { unread: true } : {}),
+    ...(words.includes('archived') ? { archived: true } : {}),
+  };
+}
+
+export const matchesFilter = (
+  { conversation, settings, unread }: ConversationSummary,
+  filter: ChatFilter
+): boolean =>
+  (settings.archived ?? false) === (filter.archived ?? false) &&
+  (!filter.unread || unread > 0 || !!settings.unread) &&
+  (!filter.transports || filter.transports.includes(conversation.transport)) &&
+  (filter.members ?? []).every((m) => conversation.members.includes(m)) &&
+  (!filter.anyOf || filter.anyOf.some((m) => conversation.members.includes(m)));
+
+export const matchesSearch = (
+  { conversation, lastText }: ConversationSummary,
+  query: string,
+  pubkey: string
+): boolean =>
+  `${conversationName(conversation, pubkey, '')} ${lastText}`
+    .toLowerCase()
+    .includes(query.trim().toLowerCase());
+
+/**
+ * The chats whose people have another chat too (e.g. over NIP-17 and Marmot): the list names their
+ * transport, as their messages can't be mixed
+ */
+export function withSamePeople(list: readonly ConversationSummary[]): Set<string> {
+  const key = ({ conversation: c, level }: ConversationSummary) =>
+    level === 'public' || c.title || c.members.length === 0
+      ? c.id
+      : [...c.members].sort().join('+');
+  const counts = new Map<string, number>();
+  for (const summary of list) counts.set(key(summary), (counts.get(key(summary)) ?? 0) + 1);
+  return new Set(list.filter((s) => (counts.get(key(s)) ?? 0) > 1).map((s) => s.conversation.id));
+}

@@ -89,9 +89,12 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
   outbox (a post whose files upload later is queued there) and the registries; it never depends on a domain package. One exception: plugin autoload (`pluginAutoLoad.ts`) lazy-loads a field's `/web`
   entry by its `uiPlugin` id, also from a domain package that provides the field (`list`), so a
   manifest's fields work in any app; it never imports a domain's code statically.
-- `@nostr-post/local`: events on the device beside the relays; for now the outbox, posts published
-  later (drafts, timed posts, upload later). Depends only on
+- `@nostr-post/local`: events on the device beside the relays: the outbox, posts published later
+  (drafts, timed posts, upload later), and private spaces. Depends only on
   `signer`, so it could move out of the repo; the other packages use it through its small API.
+- `@nostr-post/chat`: chats of one account over transports (NIP-17, 28, 29; `chat-marmot` adds Marmot's
+  MLS groups, so apps without it don't load that code). A domain: it uses `web`'s field plugins in
+  messages; `web` never depends on it.
 - `@nostr-post/nsite`: deploys files as a site on Nostr (NIP-5A); knows nothing of what they are.
 - `@nostr-post/embed`: components as snippets and pages. On top of everything: it may depend on `web`
   and the domains, and nothing but apps and `cdn` depends on it.

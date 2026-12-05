@@ -27,10 +27,21 @@ const defaultImage =
 
 md.renderer.rules.image = (tokens, idx, options, env, self) => {
   const token = tokens[idx];
+  if ((env as RenderMarkdownOptions | undefined)?.images === false) {
+    const src = md.utils.escapeHtml(String(token?.attrGet('src') ?? ''));
+    const text = md.utils.escapeHtml(token?.content ?? '') || src;
+    return `<a href="${src}" target="_blank" rel="noopener noreferrer nofollow">${text}</a>`;
+  }
   token?.attrSet('loading', 'lazy');
   token?.attrSet('referrerpolicy', 'no-referrer');
   return defaultImage(tokens, idx, options, env, self);
 };
 
+export interface RenderMarkdownOptions {
+  /** false: images become links, so reading the text loads nothing (private messages) */
+  images?: boolean;
+}
+
 /** The text's Markdown as safe HTML (see the module's comment); empty for no text */
-export const renderMarkdown = (text: string): string => (text ? md.render(text) : '');
+export const renderMarkdown = (text: string, options: RenderMarkdownOptions = {}): string =>
+  text ? md.render(text, { ...options }) : '';

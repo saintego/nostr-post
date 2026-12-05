@@ -163,3 +163,25 @@ says the event is imported.
   updates them instead of adding copies.
 - **RSVP (31925) d-tag:** the calendar event's address, so one RSVP per person and event; NIP-52
   leaves the d-tag free.
+
+## Private spaces
+
+Posts only a group can read (`@nostr-post/local/private`). Version 1:
+
+- **The event** is a normal signed one with the `-` tag (NIP-70), so relays refuse it if it gets out.
+- **Its wrapper** is a kind 30078 event signed with a key of the space, with one tag:
+  `["d", "nostr-post/private/<hex>"]`, the first 16 bytes of an HMAC-SHA256 (content key) of the
+  event's id, or of `kind:pubkey:d` if it's replaceable. Content:
+  `{"v":1,"g":<generation>,"c":<NIP-44 payload of the event's JSON>}`.
+- **Keys**, each generation from one 32-byte secret: HKDF-SHA256 without salt, info
+  `nostr-post/private/v1/<generation>/` and `content`, `wrapper` or `owner`. Test vectors:
+  `packages/local/src/private/private.test.ts`.
+
+## Chat messages
+
+- **Typed messages** carry `["nostr-post-type", <type>]` and `["nostr-post-data", <JSON>]`; `content` is
+  the text for other clients. Shared again for people who joined later:
+  `["nostr-post-reshared", <id>, <pubkey>, <created_at>]`.
+- Messages carry `["ms", <0-999>]`, the milliseconds of their time: it orders those of the same second.
+- **Kind 78** inside a private chat is data for apps and never shown: a space's keys
+  (`nostr-post/space-keys`) and the request for them (`nostr-post/space-keys-request`).

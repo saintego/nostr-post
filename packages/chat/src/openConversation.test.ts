@@ -1,0 +1,83 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createChat } from './chat';
+import { fieldMessage, fieldValueOf } from './fieldMessages';
+import { openConversation, parsePeople } from './openConversation';
+import type { ChatTransport, Conversation, SecurityLevel } from './types';
+
+const [me, bob, carol] = ['1', '2', '3'].map((c) => c.repeat(64)) as [string, string, string];
+
+const transport = (id: string, level: SecurityLevel, reached: readonly string[]): ChatTransport => {
+  const of = (target: string, members: readonly string[]): Conversation => ({
+    id: `${id}:${target}`,
+    transport: id,
+    target,
+    members,
+  });
+  return {
+    id,
+    level,
+    capabilities: { create: ['dm'], invite: false, files: false, reactions: false },
+    textKind: 14,
+    tagsFor: () => [],
+    connect: async () => ({
+      create: async ({ members = [] }) => ({ success: true, data: of('new', [me, ...members]) }),
+      open: async (target) => ({ success: true, data: of(target, []) }),
+      send: async () => ({ success: true, data: undefined }),
+      reaches: async (all) => all.filter((p) => reached.includes(p)),
+      files: {} as never,
+      stop: vi.fn(),
+    }),
+  };
+};
+
+const chat = () =>
+  createChat({
+    signer: { getPublicKey: async () => me } as never,
+    transports: [
+      transport('marmot', 'high', [bob]),
+      transport('nip17', 'basic', [bob, carol]),
+      transport('nip28', 'public', []),
+    ],
+  });
+
+describe('opening a conversation', () => {
+  it('starts the most secure chat, and continues it the next time', async () => {
+    const c = await chat();
+    const first = await openConversation(c, { target: bob });
+    expect(first).toMatchObject({ type: 'open', conversation: { transport: 'marmot' } });
+    expect(await openConversation(c, { members: [bob] })).toEqual(first);
+  });
+
+  it('asks before using a less secure one', async () => {
+    const c = await chat();
+    expect(await openConversation(c, { members: [bob, carol] })).toMatchObject({
+      type: 'choose',
+      choice: { best: 'marmot', missing: [carol] },
+    });
+    expect(await c.list()).toHaveLength(0);
+  });
+
+  it('opens channels, unless the chat must be private', async () => {
+    const c = await chat();
+    const request = { transport: 'nip28', target: bob };
+    expect(await openConversation(c, request)).toMatchObject({ conversation: { target: bob } });
+    expect(await openConversation(c, { ...request, minSecurity: 'basic' })).toMatchObject({
+      type: 'error',
+    });
+    expect(await openConversation(c, {})).toEqual({ type: 'none' });
+  });
+
+  it('reads people as hex or npub, and nothing else', () => {
+    expect(parsePeople(`${bob}, ${carol}`)).toEqual([bob, carol]);
+    expect(parsePeople('some text')).toBeUndefined();
+  });
+});
+
+it('carries plugin values inside the message', () => {
+  const draft = fieldMessage('date', '2030-01-01', 'Date');
+  expect(draft.content).toBe('Date: 2030-01-01');
+  expect(fieldValueOf({ tags: draft.tags ?? [] })).toMatchObject({
+    plugin: 'date',
+    value: '2030-01-01',
+  });
+});

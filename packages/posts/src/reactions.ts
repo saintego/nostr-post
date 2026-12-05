@@ -1,3 +1,4 @@
+import { publishBeside } from '@nostr-post/local/private';
 import {
   getPublicKey,
   type NostrProfile,
@@ -57,7 +58,9 @@ export const publishReaction = async ({
   const pubkey = await getPublicKey();
   const resolvedRelays = relays ?? (await getUserRelays());
   const unsignedEvent = buildReactionEvent(event, reaction, pubkey);
-  const { signedEvent } = await signAndPublish(unsignedEvent, resolvedRelays);
+  const { signedEvent } = await publishBeside(event, () =>
+    signAndPublish(unsignedEvent, resolvedRelays)
+  );
 
   return {
     signedEvent,

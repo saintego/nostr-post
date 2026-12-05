@@ -1,0 +1,110 @@
+/** Finding or starting the conversation an app asks for, by its parameters */
+
+import { decodeProfile } from '@nostr-post/core/nip19';
+import type { Chat } from './chat';
+import { isAtLeast, type SecurityPolicy, type TransportChoice } from './security';
+import type { Conversation, Result, TransportId } from './types';
+
+export interface ConversationRequest extends SecurityPolicy {
+  /** Default `auto`: the most secure one everyone can use */
+  transport?: TransportId | 'auto';
+  /** A conversation's id, a group or channel, or people (hex or npub, separated by commas) */
+  target?: string;
+  /** People to start a chat with */
+  members?: readonly string[];
+  title?: string;
+  /** Relays of a public channel, instead of the app's */
+  relays?: readonly string[];
+}
+
+export type OpenedConversation =
+  | { type: 'open'; conversation: Conversation }
+  /** Not everyone can use the most secure transport: the user decides (`create` with theirs) */
+  | { type: 'choose'; choice: Extract<TransportChoice, { type: 'needsChoice' }>; members: string[] }
+  | { type: 'error'; error: Error }
+  /** Nothing asked for */
+  | { type: 'none' };
+
+/** A person's hex pubkey from hex, an npub or nprofile */
+export const toPubkey = (person: string): string | undefined => {
+  const value = person.trim().replace(/^(nostr:|@)/, '');
+  return /^[0-9a-f]{64}$/i.test(value) ? value.toLowerCase() : decodeProfile(value)?.pubkey;
+};
+
+/** The people a text lists, or undefined when something in it isn't a person */
+export const parsePeople = (text: string): string[] | undefined => {
+  const people = text.split(/[\s,+]+/).filter(Boolean);
+  const pubkeys = people.flatMap((person) => toPubkey(person) ?? []);
+  return people.length > 0 && pubkeys.length === people.length ? [...new Set(pubkeys)] : undefined;
+};
+
+const sameMembers = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((member) => b.includes(member));
+
+const error = (message: string): OpenedConversation => ({
+  type: 'error',
+  error: new Error(message),
+});
+
+/** The private chat that already exists with exactly these people, the most secure one */
+export async function existingChat(
+  chat: Chat,
+  members: readonly string[],
+  request: ConversationRequest = {}
+): Promise<Conversation | undefined> {
+  const all = [...new Set([...members, chat.pubkey])];
+  const { transport = 'auto', minSecurity = 'basic' } = request;
+  const found = (await chat.list()).filter(
+    ({ conversation, level }) =>
+      level !== 'public' &&
+      isAtLeast(level, minSecurity) &&
+      (transport === 'auto' || conversation.transport === transport) &&
+      sameMembers(conversation.members, all)
+  );
+  return (found.find((s) => s.level === 'high') ?? found[0])?.conversation;
+}
+
+const opened = (result: Result<Conversation>): OpenedConversation =>
+  result.success
+    ? { type: 'open', conversation: result.data }
+    : { type: 'error', error: result.error };
+
+async function openWith(
+  chat: Chat,
+  members: string[],
+  request: ConversationRequest
+): Promise<OpenedConversation> {
+  const { transport = 'auto', title } = request;
+  // A titled group is a new one; a chat with the same people is continued
+  const known = title ? undefined : await existingChat(chat, members, request);
+  if (known) return { type: 'open', conversation: known };
+  const input = { members, ...(title ? { title } : {}) };
+  if (transport !== 'auto') return opened(await chat.create(transport, input));
+  const choice = await chat.choose(members, request);
+  if (choice.type === 'needsChoice') return { type: 'choose', choice, members };
+  return choice.type === 'none'
+    ? error('No private chat reaches these people')
+    : opened(await chat.create(choice.transport, input));
+}
+
+/** The people the request names; undefined when it names a channel or group */
+const peopleOf = ({ members, target }: ConversationRequest): string[] | undefined =>
+  members?.length ? parsePeople(members.join(',')) : target ? parsePeople(target) : undefined;
+
+/** Opens the conversation, starting it if there is none yet */
+export async function openConversation(
+  chat: Chat,
+  request: ConversationRequest
+): Promise<OpenedConversation> {
+  const { target, transport, relays, minSecurity = 'public' } = request;
+  const known = target ? chat.conversation(target) : undefined;
+  const asked = chat.transports.find((t) => t.id === (known?.transport ?? transport));
+  const people = asked?.level === 'public' ? undefined : peopleOf(request);
+  const level = asked?.level ?? (people ? 'high' : 'public');
+  if (!isAtLeast(level, minSecurity)) return error('This chat is not secure enough');
+  if (known) return { type: 'open', conversation: known };
+  if (people) return openWith(chat, people, request);
+  if (!target) return request.members?.length ? error('Not a person') : { type: 'none' };
+  const id = asked?.id ?? (target.includes("'") ? 'nip29' : 'nip28');
+  return opened(await chat.open(id, target, relays));
+}

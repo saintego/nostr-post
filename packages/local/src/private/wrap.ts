@@ -1,0 +1,102 @@
+/**
+ * Events for private stores. The inner event is a normal signed one with the `-` tag (NIP-70), so
+ * relays refuse it should it ever get out. Its wrapper is a kind 30078 event that shows nothing of
+ * it: an opaque `d` tag, encrypted content, signed with a key of the space.
+ *
+ * Content: `{"v":1,"g":<generation>,"c":<NIP-44 payload of the inner event's JSON>}`.
+ */
+
+import type { SignedEvent } from '@nostr-post/signer';
+import { v2 as nip44 } from 'nostr-tools/nip44';
+import { finalizeEvent, verifyEvent } from 'nostr-tools/pure';
+import { versionKey } from '../memoryStore';
+import { fail, ok, type Result } from '../store';
+import { type GenerationKeys, toHex } from './keys';
+import { isProtected } from './protected';
+
+export const WRAPPER_KIND = 30078;
+const D_PREFIX = 'nostr-post/private/';
+const VERSION = 1;
+
+/** NIP-44's limit, in bytes */
+const MAX_BYTES = 65_535;
+
+/** The wrapper's `d` tag: the same for every version of the event, and telling nothing about it */
+async function wrapperId(inner: SignedEvent, keys: GenerationKeys): Promise<string> {
+  const algorithm = { name: 'HMAC', hash: 'SHA-256' };
+  const key = await crypto.subtle.importKey('raw', keys.contentKey, algorithm, false, ['sign']);
+  const data = new TextEncoder().encode(versionKey(inner));
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, data));
+  return D_PREFIX + toHex(mac.slice(0, 16));
+}
+
+export interface WrapOptions {
+  /** NIP-44's nonce, for test vectors only: never use one twice */
+  nonce?: Uint8Array;
+}
+
+/** Wraps a signed event that has the `-` tag */
+export async function wrapEvent(
+  inner: SignedEvent,
+  keys: GenerationKeys,
+  options: WrapOptions = {}
+): Promise<Result<SignedEvent>> {
+  if (!isProtected(inner)) return fail('Only events with the "-" tag can be private');
+  const { id, pubkey, created_at, kind, tags, content, sig } = inner;
+  const json = JSON.stringify({ id, pubkey, created_at, kind, tags, content, sig });
+  if (new TextEncoder().encode(json).length > MAX_BYTES) {
+    return fail('This is too long for a private space');
+  }
+  const payload = nip44.encrypt(json, keys.contentKey, options.nonce);
+  const wrapper = finalizeEvent(
+    {
+      kind: WRAPPER_KIND,
+      created_at,
+      tags: [['d', await wrapperId(inner, keys)]],
+      content: JSON.stringify({ v: VERSION, g: keys.generation, c: payload }),
+    },
+    keys.wrapperKey
+  );
+  return ok({ ...wrapper } as unknown as SignedEvent);
+}
+
+const parse = (json: string): unknown => {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return undefined;
+  }
+};
+
+const decrypt = (payload: string, key: Uint8Array): string | undefined => {
+  try {
+    return nip44.decrypt(payload, key);
+  } catch {
+    return undefined;
+  }
+};
+
+/** The event in a wrapper, if one of the keys opens it and its author signed it */
+export function unwrapEvent(
+  wrapper: Pick<SignedEvent, 'kind' | 'content'>,
+  keys: readonly GenerationKeys[]
+): Result<SignedEvent> {
+  const content = parse(wrapper.content) as { v?: unknown; g?: unknown; c?: unknown } | undefined;
+  if (wrapper.kind !== WRAPPER_KIND || typeof content?.c !== 'string') {
+    return fail('Not a private event');
+  }
+  if (content.v !== VERSION) return fail('Made by a newer version of this app');
+  const payload = content.c;
+  const json = keys
+    .filter((k) => k.generation === content.g)
+    .map((k) => decrypt(payload, k.contentKey))
+    .find((text) => text !== undefined);
+  if (json === undefined) return fail('You have no key for this event');
+  const inner = parse(json) as SignedEvent | undefined;
+  if (!inner || !Array.isArray(inner.tags) || !isProtected(inner) || !verifyEvent(inner)) {
+    return fail('The event in it is not valid');
+  }
+  // Without nostr-tools' mark that it was verified
+  const { id, pubkey, created_at, kind, tags, content: text, sig } = inner;
+  return ok({ id, pubkey, created_at, kind, tags, content: text, sig });
+}

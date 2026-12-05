@@ -1,0 +1,111 @@
+/** The conversation's header, and the choices about its security */
+
+import type { EventMenuItem } from '@nostr-post/plugins/entities';
+import '@nostr-post/ui/web/menu-button';
+import { html, nothing } from 'lit';
+import type { OpenedConversation } from '../openConversation';
+import { conversationName, conversationPicture, nameOf } from '../people';
+import type { ChatSettings } from '../settings';
+import type { Conversation, SecurityLevel, TransportId } from '../types';
+import type { ChatMessages } from './chatMessages';
+import { avatar } from './parts';
+
+/** "Marmot (experimental)": the transport's name, and that it's new where it is */
+export const transportName = (id: TransportId, m: ChatMessages): string =>
+  `${m.transports[id] ?? id}${id === 'marmot' ? ` (${m.experimental})` : ''}`;
+
+export const LEVEL_TONE: Record<SecurityLevel, string> = {
+  high: 'np-success',
+  basic: 'np-info',
+  public: '',
+};
+
+export interface HeaderContext {
+  conversation: Conversation;
+  level: SecurityLevel;
+  settings: ChatSettings;
+  pubkey: string;
+  heading: string;
+  messages: ChatMessages;
+  canInvite: boolean;
+  /** Less secure transports the user may switch to */
+  lower: readonly TransportId[];
+  /** Packages' items, e.g. Embed / Share */
+  items: readonly EventMenuItem[];
+  on: {
+    configure: (change: ChatSettings) => void;
+    invite: () => void;
+    switchTo: (transport: TransportId) => void;
+    show: (item: EventMenuItem) => void;
+    leave: () => void;
+  };
+}
+
+export const chatHeader = (context: HeaderContext) => {
+  const { conversation, level, settings, pubkey, messages: m, on } = context;
+  const name = context.heading || conversationName(conversation, pubkey, m.you);
+  const item = (label: string, run: () => void, danger = false) =>
+    html`<button
+      type="button"
+      class="np-menu-item ${danger ? 'np-danger' : ''}"
+      role="menuitem"
+      @click=${run}
+    >
+      ${label}
+    </button>`;
+  const { muted, pinned, archived } = settings;
+  const disappear = conversation.disappearAfter ?? settings.disappearAfter;
+  const about = [
+    disappear ? `⏱ ${m.duration(disappear)}` : '',
+    conversation.about ??
+      (conversation.members.length > 2 ? m.members(conversation.members.length) : ''),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return html`<div class="header" part="header">
+    <slot name="back"></slot>
+    ${avatar(name, conversationPicture(conversation, pubkey))}
+    <div class="names">
+      <div class="name" part="title">${name}</div>
+      ${about ? html`<div class="about">${about}</div>` : nothing}
+    </div>
+    <span class="np-badge ${LEVEL_TONE[level]}" part="badge" title=${m.levelHints[level]}
+      >${level === 'public' ? '' : '🔒 '}${m.levels[level]}</span
+    >
+    <np-menu-button label=${m.chatMenu}>
+      ${item(m.markUnread, () => on.configure({ unread: true }))}
+      ${item(muted ? m.unmute : m.mute, () => on.configure({ muted: !muted }))}
+      ${item(pinned ? m.unpin : m.pin, () => on.configure({ pinned: !pinned }))}
+      ${item(archived ? m.unarchive : m.archive, () => on.configure({ archived: !archived }))}
+      ${context.canInvite ? item(m.addPerson, on.invite) : nothing}
+      ${context.lower.length > 0 ? item(m.switchDown, () => on.switchTo(context.lower[0] ?? '')) : nothing}
+      ${context.items.map((i) => item(i.label, () => on.show(i)))}
+      ${item(m.leave, on.leave, true)}
+    </np-menu-button>
+  </div>`;
+};
+
+/** Someone can't use the most secure chat: invite them, or continue with less, knowing it */
+export const securityChoice = (
+  { choice }: Extract<OpenedConversation, { type: 'choose' }>,
+  m: ChatMessages,
+  on: { invite: () => void; use: (transport: TransportId) => void }
+) => html`<div class="choice" part="content">
+  <h3 class="np-title">${m.missingTitle}</h3>
+  <p>${m.missingText(choice.missing.map(nameOf).join(', '))}</p>
+  <button type="button" class="np-button np-filled" part="button primary" @click=${on.invite}>
+    ${m.invite}
+  </button>
+  ${choice.alternatives.map(
+    ({ id }) =>
+      html`<button
+          type="button"
+          class="np-button np-outlined"
+          part="button"
+          @click=${() => on.use(id)}
+        >
+          ${m.continueWith(transportName(id, m))}
+        </button>
+        <p class="np-hint">${m.lessWarning}</p>`
+  )}
+</div>`;

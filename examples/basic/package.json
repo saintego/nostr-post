@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@nostr-post/chat": "workspace:*",
+    "@nostr-post/chat-marmot": "workspace:*",
     "@nostr-post/core": "workspace:*",
     "@nostr-post/web": "workspace:*"
   },

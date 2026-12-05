@@ -11,6 +11,7 @@ import { type FetchFilter, getPublishRelays, type SignedEvent } from '@nostr-pos
 import type { CachedRecord } from './cacheBackend';
 import type { CacheStore } from './cacheStore';
 import { isEphemeral } from './memoryStore';
+import { isProtected } from './private/protected';
 import { queryOne } from './relays/quorum';
 import { addressFilter, newestPerAddress, writeRelaysOf } from './relays/republish';
 
@@ -42,7 +43,6 @@ export const healthCheckDue = (
 ): boolean => lastCheckedAt === undefined || now - lastCheckedAt >= everySeconds;
 
 /** NIP-70 protected events: only their author may publish them, after AUTH; not re-sent */
-const isProtected = (event: SignedEvent): boolean => event.tags.some((t) => t[0] === '-');
 
 const nowSeconds = (): number => Math.floor(Date.now() / 1000);
 
