@@ -56,18 +56,40 @@ export function startChatHistory(given: ChatHistoryOptions): void {
   }
 }
 
-/** Keeps the history of a chat that opened; returns the function that stops */
-export function followHistory(chat: Chat): () => void {
+/** The user's sync may bring this browser's keys back: it's on for chats and not given up */
+const mayRestore = (): boolean => {
+  const sync = options?.sync;
+  const state = sync?.state().state ?? 'off';
+  const isOn = sync?.parts().some((p) => p.name === (options?.part ?? 'chats') && p.on);
+  return !!isOn && !['off', 'signedOut', 'error'].includes(state);
+};
+
+/** How long a chat waits for the user's sync before it makes keys of its own (ms) */
+const RESTORE_WAIT_MS = 20_000;
+
+/**
+ * Keeps the history of a chat that opened; returns the function that stops. `onRestored` is called
+ * once what the user's sync had is back (keys included), or there's nothing to wait for.
+ */
+export function followHistory(chat: Chat, onRestored: () => void = () => {}): () => void {
+  const timer = setTimeout(onRestored, RESTORE_WAIT_MS);
+  const restored = () => {
+    clearTimeout(timer);
+    onRestored();
+  };
+  if (!options || !mayRestore()) restored();
   if (!options) return () => {};
   const { open } = options;
   const history = chatHistory(chat, {
     open: async (keys) => (await open())(keys),
     settings: localStorageSettings(),
+    onRestored: restored,
   });
   const entry = { chat, history };
   histories.set(chat.pubkey, entry);
   updateOwn(entry);
   return () => {
+    clearTimeout(timer);
     history.stop();
     if (histories.get(chat.pubkey) === entry) histories.delete(chat.pubkey);
   };

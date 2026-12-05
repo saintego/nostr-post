@@ -16,6 +16,7 @@ import {
   followPageSigner,
   forgetChat,
   groupSpace,
+  keepChatInAddress,
   nameOf,
   notificationsAllowed,
   pageBackend,
@@ -29,6 +30,7 @@ import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from '../../split/sy
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
+keepChatInAddress(panel); // a reload opens the same chat
 const switcher = $('accounts');
 
 // Where Marmot messages are kept besides this browser (Evolu loads on first use): in the user's own

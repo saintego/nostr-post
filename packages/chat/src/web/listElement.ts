@@ -13,8 +13,8 @@ import {
   type ChatFilter,
   matchesFilter,
   matchesSearch,
-  mergeSamePeople,
   parseChatFilter,
+  withSamePeople,
 } from '../listFilter';
 import { type OpenedConversation, openConversation, parsePeople } from '../openConversation';
 import { conversationName, conversationPicture } from '../people';
@@ -59,6 +59,8 @@ export class NostrChatList extends ChatElement {
   @state() _devices?: DeviceState;
   @state() _deviceError = '';
   _title = '';
+  /** Chats shown with their transport: the same people have another one */
+  _named = new Set<string>();
 
   override _started(): void {
     this._list = [];
@@ -146,7 +148,6 @@ export class NostrChatList extends ChatElement {
     const title = this._title;
     if (!chat) return;
     const created = await chat.create(transport, { members, ...(title ? { title } : {}) });
-    if (created.success) await chat.configure(created.data.id, { acceptedDowngrade: true });
     this._take(created);
   }
 
@@ -185,6 +186,7 @@ export class NostrChatList extends ChatElement {
         </div>
       </div>
       <div class="side">
+        ${this._named.has(conversation.id) ? html`<span>${m.transports[conversation.transport] ?? conversation.transport}</span>` : nothing}
         <span title=${`${transportName(conversation.transport, m)} · ${m.levels[level]}`}
           >${settings.pinned ? '📌 ' : ''}${settings.muted ? '🔕 ' : ''}${time}</span
         >
@@ -232,9 +234,10 @@ export class NostrChatList extends ChatElement {
     const { _chat: chat, _m: m } = this;
     if (!chat) return this._signIn();
     const filter = typeof this.filter === 'string' ? parseChatFilter(this.filter) : this.filter;
-    const shown = mergeSamePeople(this._list.filter((s) => matchesFilter(s, filter))).filter((s) =>
-      matchesSearch(s, this._query, chat.pubkey)
-    );
+    const shown = this._list
+      .filter((s) => matchesFilter(s, filter))
+      .filter((s) => matchesSearch(s, this._query, chat.pubkey));
+    this._named = withSamePeople(shown);
     const locked = chat.locked();
     return html`<div class="top" part="header">
         <slot name="start"></slot>

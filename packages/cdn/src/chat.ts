@@ -35,6 +35,7 @@ export {
   canSaveChat,
   closeChat,
   forgetChat,
+  keepChatInAddress,
   notificationsAllowed,
   pageChat,
   saveChat,

@@ -114,6 +114,15 @@ export const chatStyles = css`
   }
   .quote {
     display: block;
+    width: 100%;
+    padding-block: 0;
+    padding-inline-end: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
     margin-bottom: var(--np-space-1);
     padding-inline-start: var(--np-space-2);
     border-inline-start: 3px solid currentColor;

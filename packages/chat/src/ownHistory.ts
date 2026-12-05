@@ -102,6 +102,8 @@ export async function ownHistory(chat: Chat, options: OwnHistoryOptions): Promis
   const log: HistoryLog = historyLog(keys, options.open);
   const unsubscribe = log.onChange(options.onChange);
   const saved = new Set<string>();
+  /** The first read waits for the relay, so what was kept is here (a signed-out device's keys) */
+  let isFirstRead = true;
 
   const put = async (name: string, value: unknown): Promise<Result<void>> => {
     const secret = currentSecret(keys.ring());
@@ -173,6 +175,10 @@ export async function ownHistory(chat: Chat, options: OwnHistoryOptions): Promis
 
   return {
     update: async () => {
+      if (isFirstRead) {
+        isFirstRead = false;
+        await log.synced();
+      }
       for (const { messages } of await messageEntries()) {
         for (const m of messages) saved.add(`${m.conversation} ${m.id}`);
         chat.restore(messages.filter((m) => chat.conversation(m.conversation)));

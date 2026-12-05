@@ -31,6 +31,8 @@ export interface RowContext extends BodyContext {
     /** Shows an element in a dialog */
     show: (label: string, view: HTMLElement) => void;
     report: (result: Result<unknown>) => void;
+    /** Goes to a message of the conversation */
+    jump: (id: string) => void;
   };
 }
 
@@ -81,9 +83,9 @@ const menu = (entry: TimelineEntry, context: RowContext) => {
 const quote = (message: ChatMessage, context: RowContext) => {
   const to = context.entries.get(repliedTo(message) ?? '');
   return to
-    ? html`<span class="quote"
-        >${nameOf(to.message.pubkey)}: ${to.deleted ? context.messages.deleted : to.text.slice(0, 120)}</span
-      >`
+    ? html`<button type="button" class="quote" @click=${() => context.on.jump(to.message.id)}>
+        ${nameOf(to.message.pubkey)}: ${to.deleted ? context.messages.deleted : to.text.slice(0, 120)}
+      </button>`
     : nothing;
 };
 

@@ -10,7 +10,7 @@ import {
   type MarmotGroup,
   Proposals,
 } from '@internet-privacy/marmot-ts';
-import { getPubkeyLeafNodeIndexes } from '@internet-privacy/marmot-ts/core';
+import { getKeyPackage, getPubkeyLeafNodeIndexes } from '@internet-privacy/marmot-ts/core';
 import { defaultProposalTypes } from '@internet-privacy/marmot-ts/mls';
 import {
   type DeviceLinks,
@@ -165,16 +165,49 @@ export function deviceLinks({ context, storage, client }: DeviceLinksOptions) {
     await c.groups.invite(group.id, message.keyPackage as unknown as Invited);
   };
 
+  /**
+   * Whether a request was answered: the device is in a group already (another device added it),
+   * or it's this one (its own request came back, e.g. after it signed in again)
+   */
+  const isAnswered = async (keyPackage: SignedEvent): Promise<boolean> => {
+    const c = client();
+    if (!c) return false;
+    const mine = (await c.keyPackages.list()).flatMap((p) => p.published ?? []);
+    if (mine.some((event) => event.id === keyPackage.id)) return true;
+    let key: string;
+    try {
+      key = toHex(getKeyPackage(keyPackage as never).leafNode.signaturePublicKey);
+    } catch {
+      return false;
+    }
+    return c.groups.loaded.some((group) =>
+      getPubkeyLeafNodeIndexes(group.state, pubkey).some((i) => leafKey(group, i) === key)
+    );
+  };
+
+  /** Open requests; answered ones are removed */
+  const openRequests = async () => {
+    const all = await Promise.all((await requests.keys()).map((code) => requests.getItem(code)));
+    const open: Array<{ message: Join; at: number }> = [];
+    for (const request of all) {
+      if (!request) continue;
+      if (await isAnswered(request.message.keyPackage)) {
+        await requests.removeItem(deviceCode(request.message.keyPackage.id));
+      } else open.push(request);
+    }
+    return open;
+  };
+
   const links: DeviceLinks = {
     state: async () => {
       const state = (await own.getItem('state')) ?? '';
-      const open = await Promise.all((await requests.keys()).map((code) => requests.getItem(code)));
+      const open = await openRequests();
       const since = Math.floor(Date.now() / 1000) - REQUEST_AGE;
       return {
         isNew: state === 'new',
         ...(state.includes('-') ? { code: state } : {}),
         requests: open.flatMap((r): DeviceRequest[] =>
-          r && r.at > since ? [{ code: deviceCode(r.message.keyPackage.id), at: r.at }] : []
+          r.at > since ? [{ code: deviceCode(r.message.keyPackage.id), at: r.at }] : []
         ),
       };
     },

@@ -254,16 +254,22 @@ export class NostrChat extends ChatElement {
     this._replyTo = undefined;
   }
 
-  /** Continues with the same people over another transport */
-  async _switchTo(transport: TransportId, members: readonly string[]): Promise<void> {
+  /**
+   * Continues with the same people over another transport; `lower`: the user chose a less secure
+   * one, so a better one isn't offered later
+   */
+  async _switchTo(
+    transport: TransportId,
+    members: readonly string[],
+    lower = false
+  ): Promise<void> {
     const chat = this._chat;
     if (!chat) return;
     const others = members.filter((m) => m !== chat.pubkey);
     const created = await chat.create(transport, { members: others });
     this._report(created);
     if (!created.success) return;
-    const level = chat.transports.find((t) => t.id === transport)?.level;
-    await chat.configure(created.data.id, { acceptedDowngrade: level !== 'high' });
+    if (lower) await chat.configure(created.data.id, { acceptedDowngrade: true });
     await this._show({ type: 'open', conversation: created.data });
   }
 
@@ -271,7 +277,7 @@ export class NostrChat extends ChatElement {
     if (
       confirm(`${this._m.continueWith(transportName(transport, this._m))}? ${this._m.lessWarning}`)
     ) {
-      void this._switchTo(transport, this._open?.members ?? []);
+      void this._switchTo(transport, this._open?.members ?? [], true);
     }
   }
 
@@ -363,6 +369,7 @@ export class NostrChat extends ChatElement {
         act: (action, message) => this._act(action, message),
         show: (label, view) => this._showPanel(label, view),
         report: (result) => this._report(result),
+        jump: (id) => showMessage(this, id),
       },
     };
   }

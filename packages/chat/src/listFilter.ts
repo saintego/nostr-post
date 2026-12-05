@@ -46,21 +46,15 @@ export const matchesSearch = (
     .includes(query.trim().toLowerCase());
 
 /**
- * One row per group of people: a private chat also open over a less secure transport shows as
- * the more secure one, unless the other has news
+ * The chats whose people have another chat too (e.g. over NIP-17 and Marmot): the list names their
+ * transport, as their messages can't be mixed
  */
-export function mergeSamePeople(list: readonly ConversationSummary[]): ConversationSummary[] {
+export function withSamePeople(list: readonly ConversationSummary[]): Set<string> {
   const key = ({ conversation: c, level }: ConversationSummary) =>
     level === 'public' || c.title || c.members.length === 0
       ? c.id
       : [...c.members].sort().join('+');
-  const best = new Map<string, ConversationSummary>();
-  for (const summary of list) {
-    const known = best.get(key(summary));
-    const isBetter = known?.unread === 0 && summary.level === 'high' && known.level !== 'high';
-    if (!known || isBetter || (summary.unread > 0 && known.unread === 0)) {
-      best.set(key(summary), summary);
-    }
-  }
-  return list.filter((summary) => best.get(key(summary)) === summary);
+  const counts = new Map<string, number>();
+  for (const summary of list) counts.set(key(summary), (counts.get(key(summary)) ?? 0) + 1);
+  return new Set(list.filter((s) => (counts.get(key(s)) ?? 0) > 1).map((s) => s.conversation.id));
 }

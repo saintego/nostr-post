@@ -46,6 +46,8 @@ export interface ChatOptions {
   /** Read markers, drafts and choices (default: in memory) */
   settings?: SettingsStore;
   inbox?: InboxOptions;
+  /** Transports wait for it before they publish what makes this device known (`TransportContext`) */
+  ready?: Promise<unknown>;
 }
 
 /** A row of the chat list */
@@ -207,6 +209,7 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
         pubkey,
         inbox,
         markKnown: store.markKnown,
+        ...(options.ready ? { ready: options.ready } : {}),
         onMessage: addMessage,
         onConversation: addConversation,
         onChange: () => notify({}),

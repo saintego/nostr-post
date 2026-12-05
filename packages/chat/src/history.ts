@@ -16,6 +16,8 @@ export interface HistoryOptions {
   settings: SettingsStore;
   /** Shorter in tests */
   claimWaitMs?: number;
+  /** The user's own copy was read once, keys taken over included */
+  onRestored?: () => void;
 }
 
 export interface ChatHistory {
@@ -76,7 +78,9 @@ export function chatHistory(chat: Chat, options: HistoryOptions): ChatHistory {
       await own?.drop(id);
     }
     for (const id of ids) await follow(id);
-    await own?.update();
+    if (!own) return;
+    await own.update();
+    options.onRestored?.();
   };
 
   // One after another; changes meanwhile are one more run

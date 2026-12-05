@@ -134,6 +134,11 @@ export interface TransportContext extends TransportEvents {
   inbox: Inbox;
   /** The gift wrap is the user's own: it needs no reading */
   markKnown: (id: string) => Promise<void>;
+  /**
+   * What makes this device known to others (Marmot's key packages) waits for it: its keys may come
+   * back from the user's sync
+   */
+  ready?: Promise<unknown>;
 }
 
 /**

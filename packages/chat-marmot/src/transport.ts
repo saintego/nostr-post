@@ -194,8 +194,8 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
       context.onChange(); // what waited for the groups
       if (options.reachable !== false) {
         // The user may say no: then others can't add them yet
-        void started.keyPackages
-          .ensurePublished({ relays: [...relays] })
+        void Promise.resolve(context.ready)
+          .then(() => started.keyPackages.ensurePublished({ relays: [...relays] }))
           .then(() => context.inbox.announce()) // where invitations (and NIP-17 messages) go
           .then(() => devices.start(async () => (await devicesOf(started, [])).length > 0))
           .catch(() => undefined);

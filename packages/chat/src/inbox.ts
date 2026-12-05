@@ -107,11 +107,17 @@ export function createInbox(context: InboxContext): AccountInbox {
   let stopped = false;
   let unfollow: (() => void) | undefined;
   let announced = context.publishInbox === false;
+  /** When reading began: later, only what came since is asked for again */
+  let startedAt: number | undefined;
 
   const follow = async (): Promise<void> => {
     const relays = await ownRelays();
     if (stopped || unfollow) return;
-    const since = now() - (context.history ?? 90 * 24 * 60 * 60) - WRAP_BLUR;
+    const since =
+      startedAt === undefined
+        ? now() - (context.history ?? 90 * 24 * 60 * 60) - WRAP_BLUR
+        : startedAt - WRAP_BLUR;
+    startedAt = now();
     unfollow = followRelays(
       relays,
       () => [{ kinds: [GIFT_WRAP_KIND], '#p': [pubkey], since }],
@@ -121,6 +127,22 @@ export function createInbox(context: InboxContext): AccountInbox {
       accountLogin(pubkey, signer)
     );
   };
+  /**
+   * Reads again: a connection can die without a word (a tab in the background, a laptop that
+   * slept), and the user's inbox relays may have changed
+   */
+  const refresh = (): void => {
+    if (stopped || startedAt === undefined) return;
+    unfollow?.();
+    unfollow = undefined;
+    void follow();
+  };
+  const onVisible = () => {
+    if (globalThis.document?.visibilityState === 'visible') refresh();
+  };
+  globalThis.document?.addEventListener('visibilitychange', onVisible);
+  globalThis.addEventListener?.('online', refresh);
+
   return {
     read: (kinds, handler) => {
       const reader = { kinds, handler };
@@ -135,6 +157,8 @@ export function createInbox(context: InboxContext): AccountInbox {
       announced = true;
       if ((await published(pubkey)).length > 0) return;
       await announceInbox(pubkey, base, signer.signEvent).catch(() => undefined);
+      found.delete(pubkey);
+      refresh();
     },
     start: () => {
       if (readers.size > 0) void follow();
@@ -144,6 +168,8 @@ export function createInbox(context: InboxContext): AccountInbox {
     stop: () => {
       stopped = true;
       unfollow?.();
+      globalThis.document?.removeEventListener('visibilitychange', onVisible);
+      globalThis.removeEventListener?.('online', refresh);
     },
   };
 }

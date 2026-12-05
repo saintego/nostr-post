@@ -40,11 +40,18 @@ describe("an account's devices", () => {
     // Bob's second phone: he isn't an admin of the group, Alice's app adds it there
     const phone = await start(bob);
     await ready(4, alice, bob, carol);
+    // Bob's tablet, set up long ago, hears the phone's request too
+    const tablet = await start(bob);
+    await ready(5, alice, bob, carol);
     await vi.waitFor(async () => expect((await phone.devices?.state())?.isNew).toBe(true), SLOW);
     const code = unwrap((await phone.devices?.ask()) ?? { success: false, error: new Error() });
     expect(code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
     await vi.waitFor(
       async () => expect((await b.devices?.state())?.requests).toMatchObject([{ code }]),
+      SLOW
+    );
+    await vi.waitFor(
+      async () => expect((await tablet.devices?.state())?.requests).toMatchObject([{ code }]),
       SLOW
     );
     expect(phone.conversation(dm.id)).toBeUndefined();
@@ -57,6 +64,13 @@ describe("an account's devices", () => {
       }
     }
     expect(await phone.devices?.state()).toMatchObject({ isNew: false, requests: [] });
+    // Answered on another device: gone here too, once the phone is in a group the tablet has
+    unwrap(await a.invite(dm.id, bob.pubkey)); // the tablet joins the chat
+    await vi.waitFor(() => expect(tablet.conversation(dm.id)).toBeDefined(), SLOW);
+    await vi.waitFor(
+      async () => expect((await tablet.devices?.state())?.requests).toEqual([]),
+      SLOW
+    );
     expect((await phone.devices?.state())?.code).toBeUndefined();
     expect(texts(c, group.id)).toEqual(['Hello phone']);
   }, 90_000);

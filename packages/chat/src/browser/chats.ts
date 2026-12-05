@@ -77,11 +77,16 @@ export function accountChat(pubkey: string, signer: ChatSigner): Promise<Chat> {
   const started = Promise.resolve(saving.get(pubkey))
     .then(transports)
     .then(async (all) => {
+      let restored = () => {};
+      const ready = new Promise<void>((resolve) => {
+        restored = resolve;
+      });
       const chat = await createChat({
         signer,
         transports: all,
         store: indexedDbChatStore(pubkey),
         settings: localStorageSettings(),
+        ready,
       });
       const unfollow = followConnection(chat);
       const stops = [unfollow];
@@ -92,7 +97,7 @@ export function accountChat(pubkey: string, signer: ChatSigner): Promise<Chat> {
           chat.stop();
         },
       };
-      stops.push(followHistory(opened));
+      stops.push(followHistory(opened, restored));
       return opened;
     });
   chats.set(pubkey, started);

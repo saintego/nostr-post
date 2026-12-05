@@ -42,7 +42,7 @@ export {
   type ChatFilter,
   matchesFilter,
   matchesSearch,
-  mergeSamePeople,
+  withSamePeople,
   parseChatFilter,
 } from './listFilter';
 export {
