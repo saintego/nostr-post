@@ -86,7 +86,13 @@ export function nip28Transport(options: Nip28Options = {}): ChatTransport {
   return {
     id: 'nip28',
     level: 'public',
-    capabilities: { create: ['channel'], invite: false, files: true, reactions: true },
+    capabilities: {
+      create: ['channel'],
+      invite: false,
+      files: true,
+      reactions: true,
+      disappearing: 'message',
+    },
     textKind: NIP28_TEXT_KIND,
     tagsFor: (conversation, _pubkey, kind) =>
       kind === NIP28_TEXT_KIND

@@ -4,6 +4,7 @@ import '@nostr-post/ui/web/menu-button';
 import { html, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { type MessageAction, messageActionsFor } from '../actions';
+import { expiresAt } from '../disappearing';
 import { hide, mute, repliedTo, typedContent } from '../messages';
 import { nameOf, pictureOf } from '../people';
 import type { TimelineEntry } from '../timeline';
@@ -89,9 +90,19 @@ const quote = (message: ChatMessage, context: RowContext) => {
     : nothing;
 };
 
-const status = ({ message, edited }: TimelineEntry, { messages: m, on, chat }: RowContext) => html`
+/** ⏱ on a message that disappears, with when */
+const timer = (message: ChatMessage, { conversation, messages: m }: RowContext) => {
+  const at = expiresAt(message, conversation);
+  return at
+    ? html`<span title=${m.disappearsAt(new Date(at * 1000).toLocaleString())}>⏱</span>`
+    : nothing;
+};
+
+const status = ({ message, edited }: TimelineEntry, context: RowContext) => {
+  const { messages: m, on, chat } = context;
+  return html`
   <div class="meta">
-    ${edited ? html`<span>${m.edited}</span>` : nothing}
+    ${edited ? html`<span>${m.edited}</span>` : nothing} ${timer(message, context)}
     <time datetime=${new Date(message.created_at * 1000).toISOString()}
       >${clock(message.created_at)}</time
     >
@@ -112,6 +123,7 @@ const status = ({ message, edited }: TimelineEntry, { messages: m, on, chat }: R
     }
   </div>
 `;
+};
 
 const reactions = ({ message, reactions: all }: TimelineEntry, context: RowContext) =>
   all.length === 0

@@ -57,6 +57,8 @@ export interface Conversation {
   relays?: readonly string[];
   /** Pubkeys that may manage members and settings, where the transport has them */
   admins?: readonly string[];
+  /** The chat's timer for everyone: messages disappear this long after they were sent (s) */
+  disappearAfter?: number;
 }
 
 export type MessageState = 'sending' | 'sent' | 'failed';
@@ -90,6 +92,11 @@ export interface TransportCapabilities {
   invite: boolean;
   files: boolean;
   reactions: boolean;
+  /**
+   * Disappearing messages: by a timer of the chat, for everyone (`chat`, `setDisappearing`), or by
+   * each message's expiry (`message`, NIP-40); none: not at all
+   */
+  disappearing?: 'chat' | 'message';
 }
 
 /** What a connected transport tells the chat */
@@ -198,6 +205,8 @@ export interface TransportSession {
   watch?: (conversation: Conversation) => () => void;
   invite?: (conversation: Conversation, pubkey: string) => Promise<Result<void>>;
   leave?: (conversation: Conversation) => Promise<Result<void>>;
+  /** Sets the chat's timer (`disappearing: 'chat'`); 0 turns it off */
+  setDisappearing?: (conversation: Conversation, seconds: number) => Promise<Result<void>>;
   /** Which of the pubkeys it can write to privately */
   reaches?: (pubkeys: readonly string[]) => Promise<readonly string[]>;
   devices?: DeviceLinks;

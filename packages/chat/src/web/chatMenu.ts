@@ -32,15 +32,25 @@ const chatAttributes = (
 
 const HISTORY = 'np-chat-history';
 /** The chat's own elements: they get the conversation */
-const OWN = [HISTORY, 'np-chat-search', 'np-chat-media'];
+const OWN = [HISTORY, 'np-chat-search', 'np-chat-media', 'np-chat-disappearing'];
 
 /** The items for a conversation shown in `element`; its history where it can have one */
 export const menuItems = (
   element: Element,
   chat: Chat,
-  { id }: Conversation,
+  { id, transport }: Conversation,
   m: ChatMessages
 ): EventMenuItem[] => [
+  ...(chat.transports.find((t) => t.id === transport)?.capabilities.disappearing
+    ? [
+        {
+          id: 'disappearing',
+          label: m.disappearing,
+          tagName: 'np-chat-disappearing',
+          load: () => import('./disappearingElement'),
+        },
+      ]
+    : []),
   {
     id: 'search',
     label: m.searchChat,

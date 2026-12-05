@@ -4,6 +4,7 @@
  */
 
 import { fail, memorySettings, ok, type Result, type SettingsStore } from '@nostr-post/local';
+import { type Disappearing, expirationTags, isExpired } from './disappearing';
 import { createInbox, type InboxOptions } from './inbox';
 import { draftToRumor, now } from './rumor';
 import {
@@ -98,6 +99,10 @@ export interface Chat {
   exportSecret: (id: string, label: string) => Promise<Result<Uint8Array>>;
   invite: (id: string, pubkey: string) => Promise<Result<void>>;
   leave: (id: string) => Promise<Result<void>>;
+  /** How the chat's messages disappear, and whether the user may change it */
+  disappearing: (id: string) => Promise<Disappearing | undefined>;
+  /** Messages disappear this long after they were sent (s); 0 turns it off */
+  setDisappearing: (id: string, seconds: number) => Promise<Result<void>>;
   markRead: (id: string) => Promise<void>;
   settings: (id: string) => Promise<ChatSettings>;
   configure: (id: string, change: ChatSettings) => Promise<void>;
@@ -129,6 +134,9 @@ export const sortSummaries = (list: readonly ConversationSummary[]): Conversatio
       (b.last?.created_at ?? 0) - (a.last?.created_at ?? 0)
   );
 
+/** How often messages whose time is up are removed (ms) */
+const SWEEP_MS = 30_000;
+
 export async function createChat(options: ChatOptions): Promise<Chat> {
   const { signer, transports } = options;
   const store = options.store ?? memoryChatStore();
@@ -159,8 +167,12 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
     conversations.set(next.id, next);
     void store.putConversation(next);
     notify({ conversation: next.id });
+    if (next.disappearAfter !== before?.disappearAfter) sweep();
   };
+  const expired = (message: ChatMessage): boolean =>
+    isExpired(message, conversations.get(message.conversation), now());
   const addMessage = (message: ChatMessage): void => {
+    if (expired(message)) return;
     const isNew = keep(message);
     void store.putMessage(message);
     notify({ conversation: message.conversation, ...(isNew ? { message } : {}) });
@@ -256,7 +268,22 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
     notify({ conversation: id });
   };
 
+  /** Removes the messages whose time is up, here and in the store (hoisted: chats may change it first) */
+  function sweep(): void {
+    for (const [id, of] of messages) {
+      const gone = [...of.values()].filter(expired);
+      for (const message of gone) {
+        of.delete(message.id);
+        void store.removeMessage(id, message.id);
+      }
+      if (gone.length > 0) notify({ conversation: id });
+    }
+  }
+  sweep();
+  const sweeping = setInterval(sweep, SWEEP_MS);
+
   const stop = (): void => {
+    clearInterval(sweeping);
     for (const session of sessions.values()) session.stop();
     inbox.stop();
     listeners.clear();
@@ -299,9 +326,14 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
       if (!at) return fail(NOT_FOUND);
       const { conversation, transport } = at;
       const kind = draft.kind ?? transport.textKind;
+      const after =
+        transport.capabilities.disappearing === 'message'
+          ? (await chatSettings(settings, pubkey, id)).disappearAfter
+          : undefined;
       const tags = [
         ...transport.tagsFor(conversation, pubkey, kind),
         ...(draft.tags ?? []),
+        ...expirationTags(after, now()),
         [MS_TAG, String(Date.now() % 1000)],
       ];
       const rumor = draftToRumor({ ...draft, tags }, pubkey, transport.textKind);
@@ -336,6 +368,28 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
       notify({});
       return left;
     },
+    disappearing: async (id) => {
+      const at = of(id);
+      const scope = at?.transport.capabilities.disappearing;
+      if (!at || !scope) return undefined;
+      if (scope === 'message') {
+        const after = (await chatSettings(settings, pubkey, id)).disappearAfter;
+        return { ...(after ? { after } : {}), scope, canChange: true };
+      }
+      const { disappearAfter: after, admins } = at.conversation;
+      return { ...(after ? { after } : {}), scope, canChange: admins?.includes(pubkey) ?? false };
+    },
+    setDisappearing: async (id, seconds) => {
+      const at = of(id);
+      const scope = at?.transport.capabilities.disappearing;
+      if (!at || !scope) return fail("Messages here can't disappear");
+      if (scope === 'message') {
+        await configure(id, { disappearAfter: seconds });
+        return ok(undefined);
+      }
+      const set = await at.session.setDisappearing?.(at.conversation, seconds);
+      return set ?? fail("Messages here can't disappear");
+    },
     markRead: (id) => {
       const newest = Math.max(
         0,
@@ -355,7 +409,7 @@ export async function createChat(options: ChatOptions): Promise<Chat> {
     },
     devices: [...sessions.values()].find((session) => session.devices)?.devices,
     restore: (restored) => {
-      const added = restored.filter((m) => !messages.get(m.conversation)?.has(m.id));
+      const added = restored.filter((m) => !messages.get(m.conversation)?.has(m.id) && !expired(m));
       for (const message of added) {
         keep(message);
         void store.putMessage(message);

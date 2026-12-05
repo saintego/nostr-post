@@ -47,6 +47,9 @@ export function indexedDbChatStore(pubkey: string): ChatStore {
     putMessage: async (message) => {
       await request((await store('messages', 'readwrite')).put(message));
     },
+    removeMessage: async (conversation, id) => {
+      await request((await store('messages', 'readwrite')).delete([conversation, id]));
+    },
     removeConversation: async (id) => {
       await request((await store('conversations', 'readwrite')).delete(id));
       const range = IDBKeyRange.bound([id], [id, []]);

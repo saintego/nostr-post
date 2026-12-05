@@ -82,7 +82,7 @@ const leafKey = ({ state }: MarmotGroup, index: number): string => {
   return node?.leaf ? toHex(node.leaf.signaturePublicKey) : '';
 };
 
-const isAdmin = (group: MarmotGroup, pubkey: string): boolean =>
+export const isAdmin = (group: MarmotGroup, pubkey: string): boolean =>
   group.snapshot.groupData?.adminPubkeys.includes(pubkey) ?? false;
 
 /** How often an admin's app tries to take a device out that left */

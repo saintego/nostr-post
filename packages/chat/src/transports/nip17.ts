@@ -4,6 +4,7 @@
  */
 
 import { fail, ok, type Result } from '@nostr-post/local';
+import { EXPIRATION_TAG } from '../disappearing';
 import { encryptedFiles } from '../files';
 import { giftWrap } from '../giftWrap';
 import { DELETION_KIND, EDIT_KIND, FILE_KIND, REACTION_KIND } from '../messages';
@@ -55,6 +56,10 @@ const nip17Tags = (conversation: Conversation, pubkey: string): string[][] => [
 ];
 
 /** Sends the rumor to each person who has an inbox, one after another; whether anyone got it */
+/** NIP-17: relays may delete a wrap once its message expires */
+const expiration = (rumor: Rumor): string[][] =>
+  rumor.tags.filter((t) => t[0] === EXPIRATION_TAG).slice(0, 1);
+
 async function sendToEach(
   rumor: Rumor,
   people: ReadonlyArray<{ pubkey: string; relays: readonly string[] }>,
@@ -62,7 +67,8 @@ async function sendToEach(
 ): Promise<boolean> {
   const sent: boolean[] = [];
   for (const { pubkey, relays } of people) {
-    if (relays.length > 0) sent.push(await sendTo(await giftWrap(rumor, pubkey, signer), relays));
+    if (relays.length > 0)
+      sent.push(await sendTo(await giftWrap(rumor, pubkey, signer, expiration(rumor)), relays));
   }
   return sent.includes(true) || people.length === 0;
 }
@@ -92,7 +98,7 @@ export function nip17Transport(): ChatTransport {
         return fail('They have no inbox for private messages yet');
       }
       const sent = await sendToEach(rumor, people, signer);
-      const copy = await giftWrap(rumor, pubkey, signer);
+      const copy = await giftWrap(rumor, pubkey, signer, expiration(rumor));
       await context.markKnown(copy.id);
       await sendTo(copy, await inbox.relaysOf(pubkey));
       return sent ? ok(undefined) : fail('No relay took the message');
@@ -115,7 +121,13 @@ export function nip17Transport(): ChatTransport {
   return {
     id: 'nip17',
     level: 'basic',
-    capabilities: { create: ['dm', 'group'], invite: false, files: true, reactions: true },
+    capabilities: {
+      create: ['dm', 'group'],
+      invite: false,
+      files: true,
+      reactions: true,
+      disappearing: 'message',
+    },
     textKind: NIP17_TEXT_KIND,
     tagsFor: nip17Tags,
     connect,

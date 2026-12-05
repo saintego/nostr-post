@@ -14,6 +14,7 @@ import {
   mergeRings,
 } from '@nostr-post/local/private';
 import type { Chat } from './chat';
+import { isExpired } from './disappearing';
 import { type HistoryLog, historyLog, type OpenRows } from './historyLog';
 import { bytes, inParts } from './historyParts';
 import type { ChatMessage } from './types';
@@ -179,7 +180,11 @@ export async function ownHistory(chat: Chat, options: OwnHistoryOptions): Promis
         isFirstRead = false;
         await log.synced();
       }
-      for (const { messages } of await messageEntries()) {
+      const at = Math.floor(Date.now() / 1000);
+      for (const { name, messages: all } of await messageEntries()) {
+        // Disappearing messages go from the copy too
+        const messages = all.filter((m) => !isExpired(m, chat.conversation(m.conversation), at));
+        if (messages.length < all.length) await put(name, messages);
         for (const m of messages) saved.add(`${m.conversation} ${m.id}`);
         chat.restore(messages.filter((m) => chat.conversation(m.conversation)));
       }

@@ -9,8 +9,9 @@ import type { Result, SettingsStore } from '@nostr-post/local';
 import type { SignedEvent } from '@nostr-post/signer';
 import { generateSecretKey, getPublicKey, verifyEvent } from 'nostr-tools/pure';
 import type { Chat } from './chat';
+import { isExpired } from './disappearing';
 import { type GroupKeys, isKeyMessage } from './groupKeys';
-import { type HistoryLog, historyLog, type OpenRows } from './historyLog';
+import { type HistoryEntry, type HistoryLog, historyLog, type OpenRows } from './historyLog';
 import { bytes, inParts } from './historyParts';
 import { parseRumor } from './rumor';
 import type { ChatMessage } from './types';
@@ -80,16 +81,32 @@ export function sharedHistory(
   const log: HistoryLog = historyLog(keys, options.open);
   const unsubscribe = log.onChange(options.onChange);
   const saved = new Set<string>();
-  const put = async (messages: ChatMessage[]): Promise<Result<void>> => {
+  const put = async (
+    messages: ChatMessage[],
+    name = `messages/${messages[0]?.id}`
+  ): Promise<Result<void>> => {
     const { secretKey, proof } = await historyKey(chat, options.settings);
     const page: Page = { conversation, proof, messages };
-    return log.put(`messages/${messages[0]?.id}`, page, secretKey);
+    return log.put(name, page, secretKey);
+  };
+  /** Rewrites the user's own pages without the messages whose time is up */
+  const dropExpired = async (entries: HistoryEntry[]): Promise<void> => {
+    const at = Math.floor(Date.now() / 1000);
+    const { secretKey } = await historyKey(chat, options.settings);
+    const mine = getPublicKey(secretKey);
+    for (const entry of entries.filter((e) => e.pubkey === mine)) {
+      const all = messagesOf(entry, conversation);
+      const left = all.filter((m) => !isExpired(m, chat.conversation(conversation), at));
+      if (left.length < all.length) await put(left, entry.name);
+    }
   };
   return {
     update: async () => {
       const since = keys.history();
       if (!since) return;
-      const kept = (await log.entries()).flatMap((entry) => messagesOf(entry, conversation));
+      const entries = await log.entries();
+      if (chat.conversation(conversation)?.disappearAfter) await dropExpired(entries);
+      const kept = entries.flatMap((entry) => messagesOf(entry, conversation));
       for (const m of kept) saved.add(m.id);
       chat.restore(kept);
       const own = chat

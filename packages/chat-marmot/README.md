@@ -27,6 +27,8 @@ marmotTransport({ storage: indexedDbMarmotStorage, exclusive: oneTab });
   ask, so it's never added without that.
 - `chat.forget()` takes this device out of its chats and deletes their keys. `chat.forget(save)` gives them
   to `save` first, for one other device to take over (`chat.unpack`); the device stays in its chats.
+- Disappearing messages are a timer of the group (MLS group data `messageRetention`), set by its admins
+  (both people in a chat of two) and applied to every message, older ones too.
 - `relays` and `mediaServers` are for new groups. One tab at a time runs the groups (`exclusive`).
 
 ## Limits

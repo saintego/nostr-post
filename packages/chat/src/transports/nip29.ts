@@ -101,7 +101,13 @@ export function nip29Transport(): ChatTransport {
   return {
     id: 'nip29',
     level: 'public',
-    capabilities: { create: [], invite: true, files: true, reactions: true },
+    capabilities: {
+      create: [],
+      invite: true,
+      files: true,
+      reactions: true,
+      disappearing: 'message',
+    },
     textKind: NIP29_TEXT_KIND,
     tagsFor: (conversation) => [['h', parseGroup(conversation.target)?.group ?? '']],
     connect,

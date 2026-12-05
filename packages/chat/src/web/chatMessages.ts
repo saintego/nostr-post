@@ -100,6 +100,16 @@ export interface ChatMessages {
   nothingFound: string;
   allMedia: string;
   noMedia: string;
+  disappearing: string;
+  /** `5 minutes`, `1 day`… or `Off` */
+  duration: (seconds: number) => string;
+  disappearsAt: (when: string) => string;
+  disappearChat: (duration: string) => string;
+  disappearOwn: (duration: string) => string;
+  disappearOff: string;
+  disappearOffOwn: string;
+  disappearPublic: string;
+  disappearKept: string;
   history: string;
   historyShared: string;
   historyNotShared: string;
@@ -249,6 +259,28 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   nothingFound: 'Nothing found',
   allMedia: 'All media',
   noMedia: 'No photos or files yet',
+  disappearing: 'Disappearing messages',
+  duration: (seconds) => {
+    const units: Array<[number, string]> = [
+      [7 * 24 * 60 * 60, 'week'],
+      [24 * 60 * 60, 'day'],
+      [60 * 60, 'hour'],
+      [60, 'minute'],
+    ];
+    if (!seconds) return 'Off';
+    const [size, unit] = units.find(([size]) => seconds % size === 0) ?? [1, 'second'];
+    const count = seconds / size;
+    return `${count} ${unit}${count === 1 ? '' : 's'}`;
+  },
+  disappearsAt: (when) => `Disappears ${when}`,
+  disappearChat: (duration) =>
+    `Messages here disappear for everyone ${duration} after they were sent, older ones too.`,
+  disappearOwn: (duration) =>
+    `Messages you send here disappear ${duration} after you send them. Everyone chooses for their own messages.`,
+  disappearOff: 'Messages here stay. A timer applies to everyone, older messages too.',
+  disappearOffOwn: 'Messages you send here stay. Everyone chooses for their own messages.',
+  disappearPublic: 'This chat is public: relays and readers may keep messages anyway.',
+  disappearKept: "Apps that don't support it may keep them, and anyone can take a screenshot.",
   history: 'Message history',
   historyShared:
     'This chat keeps a shared history, encrypted for its members. They can read it on new devices, and so can people added later.',

@@ -124,6 +124,35 @@ describe('Marmot chats', () => {
     await vi.waitFor(() => expect(keysC.ring().map((s) => s.generation)).toEqual([2, 1]), 20_000);
   }, 60_000);
 
+  it('have a timer for everyone that only admins set, and that removes older messages too', async () => {
+    const [alice, bob, carol] = [testAccount(), testAccount(), testAccount()];
+    const [a, b, c] = [await start(alice), await start(bob), await start(carol)];
+    const people = [alice, bob, carol].map((p) => p.pubkey);
+    await vi.waitFor(() => {
+      const ready = relay.filter((e) => e.kind === 30443).map((e) => e.pubkey);
+      expect(people.every((p) => ready.includes(p))).toBe(true);
+    }, 10_000);
+    const { id } = unwrap(await a.create('marmot', { members: [bob.pubkey, carol.pubkey] }));
+    await vi.waitFor(() => expect(c.conversation(id)).toBeDefined(), 10_000);
+    unwrap(await a.send(id, textMessage('Before the timer')));
+    await vi.waitFor(() => expect(c.messages(id)).toHaveLength(1), 10_000);
+    await vi.waitFor(() => expect(b.messages(id)).toHaveLength(1), 10_000);
+
+    // In a group only the admins (who made it) set it
+    expect(await c.disappearing(id)).toEqual({ scope: 'chat', canChange: false });
+    expect((await c.setDisappearing(id, 300)).success).toBe(false);
+
+    // A timer shorter than the message's age: it goes everywhere
+    const later = Date.now() + 301_000;
+    vi.spyOn(Date, 'now').mockReturnValue(later);
+    unwrap(await a.setDisappearing(id, 300));
+    expect(await a.disappearing(id)).toEqual({ after: 300, scope: 'chat', canChange: true });
+    expect(timeline(a.messages(id))).toEqual([]);
+    await vi.waitFor(() => expect(c.conversation(id)?.disappearAfter).toBe(300), 10_000);
+    await vi.waitFor(() => expect(timeline(c.messages(id))).toEqual([]), 40_000);
+    vi.restoreAllMocks();
+  }, 60_000);
+
   it('asks the user when someone has no Marmot, instead of going lower by itself', async () => {
     const [alice, carol] = [testAccount(), testAccount()];
     const a = await start(alice);

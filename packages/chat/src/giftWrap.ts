@@ -21,7 +21,9 @@ const blurredTime = (): number => now() - Math.floor(Math.random() * TWO_DAYS);
 export async function giftWrap(
   rumor: Rumor,
   recipient: string,
-  signer: ChatSigner
+  signer: ChatSigner,
+  /** The wrap's own tags besides `p`, e.g. its expiry (NIP-40) */
+  tags: string[][] = []
 ): Promise<SignedEvent> {
   const seal = await signer.signEvent({
     kind: SEAL_KIND,
@@ -34,7 +36,7 @@ export async function giftWrap(
     {
       kind: GIFT_WRAP_KIND,
       created_at: blurredTime(),
-      tags: [['p', recipient]],
+      tags: [['p', recipient], ...tags],
       content: nip44.encrypt(JSON.stringify(seal), nip44.getConversationKey(key, recipient)),
     },
     key

@@ -18,6 +18,8 @@ export interface ChatSettings {
   pinned?: boolean;
   archived?: boolean;
   draft?: string;
+  /** Messages the user sends here disappear this long after (s), where each message says it */
+  disappearAfter?: number;
   /** The user chose a less secure transport here, knowing it */
   acceptedDowngrade?: boolean;
 }

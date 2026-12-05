@@ -33,6 +33,15 @@ export {
   type UnwrapError,
   unwrapGift,
 } from './giftWrap';
+export {
+  DISAPPEAR_CHOICES,
+  type DisappearScope,
+  type Disappearing,
+  EXPIRATION_TAG,
+  expirationTags,
+  expiresAt,
+  isExpired,
+} from './disappearing';
 export { type GroupKeys, groupKeys } from './groupKeys';
 export { type GroupSpace, groupSpace } from './groupSpace';
 export { type ChatHistory, chatHistory, type HistoryOptions } from './history';

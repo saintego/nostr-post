@@ -54,9 +54,14 @@ export const chatHeader = (context: HeaderContext) => {
       ${label}
     </button>`;
   const { muted, pinned, archived } = settings;
-  const about =
+  const disappear = conversation.disappearAfter ?? settings.disappearAfter;
+  const about = [
+    disappear ? `⏱ ${m.duration(disappear)}` : '',
     conversation.about ??
-    (conversation.members.length > 2 ? m.members(conversation.members.length) : '');
+      (conversation.members.length > 2 ? m.members(conversation.members.length) : ''),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return html`<div class="header" part="header">
     <slot name="back"></slot>
     ${avatar(name, conversationPicture(conversation, pubkey))}

@@ -7,6 +7,7 @@ export interface ChatStore {
   putConversation: (conversation: Conversation) => Promise<void>;
   messages: (conversation?: string) => Promise<ChatMessage[]>;
   putMessage: (message: ChatMessage) => Promise<void>;
+  removeMessage: (conversation: string, id: string) => Promise<void>;
   removeConversation: (id: string) => Promise<void>;
   /** Events read before (gift wraps): the signer isn't asked to decrypt them again */
   isKnown: (id: string) => Promise<boolean>;
@@ -28,6 +29,9 @@ export function memoryChatStore(): ChatStore {
       [...messages.values()].filter((m) => id === undefined || m.conversation === id),
     putMessage: async (m) => {
       messages.set(`${m.conversation} ${m.id}`, m);
+    },
+    removeMessage: async (conversation, id) => {
+      messages.delete(`${conversation} ${id}`);
     },
     removeConversation: async (id) => {
       conversations.delete(id);

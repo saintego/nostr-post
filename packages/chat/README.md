@@ -35,6 +35,14 @@ if (opened.type === 'open') {
 - `subscribe(listener)` hears every change. `locked()` is how many messages the signer hasn't
   decrypted yet, after the user refused; `unlock()` asks again.
 
+**Disappearing messages.** `disappearing(id)` says how a chat's messages disappear and whether the
+user may change it; `setDisappearing(id, seconds)` changes it (0 is off, `DISAPPEAR_CHOICES` are the
+usual times). Where the chat has a timer for everyone (`scope: 'chat'`, Marmot), its admins set it and
+it applies to older messages too. Elsewhere (`'message'`: NIP-17, channels, relay groups) it's the user's
+own choice: what they send gets a NIP-40 `expiration` tag, and apps that don't support it may keep the
+message. The chat removes what's due from the store and its history. `expiresAt(message, conversation)`
+says when.
+
 **Security.** A private chat uses the most secure transport everyone has. When someone lacks it, the
 user decides (`choose` returns `needsChoice`): it never gets weaker silently. `minSecurity` and
 `allowDowngrade` limit the choice, `setDefaultTransport` is the user's own default.
@@ -169,8 +177,9 @@ Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `butto
 `input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 
-The menus have Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info
-(with the raw data) for a message. Forwarding to a chat that protects less asks first.
+The menus have Disappearing messages, Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info
+(with the raw data) for a message. Forwarding to a chat that protects less asks first. A chat whose
+messages disappear shows ⏱ and the time in its header, and on each message that will.
 
 With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
 sync must be unlocked to get their chats back.

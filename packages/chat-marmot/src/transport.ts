@@ -13,6 +13,7 @@ import {
   MarmotClient,
   type MarmotClientOptions,
   type MarmotGroup,
+  Proposals,
 } from '@internet-privacy/marmot-ts';
 import { mlsExporter } from '@internet-privacy/marmot-ts/mls';
 import type {
@@ -24,7 +25,7 @@ import type {
 } from '@nostr-post/chat';
 import { fail, ok, type Result } from '@nostr-post/local';
 import { DEFAULT_RELAYS, type SignedEvent } from '@nostr-post/signer';
-import { deviceLinks, leaveGroup } from './deviceLinks';
+import { deviceLinks, isAdmin, leaveGroup } from './deviceLinks';
 import { allowSeveralDevices } from './devices';
 import { groupFiles } from './files';
 import { fetchKeyPackages } from './keyPackages';
@@ -92,6 +93,8 @@ const conversationOf = (group: Group): Conversation => {
     relays: group.relays ?? [],
     ...(groupData?.name ? { title: groupData.name } : {}),
     ...(groupData?.description ? { about: groupData.description } : {}),
+    // The group's timer (MIP message retention), for every member's app
+    ...(groupData?.messageRetention ? { disappearAfter: Number(groupData.messageRetention) } : {}),
   };
 };
 
@@ -306,6 +309,16 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
           await leaveGroup(c, await groupOf(c, conversation), context.pubkey);
           return ok(undefined);
         }),
+      setDisappearing: (conversation, seconds) =>
+        withClient(async (c) => {
+          const group = await groupOf(c, conversation);
+          if (!isAdmin(group, context.pubkey))
+            return fail("Only the chat's admins can change this");
+          await c.groups.commit(group.id, {
+            extraProposals: [Proposals.proposeUpdateMetadata({ messageRetention: seconds })],
+          });
+          return ok(undefined);
+        }),
       reaches: async (pubkeys) => {
         const packages = await fetchKeyPackages(
           pubkeys.filter((p) => p !== context.pubkey),
@@ -346,7 +359,13 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
     id: 'marmot',
     level: 'high',
     readOnce: true,
-    capabilities: { create: ['dm', 'group'], invite: true, files: true, reactions: true },
+    capabilities: {
+      create: ['dm', 'group'],
+      invite: true,
+      files: true,
+      reactions: true,
+      disappearing: 'chat',
+    },
     textKind: MARMOT_TEXT_KIND,
     tagsFor: () => [],
     connect,
