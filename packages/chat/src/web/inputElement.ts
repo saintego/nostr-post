@@ -9,6 +9,7 @@ import { NpElement, npStyles } from '@nostr-post/ui/web';
 import '@nostr-post/ui/web/dialog';
 import '@nostr-post/ui/web/menu-button';
 import { encodeNpub } from '@nostr-post/core/nip19';
+import { type MarkdownFormat, shortcutFormat } from '@nostr-post/plugin-markdown';
 import { html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
@@ -17,6 +18,7 @@ import { nameOf } from '../people';
 import type { MessageDraft } from '../types';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { inputStyles } from './chatStyles';
+import { applyFormat, formatBar } from './formatBar';
 import { loadPlugin } from './plugins';
 
 /** The name being typed after an `@` at the cursor */
@@ -43,6 +45,8 @@ export class NpChatInput extends NpElement {
   @state() _plugin?: string;
   @state() _value?: unknown;
   @state() _about = '';
+  /** The format bar is open */
+  @state() _formatting = false;
   @query('textarea') _box?: HTMLTextAreaElement;
   @query('input[type=file]') _files?: HTMLInputElement;
 
@@ -64,7 +68,17 @@ export class NpChatInput extends NpElement {
     if (text) this._fire('chat-send', { text });
   }
 
+  _format(format: MarkdownFormat): void {
+    if (this._box) this._setText(applyFormat(this._box, format));
+  }
+
   _onKey(e: KeyboardEvent): void {
+    const format = this.plugins.includes('markdown') ? shortcutFormat(e) : undefined;
+    if (format) {
+      e.preventDefault();
+      this._format(format);
+      return;
+    }
     // On a phone Enter makes a new line
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing || !hasKeyboard()) return;
     e.preventDefault();
@@ -164,6 +178,23 @@ export class NpChatInput extends NpElement {
       />`;
   }
 
+  _formatToggle() {
+    if (!this.plugins.includes('markdown')) return nothing;
+    return html`<button
+      type="button"
+      class="np-icon-button format-toggle"
+      part="button"
+      title=${this.messages.formatting}
+      aria-label=${this.messages.formatting}
+      aria-pressed=${this._formatting}
+      @click=${() => {
+        this._formatting = !this._formatting;
+      }}
+    >
+      Aa
+    </button>`;
+  }
+
   _field() {
     const { _plugin: plugin, messages: m } = this;
     if (!plugin) return nothing;
@@ -224,8 +255,9 @@ export class NpChatInput extends NpElement {
         : nothing
     }
       ${this._matches()}
+      ${this._formatting ? formatBar(m, (f) => this._format(f)) : nothing}
       <div class="line">
-        ${this._attach()}
+        ${this._attach()} ${this._formatToggle()}
         <textarea
           class="np-input"
           part="input"

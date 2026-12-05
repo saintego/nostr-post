@@ -210,6 +210,28 @@ export const inputStyles = css`
     field-sizing: content;
     resize: none;
   }
+  .format {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--np-space-1);
+    padding-bottom: var(--np-space-2);
+  }
+  .format .bold {
+    font-weight: 700;
+  }
+  .format .italic {
+    font-style: italic;
+  }
+  .format .strike {
+    text-decoration: line-through;
+  }
+  .format .code {
+    font-family: var(--np-font-family-mono);
+  }
+  .format-toggle[aria-pressed='true'] {
+    background: var(--np-color-secondary-container);
+    color: var(--np-color-on-secondary-container);
+  }
   .context {
     display: flex;
     align-items: center;

@@ -1,5 +1,6 @@
 /** User-facing text of the chat elements, with English defaults apps override (`messages`) */
 
+import type { MarkdownFormat } from '@nostr-post/plugin-markdown';
 import type { SecurityLevel } from '../types';
 
 export interface ChatMessages {
@@ -33,6 +34,10 @@ export interface ChatMessages {
   placeholder: string;
   send: string;
   attach: string;
+  /** The button that shows the format bar, and the bar's name */
+  formatting: string;
+  /** Each format's name, with its shortcut */
+  formats: Record<MarkdownFormat, string>;
   file: string;
   uploading: string;
   waiting: (count: number) => string;
@@ -189,6 +194,16 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   placeholder: 'Message',
   send: 'Send',
   attach: 'Attach',
+  formatting: 'Formatting',
+  formats: {
+    bold: 'Bold (Ctrl+B)',
+    italic: 'Italic (Ctrl+I)',
+    strike: 'Strikethrough (Ctrl+Shift+X)',
+    code: 'Code (Ctrl+E)',
+    quote: 'Quote',
+    list: 'List',
+    link: 'Link (Ctrl+K)',
+  },
   file: 'Photo or file',
   uploading: 'Uploading…',
   waiting: (count) =>

@@ -184,6 +184,19 @@ const rules = `
     border-color var(--np-motion-duration) var(--np-motion-easing),
     box-shadow var(--np-motion-duration) var(--np-motion-easing);
 }
+/* The browser's arrow sits against the border: one of ours, in the text color, inset like the text */
+select.${c.input}:not([multiple]) {
+  appearance: none;
+  padding-inline-end: calc(var(--np-space-3) * 2 + 0.6em);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - var(--np-space-3) - 0.3em) 55%,
+    calc(100% - var(--np-space-3)) 55%;
+  background-size: 0.3em 0.3em;
+  background-repeat: no-repeat;
+}
 textarea.${c.input} {
   min-height: 6em;
   resize: vertical;

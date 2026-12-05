@@ -268,6 +268,8 @@ The bundle re-exports utilities for advanced usage:
 
 - `renderMarkdown(text)`: Markdown as safe HTML (raw HTML shown as text, no script links), as
   `<np-markdown-view>` shows it
+- `formatMarkdown({ text, start, end }, format)`: a text box's selection made bold, italic, … in
+  Markdown (or not anymore); `shortcutFormat(keyEvent)` gives the format of Ctrl/⌘ B, I, E, K, Shift X
 
 - `ARTICLE_MANIFEST`: a long-form article (kind 30023): title, summary, image, Markdown text,
   topics, `published_at` (the first publishing, kept by edits)
