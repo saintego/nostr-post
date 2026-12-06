@@ -15,6 +15,8 @@ export function SignerScript() {
   return (
     <Script
       src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js"
+      // The signer asks these together with its first question
+      data-permissions="posting,lists,uploads"
       data-client-id={process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID ?? ''}
       strategy="afterInteractive"
       // The remembered theme: the switch applied it before this script was there

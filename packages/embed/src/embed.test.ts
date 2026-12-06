@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMBED_COMPONENTS, embedForEvent } from './components';
-import { buildEmbed, buildPage } from './embed';
+import { buildEmbed, buildPage, embedPermissions } from './embed';
 
 const ok = <T>(result: { success: true; data: T } | { success: false; error: Error }): T => {
   if (!result.success) throw result.error;
@@ -36,6 +36,21 @@ describe('buildEmbed', () => {
     );
     expect(full).toMatch(/nostr-bridge/);
     expect(full).toMatch(/startOfflineCache\(\);\nstartEvolustrSync/);
+    expect(full).toContain('data-permissions="posting,uploads,sync"');
+  });
+});
+
+describe('embedPermissions', () => {
+  it('names the signer groups the component uses, only with sign-in', () => {
+    expect(embedPermissions({ component: 'composer', attributes: {} })).toEqual([]);
+    expect(embedPermissions({ component: 'composer', attributes: {}, signIn: true })).toEqual([
+      'posting',
+      'uploads',
+      'lists',
+    ]);
+    expect(
+      embedPermissions({ component: 'chat', attributes: {}, signIn: true, sync: true })
+    ).toEqual(['uploads', 'chats', 'marmot', 'sync']);
   });
 });
 

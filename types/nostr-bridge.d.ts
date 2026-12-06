@@ -112,6 +112,14 @@ declare global {
     buttonSize?: "standard" | "large_social_grid";
     /** CSS selector of the element to render into when layout is "in-place". Falls back to <body>. */
     mountSelector?: string;
+    /**
+     * The permission groups the app needs: "posting", "lists", "chats", "marmot",
+     * "sync", "profile", "uploads", or NIP-46 permissions such as "sign_event:13"
+     * ("data-permissions" on the script tag, comma-separated). The signer asks the
+     * ones still unset together with its first question; every group can be
+     * unticked. Extensions and bunkers ignore it.
+     */
+    permissions?: readonly string[] | string;
   }
 
   interface NostrBridgeAuthState {

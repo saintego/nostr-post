@@ -15,6 +15,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             NEXT_PUBLIC_WEB3AUTH_CLIENT_ID to add Google/Apple/X: https://saintego.github.io/nostr-shard-signer/portal/ */}
         <Script
           src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js"
+          // The signer asks these together with its first question
+          data-permissions="posting,uploads,chats,marmot"
           data-client-id={process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID ?? ''}
           strategy="afterInteractive"
         />
