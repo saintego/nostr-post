@@ -133,7 +133,12 @@ export class NostrChatList extends ChatElement {
       return;
     }
     this._title = title;
-    const opened = await openConversation(chat, { members, ...(title ? { title } : {}) });
+    // The transport chosen in the form: with the same people, a chat of another one is not it
+    const opened = await openConversation(chat, {
+      members,
+      transport: this._default,
+      ...(title ? { title } : {}),
+    });
     if (opened.type === 'open') this._select(opened.conversation);
     else if (opened.type === 'error') this._error = this._m.failed(opened.error.message);
     else if (opened.type === 'choose') {
@@ -224,7 +229,10 @@ export class NostrChatList extends ChatElement {
           void this._startWith(async () =>
             this._take(await chat.open(target.includes("'") ? 'nip29' : 'nip28', target))
           ),
-        prefer: (transport) => void chat.setDefaultTransport(transport),
+        prefer: (transport) => {
+          this._default = transport;
+          void chat.setDefaultTransport(transport);
+        },
         close: () => this._closed(),
       },
     });

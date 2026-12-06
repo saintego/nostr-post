@@ -48,6 +48,17 @@ describe('opening a conversation', () => {
     expect(await openConversation(c, { members: [bob] })).toEqual(first);
   });
 
+  it('starts the chosen transport beside a more secure chat with the same people', async () => {
+    const c = await chat();
+    await openConversation(c, { members: [bob] });
+    const basic = await openConversation(c, { members: [bob], transport: 'nip17' });
+    expect(basic).toMatchObject({ type: 'open', conversation: { transport: 'nip17' } });
+    expect((await c.list()).map((s) => s.conversation.transport).sort()).toEqual([
+      'marmot',
+      'nip17',
+    ]);
+  });
+
   it('asks before using a less secure one', async () => {
     const c = await chat();
     expect(await openConversation(c, { members: [bob, carol] })).toMatchObject({
