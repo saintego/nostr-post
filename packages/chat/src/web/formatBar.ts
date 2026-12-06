@@ -1,6 +1,6 @@
-/** The format bar of the chat input: Markdown signs around the selection, for who doesn't know them */
+/** The format bar of the chat input (from its + menu): formats the selection, for who doesn't know Markdown */
 
-import { formatMarkdown, MARKDOWN_FORMATS, type MarkdownFormat } from '@nostr-post/plugin-markdown';
+import { MARKDOWN_FORMATS, type MarkdownFormat } from '@nostr-post/plugin-markdown';
 import { html } from 'lit';
 import type { ChatMessages } from './chatMessages';
 
@@ -15,19 +15,11 @@ const FACES: Record<MarkdownFormat, string> = {
   link: '🔗',
 };
 
-/** Formats the text box's selection and selects the result; returns the new text */
-export function applyFormat(box: HTMLTextAreaElement, format: MarkdownFormat): string {
-  const edit = formatMarkdown(
-    { text: box.value, start: box.selectionStart, end: box.selectionEnd },
-    format
-  );
-  box.value = edit.text;
-  box.focus();
-  box.setSelectionRange(edit.start, edit.end);
-  return edit.text;
-}
-
-export const formatBar = (m: ChatMessages, onFormat: (format: MarkdownFormat) => void) =>
+export const formatBar = (
+  m: ChatMessages,
+  onFormat: (format: MarkdownFormat) => void,
+  onClose: () => void
+) =>
   html`<div class="format" role="toolbar" aria-label=${m.formatting}>
     ${MARKDOWN_FORMATS.map(
       (format) =>
@@ -43,4 +35,14 @@ export const formatBar = (m: ChatMessages, onFormat: (format: MarkdownFormat) =>
           ${FACES[format]}
         </button>`
     )}
+    <button
+      type="button"
+      class="np-icon-button close"
+      part="button"
+      title=${m.hideFormatting}
+      aria-label=${m.hideFormatting}
+      @click=${onClose}
+    >
+      ✕
+    </button>
   </div>`;

@@ -1,0 +1,50 @@
+/** Styles of <np-markdown-live>: the formats, and the Markdown signs faint */
+
+import { css } from 'lit';
+
+export const markdownLiveStyles = css`
+  :host {
+    display: block;
+  }
+  .box {
+    min-height: 2.75em;
+    max-height: var(--np-markdown-live-max-height, 10em);
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: var(--np-line-height);
+    cursor: text;
+  }
+  .box:empty::before {
+    content: attr(placeholder);
+    color: var(--np-color-on-surface-variant);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+  .m-sign {
+    color: var(--np-color-on-surface-variant);
+    opacity: 0.6;
+  }
+  .m-bold,
+  .m-heading {
+    font-weight: 700;
+  }
+  .m-italic {
+    font-style: italic;
+  }
+  .m-strike {
+    text-decoration: line-through;
+  }
+  .m-code {
+    font-family: var(--np-font-family-mono);
+    background: var(--np-color-surface-container-high);
+    border-radius: var(--np-radius-xs);
+  }
+  .m-link {
+    color: var(--np-color-primary);
+  }
+  .m-quote {
+    color: var(--np-color-on-surface-variant);
+    font-style: italic;
+  }
+`;

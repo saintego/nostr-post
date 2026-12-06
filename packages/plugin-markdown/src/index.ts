@@ -11,5 +11,6 @@ export {
   type MarkdownFormat,
   shortcutFormat,
 } from './format';
+export { type MarkdownMark, type MarkdownRun, markdownRuns } from './marks';
 export { markdownPlugin, type MarkdownPluginConfig } from './core';
 export { type RenderMarkdownOptions, renderMarkdown } from './render';

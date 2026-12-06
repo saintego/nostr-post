@@ -34,8 +34,9 @@ export interface ChatMessages {
   placeholder: string;
   send: string;
   attach: string;
-  /** The button that shows the format bar, and the bar's name */
+  /** The + menu item that shows the format bar, and the bar's name */
   formatting: string;
+  hideFormatting: string;
   /** Each format's name, with its shortcut */
   formats: Record<MarkdownFormat, string>;
   file: string;
@@ -195,6 +196,7 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   send: 'Send',
   attach: 'Attach',
   formatting: 'Formatting',
+  hideFormatting: 'Hide formatting',
   formats: {
     bold: 'Bold (Ctrl+B)',
     italic: 'Italic (Ctrl+I)',

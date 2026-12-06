@@ -203,8 +203,14 @@ export const inputStyles = css`
     align-items: flex-end;
     gap: var(--np-space-2);
   }
-  textarea {
+  .format .close {
+    margin-inline-start: auto;
+  }
+  .text {
     flex: 1;
+    min-width: 0;
+  }
+  textarea {
     min-height: 2.75em;
     max-height: 10em;
     field-sizing: content;
@@ -227,10 +233,6 @@ export const inputStyles = css`
   }
   .format .code {
     font-family: var(--np-font-family-mono);
-  }
-  .format-toggle[aria-pressed='true'] {
-    background: var(--np-color-secondary-container);
-    color: var(--np-color-on-secondary-container);
   }
   .context {
     display: flex;

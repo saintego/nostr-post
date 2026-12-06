@@ -9,7 +9,8 @@ import { NpElement, npStyles } from '@nostr-post/ui/web';
 import '@nostr-post/ui/web/dialog';
 import '@nostr-post/ui/web/menu-button';
 import { encodeNpub } from '@nostr-post/core/nip19';
-import { type MarkdownFormat, shortcutFormat } from '@nostr-post/plugin-markdown';
+import '@nostr-post/plugin-markdown/web/live';
+import type { NpMarkdownLive } from '@nostr-post/plugin-markdown/web/live';
 import { html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
@@ -18,7 +19,7 @@ import { nameOf } from '../people';
 import type { MessageDraft } from '../types';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { inputStyles } from './chatStyles';
-import { applyFormat, formatBar } from './formatBar';
+import { formatBar } from './formatBar';
 import { loadPlugin } from './plugins';
 
 /** The name being typed after an `@` at the cursor */
@@ -47,7 +48,8 @@ export class NpChatInput extends NpElement {
   @state() _about = '';
   /** The format bar is open */
   @state() _formatting = false;
-  @query('textarea') _box?: HTMLTextAreaElement;
+  /** The text box: formatted as it's typed with the `markdown` plugin, else plain */
+  @query('.text') _box?: HTMLTextAreaElement | NpMarkdownLive;
   @query('input[type=file]') _files?: HTMLInputElement;
 
   override updated(changed: PropertyValues<this>): void {
@@ -68,17 +70,7 @@ export class NpChatInput extends NpElement {
     if (text) this._fire('chat-send', { text });
   }
 
-  _format(format: MarkdownFormat): void {
-    if (this._box) this._setText(applyFormat(this._box, format));
-  }
-
   _onKey(e: KeyboardEvent): void {
-    const format = this.plugins.includes('markdown') ? shortcutFormat(e) : undefined;
-    if (format) {
-      e.preventDefault();
-      this._format(format);
-      return;
-    }
     // On a phone Enter makes a new line
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing || !hasKeyboard()) return;
     e.preventDefault();
@@ -144,8 +136,24 @@ export class NpChatInput extends NpElement {
     const { messages: m, plugins } = this;
     const fields = fieldPlugins(plugins);
     const media = plugins.includes('media');
-    if (!media && fields.length === 0) return nothing;
+    const markdown = plugins.includes('markdown');
+    if (!media && !markdown && fields.length === 0) return nothing;
     return html`<np-menu-button icon="＋" label=${m.attach}>
+        ${
+          markdown
+            ? html`<button
+                type="button"
+                class="np-menu-item"
+                role="menuitem"
+                @click=${() => {
+                  this._formatting = !this._formatting;
+                  this._box?.focus();
+                }}
+              >
+                ${this._formatting ? m.hideFormatting : m.formatting}
+              </button>`
+            : nothing
+        }
         ${
           media
             ? html`<button
@@ -178,21 +186,32 @@ export class NpChatInput extends NpElement {
       />`;
   }
 
-  _formatToggle() {
-    if (!this.plugins.includes('markdown')) return nothing;
-    return html`<button
-      type="button"
-      class="np-icon-button format-toggle"
-      part="button"
-      title=${this.messages.formatting}
-      aria-label=${this.messages.formatting}
-      aria-pressed=${this._formatting}
-      @click=${() => {
-        this._formatting = !this._formatting;
-      }}
-    >
-      Aa
-    </button>`;
+  _textBox() {
+    const m = this.messages;
+    const onInput = (e: Event) => this._setText((e.target as HTMLTextAreaElement).value);
+    const onKey = (e: KeyboardEvent) => this._onKey(e);
+    const onPaste = (e: ClipboardEvent) => this._onPaste(e);
+    return this.plugins.includes('markdown')
+      ? html`<np-markdown-live
+          class="text"
+          exportparts="input"
+          .placeholder=${m.placeholder}
+          .value=${live(this.text)}
+          @input=${onInput}
+          @keydown=${onKey}
+          @paste=${onPaste}
+        ></np-markdown-live>`
+      : html`<textarea
+          class="text np-input"
+          part="input"
+          rows="1"
+          aria-label=${m.placeholder}
+          placeholder=${m.placeholder}
+          .value=${live(this.text)}
+          @input=${onInput}
+          @keydown=${onKey}
+          @paste=${onPaste}
+        ></textarea>`;
   }
 
   _field() {
@@ -255,20 +274,20 @@ export class NpChatInput extends NpElement {
         : nothing
     }
       ${this._matches()}
-      ${this._formatting ? formatBar(m, (f) => this._format(f)) : nothing}
+      ${
+        this._formatting
+          ? formatBar(
+              m,
+              (f) => (this._box as NpMarkdownLive | undefined)?.format(f),
+              () => {
+                this._formatting = false;
+              }
+            )
+          : nothing
+      }
       <div class="line">
-        ${this._attach()} ${this._formatToggle()}
-        <textarea
-          class="np-input"
-          part="input"
-          rows="1"
-          aria-label=${m.placeholder}
-          placeholder=${m.placeholder}
-          .value=${live(this.text)}
-          @input=${(e: Event) => this._setText((e.target as HTMLTextAreaElement).value)}
-          @keydown=${(e: KeyboardEvent) => this._onKey(e)}
-          @paste=${(e: ClipboardEvent) => this._onPaste(e)}
-        ></textarea>
+        ${this._attach()}
+        ${this._textBox()}
         <button
           type="button"
           class="np-button np-filled"

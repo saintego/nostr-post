@@ -177,8 +177,9 @@ Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `butto
 `input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 
-With the `markdown` plugin, "Aa" next to the text box opens a format bar (bold, italic, strikethrough,
-code, quote, list, link), also as Ctrl/⌘ B, I, Shift X, E and K: it writes the Markdown signs.
+With the `markdown` plugin, the text box formats as the user types (`<np-markdown-live>`), and
+"Formatting" in its + menu opens a format bar (bold, italic, strikethrough, code, quote, list, link),
+also as Ctrl/⌘ B, I, Shift X, E and K. The message is Markdown: other apps show the signs.
 
 The menus have Disappearing messages, Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info
 (with the raw data) for a message. Forwarding to a chat that protects less asks first. A chat whose

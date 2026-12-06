@@ -15,6 +15,7 @@ import { markdownPlugin } from './core';
 
 // Import web components (side-effect: defines custom elements)
 import './web/input';
+import './web/live';
 import './web/view';
 
 // Register the plugin with its web component tag names
@@ -26,5 +27,6 @@ pluginRegistry.register({
 
 // Re-export components for direct usage
 export { NpMarkdownInput } from './web/input';
+export { NpMarkdownLive } from './web/live';
 export { NpMarkdownView } from './web/view';
 export { markdownPlugin } from './core';
