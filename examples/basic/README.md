@@ -63,7 +63,7 @@ import '@nostr-post/web';
 ### Integration with nostr-shard-signer
 
 ```html
-<script src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js"></script>
+<script src="https://signer.shardsigner.com/nostr-bridge.js"></script>
 <script type="module">
   // Listen for auth events (replays the current state to new subscribers)
   NostrBridge.onAuthChange(({ loggedIn, pubkey }) => {
@@ -73,8 +73,13 @@ import '@nostr-post/web';
   });
 
   // Installs window.nostr, which the nostr-post components use for signing
-  // clientId is optional: it adds Google/Apple/X sign-in
-  await NostrBridge.init({ clientId: "YOUR_WEB3AUTH_CLIENT_ID" });
+  // clientId is optional: it adds Google/Apple/X sign-in. permissions: the signer's groups the
+  // app uses, asked together with its first question (posting, uploads, chats, marmot, lists,
+  // sync, profile)
+  await NostrBridge.init({
+    clientId: "YOUR_WEB3AUTH_CLIENT_ID",
+    permissions: ["posting", "uploads", "chats", "marmot"],
+  });
 </script>
 ```
 

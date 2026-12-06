@@ -1,6 +1,6 @@
 /**
  * Type declarations for nostr-bridge.js
- * https://saintego.github.io/nostr-shard-signer/nostr-bridge.js
+ * https://signer.shardsigner.com/nostr-bridge.js
  *
  * nostr-bridge.js is a classic script (not an ES module): load it with a
  * <script> tag and it defines the globals below. To get these types, copy this
@@ -84,12 +84,12 @@ declare global {
      * NIP-07 extension or a NIP-46 bunker. With it, Google/Apple/X sign-in works
      * on origins registered for it in the portal or listed in the project's
      * Allowlist URLs in the Web3Auth dashboard (which must also list
-     * https://saintego.github.io).
+     * https://signer.shardsigner.com).
      */
     clientId?: string;
     /**
      * Base URL where signer.html is hosted. Defaults to the hosted signer,
-     * "https://saintego.github.io/nostr-shard-signer". Only set it when you
+     * "https://signer.shardsigner.com". Only set it when you
      * self-host the signer.
      */
     bunkerOrigin?: string;
@@ -112,6 +112,14 @@ declare global {
     buttonSize?: "standard" | "large_social_grid";
     /** CSS selector of the element to render into when layout is "in-place". Falls back to <body>. */
     mountSelector?: string;
+    /**
+     * The permission groups the app needs: "posting", "lists", "chats", "marmot",
+     * "sync", "profile", "uploads", or NIP-46 permissions such as "sign_event:13"
+     * ("data-permissions" on the script tag, comma-separated). The signer asks the
+     * ones still unset together with its first question; every group can be
+     * unticked. Extensions and bunkers ignore it.
+     */
+    permissions?: readonly string[] | string;
   }
 
   interface NostrBridgeAuthState {

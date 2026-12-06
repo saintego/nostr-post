@@ -10,7 +10,7 @@ import { embedComponent } from './components';
 
 /** Where the snippets load nostr-post from: always its newest build */
 export const DEFAULT_CDN = 'https://saintego.github.io/nostr-post';
-const SIGN_IN_WIDGET = 'https://saintego.github.io/nostr-shard-signer/nostr-bridge.js';
+const SIGN_IN_WIDGET = 'https://signer.shardsigner.com/nostr-bridge.js';
 
 export interface EmbedOptions {
   /** One of EMBED_COMPONENTS, by id */
@@ -76,6 +76,31 @@ const fail = (message: string): { success: false; error: Error } => ({
 const isAttribute = (name: string): boolean =>
   /^[a-z][a-z0-9-]*$/i.test(name) && !/^on/i.test(name);
 
+/**
+ * The signer permission groups a snippet's visitors would be asked for (nostr-shard-signer's
+ * `data-permissions`), so the signer asks them together with its first question: posting
+ * (comments, reactions, RSVPs), uploads, and per component lists (a composer's app data, bookmark
+ * lists) or chats; sync when it's on.
+ */
+export function embedPermissions(options: EmbedOptions): string[] {
+  const component = embedComponent(options.component);
+  if (!options.signIn || !component) return [];
+  const own: Partial<Record<string, string[]>> = {
+    composer: ['lists'],
+    list: ['lists'],
+    chat: ['chats', 'marmot'],
+  };
+  return [
+    ...(component.id === 'chat' ? [] : ['posting']),
+    'uploads',
+    ...(own[component.id] ?? []),
+    ...(options.sync ? ['sync'] : []),
+  ];
+}
+
+const signInScript = (options: EmbedOptions): string =>
+  `<script src="${SIGN_IN_WIDGET}" data-layout="floating" data-permissions="${embedPermissions(options).join(',')}"></script>`;
+
 const startScript = (o: EmbedOptions, cdn: string): string => {
   const base = [o.offline && 'startOfflineCache', o.signIn && 'setKnownPublicKey'].filter(Boolean);
   const lines = [
@@ -105,7 +130,7 @@ export function buildEmbed(options: EmbedOptions): Result<string> {
     success: true,
     data: [
       `<${component.tagName}${attributes}></${component.tagName}>`,
-      options.signIn ? `<script src="${SIGN_IN_WIDGET}" data-layout="floating"></script>` : '',
+      options.signIn ? signInScript(options) : '',
       ...modules.map(
         (m) => `<script type="module" src="${escapeHtml(cdn)}/split/${m}.js"></script>`
       ),

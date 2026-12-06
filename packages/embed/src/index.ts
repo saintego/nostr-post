@@ -12,6 +12,7 @@ export {
 } from './components';
 export {
   buildEmbed,
+  embedPermissions,
   buildPage,
   DEFAULT_CDN,
   type EmbedOptions,

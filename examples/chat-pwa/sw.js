@@ -20,5 +20,5 @@ NostrPostPwa.startServiceWorker({
     'chat-pwa'
   ),
   // The sign-in widget, kept for offline too
-  sites: ['https://saintego.github.io/nostr-shard-signer/'],
+  sites: ['https://signer.shardsigner.com/'],
 });
