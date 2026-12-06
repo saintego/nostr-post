@@ -204,10 +204,12 @@ to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 The + menu has the form's fields: "Photo or file" opens plugin-media's input (`defer`: the files are
 kept and sent encrypted), and a place picked by name names the message.
 
-With the `markdown` plugin, the text box formats as the user types (`<np-markdown-live>`): an `@` mention
-shows the person's name and is deleted as one, while the message keeps `nostr:npub1…`. And
-"Formatting" in its + menu opens a format bar (bold, italic, strikethrough, code, heading, quote, list, link),
-also as Ctrl/⌘ B, I, Shift X, E and K. The message is Markdown: other apps show the signs.
+With the `markdown` plugin, the text box shows the message as it will look (`<np-markdown-wysiwyg>`):
+bold, headings, lists and links formatted, Markdown signs typed at a line's start (`# `, `- `, `> `)
+make their block, and pasted Markdown shows formatted. An `@` mention shows the person's name and is
+deleted as one, while the message keeps `nostr:npub1…`. "Formatting" in its + menu opens a format bar
+(bold, italic, strikethrough, code, heading, quote, list, link), also as Ctrl/⌘ B, I, Shift X, E and K.
+The message is sent as Markdown: other apps show the signs.
 
 The menus have Disappearing messages, Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info
 (with the raw data) for a message. Forwarding to a chat that protects less asks first. A chat whose

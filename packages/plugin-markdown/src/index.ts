@@ -18,6 +18,7 @@ export {
   type MarkdownFormatInfo,
   type MarkdownToolbarMessages,
 } from './toolbar';
+export { type MarkdownSourceNode, markdownFromHtml } from './fromHtml';
 export { type MarkdownMark, type MarkdownRun, markdownRuns } from './marks';
 export { markdownPlugin, type MarkdownPluginConfig } from './core';
 export { type RenderMarkdownOptions, renderMarkdown } from './render';

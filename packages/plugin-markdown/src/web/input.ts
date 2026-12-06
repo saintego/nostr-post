@@ -1,10 +1,11 @@
 /**
  * @nostr-post/plugin-markdown - <np-markdown-input>: the long text field.
  *
- * The formatting toolbar (`<np-markdown-toolbar>`) over the live editor (`<np-markdown-live>`):
- * the text is Markdown, formatted as it's typed, the same editor as the chat box. Preview shows it
- * as readers will (images, tables). Accepts `.value` (string), `.field` (PostField) and
- * `.messages`; fires `np-value-changed` with `{ detail: { value } }`.
+ * The formatting toolbar (`<np-markdown-toolbar>`) over the visual editor
+ * (`<np-markdown-wysiwyg>`, the text as readers see it), with a switch to the Markdown editor
+ * (`<np-markdown-live>`, the signs shown faint); the field's `defaultMode` chooses the first. The
+ * value is Markdown in both. Accepts `.value` (string), `.field` (PostField) and `.messages`;
+ * fires `np-value-changed` with `{ detail: { value } }`.
  */
 
 import type { PostField } from '@nostr-post/plugins/types';
@@ -16,9 +17,12 @@ import type { MarkdownFormat } from '../format';
 import { DEFAULT_MARKDOWN_INPUT_MESSAGES, type MarkdownInputMessages } from './inputMessages';
 import { markdownInputStyles } from './inputStyles';
 import type { NpMarkdownLive } from './live';
+import type { NpMarkdownWysiwyg } from './wysiwyg';
 import './live';
 import './toolbar';
-import './view';
+import './wysiwyg';
+
+type EditorMode = 'wysiwyg' | 'raw';
 
 @customElement('np-markdown-input')
 export class NpMarkdownInput extends NpElement {
@@ -29,73 +33,81 @@ export class NpMarkdownInput extends NpElement {
   @property({ type: Object }) field: PostField | null = null;
   @property({ attribute: false }) messages?: Partial<MarkdownInputMessages>;
 
-  @state() _preview = false;
-  @query('np-markdown-live') _editor?: NpMarkdownLive;
+  /** Until the user switches: the field's `defaultMode` */
+  @state() _mode?: EditorMode;
+  @query('.editor') _editor?: NpMarkdownWysiwyg | NpMarkdownLive;
 
   get _config(): MarkdownPluginConfig {
     return (this.field?.metadata as MarkdownPluginConfig) || {};
   }
 
+  get _current(): EditorMode {
+    return this._mode ?? this._config.defaultMode ?? 'wysiwyg';
+  }
+
   _onInput(e: Event): void {
-    const value = (e.currentTarget as NpMarkdownLive).value;
+    const value = (e.currentTarget as NpMarkdownWysiwyg | NpMarkdownLive).value;
+    if (value === (this.value ?? '')) return;
     this.value = value;
     this.dispatchEvent(
       new CustomEvent('np-value-changed', { detail: { value }, bubbles: true, composed: true })
     );
   }
 
-  async _format(format: MarkdownFormat): Promise<void> {
-    this._preview = false;
-    await this.updateComplete;
-    this._editor?.format(format);
+  _switch(mode: EditorMode): void {
+    this._mode = mode;
+  }
+
+  _modeButton(mode: EditorMode, label: string) {
+    return html`<button
+      type="button"
+      class="np-segment"
+      part="button"
+      aria-pressed=${this._current === mode}
+      @click=${() => this._switch(mode)}
+    >
+      ${label}
+    </button>`;
   }
 
   override render() {
     const m = { ...DEFAULT_MARKDOWN_INPUT_MESSAGES, ...this.messages };
     const text = this.value ?? '';
-    const minHeight = `${this._config.minHeight ?? 200}px`;
+    const editor = {
+      label: this.field?.metadata?.label ?? '',
+      placeholder: this._config.placeholder ?? m.placeholder,
+      style: `--np-markdown-input-min-height:${this._config.minHeight ?? 200}px`,
+    };
+    const onInput = (e: Event) => this._onInput(e);
     return html`<div class="container" part="card">
       <div class="toolbar">
         <np-markdown-toolbar
           .messages=${m.toolbar}
-          @markdown-format=${(e: CustomEvent<MarkdownFormat>) => void this._format(e.detail)}
+          @markdown-format=${(e: CustomEvent<MarkdownFormat>) => this._editor?.format(e.detail)}
         ></np-markdown-toolbar>
         <span class="toolbar-spacer"></span>
         <div class="np-segmented" role="group">
-          <button
-            type="button"
-            class="np-segment"
-            part="button"
-            aria-pressed=${!this._preview}
-            @click=${() => {
-              this._preview = false;
-            }}
-          >
-            ${m.write}
-          </button>
-          <button
-            type="button"
-            class="np-segment"
-            part="button"
-            aria-pressed=${this._preview}
-            @click=${() => {
-              this._preview = true;
-            }}
-          >
-            ${m.preview}
-          </button>
+          ${this._modeButton('wysiwyg', m.visual)} ${this._modeButton('raw', m.markdown)}
         </div>
       </div>
       ${
-        this._preview
-          ? html`<np-markdown-view class="preview" style="min-height:${minHeight}" .value=${text}></np-markdown-view>`
+        this._current === 'wysiwyg'
+          ? html`<np-markdown-wysiwyg
+              class="editor"
+              style=${editor.style}
+              label=${editor.label}
+              placeholder=${editor.placeholder}
+              .value=${text}
+              .messages=${m.editor}
+              @input=${onInput}
+            ></np-markdown-wysiwyg>`
           : html`<np-markdown-live
               class="editor"
-              style="--np-markdown-live-min-height:${minHeight}"
-              label=${this.field?.metadata?.label ?? ''}
+              style=${editor.style}
+              label=${editor.label}
+              placeholder=${editor.placeholder}
               .value=${text}
-              placeholder=${this._config.placeholder ?? m.placeholder}
-              @input=${(e: Event) => this._onInput(e)}
+              @input=${onInput}
             ></np-markdown-live>`
       }
       <div class="footer">${m.length(text.length)}</div>

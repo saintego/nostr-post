@@ -2,7 +2,8 @@
  * @nostr-post/plugin-markdown/web
  *
  * Importing this module:
- * 1. Defines <np-markdown-input>, <np-markdown-live>, <np-markdown-toolbar> and <np-markdown-view>
+ * 1. Defines <np-markdown-input>, <np-markdown-wysiwyg>, <np-markdown-live>, <np-markdown-toolbar>
+ *    and <np-markdown-view>
  * 2. Registers the markdown plugin (with tag names) in the shared PluginRegistry
  *
  * Usage:
@@ -18,6 +19,7 @@ import './web/input';
 import './web/live';
 import './web/toolbar';
 import './web/view';
+import './web/wysiwyg';
 
 // Register the plugin with its web component tag names
 pluginRegistry.register({
@@ -35,4 +37,9 @@ export {
 export { NpMarkdownLive } from './web/live';
 export { NpMarkdownToolbar } from './web/toolbar';
 export { NpMarkdownView } from './web/view';
+export { NpMarkdownWysiwyg } from './web/wysiwyg';
+export {
+  DEFAULT_MARKDOWN_WYSIWYG_MESSAGES,
+  type MarkdownWysiwygMessages,
+} from './web/wysiwygMessages';
 export { markdownPlugin } from './core';

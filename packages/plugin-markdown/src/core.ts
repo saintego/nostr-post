@@ -16,6 +16,8 @@ export interface MarkdownPluginConfig {
   placeholder?: string;
   /** Editor min height in px (default: 200) */
   minHeight?: number;
+  /** The editor it starts in: 'wysiwyg' (formatted, default) or 'raw' (Markdown) */
+  defaultMode?: 'raw' | 'wysiwyg';
 }
 
 export const markdownPlugin: NostrUIPlugin = {

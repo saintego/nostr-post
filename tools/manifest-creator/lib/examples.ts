@@ -925,6 +925,7 @@ export const EXAMPLE_MANIFESTS: Record<string, NostrPostManifest | WikiManifest>
         metadata: {
           label: 'Content',
           placeholder: 'Write your blog post...',
+          defaultMode: 'wysiwyg',
           minHeight: 300,
         },
       },

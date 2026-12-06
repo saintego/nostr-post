@@ -16,6 +16,10 @@
       "types": "./dist/web/live.d.ts",
       "import": "./dist/web/live.js"
     },
+    "./web/wysiwyg": {
+      "types": "./dist/web/wysiwyg.d.ts",
+      "import": "./dist/web/wysiwyg.js"
+    },
     "./web/toolbar": {
       "types": "./dist/web/toolbar.d.ts",
       "import": "./dist/web/toolbar.js"

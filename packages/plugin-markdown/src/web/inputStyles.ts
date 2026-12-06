@@ -33,18 +33,15 @@ export const markdownInputStyles = css`
   /* The editor fills the card: its own border and the chat's height limit aren't wanted here */
   .editor {
     --np-markdown-live-max-height: none;
+    --np-markdown-wysiwyg-max-height: none;
   }
   .editor::part(input) {
-    min-height: var(--np-markdown-live-min-height, 200px);
+    min-height: var(--np-markdown-input-min-height, 200px);
     padding: var(--np-space-3) var(--np-space-4);
     border: 0;
     border-radius: 0;
     box-shadow: none;
     background: transparent;
-  }
-  .preview {
-    display: block;
-    padding: var(--np-space-3) var(--np-space-4);
   }
   .footer {
     padding: var(--np-space-1) var(--np-space-3);

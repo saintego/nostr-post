@@ -10,8 +10,8 @@ import '@nostr-post/ui/web/dialog';
 import '@nostr-post/ui/web/menu-button';
 import { encodeNpub } from '@nostr-post/core/nip19';
 import { fetchProfiles } from '@nostr-post/signer';
-import '@nostr-post/plugin-markdown/web/live';
-import type { NpMarkdownLive } from '@nostr-post/plugin-markdown/web/live';
+import '@nostr-post/plugin-markdown/web/wysiwyg';
+import type { NpMarkdownWysiwyg } from '@nostr-post/plugin-markdown/web/wysiwyg';
 import type { MediaPluginConfig } from '@nostr-post/plugin-media';
 import {
   compressImage,
@@ -82,7 +82,7 @@ export class NpChatInput extends NpElement {
   /** Photos and files to send with the message (their local URLs, `deferFile`) */
   @state() _staged: readonly string[] = [];
   /** The text box: formatted as it's typed when the text field writes Markdown, else plain */
-  @query('.text') _box?: HTMLTextAreaElement | NpMarkdownLive;
+  @query('.text') _box?: HTMLTextAreaElement | NpMarkdownWysiwyg;
 
   override updated(changed: PropertyValues<this>): void {
     if (changed.has('context') && this.context) this._box?.focus();
@@ -199,7 +199,7 @@ export class NpChatInput extends NpElement {
     const onKey = (e: KeyboardEvent) => this._onKey(e);
     const onPaste = (e: ClipboardEvent) => this._onPaste(e);
     return writesMarkdown(this.form)
-      ? html`<np-markdown-live
+      ? html`<np-markdown-wysiwyg
           class="text"
           exportparts="input"
           .placeholder=${m.placeholder}
@@ -208,7 +208,7 @@ export class NpChatInput extends NpElement {
           @input=${onInput}
           @keydown=${onKey}
           @paste=${onPaste}
-        ></np-markdown-live>`
+        ></np-markdown-wysiwyg>`
       : html`<textarea
           class="text np-input"
           part="input"
@@ -245,7 +245,7 @@ export class NpChatInput extends NpElement {
         this._formatting
           ? formatBar(
               m,
-              (f) => (this._box as NpMarkdownLive | undefined)?.format(f),
+              (f) => (this._box as NpMarkdownWysiwyg | undefined)?.format(f),
               () => {
                 this._formatting = false;
               }
