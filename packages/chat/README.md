@@ -101,7 +101,8 @@ const space = groupSpace(chat, conversation.id, 'Our group', rows);
 await space.start(); // an admin makes the first keys, others ask for them
 ```
 
-Composers then offer the space as a destination. Keys travel in the group's own messages
+`<nostr-chat>` does this from its menu (see below); call it yourself for your own UI. Composers then
+offer the space as a destination. Keys travel in the group's own messages
 (`groupKeys`). When someone leaves, an admin's app makes new ones and moves the posts. See
 [private spaces](../local/README.md#private-spaces).
 
@@ -212,7 +213,9 @@ The menus have Disappearing messages, Search messages, All media and Mark as unr
 messages disappear shows ⏱ and the time in its header, and on each message that will.
 
 With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
-sync must be unlocked to get their chats back.
+sync must be unlocked to get their chats back. A Marmot chat's menu also has "Private posts"
+(`<np-chat-posts>`): the group's [private posts](#private-posts-of-a-group), in rows from the same
+`open`, with a composer. While the group isn't open on this device yet it says so, with Try again.
 
 The chat's "⋯" menu has packages' items too, as posts do: "On this device", and "Embed / Share" with
 `@nostr-post/embed/web`. `no-local` and `no-embed` leave them out.

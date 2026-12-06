@@ -15,7 +15,6 @@ import {
   followColorScheme,
   followPageSigner,
   forgetChat,
-  groupSpace,
   keepChatInAddress,
   nameOf,
   notificationsAllowed,
@@ -244,45 +243,5 @@ notify.addEventListener('click', async () => {
   notify.hidden = await allowNotifications();
 });
 $('open-settings').addEventListener('click', () => $('settings').showModal());
-
-// A Marmot group's private posts (experimental): Evolu and the composer load on first use
-const spaceButton = $('open-space');
-const showSpaceButton = () => {
-  spaceButton.hidden = !panel.conversation?.startsWith('marmot:');
-};
-panel.addEventListener('chat-select', showSpaceButton);
-panel.addEventListener('chat-open', showSpaceButton);
-const spacesOpen = new Map();
-spaceButton.addEventListener('click', async () => {
-  const { chat, conversation: id } = panel;
-  const dialog = $('space');
-  dialog.replaceChildren('Opening…');
-  dialog.showModal();
-  const [rows] = await Promise.all([openRows(), import('../../split/base.js')]);
-  const name = chat.conversation(id)?.title || 'This chat';
-  const key = `${chat.pubkey}:${id}`;
-  if (!spacesOpen.has(key)) spacesOpen.set(key, groupSpace(chat, id, name, rows));
-  const space = spacesOpen.get(key);
-  const started = await space.start();
-  if (!started.success) {
-    dialog.replaceChildren(started.error.message);
-    return;
-  }
-  const composer = document.createElement('nostr-post-composer');
-  Object.assign(composer, { autoPublish: true, hideHeader: true, space: id });
-  const posts = document.createElement('div');
-  const show = async () => {
-    const found = await space.store.query([{ kinds: [1] }]);
-    posts.replaceChildren(
-      ...(found.success ? found.data : []).map((event) =>
-        Object.assign(document.createElement('nostr-post-view'), { event })
-      )
-    );
-  };
-  space.store.subscribe([{ kinds: [1] }], show);
-  composer.addEventListener('nostr-post-published', show);
-  dialog.replaceChildren(composer, posts);
-  await show();
-});
 
 registerServiceWorker('sw.js');

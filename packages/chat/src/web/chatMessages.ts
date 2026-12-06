@@ -120,6 +120,11 @@ export interface ChatMessages {
   disappearPublic: string;
   disappearKept: string;
   history: string;
+  /** A group's private posts (`<np-chat-posts>`) */
+  posts: string;
+  postsAbout: string;
+  postsOpening: string;
+  postsNotOpen: string;
   historyShared: string;
   historyNotShared: string;
   historyShare: string;
@@ -306,6 +311,11 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   disappearPublic: 'This chat is public: relays and readers may keep messages anyway.',
   disappearKept: "Apps that don't support it may keep them, and anyone can take a screenshot.",
   history: 'Message history',
+  posts: 'Private posts',
+  postsAbout: 'Posts only the members of this group can read.',
+  postsOpening: 'Opening the group…',
+  postsNotOpen:
+    "This group isn't open on this device yet. Wait a moment, or reopen the app, then try again.",
   historyShared:
     'This chat keeps a shared history, encrypted for its members. They can read it on new devices, and so can people added later.',
   historyNotShared: 'This chat keeps no shared history. People added later see only new messages.',

@@ -4,7 +4,7 @@ import '@nostr-post/web/local-menu-item';
 import { encodeNpub } from '@nostr-post/core/nip19';
 import { type EventMenuItem, eventMenuItems } from '@nostr-post/plugins/entities';
 import { isWithin } from '@nostr-post/ui/web';
-import { historyOf } from '../browser/history';
+import { groupRows, historyOf } from '../browser/history';
 import type { Chat } from '../chat';
 import { isAtLeast } from '../security';
 import type { Conversation, SecurityLevel, TransportId } from '../types';
@@ -32,7 +32,7 @@ const chatAttributes = (
 
 const HISTORY = 'np-chat-history';
 /** The chat's own elements: they get the conversation */
-const OWN = [HISTORY, 'np-chat-search', 'np-chat-media', 'np-chat-disappearing'];
+const OWN = [HISTORY, 'np-chat-search', 'np-chat-media', 'np-chat-disappearing', 'np-chat-posts'];
 
 /** The items for a conversation shown in `element`; its history where it can have one */
 export const menuItems = (
@@ -63,6 +63,17 @@ export const menuItems = (
     tagName: 'np-chat-media',
     load: () => import('./mediaElement'),
   },
+  // A group's private space: its keys come from the group (Marmot), its rows from the app
+  ...(groupRows() && chat.transports.find((t) => t.id === transport)?.readOnce
+    ? [
+        {
+          id: 'posts',
+          label: m.posts,
+          tagName: 'np-chat-posts',
+          load: () => import('./postsElement'),
+        },
+      ]
+    : []),
   ...(historyOf(chat.pubkey)?.shared(id)
     ? [
         {

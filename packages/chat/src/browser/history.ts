@@ -112,6 +112,9 @@ export const onHistorySync = (listener: () => void): (() => void) => {
   return () => listeners.delete(listener);
 };
 
+/** Opens a group's encrypted rows (`ChatHistoryOptions.open`), when the app gave it */
+export const groupRows = (): ChatHistoryOptions['open'] | undefined => options?.open;
+
 /** The history of an account's open chat, if the app keeps one */
 export const historyOf = (pubkey: string): ChatHistory | undefined =>
   histories.get(pubkey)?.history;

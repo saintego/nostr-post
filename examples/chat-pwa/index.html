@@ -57,7 +57,6 @@
   <nostr-chat-panel id="panel" layout="auto" create="dm,group,channel">
     <span id="signer-place" slot="start"></span>
     <np-account-switcher id="accounts" slot="start" hidden></np-account-switcher>
-    <button id="open-space" slot="end" type="button" class="np-icon-button" aria-label="Private posts" title="Private posts" hidden>🔒</button>
     <button id="open-settings" slot="end" type="button" class="np-icon-button" aria-label="Settings" title="Settings">⚙</button>
   </nostr-chat-panel>
 
@@ -137,9 +136,6 @@
       <button id="keep" type="button" class="np-button np-filled">Keep them</button>
     </div>
   </np-dialog>
-
-  <!-- A group's private posts: only its members can read them -->
-  <np-dialog id="space" heading="Private posts"></np-dialog>
 
   <nostr-post-update></nostr-post-update>
   <script type="module" src="app.js"></script>
