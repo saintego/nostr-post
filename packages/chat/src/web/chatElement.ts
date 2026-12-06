@@ -11,17 +11,16 @@ import { html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { MessageAction } from '../actions';
 import { guestChat, isGuest, pageChat } from '../browser/chats';
-import { sendFile } from '../browser/sendFile';
-import { sendFileLater, shouldWait } from '../browser/waitingFiles';
 import type { Chat, ChatListener } from '../chat';
-import { DEFAULT_CHAT_PLUGINS } from '../fieldMessages';
-import { deletion, edit, reaction, reshare, textMessage } from '../messages';
 import {
-  type OpenedConversation,
-  openConversation,
-  parsePeople,
-  toPubkey,
-} from '../openConversation';
+  type ChatForm,
+  chatFormOf,
+  DEFAULT_CHAT_PLUGINS,
+  showsPlugin,
+  viewPluginsOf,
+} from '../chatForm';
+import { deletion, reaction, reshare } from '../messages';
+import { type OpenedConversation, openConversation, parsePeople } from '../openConversation';
 import { nameOf } from '../people';
 import type { ChatSettings } from '../settings';
 import { type TimelineEntry, timeline } from '../timeline';
@@ -38,6 +37,7 @@ import { type ChatConfig, configProperties } from './chatConfig';
 import { actionDialog, inviteDialog, upgradeOffer } from './chatDialogs';
 import { chatHeader, securityChoice, transportName } from './chatHeader';
 import { lowerTransports, menuItems, menuItemView } from './chatMenu';
+import { loadForm, sendFromInput } from './chatSend';
 import { chatStyles } from './chatStyles';
 import './inputElement';
 import { messageList, showMessage } from './messageList';
@@ -55,7 +55,12 @@ export class NostrChat extends ChatElement {
   @property() target?: string;
   @property() members?: string;
   @property() relays?: string;
+  /** Shorthand for the input's form, and the views; `input` and `view-plugins` say each */
   @property() plugins?: string;
+  /** What the input offers (`ChatForm`): JSON, a manifest's `30078:` address, or the object */
+  @property() input?: string | ChatForm;
+  /** Which plugins' views show in messages; `*` for all */
+  @property({ attribute: 'view-plugins' }) viewPlugins?: string;
   @property() mode: 'read' | 'write' | 'read-write' = 'read-write';
   @property({ attribute: 'min-security' }) minSecurity: SecurityLevel = 'public';
   @property({
@@ -69,6 +74,7 @@ export class NostrChat extends ChatElement {
   @state() _opened: OpenedConversation = { type: 'none' };
   @state() _opening = false;
   @state() _settings: ChatSettings = {};
+  @state() _form: ChatForm = chatFormOf(DEFAULT_CHAT_PLUGINS);
   @state() _text = '';
   @state() _replyTo?: TimelineEntry;
   @state() _editing?: TimelineEntry;
@@ -90,13 +96,19 @@ export class NostrChat extends ChatElement {
     return this._chat?.transports.find((t) => t.id === this._open?.transport);
   }
 
-  get _plugins(): readonly string[] {
-    return this.plugins === undefined ? DEFAULT_CHAT_PLUGINS : list(this.plugins);
+  get _viewPlugins(): readonly string[] {
+    return viewPluginsOf(this._form, this.viewPlugins ? list(this.viewPlugins) : undefined);
   }
 
   override willUpdate(changed: PropertyValues): void {
     if (changed.has('config') && this.config) {
       Object.assign(this, configProperties(this.config));
+    }
+    if (changed.has('input') || changed.has('plugins')) {
+      const plugins = this.plugins === undefined ? DEFAULT_CHAT_PLUGINS : list(this.plugins);
+      void loadForm(this.input, plugins).then((form) => {
+        this._form = form;
+      });
     }
     super.willUpdate(changed);
   }
@@ -216,32 +228,6 @@ export class NostrChat extends ChatElement {
     this._report(await chat.send(id, draft));
   }
 
-  _sendText(text: string): void {
-    const { _editing: editing, _replyTo: to } = this;
-    this._cancel();
-    this._setDraft('');
-    const mentions = (text.match(/n(?:pub|profile)1[02-9ac-hj-np-z]+/g) ?? []).flatMap(
-      (person) => toPubkey(person) ?? []
-    );
-    void this._send(
-      editing
-        ? edit(editing.message, text)
-        : textMessage(text, { ...(to ? { replyTo: to.message } : {}), mentions })
-    );
-  }
-
-  async _sendFile(file: File): Promise<void> {
-    const id = this._open?.id;
-    const chat = await this._writer();
-    if (!chat || !id) return;
-    if (shouldWait()) {
-      return sendFileLater(chat, id, file);
-    }
-    this._uploading = true;
-    this._report(await sendFile(chat, id, file));
-    this._uploading = false;
-  }
-
   _setDraft(text: string): void {
     this._text = text;
     const { _chat: chat, _open: open } = this;
@@ -343,7 +329,7 @@ export class NostrChat extends ChatElement {
       chat,
       conversation,
       level,
-      plugins: this._plugins,
+      plugins: this._viewPlugins,
       messages: this._m,
       trusted: entries.some((e) => e.message.pubkey === chat.pubkey),
       canWrite: this.mode !== 'read',
@@ -396,15 +382,19 @@ export class NostrChat extends ChatElement {
       .text=${this._text}
       .context=${context}
       .people=${people.filter((p) => p !== this._chat?.pubkey)}
-      .plugins=${this._plugins}
+      .form=${this._form}
+      .mentions=${showsPlugin(this._viewPlugins, 'profile')}
       .security=${`${transportName(conversation.transport, m)} · ${m.levels[level]}`}
       .securityHint=${m.levelHints[level]}
       ?uploading=${this._uploading}
       .messages=${m}
       @chat-text=${(e: CustomEvent<string>) => this._setDraft(e.detail)}
-      @chat-send=${({ detail }: CustomEvent<{ draft?: MessageDraft; text?: string }>) =>
-        detail.draft ? void this._send(detail.draft) : this._sendText(detail.text ?? '')}
-      @chat-file=${(e: CustomEvent<File>) => void this._sendFile(e.detail)}
+      @chat-send=${({
+        detail,
+      }: CustomEvent<{ draft?: MessageDraft; text?: string; files?: File[] }>) =>
+        detail.draft
+          ? void this._send(detail.draft)
+          : void sendFromInput(this, detail.text ?? '', detail.files)}
       @chat-cancel=${() => this._cancel()}
     ></np-chat-input>`;
   }

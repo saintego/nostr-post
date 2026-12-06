@@ -17,12 +17,25 @@ export {
   sortSummaries,
 } from './chat';
 export {
+  type ChatField,
+  type ChatForm,
+  type ChatFormParts,
+  chatFormOf,
   DEFAULT_CHAT_PLUGINS,
+  formParts,
+  parseChatForm,
+  showsPlugin,
+  TEXT_FIELD,
+  VIEW_ONLY_PLUGINS,
+  viewPluginsOf,
+  writesMarkdown,
+} from './chatForm';
+export { withFiles } from './fileDrafts';
+export {
   FIELD_MESSAGE,
   type FieldValue,
   fieldForm,
   fieldMessage,
-  fieldPlugins,
   fieldValueOf,
 } from './fieldMessages';
 export {

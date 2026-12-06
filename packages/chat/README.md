@@ -69,6 +69,19 @@ registerMessageAction({
 });
 ```
 
+**The input's form.** What the input offers is a form like a post composer's manifest (`ChatForm`):
+the field `content` is the text box (`uiPlugin: 'markdown'` formats it), a `media` field adds "Photo
+or file", and every other field is a value to attach under +, each with its plugin's own input and
+config (`metadata`, e.g. a photo `quality`, `alt`, `accept`, or a place's `precision`).
+`chatFormOf(plugins)` makes the usual form from a plugin list (a place is exact there, and any file
+type is taken); `formParts(form)` says what each field is, `parseChatForm(json)` reads one.
+`viewPluginsOf(form, list?)` are the plugins whose views show in messages: the form's, `links` and
+`profile` (names, `@` mentions), or the app's list (`*`: all).
+
+Photos and files wait in the input until Send, shrunk to the user's quality, and go with the text:
+`withFiles(text, files)` makes one message where the transport's file messages are text messages
+(Marmot, channels), else the files and then the text (NIP-17: a file message holds one file).
+
 An action applies to message `kinds`, `types` or `manifests` (none: to all). An element it returns
 opens in a dialog until it fires `close`. Field plugins' values (a rating, a place, a date…) are typed
 messages too. `reshare(message)` sends one again for people who joined later.
@@ -130,8 +143,9 @@ Without a browser, `chatHistory(chat, { open, settings })` does the same for one
   signing out, `saveChat(pubkey)` moves the account's chats to the user's sync, if `canSaveChat(pubkey)`.
   If that fails, they stay in this browser. `pageChat` does this by itself.
 - `addChatTransport(id, load)`: adds a transport to every chat made from then on.
-- `sendFile(chat, conversation, file)`, `loadFile`: through the user's media servers (Blossom),
-  or public ones that take encrypted files when theirs don't.
+- `sendFile(chat, conversation, file)`, `sendWithFiles(chat, conversation, files, text?)`, `loadFile`:
+  through the user's media servers (Blossom), or public ones that take encrypted files when theirs
+  don't.
   `sendFileLater` keeps a file until the device is online.
 - `allowNotifications()`, `showNotifications(chats, { icon, isShown, onClick })`: while the app is
   open, for every account. Reaching a closed app needs a push server: write a `PushDriver` for it.
@@ -164,7 +178,9 @@ device, for the next sign-in.
 | `mode` | chat, panel | `read-write` (default), `read`, `write` |
 | `min-security` | chat, panel | `public` (default), `basic`, `high` |
 | `allow-downgrade` | chat, panel | `true` (default), `false` |
-| `plugins` | chat, panel | Which plugins messages use, e.g. `markdown,media,links` |
+| `plugins` | chat, panel | Shorthand for the input's form and the views, e.g. `markdown,media,geo` |
+| `input` | chat, panel | The input's form: JSON, a manifest's `30078:` address, or (`.input`) the object |
+| `view-plugins` | chat, panel | Which plugins' views show in messages, e.g. `markdown,media,stars`, or `*` |
 | `heading` | chat | Its title |
 | `config` | chat | The attributes above as JSON |
 | `layout` | panel | `auto` (default), `split`, `stacked` |
@@ -176,6 +192,9 @@ Set `.chat` to show another account's chat, and `.messages` (`DEFAULT_CHAT_MESSA
 Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `button`, `primary`,
 `input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
+
+The + menu has the form's fields: "Photo or file" opens plugin-media's input (`defer`: the files are
+kept and sent encrypted), and a place picked by name names the message.
 
 With the `markdown` plugin, the text box formats as the user types (`<np-markdown-live>`), and
 "Formatting" in its + menu opens a format bar (bold, italic, strikethrough, code, quote, list, link),

@@ -6,20 +6,11 @@
 import type { NostrPostManifest } from '@nostr-post/core/types';
 import { pluginRegistry } from '@nostr-post/plugins/registry';
 import type { FieldType, PostField } from '@nostr-post/plugins/types';
+import type { ChatField } from './chatForm';
 import { typedContent, typedMessage } from './messages';
 import type { MessageDraft, Rumor } from './types';
 
 export const FIELD_MESSAGE = 'nostr-post/field';
-
-/** What the chat does itself, not as a field */
-const BUILT_IN = ['markdown', 'media', 'links', 'profile'];
-
-/** The plugins of a chat unless it names others */
-export const DEFAULT_CHAT_PLUGINS: readonly string[] = [...BUILT_IN, 'geo'];
-
-/** The plugins whose values can be attached to a message */
-export const fieldPlugins = (plugins: readonly string[]): string[] =>
-  plugins.filter((id) => !BUILT_IN.includes(id));
 
 const FIELD_ID = 'value';
 
@@ -28,19 +19,23 @@ const typeOf = (plugin: string): FieldType => {
   return (Array.isArray(type) ? type[0] : type) ?? 'string';
 };
 
-const fieldOf = (plugin: string, label?: string): PostField => ({
+const fieldOf = (plugin: string, label?: string, field?: ChatField): PostField => ({
+  ...field,
   id: FIELD_ID,
-  type: typeOf(plugin),
+  type: field?.type ?? typeOf(plugin),
   uiPlugin: plugin,
   mapTo: { kind: 1, target: 'tag', tagName: plugin },
-  ...(label ? { metadata: { label } } : {}),
+  metadata: { ...field?.metadata, ...(label ? { label } : {}) },
 });
 
-/** A form with the plugin's field (`<nostr-post-fields>`); its value is `value` */
-export const fieldForm = (plugin: string, label: string): NostrPostManifest => ({
+/**
+ * A form with the plugin's field (`<nostr-post-fields>`), with the chat form's field config when
+ * given; its value is `value`
+ */
+export const fieldForm = (plugin: string, label: string, field?: ChatField): NostrPostManifest => ({
   id: `chat-${plugin}`,
   version: '1.0.0',
-  fields: [fieldOf(plugin, label)],
+  fields: [fieldOf(plugin, label, field)],
 });
 
 const textOf = (value: unknown): string =>

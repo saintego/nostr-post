@@ -10,13 +10,14 @@
  *   6 chars ≈ ±610 m  (street level)
  *   7 chars ≈ ±76 m   (building level)
  *   8 chars ≈ ±19 m   (precise)
+ *   9 chars ≈ ±2.4 m  (a door; chat shares places this way)
  */
 
 import { decodeGeohash, isValidGeohash } from '@nostr-post/core/geohash';
 import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
 
 export interface GeoPluginConfig {
-  /** Geohash precision (4-8 chars). Default 6 (~610 m). */
+  /** Geohash precision (4-9 chars). Default 6 (~610 m). */
   precision?: number;
   /** Default map zoom level when no value is set. */
   defaultZoom?: number;

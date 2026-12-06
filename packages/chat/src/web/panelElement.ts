@@ -9,6 +9,7 @@ import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { Chat } from '../chat';
+import type { ChatForm } from '../chatForm';
 import type { ChatFilter } from '../listFilter';
 import type { Conversation, SecurityLevel } from '../types';
 import './chatElement';
@@ -28,6 +29,8 @@ export class NostrChatPanel extends NpElement {
   @property() filter: string | ChatFilter = '';
   @property() create = 'dm,group';
   @property() plugins?: string;
+  @property() input?: string | ChatForm;
+  @property({ attribute: 'view-plugins' }) viewPlugins?: string;
   @property() mode: 'read' | 'write' | 'read-write' = 'read-write';
   @property({ attribute: 'min-security' }) minSecurity: SecurityLevel = 'public';
   @property({ attribute: 'allow-downgrade', converter: (value) => value !== 'false' })
@@ -80,6 +83,8 @@ export class NostrChatPanel extends NpElement {
         .messages=${this.messages}
         .conversation=${conversation}
         .plugins=${this.plugins}
+        .input=${this.input}
+        .viewPlugins=${this.viewPlugins}
         .mode=${this.mode}
         .minSecurity=${this.minSecurity}
         .allowDowngrade=${this.allowDowngrade}

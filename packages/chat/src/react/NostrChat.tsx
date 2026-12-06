@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import '../web/chatElement'; // Register <nostr-chat>
 import type { Chat } from '../chat';
+import type { ChatForm } from '../chatForm';
 import type { Conversation, SecurityLevel } from '../types';
 import type { NostrChat as NostrChatElement } from '../web/chatElement';
 import type { ChatMessages } from '../web/chatMessages';
@@ -16,6 +17,10 @@ export interface NostrChatProps {
   members?: string;
   relays?: string;
   plugins?: string;
+  /** The input's form (`ChatForm`): JSON, a manifest's `30078:` address, or the object */
+  input?: string | ChatForm;
+  /** Which plugins' views show in messages; `*` for all */
+  viewPlugins?: string;
   mode?: 'read' | 'write' | 'read-write';
   minSecurity?: SecurityLevel;
   allowDowngrade?: boolean;

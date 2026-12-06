@@ -1,11 +1,12 @@
 /** Sending and reading files: encrypted before they leave the device in private chats */
 
 import { blobUrl, blossomFallbacks } from '@nostr-post/core/blossom';
-import { fail, type Result } from '@nostr-post/local';
+import { fail, ok, type Result } from '@nostr-post/local';
 import { mediaDim, withoutMetadata } from '@nostr-post/plugin-media/browser';
 import { fetchBlossomServers, uploadBlobs } from '@nostr-post/signer';
 import type { Chat } from '../chat';
-import type { Attachment, ChatMessage } from '../types';
+import { withFiles } from '../fileDrafts';
+import type { Attachment, ChatMessage, MessageDraft } from '../types';
 
 /**
  * Servers that take any file, also encrypted ones (many take only photos and videos): for users
@@ -26,14 +27,15 @@ const serversOf = async (pubkey: string): Promise<string[]> => {
 };
 
 /**
- * Uploads the file to the account's media servers (each keeps a copy) and sends it. Photos lose
- * their metadata (location) first; in private chats the servers only get encrypted bytes.
+ * Uploads the file to the account's media servers (each keeps a copy); returns its message.
+ * Photos lose their metadata (location) first; in private chats the servers only get encrypted
+ * bytes.
  */
-export async function sendFile(
+async function uploadFile(
   chat: Chat,
   conversation: string,
   file: File
-): Promise<Result<ChatMessage>> {
+): Promise<Result<MessageDraft>> {
   try {
     const clean = await withoutMetadata(file);
     const dim = await mediaDim(clean);
@@ -54,11 +56,43 @@ export async function sendFile(
     );
     if (!uploaded.success) return fail(uploaded.error);
     const [blob] = uploaded.data;
-    const url = blobUrl(blob?.servers[0] ?? '', blob?.sha256 ?? '', type);
-    return await chat.send(conversation, toMessage(url));
+    return ok(toMessage(blobUrl(blob?.servers[0] ?? '', blob?.sha256 ?? '', type)));
   } catch (error) {
     return fail(asError(error));
   }
+}
+
+/** Uploads the file and sends it */
+export async function sendFile(
+  chat: Chat,
+  conversation: string,
+  file: File
+): Promise<Result<ChatMessage>> {
+  const draft = await uploadFile(chat, conversation, file);
+  return draft.success ? chat.send(conversation, draft.data) : draft;
+}
+
+/**
+ * Uploads the files and sends them with the text: in one message where the transport allows it
+ * (`withFiles`). Nothing is sent when an upload fails.
+ */
+export async function sendWithFiles(
+  chat: Chat,
+  conversation: string,
+  files: readonly File[],
+  text?: MessageDraft
+): Promise<Result<void>> {
+  const drafts: MessageDraft[] = [];
+  for (const file of files) {
+    const draft = await uploadFile(chat, conversation, file);
+    if (!draft.success) return draft;
+    drafts.push(draft.data);
+  }
+  for (const draft of withFiles(text, drafts)) {
+    const sent = await chat.send(conversation, draft);
+    if (!sent.success) return sent;
+  }
+  return ok(undefined);
 }
 
 /** Downloads without telling the server which page asks */

@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import '../web/panelElement'; // Register <nostr-chat-panel>
 import type { Chat } from '../chat';
+import type { ChatForm } from '../chatForm';
 import type { ChatFilter } from '../listFilter';
 import type { SecurityLevel } from '../types';
 import type { ChatMessages } from '../web/chatMessages';
@@ -14,6 +15,10 @@ export interface NostrChatPanelProps {
   filter?: string | ChatFilter;
   create?: string;
   plugins?: string;
+  /** The input's form (`ChatForm`): JSON, a manifest's `30078:` address, or the object */
+  input?: string | ChatForm;
+  /** Which plugins' views show in messages; `*` for all */
+  viewPlugins?: string;
   mode?: 'read' | 'write' | 'read-write';
   minSecurity?: SecurityLevel;
   allowDowngrade?: boolean;

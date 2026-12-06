@@ -1,8 +1,8 @@
 /**
- * <np-chat-input>: writes a message: text with mentions of the chat's people, files, values of
- * field plugins, and the reply or edit it's for. Fires `chat-send` (`{ draft, text }`),
- * `chat-file` (a File), `chat-text` (the draft text as it changes) and `chat-cancel` (reply or
- * edit given up). Parts: `input`, `button`, `hint`.
+ * <np-chat-input>: writes a message from the chat's form (`ChatForm`): text with mentions of the
+ * chat's people, photos and files kept until Send, values of field plugins, and the reply or edit
+ * it's for. Fires `chat-send` (`{ draft }`, or `{ text, files }`), `chat-text` (the draft text as
+ * it changes) and `chat-cancel` (reply or edit given up). Parts: `input`, `button`, `hint`, `chip`.
  */
 
 import { NpElement, npStyles } from '@nostr-post/ui/web';
@@ -11,15 +11,31 @@ import '@nostr-post/ui/web/menu-button';
 import { encodeNpub } from '@nostr-post/core/nip19';
 import '@nostr-post/plugin-markdown/web/live';
 import type { NpMarkdownLive } from '@nostr-post/plugin-markdown/web/live';
+import type { MediaPluginConfig } from '@nostr-post/plugin-media';
+import {
+  compressImage,
+  deferFile,
+  deferredFile,
+  preferredQuality,
+  releaseDeferred,
+} from '@nostr-post/plugin-media/browser';
 import { html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
-import { fieldForm, fieldMessage, fieldPlugins } from '../fieldMessages';
+import {
+  type ChatField,
+  type ChatForm,
+  chatFormOf,
+  DEFAULT_CHAT_PLUGINS,
+  formParts,
+  writesMarkdown,
+} from '../chatForm';
+import { fieldMessage } from '../fieldMessages';
 import { nameOf } from '../people';
-import type { MessageDraft } from '../types';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { inputStyles } from './chatStyles';
 import { formatBar } from './formatBar';
+import { attachMenu, fieldDialog, filesDialog, stagedFiles } from './inputParts';
 import { loadPlugin } from './plugins';
 
 /** The name being typed after an `@` at the cursor */
@@ -35,22 +51,28 @@ export class NpChatInput extends NpElement {
   /** Why the text box has something above it: the message replied to or edited */
   @property() context = '';
   @property({ attribute: false }) people: readonly string[] = [];
-  @property({ attribute: false }) plugins: readonly string[] = [];
+  /** What can be written: the text box, files, values to attach */
+  @property({ attribute: false }) form: ChatForm = chatFormOf(DEFAULT_CHAT_PLUGINS);
+  /** `@` suggests the chat's people */
+  @property({ type: Boolean }) mentions = true;
   /** The transport and how well it protects, shown under the text box */
   @property() security = '';
   @property({ attribute: 'security-hint' }) securityHint = '';
   @property({ type: Boolean }) uploading = false;
   @property({ attribute: false }) messages: ChatMessages = DEFAULT_CHAT_MESSAGES;
 
-  /** The plugin whose form is open, and what was entered */
-  @state() _plugin?: string;
+  /** The field whose input is open, and what was entered */
+  @state() _field?: ChatField;
   @state() _value?: unknown;
   @state() _about = '';
   /** The format bar is open */
   @state() _formatting = false;
-  /** The text box: formatted as it's typed with the `markdown` plugin, else plain */
+  /** Choosing photos and files */
+  @state() _picking = false;
+  /** Photos and files to send with the message (their local URLs, `deferFile`) */
+  @state() _staged: readonly string[] = [];
+  /** The text box: formatted as it's typed when the text field writes Markdown, else plain */
   @query('.text') _box?: HTMLTextAreaElement | NpMarkdownLive;
-  @query('input[type=file]') _files?: HTMLInputElement;
 
   override updated(changed: PropertyValues<this>): void {
     if (changed.has('context') && this.context) this._box?.focus();
@@ -65,9 +87,18 @@ export class NpChatInput extends NpElement {
     this._fire('chat-text', text);
   }
 
+  /** The files waiting to be sent are these; the others are forgotten */
+  _stage(urls: readonly string[]): void {
+    for (const url of this._staged) if (!urls.includes(url)) releaseDeferred(url);
+    this._staged = urls;
+  }
+
   _send(): void {
     const text = this.text.trim();
-    if (text) this._fire('chat-send', { text });
+    const files = this._staged.flatMap((url) => deferredFile(url) ?? []);
+    if (!text && files.length === 0) return;
+    this._fire('chat-send', { text, files });
+    this._stage([]);
   }
 
   _onKey(e: KeyboardEvent): void {
@@ -77,29 +108,34 @@ export class NpChatInput extends NpElement {
     this._send();
   }
 
+  /** Pasted photos and files wait with the message, shrunk to the user's quality */
   _onPaste(e: ClipboardEvent): void {
-    const file = this.plugins.includes('media') ? e.clipboardData?.files[0] : undefined;
-    if (!file) return;
+    const field = formParts(this.form).files;
+    const pasted = [...(e.clipboardData?.files ?? [])];
+    if (!field || pasted.length === 0) return;
     e.preventDefault();
-    this._fire('chat-file', file);
+    const quality = preferredQuality(field.metadata as MediaPluginConfig | undefined);
+    void Promise.all(pasted.map((file) => compressImage(file, quality))).then((files) =>
+      this._stage([...this._staged, ...files.map(deferFile)])
+    );
   }
 
-  _onFiles(input: HTMLInputElement): void {
-    for (const file of input.files ?? []) this._fire('chat-file', file);
-    input.value = '';
+  async _openFiles(): Promise<void> {
+    await loadPlugin('media');
+    this._picking = true;
   }
 
-  async _openField(plugin: string): Promise<void> {
+  async _openField(field: ChatField): Promise<void> {
     // First its plugin: it knows the value's type
-    await loadPlugin(plugin);
+    await loadPlugin(field.uiPlugin);
     this._value = undefined;
     this._about = '';
-    this._plugin = plugin;
+    this._field = field;
   }
 
-  _sendField(plugin: string, label: string): void {
-    const draft: MessageDraft = fieldMessage(plugin, this._value, this._about.trim() || label);
-    this._plugin = undefined;
+  _sendField(field: ChatField, label: string): void {
+    const draft = fieldMessage(field.uiPlugin, this._value, this._about.trim() || label);
+    this._field = undefined;
     this._fire('chat-send', { draft });
   }
 
@@ -110,7 +146,7 @@ export class NpChatInput extends NpElement {
   }
 
   _matches() {
-    const typed = typedName(this.text);
+    const typed = this.mentions ? typedName(this.text) : undefined;
     if (typed === undefined) return nothing;
     const found = this.people
       .filter((p) => nameOf(p).toLowerCase().includes(typed.toLowerCase()))
@@ -132,66 +168,12 @@ export class NpChatInput extends NpElement {
         </div>`;
   }
 
-  _attach() {
-    const { messages: m, plugins } = this;
-    const fields = fieldPlugins(plugins);
-    const media = plugins.includes('media');
-    const markdown = plugins.includes('markdown');
-    if (!media && !markdown && fields.length === 0) return nothing;
-    return html`<np-menu-button icon="＋" label=${m.attach}>
-        ${
-          markdown
-            ? html`<button
-                type="button"
-                class="np-menu-item"
-                role="menuitem"
-                @click=${() => {
-                  this._formatting = !this._formatting;
-                  this._box?.focus();
-                }}
-              >
-                ${this._formatting ? m.hideFormatting : m.formatting}
-              </button>`
-            : nothing
-        }
-        ${
-          media
-            ? html`<button
-                type="button"
-                class="np-menu-item"
-                role="menuitem"
-                @click=${() => this._files?.click()}
-              >
-                ${m.file}
-              </button>`
-            : nothing
-        }
-        ${fields.map(
-          (id) =>
-            html`<button
-              type="button"
-              class="np-menu-item"
-              role="menuitem"
-              @click=${() => void this._openField(id)}
-            >
-              ${m.plugins[id] ?? id}
-            </button>`
-        )}
-      </np-menu-button>
-      <input
-        type="file"
-        multiple
-        aria-label=${m.file}
-        @change=${(e: Event) => this._onFiles(e.target as HTMLInputElement)}
-      />`;
-  }
-
   _textBox() {
     const m = this.messages;
     const onInput = (e: Event) => this._setText((e.target as HTMLTextAreaElement).value);
     const onKey = (e: KeyboardEvent) => this._onKey(e);
     const onPaste = (e: ClipboardEvent) => this._onPaste(e);
-    return this.plugins.includes('markdown')
+    return writesMarkdown(this.form)
       ? html`<np-markdown-live
           class="text"
           exportparts="input"
@@ -212,48 +194,6 @@ export class NpChatInput extends NpElement {
           @keydown=${onKey}
           @paste=${onPaste}
         ></textarea>`;
-  }
-
-  _field() {
-    const { _plugin: plugin, messages: m } = this;
-    if (!plugin) return nothing;
-    const label = m.plugins[plugin] ?? plugin;
-    const onChange = (e: CustomEvent<{ value: Record<string, unknown> }>) => {
-      this._value = e.detail.value.value;
-    };
-    return html`<np-dialog
-      open
-      heading=${label}
-      @close=${() => {
-        this._plugin = undefined;
-      }}
-    >
-      <nostr-post-fields
-        .manifest=${fieldForm(plugin, label)}
-        @change=${onChange}
-      ></nostr-post-fields>
-      <label class="np-field">
-        <span class="np-label">${m.fieldAbout}</span>
-        <input
-          class="np-input"
-          part="input"
-          .value=${live(this._about)}
-          @input=${(e: Event) => {
-            this._about = (e.target as HTMLInputElement).value;
-          }}
-        />
-      </label>
-      <div class="np-dialog-actions">
-        <button
-          type="button"
-          class="np-button np-filled"
-          ?disabled=${this._value === undefined || this._value === ''}
-          @click=${() => this._sendField(plugin, label)}
-        >
-          ${m.send}
-        </button>
-      </div>
-    </np-dialog>`;
   }
 
   override render() {
@@ -285,14 +225,15 @@ export class NpChatInput extends NpElement {
             )
           : nothing
       }
+      ${stagedFiles(this)}
       <div class="line">
-        ${this._attach()}
+        ${attachMenu(this)}
         ${this._textBox()}
         <button
           type="button"
           class="np-button np-filled"
           part="button primary"
-          ?disabled=${!this.text.trim()}
+          ?disabled=${!this.text.trim() && this._staged.length === 0}
           @click=${() => this._send()}
         >
           ${m.send}
@@ -301,7 +242,7 @@ export class NpChatInput extends NpElement {
       <div class="security" part="hint" title=${this.securityHint}>
         ${this.uploading ? m.uploading : this.security}
       </div>
-      ${this._field()}`;
+      ${fieldDialog(this)} ${filesDialog(this)}`;
   }
 }
 

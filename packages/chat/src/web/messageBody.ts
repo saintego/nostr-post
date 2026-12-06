@@ -10,6 +10,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { guard } from 'lit/directives/guard.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Chat } from '../chat';
+import { showsPlugin } from '../chatForm';
 import { fieldValueOf, loadsNothing } from '../fieldMessages';
 import { typedContent } from '../messages';
 import { messageViewFor } from '../messageViews';
@@ -51,7 +52,7 @@ const playable = (text: string): string | undefined =>
 
 const textBody = (text: string, context: BodyContext): TemplateResult => {
   const isPublic = context.level === 'public';
-  const content = context.plugins.includes('markdown')
+  const content = showsPlugin(context.plugins, 'markdown')
     ? unsafeHTML(
         renderMarkdown(
           withNames(text, (name) => `**@${escapeMarkdown(name)}**`),
@@ -59,7 +60,7 @@ const textBody = (text: string, context: BodyContext): TemplateResult => {
         )
       )
     : withNames(text, (name) => `@${name}`);
-  const url = context.plugins.includes('links') ? playable(text) : undefined;
+  const url = showsPlugin(context.plugins, 'links') ? playable(text) : undefined;
   return html`<div class="content" part="content">${content}</div>
     ${
       url
@@ -77,7 +78,7 @@ const resharedNote = (entry: TimelineEntry, m: ChatMessages) => {
 const richView = ({ message }: TimelineEntry, { plugins, messages: m }: BodyContext) => {
   const value = fieldValueOf(message);
   if (value) {
-    return plugins.includes(value.plugin)
+    return showsPlugin(plugins, value.plugin)
       ? {
           load: () => fieldView(value),
           what: m.plugins[value.plugin] ?? value.plugin,
@@ -125,7 +126,7 @@ export const messageBody = (entry: TimelineEntry, context: BodyContext): unknown
       ></np-chat-lazy
       >${resharedNote(entry, m)}`;
   }
-  const files = context.plugins.includes('media') ? chat.attachments(message) : [];
+  const files = showsPlugin(context.plugins, 'media') ? chat.attachments(message) : [];
   // A file's address isn't text to read
   const caption = files.some((f) => f.url === text) ? '' : text;
   return html`${files.map(

@@ -203,6 +203,34 @@ export const inputStyles = css`
     align-items: flex-end;
     gap: var(--np-space-2);
   }
+  .staged {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--np-space-2);
+    padding-bottom: var(--np-space-2);
+  }
+  .staged-file {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--np-space-1);
+    padding: var(--np-space-1);
+    border: 1px solid var(--np-color-outline-variant);
+    border-radius: var(--np-radius-sm);
+  }
+  .staged-file img {
+    width: 4em;
+    height: 4em;
+    object-fit: cover;
+    border-radius: var(--np-radius-xs);
+  }
+  .staged-file .name {
+    max-width: 12em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--np-text-sm);
+  }
   .format .close {
     margin-inline-start: auto;
   }

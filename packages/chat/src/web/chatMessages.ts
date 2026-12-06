@@ -40,6 +40,9 @@ export interface ChatMessages {
   /** Each format's name, with its shortcut */
   formats: Record<MarkdownFormat, string>;
   file: string;
+  /** Closes the files dialog: they wait with the message */
+  filesDone: string;
+  removeFile: (name: string) => string;
   uploading: string;
   waiting: (count: number) => string;
   sendNow: string;
@@ -207,6 +210,8 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
     link: 'Link (Ctrl+K)',
   },
   file: 'Photo or file',
+  filesDone: 'Done',
+  removeFile: (name) => `Remove ${name}`,
   uploading: 'Uploading…',
   waiting: (count) =>
     count === 1 ? '1 file waits for a connection' : `${count} files wait for a connection`,
@@ -217,6 +222,7 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   fieldAbout: 'What is it about? (optional)',
   plugins: {
     geo: 'Location',
+    media: 'Photo or file',
     date: 'Date',
     stars: 'Rating',
     venue: 'Place',

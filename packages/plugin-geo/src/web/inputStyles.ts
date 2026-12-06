@@ -75,10 +75,13 @@ export const geoInputStyles = css`
       width: 100%;
     }
 
-    /* Actions row */
-    .actions-row {
-      display: flex;
-      gap: 0.5rem;
+    /* The locate button, over the map's corner (Leaflet's panes are below 1000) */
+    .map-wrapper .locate {
+      position: absolute;
+      top: var(--np-space-2);
+      right: var(--np-space-2);
+      z-index: 1000;
+      box-shadow: var(--np-elevation-2);
     }
 
     /* Coordinate inputs */
