@@ -1,0 +1,95 @@
+/** Packages' items in the conversation's "⋯" menu, the same as posts have (Embed / Share…) */
+
+import '@nostr-post/web/local-menu-item';
+import { encodeNpub } from '@nostr-post/core/nip19';
+import { type EventMenuItem, eventMenuItems } from '@nostr-post/plugins/entities';
+import { isWithin } from '@nostr-post/ui/web';
+import { historyOf } from '../browser/history';
+import type { Chat } from '../chat';
+import { isAtLeast } from '../security';
+import type { Conversation, SecurityLevel, TransportId } from '../types';
+import type { ChatMessages } from './chatMessages';
+
+/** Less secure private transports the user may switch a chat of the highest level to */
+export const lowerTransports = (
+  { transports }: Chat,
+  level: SecurityLevel,
+  minSecurity: SecurityLevel
+): TransportId[] =>
+  level === 'high' && isAtLeast('basic', minSecurity)
+    ? transports.filter((t) => t.level === 'basic').map((t) => t.id)
+    : [];
+
+/** What others can open: the public channel, or a chat with the user (never whom they write to) */
+const chatAttributes = (
+  { transport, target, relays }: Conversation,
+  level: SecurityLevel,
+  pubkey: string
+) =>
+  level === 'public'
+    ? { transport, target, ...(relays?.length ? { relays: relays.join(',') } : {}) }
+    : { members: encodeNpub(pubkey) ?? pubkey };
+
+const HISTORY = 'np-chat-history';
+/** The chat's own elements: they get the conversation */
+const OWN = [HISTORY, 'np-chat-search', 'np-chat-media', 'np-chat-disappearing'];
+
+/** The items for a conversation shown in `element`; its history where it can have one */
+export const menuItems = (
+  element: Element,
+  chat: Chat,
+  { id, transport }: Conversation,
+  m: ChatMessages
+): EventMenuItem[] => [
+  ...(chat.transports.find((t) => t.id === transport)?.capabilities.disappearing
+    ? [
+        {
+          id: 'disappearing',
+          label: m.disappearing,
+          tagName: 'np-chat-disappearing',
+          load: () => import('./disappearingElement'),
+        },
+      ]
+    : []),
+  {
+    id: 'search',
+    label: m.searchChat,
+    tagName: 'np-chat-search',
+    load: () => import('./searchElement'),
+  },
+  {
+    id: 'media',
+    label: m.allMedia,
+    tagName: 'np-chat-media',
+    load: () => import('./mediaElement'),
+  },
+  ...(historyOf(chat.pubkey)?.shared(id)
+    ? [
+        {
+          id: 'history',
+          label: m.history,
+          tagName: HISTORY,
+          load: () => import('./historyElement'),
+        },
+      ]
+    : []),
+  ...eventMenuItems().filter((item) => !isWithin(element, `no-${item.id}`)),
+];
+
+/** An item's element, for a dialog */
+export async function menuItemView(
+  item: EventMenuItem,
+  chat: Chat,
+  conversation: Conversation,
+  messages: ChatMessages
+): Promise<HTMLElement> {
+  await item.load?.();
+  const view = document.createElement(item.tagName);
+  for (const [name, value] of Object.entries(item.attributes ?? {})) view.setAttribute(name, value);
+  if (OWN.includes(item.tagName)) {
+    return Object.assign(view, { chat, conversation: conversation.id, messages });
+  }
+  const level = chat.transports.find((t) => t.id === conversation.transport)?.level ?? 'public';
+  const initial = chatAttributes(conversation, level, chat.pubkey);
+  return Object.assign(view, { component: 'chat', initial });
+}

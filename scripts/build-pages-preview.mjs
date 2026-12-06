@@ -74,6 +74,7 @@ copyDir(join(root, 'examples/basic/dist'), join(deployDir, 'examples/basic'));
 cpSync(join(root, 'examples/pwa-share'), join(deployDir, 'examples/pwa-share'), {
   recursive: true,
 });
+cpSync(join(root, 'examples/chat-pwa'), join(deployDir, 'examples/chat-pwa'), { recursive: true });
 copyDir(join(root, 'examples/react-demo/dist'), join(deployDir, 'examples/react-demo'));
 copyDir(join(root, 'examples/nextjs-demo/out'), join(deployDir, 'examples/nextjs-demo'));
 cpSync(join(root, 'examples/wiki-demo'), join(deployDir, 'examples/wiki-demo'), {

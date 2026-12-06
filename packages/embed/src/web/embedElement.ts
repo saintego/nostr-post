@@ -36,6 +36,7 @@ const LOAD: Readonly<Record<string, () => Promise<unknown>>> = {
   calendar: () => import('@nostr-post/calendar/web'),
   article: () => import('@nostr-post/article/web'),
   list: () => import('@nostr-post/list/web'),
+  chat: () => import('@nostr-post/chat/web'),
   wiki: () => import('@nostr-post/wiki/web'),
 };
 

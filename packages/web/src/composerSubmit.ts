@@ -8,7 +8,9 @@ import { publishSummaries } from '@nostr-post/plugins/publish';
 import type { PublishWithHooksResult } from '@nostr-post/posts';
 import { html, type TemplateResult } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
+import '@nostr-post/local/web/spaces';
 import type { ComposerMessages } from './composerMessages';
+import { composerSpace, type SpaceComposer } from './composerSpace';
 
 // ---------------------------------------------------------------------------
 // Plugin beforePublish hooks
@@ -55,6 +57,8 @@ export interface SubmitAreaState {
   messages: ComposerMessages;
   /** Set with the composer's `drafts`: saves the form as a draft */
   onSaveDraft?: () => void;
+  /** Where it publishes to can be chosen when it publishes itself (`autoPublish`) */
+  composer?: SpaceComposer & { autoPublish: boolean };
   /** Set with the composer's `schedule`: when to publish (unix seconds; undefined: now) */
   sendAt?: { value?: number; onChange: (value: number | undefined) => void };
 }
@@ -84,11 +88,20 @@ const renderSendAt = (sendAt: NonNullable<SubmitAreaState['sendAt']>, m: Compose
 
 /** The submit button with the running step, the last error and invalid fields next to it */
 export const renderSubmitArea = (state: SubmitAreaState) => {
-  const m = state.messages;
+  const { messages: m, composer } = state;
   let label = m.submit;
   if (state.isSubmitting) label = m.submitting;
   else if (state.isResolvingManifestRef) label = m.loadingManifest;
   return html`
+    ${
+      composer?.autoPublish
+        ? html`<nostr-post-destination
+            exportparts="container, label, input"
+            .value=${composerSpace(composer)}
+            @destination-change=${(e: CustomEvent<string>) => (composer.space = e.detail)}
+          ></nostr-post-destination>`
+        : ''
+    }
     ${state.sendAt ? renderSendAt(state.sendAt, m) : ''}
     <div class="composer-actions np-toolbar" part="actions">
       <button

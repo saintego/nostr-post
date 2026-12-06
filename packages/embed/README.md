@@ -12,7 +12,7 @@ const files = buildPage({ component: 'feed', attributes: {} }, { title: 'News' }
 
 - `buildEmbed({ component, attributes, signIn?, offline?, sync?, cdn? })`: a `Result` with the HTML.
   `component` is an id of `EMBED_COMPONENTS` (`feed`, `item`, `composer`, `agenda`, `event`,
-  `article`, `wiki`, `list`). Values are escaped; event handlers (`onclick`) are refused.
+  `article`, `wiki`, `list`, `chat`). Values are escaped; event handlers (`onclick`) are refused.
 - `buildPage(embed, { title, description?, image?, preview?, source?, openIn?, installable? })`: a
   `Result` with the page's files. The same options make the same files, so a page someone already
   put online can be reused.

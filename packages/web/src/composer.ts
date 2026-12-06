@@ -117,6 +117,8 @@ export class NostrPostComposer extends NostrPostElement {
   /** Offer "Upload later, on wifi" in media fields: the post waits in the outbox */
   @property({ type: Boolean, attribute: 'upload-later' }) uploadLater =
     outboxDefaults().uploadLater ?? false;
+  /** The private space to publish to (its id; '': everyone). Default: the replied post's */
+  @property() space?: string;
   @state() private _sendAt?: number;
   @state() private _formData: Record<string, unknown> = {};
 
@@ -342,6 +344,7 @@ export class NostrPostComposer extends NostrPostElement {
   /** Publishes now, or queues in the outbox (timed, files uploaded later) */
   private async _publishOrQueue(manifest: NostrPostManifest, pubkey: string): Promise<void> {
     const { published, queued } = await publishOrQueue(
+      this,
       this._formData,
       pubkey,
       () => this._publish(manifest, pubkey),
@@ -414,10 +417,6 @@ export class NostrPostComposer extends NostrPostElement {
     return { replyToEventId, replyToPubkey, rootEventId, rootPubkey, rootAddress };
   }
 
-  private updateReplyTarget(field: keyof ReplyTarget, value: string) {
-    this[field] = updateReplyTargetValue(value);
-  }
-
   render() {
     const manifest = this._manifest;
     const selectableFormats = getSelectablePublishFormats(manifest);
@@ -443,8 +442,6 @@ export class NostrPostComposer extends NostrPostElement {
       },
     };
 
-    const replyTarget = this._replyTarget;
-
     const showReplyPanel = this.showReplyTarget || this.editableReplyTarget;
 
     return html`
@@ -465,9 +462,9 @@ export class NostrPostComposer extends NostrPostElement {
           ${
             showReplyPanel
               ? renderReplyTargetPanel({
-                  target: replyTarget,
+                  target: this._replyTarget,
                   readonly: !this.editableReplyTarget,
-                  onUpdate: (field, value) => this.updateReplyTarget(field, value),
+                  onUpdate: (field, value) => (this[field] = updateReplyTargetValue(value)),
                 })
               : ''
           }
@@ -487,6 +484,7 @@ export class NostrPostComposer extends NostrPostElement {
             invalidFields: invalidFieldLabels(manifest, this.errors),
             messages: this._m,
             onSaveDraft: this.drafts ? () => void this._saveDraft() : undefined,
+            composer: this,
             sendAt: this.schedule
               ? { value: this._sendAt, onChange: (v) => (this._sendAt = v) }
               : undefined,

@@ -1,0 +1,126 @@
+/**
+ * What a conversation shows: its events folded into one entry per message, with the message's
+ * reactions, latest edit and deletion. The rules match other Marmot clients (White Noise, as in
+ * Nostrautica's `timeline.ts`, MIT): only a message's author edits or deletes it.
+ */
+
+import {
+  DELETION_KIND,
+  EDIT_KIND,
+  HIDE_KIND,
+  isShownMessage,
+  MUTE_KIND,
+  REACTION_KIND,
+} from './messages';
+import type { ChatMessage } from './types';
+
+export interface ReactionCount {
+  emoji: string;
+  /** The image of a custom emoji (NIP-30) */
+  image?: string;
+  pubkeys: readonly string[];
+}
+
+export interface TimelineEntry {
+  message: ChatMessage;
+  /** The text to show: the latest edit's, else the message's */
+  text: string;
+  edited: boolean;
+  deleted: boolean;
+  reactions: readonly ReactionCount[];
+}
+
+const target = (message: ChatMessage): string | undefined =>
+  message.tags.filter((t) => t[0] === 'e').at(-1)?.[1];
+
+/** The milliseconds of a message's time, which orders those of the same second */
+export const MS_TAG = 'ms';
+
+const ms = ({ tags }: ChatMessage): number => Number(tags.find((t) => t[0] === MS_TAG)?.[1]) || 0;
+
+const byTime = (a: ChatMessage, b: ChatMessage): number =>
+  a.created_at - b.created_at || ms(a) - ms(b) || (a.id < b.id ? -1 : 1);
+
+const groupByTarget = (messages: readonly ChatMessage[]): Map<string, ChatMessage[]> => {
+  const groups = new Map<string, ChatMessage[]>();
+  for (const message of messages) {
+    const id = target(message);
+    if (id) groups.set(id, [...(groups.get(id) ?? []), message]);
+  }
+  return groups;
+};
+
+const countReactions = (
+  reactions: readonly ChatMessage[],
+  gone: (reaction: ChatMessage) => boolean
+): ReactionCount[] => {
+  const counts = new Map<string, { image?: string; pubkeys: Set<string> }>();
+  for (const reaction of reactions) {
+    if (gone(reaction)) continue;
+    const emoji = reaction.content === '+' || !reaction.content ? '❤️' : reaction.content;
+    const image = reaction.tags.find((t) => t[0] === 'emoji')?.[2];
+    const count = counts.get(emoji) ?? { ...(image ? { image } : {}), pubkeys: new Set<string>() };
+    count.pubkeys.add(reaction.pubkey);
+    counts.set(emoji, count);
+  }
+  return [...counts].map(([emoji, count]) => ({ emoji, ...count, pubkeys: [...count.pubkeys] }));
+};
+
+/** Without what the reader hid in public channels (NIP-28) */
+function withoutHidden(messages: readonly ChatMessage[], reader: string): readonly ChatMessage[] {
+  const hidden = new Set(
+    messages
+      .filter((m) => m.pubkey === reader && (m.kind === HIDE_KIND || m.kind === MUTE_KIND))
+      .flatMap((m) => m.tags.filter((t) => t[0] === (m.kind === HIDE_KIND ? 'e' : 'p')))
+      .map((t) => t[1])
+  );
+  return hidden.size === 0
+    ? messages
+    : messages.filter((m) => m.pubkey === reader || !(hidden.has(m.id) || hidden.has(m.pubkey)));
+}
+
+/** The conversation's entries, oldest first, as `reader` sees them */
+export function timeline(messages: readonly ChatMessage[], reader = ''): TimelineEntry[] {
+  const sorted = [...withoutHidden(messages, reader)].sort(byTime);
+  const ofKind = (kind: number) => groupByTarget(sorted.filter((m) => m.kind === kind));
+  const reactions = ofKind(REACTION_KIND);
+  const edits = ofKind(EDIT_KIND);
+  const deletions = ofKind(DELETION_KIND);
+  const isDeleted = (m: ChatMessage) =>
+    (deletions.get(m.id) ?? []).some((d) => d.pubkey === m.pubkey);
+  return sorted
+    .filter((m) => isShownMessage(m.kind))
+    .map((message) => {
+      const edit = (edits.get(message.id) ?? []).filter((e) => e.pubkey === message.pubkey).at(-1);
+      const deleted = isDeleted(message);
+      return {
+        message,
+        text: deleted ? '' : (edit?.content ?? message.content),
+        edited: !!edit && !deleted,
+        deleted,
+        reactions: deleted ? [] : countReactions(reactions.get(message.id) ?? [], isDeleted),
+      };
+    });
+}
+
+/** Entries by day (local time), for the separators between them */
+export function byDay(
+  entries: readonly TimelineEntry[]
+): Array<{ day: string; entries: TimelineEntry[] }> {
+  const days: Array<{ day: string; entries: TimelineEntry[] }> = [];
+  for (const entry of entries) {
+    const date = new Date(entry.message.created_at * 1000);
+    const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const last = days.at(-1);
+    if (last?.day === day) last.entries.push(entry);
+    else days.push({ day, entries: [entry] });
+  }
+  return days;
+}
+
+/** Entries whose text has `query`, the newest first */
+export function searchTimeline(entries: readonly TimelineEntry[], query: string): TimelineEntry[] {
+  const wanted = query.trim().toLowerCase();
+  if (!wanted) return [];
+  return entries.filter((e) => e.text.toLowerCase().includes(wanted)).reverse();
+}

@@ -48,8 +48,9 @@ with a map field):
 | `split/list.js` | bookmark lists (NIP-51) | +9 KB |
 | `split/pwa.js` | an installable app: install, update and offline elements, the service worker's registration, shares from other apps | +4 KB |
 | `split/sync.js` | drafts and settings synced between the user's devices (`startEvolustrSync`, `<nostr-post-sync>`); Evolu loads only when sync turns on | +4 KB (+about 1.5 MB at turn-on) |
+| `split/chat.js` | private chats, groups and public channels, several accounts ([Chat](#chat)) | about 90 KB |
 
-The all-in-one `nostr-post.js` is under 400 KB gzipped. Each part exports its own names (the
+The all-in-one `nostr-post.js` is about 420 KB gzipped. Each part exports its own names (the
 lists below, by part); `nostr-post.js` exports all of them. Use either the all-in-one file or the
 split modules on a page, not both: the components would be defined twice. The IIFE build stays
 all-in-one (classic scripts can't share code).
@@ -81,6 +82,28 @@ keeps its `blob:` URL in localStorage and the others start the worker from it. W
 (no localStorage, or two tabs starting at the same moment), one tab syncs at a time: the other
 waits, and `<nostr-post-sync>` says so, until that tab closes. An app built with npm (Vite) serves
 the files from its own site and needs none of this.
+
+### Chat
+
+```html
+<link rel="stylesheet" href="https://saintego.github.io/nostr-post/ui.css" />
+<script type="module" src="https://saintego.github.io/nostr-post/nostr-post-chat.js"></script>
+<nostr-chat-panel style="height: 600px"></nostr-chat-panel>
+```
+
+- `nostr-post-chat.js`: the chat alone, also next to `nostr-post.js`. Marmot loads with the first chat.
+- `nostr-post-chat.iife.js`: the same for a classic `<script>`, all in one file (about 600 KB
+  gzipped), as `NostrPostChat`.
+- `split/chat.js`: shares its code with the other split modules. Private posts need it.
+
+They register `<nostr-chat>`, `<nostr-chat-list>`, `<nostr-chat-panel>` and `<np-account-switcher>`.
+Exports: `accountChat`, `addChatTransport`, `allowNotifications`, `browserChatSigner`, `bunkerBackend`,
+`canSaveChat`, `chatHistoryPart`, `closeChat`, `connectBunker`, `createAccounts`, `createChat`, `DEFAULT_CHAT_MESSAGES`, `fetchProfiles`,
+`followColorScheme`, `followPageSigner`, `forgetChat`, `keepChatInAddress`, `groupSpace`, `messageActionsFor`, `nameOf`,
+`notificationsAllowed`, `notifyMessages`, `openConversation`, `pageBackend`, `pageChat`, `parsePeople`,
+`pictureOf`, `registerMessageAction`, `registerMessageView`, `saveChat`, `showNotifications`,
+`startChatHistory`, `textMessage`,
+`typedContent`, `typedMessage`. See [@nostr-post/chat](../chat/README.md).
 
 ## What's Included
 
@@ -245,6 +268,8 @@ The bundle re-exports utilities for advanced usage:
 
 - `renderMarkdown(text)`: Markdown as safe HTML (raw HTML shown as text, no script links), as
   `<np-markdown-view>` shows it
+- `formatMarkdown({ text, start, end }, format)`: a text box's selection made bold, italic, … in
+  Markdown (or not anymore); `shortcutFormat(keyEvent)` gives the format of Ctrl/⌘ B, I, E, K, Shift X
 
 - `ARTICLE_MANIFEST`: a long-form article (kind 30023): title, summary, image, Markdown text,
   topics, `published_at` (the first publishing, kept by edits)
@@ -323,6 +348,9 @@ The bundle re-exports utilities for advanced usage:
 - Sync between the user's devices, in `split/sync.js` only ([Sync from the CDN](#sync-from-the-cdn)):
   `startEvolustrSync(options?)`, `watchSignIn`, `whoIsSignedIn`, `DEFAULT_SYNC_PARTS`, `evoluItemStore`, `evoluSettingsStore`,
   `localSyncSchema` and `<nostr-post-sync>` (see `@nostr-post/local/evolustr`)
+- Private spaces, posts only a group can read: `addSpace`, `spaces`, `spaceOf`, `publishToSpace`,
+  `makePublic`; `evoluRows`, `openSpaceDatabase` and `spaceRows` in `split/sync.js` (see
+  [@nostr-post/local](../local/README.md#private-spaces))
 - Storage budget: `applyBudget(store, budget)`, `budgetFromQuota(quota)` (the default: a share of
   the browser's quota) (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows
   it and lets the user change it)
@@ -737,8 +765,8 @@ pnpm dev
 
 | Format | Raw     | Gzipped |
 | ------ | ------- | ------- |
-| ESM    | ~1.2 MB | under 400 KB |
-| IIFE   | ~1.2 MB | under 400 KB |
+| ESM    | ~1.2 MB | about 420 KB |
+| IIFE   | ~1.2 MB | about 420 KB |
 
 ## Filtering <nostr-post-feed>
 

@@ -8,18 +8,24 @@
  * only logged.
  */
 
-import { type SignedEntry, setPublishCapture } from '@nostr-post/signer';
+import {
+  type PublishCaptureOptions,
+  type SignedEntry,
+  setPublishCapture,
+} from '@nostr-post/signer';
 import { capturedEntries } from './item';
 
 /**
  * Runs `publish` with its publishes captured: its result, and the events it would have sent
- * (each once, the last published first: the post, then what its hooks published)
+ * (each once, the last published first: the post, then what its hooks published). `tags` are
+ * added to what is signed meanwhile
  */
 export async function captureEvents<T>(
-  publish: () => Promise<T>
+  publish: () => Promise<T>,
+  options: PublishCaptureOptions = {}
 ): Promise<{ result: T; events: SignedEntry[] }> {
   const captured: SignedEntry[] = [];
-  setPublishCapture((event, relays) => captured.push({ event, relays: [...relays] }));
+  setPublishCapture((event, relays) => captured.push({ event, relays: [...relays] }), options);
   try {
     const result = await publish();
     return { result, events: capturedEntries(captured) };

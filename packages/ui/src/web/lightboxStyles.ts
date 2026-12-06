@@ -12,21 +12,18 @@ export const lightboxStyles = css`
     background: var(--np-color-scrim);
     opacity: 0.8;
   }
+  .slide {
+    margin: 0;
+  }
   /* Full screen: the photo as large as the screen, on the scrim */
-  dialog:fullscreen {
-    width: 100vw;
-    max-width: none;
-    max-height: none;
-    height: 100vh;
-    border-radius: 0;
-    background: var(--np-color-scrim);
-    color: var(--np-color-on-scrim);
+  .slide:fullscreen {
     display: flex;
     flex-direction: column;
     justify-content: center;
-  }
-  .slide {
-    margin: 0;
+    padding: var(--np-space-3);
+    box-sizing: border-box;
+    background: var(--np-color-scrim);
+    color: var(--np-color-on-scrim);
   }
   .stage {
     position: relative;
@@ -40,8 +37,8 @@ export const lightboxStyles = css`
     margin: 0 auto;
     border-radius: var(--np-radius-sm);
   }
-  dialog:fullscreen img,
-  dialog:fullscreen video {
+  .slide:fullscreen img,
+  .slide:fullscreen video {
     max-height: calc(100vh - 6rem);
   }
   .nav {
@@ -84,8 +81,8 @@ export const lightboxStyles = css`
     gap: 0.5rem;
     margin-left: auto;
   }
-  dialog:fullscreen .count,
-  dialog:fullscreen button {
+  .slide:fullscreen .count,
+  .slide:fullscreen button {
     color: var(--np-color-on-scrim);
   }
   a {

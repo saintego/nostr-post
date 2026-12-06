@@ -13,9 +13,11 @@ No UI library dependency: the main entry has no dependencies at all, `/web` need
 | `@nostr-post/ui/web` | Lit styles for shadow DOM (`npStyles`), `NpElement` (the components' base class), `installTokens`, `followColorScheme`, `setSignerColorScheme`. |
 | `@nostr-post/ui/web/dialog` | `<np-dialog>`: a modal dialog with a title, Close and its content. |
 | `@nostr-post/ui/web/lightbox` | `<np-lightbox>`: photos and videos large, one at a time, with previous and next. |
+| `@nostr-post/ui/web/event-data` | `<np-event-data>`: an event's data: `.facts` (`{ label, value, code?, copy? }`), `.tags`, `.json`, `.signature`. |
 | `@nostr-post/ui/web/copy` | `<np-copy>`: a button that copies text and says so; `copyText(text)`. |
 | `@nostr-post/ui/web/dialog-button` | `<np-dialog-button>`: a button that opens its children in a dialog. |
 | `@nostr-post/ui/web/menu-button` | `<np-menu-button>`: a ⋯ button that opens a menu of its children. |
+| `@nostr-post/ui/web/account-switcher` | `<np-account-switcher>`: the active account, and a list to switch between them. |
 | `@nostr-post/ui/tokens.css` | The tokens, for any page. |
 | `@nostr-post/ui/ui.css` | Tokens and primitives, for apps and plain HTML. |
 
@@ -119,7 +121,7 @@ cascade layer `np.primitives`. Modifiers are extra classes.
 | Primitive | Classes |
 |---|---|
 | Button | `np-button` (outlined) + `np-filled`, `np-tonal`, `np-outlined`, `np-text`, `np-danger`, `np-small`; `np-icon-button` |
-| Text field | `np-field` (wrapper), `np-label` (+ `np-required`), `np-input` (input, textarea, select; `aria-invalid` or `np-invalid`), `np-hint`, `np-field-error`, `np-checkbox` |
+| Text field | `np-field` (wrapper), `np-label` (+ `np-required`), `np-input` (input, textarea, select with its own arrow; `aria-invalid` or `np-invalid`), `np-hint`, `np-field-error`, `np-checkbox` |
 | Chip, badge | `np-chip` (+ `np-selected` or `aria-pressed`), `np-badge` + `np-primary`, `np-success`, `np-warning`, `np-error`, `np-info`, `np-tertiary` |
 | Containers | `np-card` (+ `np-outlined`, `np-elevated`; a header row: `np-card-header` with `np-card-icon`, `np-card-title`, `np-card-subtitle`), `np-list`, `np-list-item`, `np-divider` |
 | Dialog, menu | `np-dialog` (on `<dialog>`), `np-dialog-header`, `np-dialog-title`, `np-dialog-body`, `np-dialog-actions`; `np-menu`, `np-menu-item` |
@@ -300,7 +302,19 @@ html`<np-menu-button>
 - It opens under the button, placed against the window, so a card or scrolling box around it
   doesn't cut it off.
 - It closes on a choice, a click elsewhere, Escape, scrolling and resizing.
-- `label`: the button's accessible name (default "More").
+- `label`: the button's accessible name (default "More"); `icon`: its character (default ⋯).
 - Parts: `button`, `menu`.
 - Messages (`MenuButtonMessages`): `more`.
 
+### `<np-account-switcher>` (`@nostr-post/ui/web/account-switcher`)
+
+```ts
+html`<np-account-switcher .accounts=${[{ id, name, picture, unread: 2 }]} active=${id}>
+</np-account-switcher>`;
+```
+
+- The active account's picture; a click lists the accounts, with what is unread in each.
+- Fires `account-select` and `account-remove` (`detail`: the id) and `account-add`. `no-edit` leaves
+  adding and removing out.
+- `accounts`: `{ id, name, picture?, detail?, unread? }`.
+- Parts: `button`, `card`, `avatar`, `badge`.

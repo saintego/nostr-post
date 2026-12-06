@@ -2,6 +2,8 @@
 
 import type { EventMenuItem } from '@nostr-post/plugins/entities';
 import type { RawEventData } from '@nostr-post/posts';
+import type { EventFact } from '@nostr-post/ui/web/event-data';
+import '@nostr-post/ui/web/event-data';
 import { html, nothing, type TemplateResult } from 'lit';
 import type { PostMenuMessages } from './postMenuMessages';
 
@@ -81,44 +83,23 @@ export const renderMenuItems = ({
   </div>`;
 };
 
-const row = (label: string, value: TemplateResult | string) =>
-  html`<dt>${label}</dt><dd>${value}</dd>`;
-
 /** The raw-data panel: who, what, where it was found, every tag, the JSON and the signature */
-export const renderRawPanel = (
-  raw: RawEventData,
-  m: PostMenuMessages,
-  onCopy: (target: CopyTarget) => void
-): TemplateResult => html`
-  <dl class="raw">
-    ${row(m.author, html`<code>${raw.npub}</code>`)}
-    ${row(m.kind, String(raw.kind))}
-    ${raw.dTag === undefined ? nothing : row(m.dTag, html`<code>${raw.dTag}</code>`)}
-    ${row(
-      m.pointer,
-      html`<code class="pointer">${raw.pointer}</code>
-        <button type="button" class="copy np-button np-text np-small" part="button" @click=${() => onCopy('pointer')}>
-          ${m.copyPointer(pointerPrefix(raw))}
-        </button>`
-    )}
-    ${row(
-      m.relays,
-      raw.relays.length > 0
-        ? html`<ul>${raw.relays.map((relay) => html`<li><code>${relay}</code></li>`)}</ul>`
-        : m.noRelays
-    )}
-  </dl>
-  <h4>${m.tags}</h4>
-  <table class="tags">
-    ${raw.tags.map(
-      (tag) => html`<tr>${tag.map((part) => html`<td><code>${part}</code></td>`)}</tr>`
-    )}
-  </table>
-  <h4>
-    ${m.json}
-    <button type="button" class="copy np-button np-text np-small" part="button" @click=${() => onCopy('json')}>${m.copyJson}</button>
-  </h4>
-  <pre>${raw.json}</pre>
-  <h4>${m.signature}</h4>
-  <code class="sig">${raw.sig}</code>
-`;
+export const renderRawPanel = (raw: RawEventData, m: PostMenuMessages): TemplateResult => {
+  const facts: EventFact[] = [
+    { label: m.author, value: raw.npub, code: true },
+    { label: m.kind, value: String(raw.kind) },
+    ...(raw.dTag === undefined ? [] : [{ label: m.dTag, value: raw.dTag, code: true }]),
+    { label: m.pointer, value: raw.pointer, code: true, copy: m.copyPointer(pointerPrefix(raw)) },
+    raw.relays.length > 0
+      ? { label: m.relays, value: raw.relays, code: true }
+      : { label: m.relays, value: m.noRelays },
+  ];
+  return html`<np-event-data
+    exportparts="button"
+    .facts=${facts}
+    .tags=${raw.tags}
+    .json=${raw.json}
+    .signature=${raw.sig}
+    .messages=${m}
+  ></np-event-data>`;
+};

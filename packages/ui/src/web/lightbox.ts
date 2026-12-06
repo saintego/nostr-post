@@ -39,6 +39,8 @@ export class NpLightbox extends NpElement {
   /** The slide shown; undefined while closed */
   @state() _index?: number;
   @query('dialog') _dialog?: HTMLDialogElement;
+  /** What fills the screen: browsers refuse a dialog */
+  @query('.slide') _slide?: HTMLElement;
   _touchX?: number;
 
   get _m(): LightboxMessages {
@@ -78,7 +80,7 @@ export class NpLightbox extends NpElement {
 
   _fullScreen(): void {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    else void this._dialog?.requestFullscreen?.().catch(() => undefined);
+    else void this._slide?.requestFullscreen().catch(() => undefined);
   }
 
   _renderSlide(slide: LightboxSlide) {
@@ -121,7 +123,12 @@ export class NpLightbox extends NpElement {
                 ${slide.caption ?? nothing}
                 <span class="tools">
                   ${several ? html`<span class="count np-hint">${m.position((this._index ?? 0) + 1, this.slides.length)}</span>` : nothing}
-                  <button type="button" class="np-button np-text np-small" part="button" @click=${() => this._fullScreen()}>${m.fullScreen}</button>
+                  ${
+                    // Not on iPhones, nor in frames that don't allow it
+                    document.fullscreenEnabled
+                      ? html`<button type="button" class="np-button np-text np-small" part="button" @click=${() => this._fullScreen()}>${m.fullScreen}</button>`
+                      : nothing
+                  }
                   <button type="button" class="close np-button np-text np-small" part="button" @click=${() => this.close()}>${m.close}</button>
                 </span>
               </figcaption>

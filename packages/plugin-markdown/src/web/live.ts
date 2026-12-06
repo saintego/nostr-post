@@ -1,0 +1,176 @@
+/**
+ * <np-markdown-live>: a Markdown text box that formats as the user types. The text stays Markdown
+ * (`value`), its signs shown faint; `format(format)` formats the selection (`formatMarkdown`), as
+ * do Ctrl/⌘ B, I, E, K and Shift X. Fires `input` (composed) when the value changes. Enter makes a
+ * new line unless a listener prevents it (e.g. to send). Part: `input`.
+ */
+
+import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { html } from 'lit';
+import { customElement, property, query } from 'lit/decorators.js';
+import { formatMarkdown, type MarkdownEdit, type MarkdownFormat, shortcutFormat } from '../format';
+import { boxText, runsHtml, select, selectionIn } from './liveDom';
+import { markdownLiveStyles } from './liveStyles';
+
+/** Typing within this time is one step of undo */
+const UNDO_PAUSE_MS = 1000;
+const UNDO_STEPS = 100;
+
+@customElement('np-markdown-live')
+export class NpMarkdownLive extends NpElement {
+  static override styles = [...npStyles, markdownLiveStyles];
+
+  @property() value = '';
+  @property() placeholder = '';
+  /** Its name for screen readers; default: the placeholder */
+  @property() label = '';
+
+  @query('.box') _box?: HTMLDivElement;
+  _history: MarkdownEdit[] = [];
+  _step = -1;
+  _typedAt = 0;
+  _composing = false;
+
+  override updated(): void {
+    const box = this._box;
+    if (!box || boxText(box) === this.value) return;
+    // Set from outside: a new start for undo, the caret at the end
+    const end = this.value.length;
+    this._history = [{ text: this.value, start: end, end }];
+    this._step = 0;
+    this._paint();
+    if (this._focused()) select(box, end, end);
+  }
+
+  override focus(options?: FocusOptions): void {
+    const box = this._box;
+    if (!box) return;
+    box.focus(options);
+    if (!selectionIn(box)) select(box, this.value.length, this.value.length);
+  }
+
+  /** Formats the selection, or takes the format away */
+  format(format: MarkdownFormat): void {
+    const box = this._box;
+    if (!box) return;
+    const at = selectionIn(box) ?? { start: this.value.length, end: this.value.length };
+    box.focus();
+    this._apply(formatMarkdown({ text: this.value, ...at }, format));
+  }
+
+  _focused(): boolean {
+    return this.shadowRoot?.activeElement === this._box;
+  }
+
+  /** Shows the value formatted; only when it looks different, so the caret stays */
+  _paint(): boolean {
+    const box = this._box;
+    const html = runsHtml(this.value);
+    if (!box || box.innerHTML === html) return false;
+    box.innerHTML = html;
+    return true;
+  }
+
+  _remember(edit: MarkdownEdit, typing: boolean): void {
+    const now = Date.now();
+    const join = typing && now - this._typedAt < UNDO_PAUSE_MS && this._step > 0;
+    this._typedAt = typing ? now : 0;
+    this._history = [...this._history.slice(0, join ? this._step : this._step + 1), edit].slice(
+      -UNDO_STEPS
+    );
+    this._step = this._history.length - 1;
+  }
+
+  _show(edit: MarkdownEdit): void {
+    this.value = edit.text;
+    this._paint();
+    if (this._box) select(this._box, edit.start, edit.end);
+    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  }
+
+  _apply(edit: MarkdownEdit): void {
+    this._remember(edit, false);
+    this._show(edit);
+  }
+
+  _undo(by: number): void {
+    const edit = this._history[this._step + by];
+    if (!edit) return;
+    this._step += by;
+    this._show(edit);
+  }
+
+  /** `fire`: tell the host's listeners; the browser's own `input` reaches them anyway */
+  _onInput(fire: boolean): void {
+    const box = this._box;
+    if (this._composing || !box) return;
+    const text = boxText(box).replaceAll(' ', ' ');
+    const at = selectionIn(box) ?? { start: text.length, end: text.length };
+    this._remember({ text, ...at }, true);
+    this.value = text;
+    if (this._paint()) select(box, at.start, at.end);
+    if (fire) this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  }
+
+  _onBeforeInput(e: InputEvent): void {
+    const box = this._box;
+    if (!box) return;
+    if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
+      e.preventDefault();
+      this._undo(e.inputType === 'historyUndo' ? -1 : 1);
+    } else if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') {
+      // A new line as text, not as the browser's blocks
+      e.preventDefault();
+      const { start, end } = selectionIn(box) ?? {
+        start: this.value.length,
+        end: this.value.length,
+      };
+      const text = `${this.value.slice(0, start)}\n${this.value.slice(end)}`;
+      this._apply({ text, start: start + 1, end: start + 1 });
+    }
+  }
+
+  _onKey(e: KeyboardEvent): void {
+    const format = shortcutFormat(e);
+    if (format) {
+      e.preventDefault();
+      this.format(format);
+      return;
+    }
+    // Some browsers don't send undo as an input event
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (key === 'z' || key === 'y')) {
+      e.preventDefault();
+      this._undo(key === 'y' || e.shiftKey ? 1 : -1);
+    }
+  }
+
+  override render() {
+    return html`<div
+      class="box np-input"
+      part="input"
+      contenteditable="plaintext-only"
+      role="textbox"
+      aria-multiline="true"
+      aria-label=${this.label || this.placeholder}
+      placeholder=${this.placeholder}
+      aria-placeholder=${this.placeholder}
+      @input=${() => this._onInput(false)}
+      @beforeinput=${(e: InputEvent) => this._onBeforeInput(e)}
+      @keydown=${(e: KeyboardEvent) => this._onKey(e)}
+      @compositionstart=${() => {
+        this._composing = true;
+      }}
+      @compositionend=${() => {
+        this._composing = false;
+        this._onInput(true);
+      }}
+    ></div>`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'np-markdown-live': NpMarkdownLive;
+  }
+}

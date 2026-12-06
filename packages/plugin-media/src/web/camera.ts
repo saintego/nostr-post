@@ -17,7 +17,7 @@ export const accepts = (accept: string, kind: 'image' | 'video'): boolean =>
   accept
     .split(',')
     .map((type) => type.trim())
-    .some((type) => type === `${kind}/*` || type.startsWith(`${kind}/`));
+    .some((type) => type === '*/*' || type === `${kind}/*` || type.startsWith(`${kind}/`));
 
 /**
  * The phone's row: "Choose files" (`onChoose` opens the field's file input), "Take photo",

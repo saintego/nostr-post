@@ -56,8 +56,7 @@ const webBase = css`
   }
 
   .field input:not([type='checkbox']),
-  .field textarea,
-  .field select {
+  .field textarea {
     width: 100%;
     min-height: 2.75em;
     padding: var(--np-space-2) var(--np-space-3);
@@ -73,8 +72,7 @@ const webBase = css`
   }
 
   .field input:focus,
-  .field textarea:focus,
-  .field select:focus {
+  .field textarea:focus {
     outline: none;
     border-color: var(--np-color-primary);
     box-shadow: inset 0 0 0 1px var(--np-color-primary);

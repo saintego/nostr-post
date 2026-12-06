@@ -41,6 +41,7 @@
   "dependencies": {
     "@nostr-post/article": "workspace:*",
     "@nostr-post/calendar": "workspace:*",
+    "@nostr-post/chat": "workspace:*",
     "@nostr-post/core": "workspace:*",
     "@nostr-post/list": "workspace:*",
     "@nostr-post/nsite": "workspace:*",

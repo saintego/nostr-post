@@ -8,6 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
+    "@nostr-post/chat": "workspace:*",
+    "@nostr-post/chat-marmot": "workspace:*",
     "@nostr-post/react": "workspace:*",
     "@nostr-post/web": "workspace:*",
     "@types/react": "^19.3.0",

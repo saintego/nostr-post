@@ -1,0 +1,61 @@
+/**
+ * <np-chat-lazy>: a message's rich view (a map of a location, a manifest's view of its data),
+ * with the message's text until it's loaded: at once with `auto`, else when the user asks, as it
+ * may load things from elsewhere. Parts: `button`.
+ */
+
+import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { html, nothing } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
+import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
+
+@customElement('np-chat-lazy')
+export class NpChatLazy extends NpElement {
+  static override styles = [...npStyles];
+
+  /** Makes the view; undefined when there is none */
+  @property({ attribute: false }) load?: () => Promise<HTMLElement | undefined>;
+  @property() text = '';
+  /** Shown above the view */
+  @property() heading = '';
+  /** What the button says it shows */
+  @property() what = '';
+  @property({ type: Boolean }) auto = false;
+  @property({ attribute: false }) messages: ChatMessages = DEFAULT_CHAT_MESSAGES;
+
+  @state() _view?: HTMLElement;
+  @state() _asked = false;
+
+  override updated(): void {
+    if (this.auto && !this._asked) void this._load();
+  }
+
+  async _load(): Promise<void> {
+    this._asked = true;
+    this._view = await this.load?.().catch(() => undefined);
+  }
+
+  override render() {
+    if (this._view) {
+      return html`${this.heading ? html`<div class="np-label">${this.heading}</div>` : nothing}
+        ${this._view}`;
+    }
+    if (this._asked) return html`<div>${this.text}</div>`;
+    return html`<div>${this.text}</div>
+      <button
+        type="button"
+        class="np-button np-tonal np-small"
+        part="button"
+        title=${this.messages.loadHint}
+        @click=${() => void this._load()}
+      >
+        ${this.messages.load(this.what)}
+      </button>`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'np-chat-lazy': NpChatLazy;
+  }
+}

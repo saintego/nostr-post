@@ -33,8 +33,15 @@
     <!-- Feed - automatically fetches and displays events -->
     <nostr-post-feed id="feed" kinds="[1]" limit="20"></nostr-post-feed>
 
+    <!-- Chat - private chats of the signed-in user -->
+    <h2>Chats</h2>
+    <nostr-chat-panel layout="stacked" style="height: 500px"></nostr-chat-panel>
+
     <script type="module">
         import '../../packages/web/dist/index.js';
+        import '@nostr-post/chat/web';
+        // Marmot (MLS) groups: loads when the chat opens
+        import '@nostr-post/chat-marmot/register';
 
         
         const composer = document.getElementById('composer');

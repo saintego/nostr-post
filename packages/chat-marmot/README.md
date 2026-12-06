@@ -1,0 +1,43 @@
+# @nostr-post/chat-marmot
+
+The Marmot transport of [`@nostr-post/chat`](../chat/README.md): private chats and groups with MLS
+encryption over Nostr relays, built on [marmot-ts](https://github.com/marmot-protocol/marmot-ts).
+
+**Experimental.** marmot-ts is alpha software: a new version may not read older groups.
+
+```ts
+import '@nostr-post/chat-marmot/register'; // the page's chats use it; loads with the first chat
+```
+
+Or add it to a chat of your own:
+
+```ts
+import { marmotTransport } from '@nostr-post/chat-marmot';
+import { indexedDbMarmotStorage, oneTab } from '@nostr-post/chat-marmot/browser';
+
+marmotTransport({ storage: indexedDbMarmotStorage, exclusive: oneTab });
+```
+
+- Members are Nostr accounts. Each of their devices has keys of its own, kept on the device: without
+  them its chats can't be read. Others see one person, whichever device they write from.
+- When the chat opens, it publishes what others need to write to the user first: a key package, and
+  their inbox relays (kind 10050) if they have none. `reachable: false` leaves that out.
+- A new chat is on the devices its people have then (the last 5 of each). A device set up later asks the
+  others (`chat.devices`), and the user compares a code there. Any site that can sign as the user could
+  ask, so it's never added without that.
+- `chat.forget()` takes this device out of its chats and deletes their keys. `chat.forget(save)` gives them
+  to `save` first, for one other device to take over (`chat.unpack`); the device stays in its chats.
+- Disappearing messages are a timer of the group (MLS group data `messageRetention`), set by its admins
+  (both people in a chat of two) and applied to every message, older ones too.
+- `relays` and `mediaServers` are for new groups. One tab at a time runs the groups (`exclusive`).
+
+## Limits
+
+- Invitations are joined automatically.
+- A new device reads messages from when it was added. Older ones come from the user's sync or the group's
+  [history](../chat/README.md#where-messages-are-kept), if the app has them.
+- Where the user isn't an admin, an admin's app adds their later devices, once it's open. Other Marmot
+  apps don't do that.
+- Apps on marmot-ts 0.9 without this package refuse a second device of the same account.
+- A file not opened before the group changed a few times can't be opened anymore.
+- Groups of more than about 150 people are too big for relays.

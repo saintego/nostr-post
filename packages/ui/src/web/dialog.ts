@@ -54,6 +54,7 @@ export class NpDialog extends NpElement {
   }
 
   _onClose(): void {
+    if (this._dialog?.open) return; // opened again before the event came
     this.open = false;
     this.dispatchEvent(new Event('close'));
   }

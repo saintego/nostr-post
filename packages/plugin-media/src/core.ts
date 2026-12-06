@@ -106,9 +106,11 @@ export const acceptsType = (
   accept: readonly string[] = ['image/*', 'video/*']
 ): boolean =>
   accept.some((pattern) =>
-    pattern.endsWith('/*')
-      ? type.startsWith(pattern.slice(0, -1))
-      : pattern.toLowerCase() === type.toLowerCase()
+    pattern === '*/*' || pattern === '*'
+      ? true
+      : pattern.endsWith('/*')
+        ? type.startsWith(pattern.slice(0, -1))
+        : pattern.toLowerCase() === type.toLowerCase()
   );
 
 /** Whether a file of this type is shrunk: photos, not GIFs (animation), SVGs or videos */

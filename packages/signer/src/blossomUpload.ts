@@ -80,23 +80,31 @@ const spread = async (
   sha256: string,
   servers: readonly string[],
   has: readonly boolean[],
-  auth: SignedEvent
+  auth: SignedEvent,
+  fallback: readonly string[]
 ): Promise<string[]> => {
   const all = (retry: boolean) =>
     Promise.all(servers.map((server, i) => has[i] || put(file, sha256, server, auth, retry)));
   const first = await all(false);
+  if (!first.includes(true)) {
+    for (const server of fallback.filter((s) => !servers.includes(s))) {
+      if (await put(file, sha256, server, auth, false)) return [server];
+    }
+  }
   const on = first.includes(true) ? first : await all(true);
   return servers.filter((_, i) => on[i]);
 };
 
 /**
  * Puts the files on the servers. Asks for a signature only when a server misses a file; fails
- * when a file is on no server in the end. The result is in the files' order.
+ * when a file is on no server in the end. The result is in the files' order. `fallback`: servers
+ * for a file none of `servers` takes (many take only photos and videos), tried one by one.
  */
 export async function uploadBlobs(
   files: readonly BlobFile[],
   servers: readonly string[],
-  sign: SignTemplate
+  sign: SignTemplate,
+  fallback: readonly string[] = []
 ): Promise<Result<UploadedBlob[]>> {
   const hashes = await Promise.all(files.map((file) => sha256Hex(file.data)));
   const has = await Promise.all(
@@ -108,7 +116,9 @@ export async function uploadBlobs(
     try {
       const auth = await sign(authTemplate(missing));
       on = await Promise.all(
-        files.map((file, i) => spread(file, hashes[i] as string, servers, has[i] ?? [], auth))
+        files.map((file, i) =>
+          spread(file, hashes[i] as string, servers, has[i] ?? [], auth, fallback)
+        )
       );
     } catch (error) {
       return { success: false, error: error instanceof Error ? error : new Error(String(error)) };

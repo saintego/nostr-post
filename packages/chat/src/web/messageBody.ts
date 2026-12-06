@@ -1,0 +1,142 @@
+/**
+ * What a message shows: an app's view, a plugin's value, files, or text. In private chats nothing
+ * loads from other servers unless the user asks, or already writes with these people.
+ */
+
+import { linkRules, viewLink } from '@nostr-post/plugin-links';
+import { renderMarkdown } from '@nostr-post/plugin-markdown';
+import '@nostr-post/plugin-links/web';
+import { html, nothing, type TemplateResult } from 'lit';
+import { guard } from 'lit/directives/guard.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import type { Chat } from '../chat';
+import { showsPlugin } from '../chatForm';
+import { fieldValueOf, loadsNothing } from '../fieldMessages';
+import { typedContent } from '../messages';
+import { messageViewFor } from '../messageViews';
+import { toPubkey } from '../openConversation';
+import { nameOf } from '../people';
+import type { TimelineEntry } from '../timeline';
+import type { Conversation, SecurityLevel } from '../types';
+import type { ChatMessages } from './chatMessages';
+import './fileElement';
+import './lazyElement';
+import { fieldView, manifestView } from './plugins';
+
+export interface BodyContext {
+  chat: Chat;
+  conversation: Conversation;
+  level: SecurityLevel;
+  plugins: readonly string[];
+  /** The user writes here too, so files may load by themselves */
+  trusted: boolean;
+  messages: ChatMessages;
+}
+
+const MENTION = /(?:nostr:|@)*(n(?:pub|profile)1[02-9ac-hj-np-z]+)/g;
+
+/** Punctuation of a name means nothing in Markdown */
+const escapeMarkdown = (text: string): string => text.replace(/[\\`*_{}[\]()#+\-.!|<>~]/g, '\\$&');
+
+const withNames = (text: string, show: (name: string) => string): string =>
+  text.replace(MENTION, (all, person: string) => {
+    const pubkey = toPubkey(person);
+    return pubkey ? show(nameOf(pubkey)) : all;
+  });
+
+/** The first link that has a player */
+const playable = (text: string): string | undefined =>
+  (text.match(/https:\/\/[^\s<>)"]+/g) ?? []).find(
+    (url) => viewLink(url, linkRules()).format === 'embed'
+  );
+
+const textBody = (text: string, context: BodyContext): TemplateResult => {
+  const isPublic = context.level === 'public';
+  const content = showsPlugin(context.plugins, 'markdown')
+    ? unsafeHTML(
+        renderMarkdown(
+          withNames(text, (name) => `**@${escapeMarkdown(name)}**`),
+          { images: isPublic }
+        )
+      )
+    : withNames(text, (name) => `@${name}`);
+  const url = showsPlugin(context.plugins, 'links') ? playable(text) : undefined;
+  return html`<div class="content" part="content">${content}</div>
+    ${
+      url
+        ? html`<np-embed .url=${url} .showUrl=${false} ?autoplay-load=${isPublic}></np-embed>`
+        : nothing
+    }`;
+};
+
+const resharedNote = (entry: TimelineEntry, m: ChatMessages) => {
+  const from = typedContent(entry.message)?.resharedFrom;
+  return from ? html`<div class="meta">${m.sharedAgain(nameOf(from.pubkey))}</div>` : nothing;
+};
+
+/** A plugin's view of the message's value, or its manifest's view of its data */
+const richView = ({ message }: TimelineEntry, { plugins, messages: m }: BodyContext) => {
+  const value = fieldValueOf(message);
+  if (value) {
+    return showsPlugin(plugins, value.plugin)
+      ? {
+          load: () => fieldView(value),
+          what: m.plugins[value.plugin] ?? value.plugin,
+          heading: value.label,
+          auto: loadsNothing(value.plugin),
+        }
+      : undefined;
+  }
+  const typed = typedContent(message);
+  return typed?.manifest
+    ? { load: () => manifestView(message, typed), what: m.details, heading: '', auto: false }
+    : undefined;
+};
+
+export const messageBody = (entry: TimelineEntry, context: BodyContext): unknown => {
+  const { chat, conversation, level, messages: m } = context;
+  const { message, text } = entry;
+  if (entry.deleted) return html`<div class="gone">${m.deleted}</div>`;
+  const isPublic = level === 'public';
+  const own = message.pubkey === chat.pubkey;
+  const view = messageViewFor(message);
+  if (view) {
+    // Made once: its element keeps what the user does in it
+    const shown = guard([message.id], () =>
+      view({
+        message,
+        data: typedContent(message)?.data,
+        conversation,
+        level,
+        pubkey: chat.pubkey,
+        reply: (draft) => chat.send(conversation.id, draft),
+      })
+    );
+    return html`${shown}${resharedNote(entry, m)}`;
+  }
+  const rich = richView(entry, context);
+  if (rich) {
+    return html`<np-chat-lazy
+        .load=${rich.load}
+        .text=${text}
+        .what=${rich.what}
+        .heading=${rich.heading}
+        .messages=${m}
+        ?auto=${isPublic || own || rich.auto}
+      ></np-chat-lazy
+      >${resharedNote(entry, m)}`;
+  }
+  const files = showsPlugin(context.plugins, 'media') ? chat.attachments(message) : [];
+  // A file's address isn't text to read
+  const caption = files.some((f) => f.url === text) ? '' : text;
+  return html`${files.map(
+    (attachment) =>
+      html`<np-chat-file
+        .chat=${chat}
+        .message=${message}
+        .attachment=${attachment}
+        .messages=${m}
+        ?auto=${own || isPublic || context.trusted}
+      ></np-chat-file>`
+  )}${caption ? textBody(caption, context) : nothing}${resharedNote(entry, m)}`;
+};

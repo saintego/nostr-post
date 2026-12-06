@@ -25,6 +25,7 @@ pluginRegistry.register({
 });
 
 // Re-export components for direct usage
+export { DEFAULT_GEO_MESSAGES, type GeoMessages } from './web/geoMessages';
 export { NpGeoInput } from './web/input';
 export { NpGeoView } from './web/view';
 export { geoPlugin } from './core';

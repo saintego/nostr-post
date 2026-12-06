@@ -16,27 +16,26 @@ import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { pastedFiles } from '../browser/clipboard';
 import { compressImage, rememberQuality } from '../browser/compress';
+import { deferFile } from '../browser/deferred';
 import { DEFAULT_MAX_SIZE, uploadFailureText, uploadQuality } from '../browser/upload';
 import {
   prefersUploadLater,
   prepareUploadLater,
-  previewUrl,
   rememberUploadLater,
 } from '../browser/uploadLater';
 import { uploadMedia } from '../browser/uploadMedia';
 import {
-  isImageUrl,
   isMediaQuality,
-  isVideoUrl,
   MEDIA_QUALITIES,
   MEDIA_QUALITY_PRESETS,
   type MediaPluginConfig,
   toArray,
 } from '../core';
-import { mediaFileOf, rememberMediaFile } from '../mediaFiles';
+import { rememberMediaFile } from '../mediaFiles';
 import { formatBytes, type MediaMessages, mediaMessages } from '../mediaMessages';
 import { targetHost, uploadTargets } from '../uploadServers';
 import { accepts, hasTouchScreen, renderPhonePicker } from './camera';
+import { renderInputGallery } from './inputGallery';
 import { mediaInputStyles } from './inputStyles';
 
 @customElement('np-media-input')
@@ -59,6 +58,12 @@ export class NpMediaInput extends NpElement {
   /** Percent sent; undefined while waiting to try again */
   @state() private _uploadProgress: number | undefined = 0;
   @state() private _uploadError = '';
+  /**
+   * Keep the files on the device instead of uploading them (`deferFile`): the value is their
+   * local URLs, and the app sends them itself, e.g. encrypted in a private chat
+   */
+  @property({ type: Boolean }) defer = false;
+
   /** Offer "Upload later" (the composer's `upload-later`; a field's `uploadLater: false` refuses) */
   @property({ type: Boolean, attribute: 'upload-later' }) uploadLater = false;
   /** Upload later (on wifi or when the user asks): the user's choice, remembered */
@@ -217,6 +222,11 @@ export class NpMediaInput extends NpElement {
       const upload = await compressImage(file, quality);
       if (upload.size > this._maxSize) throw new Error(m.tooLarge(this._maxMb));
       this._uploadDetail = m.sizes(formatBytes(file.size), formatBytes(upload.size));
+      if (this.defer) {
+        this._addUrl(deferFile(upload));
+        activity.done();
+        return;
+      }
       const later =
         this._offersUploadLater && this._uploadLater ? await this._prepareLater(upload) : undefined;
       if (later) {
@@ -287,7 +297,7 @@ export class NpMediaInput extends NpElement {
   override render() {
     const m = this._m;
     const showUpload = this._config.allowUpload !== false;
-    const showUrl = this._config.allowUrl !== false;
+    const showUrl = this._showUrl;
     const canAddMore = this._urls.length < this._maxFiles;
 
     return html`
@@ -395,57 +405,26 @@ export class NpMediaInput extends NpElement {
   }
 
   private _renderGallery() {
-    const m = this._m;
-    return html`
-      <div class="gallery">
-        ${this._urls.map(
-          (url, i) => html`
-            <div class="gallery-item">
-            <div class="gallery-card">
-              ${
-                isImageUrl(url)
-                  ? html`<img src=${previewUrl(url)} alt="Media ${i + 1}" />`
-                  : isVideoUrl(url)
-                    ? html`
-                      <video src=${url} muted></video>
-                      <span class="badge">▶</span>
-                    `
-                    : html`<div class="placeholder">
-                      ${url.length > 30 ? `${url.slice(0, 27)}…` : url}
-                    </div>`
-              }
-              <button
-                type="button"
-                class="remove-btn" part="button"
-                title=${m.remove}
-                aria-label=${m.remove}
-                @click=${() => this._removeUrl(i)}
-              >
-                ×
-              </button>
-            </div>
-            ${this._config.alt && isImageUrl(url) ? this._renderAlt(url) : nothing}
-            </div>
-          `
-        )}
-      </div>
-    `;
+    return renderInputGallery({
+      urls: this._urls,
+      messages: this._m,
+      alt: this._config.alt === true,
+      onRemove: (index) => this._removeUrl(index),
+      onAlt: (url, alt) => {
+        rememberMediaFile({ url, alt });
+        this._emitValue([...this._urls]);
+      },
+    });
   }
 
-  /** The photo's description, kept for its `imeta` tag (`alt`) */
-  private _renderAlt(url: string) {
-    const m = this._m;
-    return html`<input
-      class="alt-input np-input" part="input"
-      type="text"
-      .value=${mediaFileOf(url).alt ?? ''}
-      placeholder=${m.altPlaceholder}
-      aria-label=${m.altLabel}
-      @change=${(e: Event) => {
-        rememberMediaFile({ url, alt: (e.target as HTMLInputElement).value.trim() });
-        this._emitValue([...this._urls]);
-      }}
-    />`;
+  /** Kept files go out with the app's message: a URL entered here wouldn't */
+  private get _showUrl(): boolean {
+    return this._config.allowUrl !== false && !this.defer;
+  }
+
+  /** Where files go: the server, or nowhere yet (`defer`) */
+  private _dropHint(host: string): string {
+    return this.defer ? this._m.keptHint(this._maxMb) : this._m.dropHint(host, this._maxMb);
   }
 
   private _renderDropZone() {
@@ -454,7 +433,7 @@ export class NpMediaInput extends NpElement {
     const [first] = uploadTargets(this._config);
     const host = first ? targetHost(first) : '';
     if (this._touch) {
-      const hint = `${m.dropHint(host, this._maxMb)} · ${m.fileCount(this._urls.length, this._maxFiles)}`;
+      const hint = `${this._dropHint(host)} · ${m.fileCount(this._urls.length, this._maxFiles)}`;
       return html`${renderPhonePicker(
         this._accept,
         m,
@@ -479,7 +458,7 @@ export class NpMediaInput extends NpElement {
       >
         <div class="drop-icon">📷</div>
         <p class="drop-text">${m.dropFiles}</p>
-        <p class="drop-hint">${m.dropHint(host, this._maxMb)}</p>
+        <p class="drop-hint">${this._dropHint(host)}</p>
         <input
           class="file-input"
           type="file"

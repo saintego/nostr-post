@@ -6,10 +6,11 @@
  *   - Click on map to place/move marker
  *   - Search box with Nominatim geocoding
  *   - Geohash + lat/lon display that syncs with the map
- *   - "Use my location" button (Geolocation API)
+ *   - "Use my location" button on the map (Geolocation API)
  *
  * Accepts .value (geohash string | null) and .field (PostField).
- * Dispatches 'np-value-changed' with { detail: { value: geohash_string } }.
+ * Dispatches 'np-value-changed' with { detail: { value: geohash_string, label? } }: `label` is the
+ * name of a place picked from the search.
  */
 
 import type { PostField } from '@nostr-post/plugins/types';
@@ -18,6 +19,7 @@ import L from 'leaflet';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { decodeGeohash, encodeGeohash, type GeoCoordinates, type GeoPluginConfig } from '../core';
+import { DEFAULT_GEO_MESSAGES, type GeoMessages } from './geoMessages';
 import { geoInputStyles } from './inputStyles';
 
 // Fix Leaflet default marker icons (broken by bundlers)
@@ -32,6 +34,8 @@ interface NominatimResult {
   lat: string;
   lon: string;
   display_name: string;
+  /** The place's own name, when it has one */
+  name?: string;
 }
 
 @customElement('np-geo-input')
@@ -55,6 +59,14 @@ export class NpGeoInput extends NpElement {
   /** When true, hides the built-in search bar (useful when wrapped by another component) */
   @property({ type: Boolean })
   hideSearch = false;
+
+  @property({ attribute: false }) messages: Partial<GeoMessages> = {};
+
+  @state() private locateError = '';
+
+  private get m(): GeoMessages {
+    return { ...DEFAULT_GEO_MESSAGES, ...this.messages };
+  }
 
   /** Decoded coordinates for internal map display */
   @state() private coords: GeoCoordinates | null = null;
@@ -157,7 +169,8 @@ export class NpGeoInput extends NpElement {
     }
   }
 
-  private setCoords(lat: number, lon: number) {
+  /** `label`: the place's name, when picked from the search */
+  private setCoords(lat: number, lon: number, label?: string) {
     const roundedLat = Math.round(lat * 100000) / 100000;
     const roundedLon = Math.round(lon * 100000) / 100000;
 
@@ -168,7 +181,7 @@ export class NpGeoInput extends NpElement {
     this.value = geohash;
     this.dispatchEvent(
       new CustomEvent('np-value-changed', {
-        detail: { value: geohash },
+        detail: { value: geohash, ...(label ? { label } : {}) },
         bubbles: true,
         composed: true,
       })
@@ -213,25 +226,31 @@ export class NpGeoInput extends NpElement {
   }
 
   private selectSearchResult(result: NominatimResult) {
-    this.setCoords(Number.parseFloat(result.lat), Number.parseFloat(result.lon));
+    const name = result.name || result.display_name.split(',')[0]?.trim();
+    this.setCoords(Number.parseFloat(result.lat), Number.parseFloat(result.lon), name);
     this.searchQuery = result.display_name;
     this.searchResults = [];
   }
 
   private handleLocateMe() {
-    if (!navigator.geolocation) return;
+    this.locateError = '';
+    if (!navigator.geolocation) {
+      this.locateError = this.m.locateFailed;
+      return;
+    }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         this.setCoords(pos.coords.latitude, pos.coords.longitude);
       },
       (err) => {
-        console.warn('Geolocation failed:', err.message);
+        this.locateError = `${this.m.locateFailed}: ${err.message}`;
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }
 
   render() {
+    const m = this.m;
     return html`
       <link
         rel="stylesheet"
@@ -246,7 +265,7 @@ export class NpGeoInput extends NpElement {
                 <input
                   class="search-input np-input" part="input"
                   type="text"
-                  placeholder="Search for a place..."
+                  placeholder=${m.searchPlaceholder}
                   .value=${this.searchQuery}
                   @input=${(e: Event) => {
                     this.searchQuery = (e.target as HTMLInputElement).value;
@@ -264,7 +283,7 @@ export class NpGeoInput extends NpElement {
                   @click=${this.handleSearch}
                   ?disabled=${this.searching}
                 >
-                  ${this.searching ? 'Searching...' : 'Search'}
+                  ${this.searching ? m.searching : m.search}
                 </button>
               </div>
 
@@ -291,26 +310,25 @@ export class NpGeoInput extends NpElement {
               }`
         }
 
-        <!-- Map -->
+        <!-- Map, with the locate button on it -->
         <div class="map-wrapper">
           <div class="map-inner"></div>
-        </div>
-
-        <!-- Actions -->
-        <div class="actions-row">
           <button
-            class="np-button np-small" part="button"
+            class="locate np-button np-filled np-small"
+            part="button"
             type="button"
+            title=${m.locate}
             @click=${this.handleLocateMe}
           >
-            📍 Use my location
+            📍 ${m.locate}
           </button>
         </div>
+        ${this.locateError ? html`<div class="np-message np-error" role="alert">${this.locateError}</div>` : nothing}
 
         <!-- Coordinate inputs -->
         <div class="coords-row">
           <div class="coord-field">
-            <label class="np-label" part="label">Latitude</label>
+            <label class="np-label" part="label">${m.latitude}</label>
             <input
               class="coord-input np-input" part="input"
               type="number"
@@ -328,7 +346,7 @@ export class NpGeoInput extends NpElement {
             />
           </div>
           <div class="coord-field">
-            <label class="np-label" part="label">Longitude</label>
+            <label class="np-label" part="label">${m.longitude}</label>
             <input
               class="coord-input np-input" part="input"
               type="number"
@@ -347,9 +365,9 @@ export class NpGeoInput extends NpElement {
           </div>
         </div>
 
-        ${this.value ? html`<div class="geohash-display">Geohash: ${this.value}</div>` : nothing}
+        ${this.value ? html`<div class="geohash-display">${m.geohash(this.value)}</div>` : nothing}
 
-        <div class="np-hint" part="hint">Click on the map or search to set location</div>
+        <div class="np-hint" part="hint">${m.hint}</div>
       </div>
     `;
   }

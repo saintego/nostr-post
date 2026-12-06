@@ -45,7 +45,7 @@ export function renderEnumInput(
   }
 
   return html`
-    <select @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}>
+    <select class="np-input" part="input" @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}>
       <option value="">Select...</option>
       ${groupFieldOptions(field).map(({ group, options }) => {
         const items = options.map(

@@ -7,7 +7,7 @@
  */
 
 /** Why sign-in is needed, e.g. "upload" or "publish" */
-export type SignInReason = 'upload' | 'publish';
+export type SignInReason = 'upload' | 'publish' | 'chat';
 
 type SignInListener = (reason: SignInReason) => void;
 

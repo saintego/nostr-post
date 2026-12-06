@@ -1,0 +1,353 @@
+/** User-facing text of the chat elements, with English defaults apps override (`messages`) */
+
+import type { MarkdownFormat } from '@nostr-post/plugin-markdown';
+import type { SecurityLevel } from '../types';
+
+export interface ChatMessages {
+  signIn: string;
+  signInHint: string;
+  loading: string;
+  /** While a new chat is being made */
+  starting: string;
+  failed: (reason: string) => string;
+  noMessages: string;
+  nothingOpen: string;
+  deleted: string;
+  edited: string;
+  sending: string;
+  sent: string;
+  notSent: string;
+  retry: string;
+  you: string;
+  today: string;
+  yesterday: string;
+  /** `you, A and B` of a group without a title */
+  members: (count: number) => string;
+  // The transport and how well it protects
+  transports: Record<string, string>;
+  levels: Record<SecurityLevel, string>;
+  levelHints: Record<SecurityLevel, string>;
+  experimental: string;
+  defaultTransport: string;
+  automatic: string;
+  // Writing
+  placeholder: string;
+  send: string;
+  attach: string;
+  /** The + menu item that shows the format bar, and the bar's name */
+  formatting: string;
+  hideFormatting: string;
+  /** Each format's name, with its shortcut */
+  formats: Record<MarkdownFormat, string>;
+  file: string;
+  /** Closes the files dialog: they wait with the message */
+  filesDone: string;
+  removeFile: (name: string) => string;
+  uploading: string;
+  waiting: (count: number) => string;
+  sendNow: string;
+  replyingTo: (name: string) => string;
+  editing: string;
+  cancel: string;
+  /** Under a date, rating…: what it's about */
+  fieldAbout: string;
+  plugins: Record<string, string>;
+  // Message menu
+  messageMenu: string;
+  react: (emoji: string) => string;
+  reply: string;
+  edit: string;
+  delete: string;
+  /** Public channels: not showing a message, or a person's, to the user */
+  hide: string;
+  hidePerson: (name: string) => string;
+  copy: string;
+  info: string;
+  forward: string;
+  forwardTo: (name: string) => string;
+  /** Before forwarding to a chat that protects less */
+  forwardLess: string;
+  save: string;
+  // Info
+  from: string;
+  sentAt: string;
+  sentWith: string;
+  reactions: string;
+  link: string;
+  copyLink: string;
+  copyNpub: string;
+  kind: string;
+  shareAgain: string;
+  sharedAgain: (name: string) => string;
+  load: (what: string) => string;
+  loadHint: string;
+  details: string;
+  download: (name: string) => string;
+  // Security choice
+  missingTitle: string;
+  missingText: (names: string) => string;
+  invite: string;
+  inviteText: string;
+  invited: string;
+  continueWith: (transport: string) => string;
+  lessWarning: string;
+  upgradeText: string;
+  upgrade: string;
+  switchDown: string;
+  // Chat menu
+  chatMenu: string;
+  mute: string;
+  unmute: string;
+  pin: string;
+  unpin: string;
+  archive: string;
+  unarchive: string;
+  addPerson: string;
+  add: string;
+  markUnread: string;
+  searchChat: string;
+  nothingFound: string;
+  allMedia: string;
+  noMedia: string;
+  disappearing: string;
+  /** `5 minutes`, `1 day`… or `Off` */
+  duration: (seconds: number) => string;
+  disappearsAt: (when: string) => string;
+  disappearChat: (duration: string) => string;
+  disappearOwn: (duration: string) => string;
+  disappearOff: string;
+  disappearOffOwn: string;
+  disappearPublic: string;
+  disappearKept: string;
+  history: string;
+  historyShared: string;
+  historyNotShared: string;
+  historyShare: string;
+  historyStop: string;
+  historyAdmins: string;
+  historyOwn: string;
+  historyDevice: string;
+  syncWaits: string;
+  syncOpen: string;
+  leave: string;
+  leaveConfirm: string;
+  back: string;
+  // Chat list
+  chats: string;
+  noChats: string;
+  noChatsHint: string;
+  search: string;
+  newChat: string;
+  newChannel: string;
+  people: string;
+  peopleHint: string;
+  notPeople: string;
+  groupTitle: string;
+  about: string;
+  create: string;
+  openChannel: string;
+  channelHint: string;
+  locked: (count: number) => string;
+  unlock: string;
+  // Adding a device to Marmot chats
+  deviceNew: string;
+  deviceAsk: string;
+  deviceCompare: string;
+  deviceAsks: string;
+  deviceAdd: string;
+  deviceRefuse: string;
+  notNow: string;
+  unread: (count: number) => string;
+  markedUnread: string;
+  notificationTitle: (name: string, account?: string) => string;
+}
+
+export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
+  signIn: 'Sign in',
+  signInHint: 'Sign in to read and write messages.',
+  loading: 'Loading…',
+  starting: 'Starting the chat… Your signer may ask you.',
+  failed: (reason) => `This didn't work: ${reason}`,
+  noMessages: 'No messages yet',
+  nothingOpen: 'Choose a chat',
+  deleted: 'Message deleted',
+  edited: 'edited',
+  sending: 'Sending',
+  sent: 'Sent',
+  notSent: 'Not sent',
+  retry: 'Try again',
+  you: 'You',
+  today: 'Today',
+  yesterday: 'Yesterday',
+  members: (count) => `${count} people`,
+  transports: {
+    marmot: 'Marmot',
+    nip17: 'NIP-17',
+    nip28: 'Public channel',
+    nip29: 'Relay group',
+  },
+  levels: { high: 'Encrypted, high security', basic: 'Encrypted', public: 'Public' },
+  levelHints: {
+    high: 'End-to-end encrypted. Older messages stay safe if a key leaks later.',
+    basic: 'End-to-end encrypted. If a key leaks, older messages can be read too.',
+    public: 'Anyone can read this chat.',
+  },
+  experimental: 'experimental',
+  defaultTransport: 'New private chats use',
+  automatic: 'The most secure one everyone can use',
+  placeholder: 'Message',
+  send: 'Send',
+  attach: 'Attach',
+  formatting: 'Formatting',
+  hideFormatting: 'Hide formatting',
+  formats: {
+    bold: 'Bold (Ctrl+B)',
+    italic: 'Italic (Ctrl+I)',
+    strike: 'Strikethrough (Ctrl+Shift+X)',
+    code: 'Code (Ctrl+E)',
+    heading: 'Heading',
+    quote: 'Quote',
+    list: 'List',
+    link: 'Link (Ctrl+K)',
+  },
+  file: 'Photo or file',
+  filesDone: 'Done',
+  removeFile: (name) => `Remove ${name}`,
+  uploading: 'Uploading…',
+  waiting: (count) =>
+    count === 1 ? '1 file waits for a connection' : `${count} files wait for a connection`,
+  sendNow: 'Send now',
+  replyingTo: (name) => `Reply to ${name}`,
+  editing: 'Edit message',
+  cancel: 'Cancel',
+  fieldAbout: 'What is it about? (optional)',
+  plugins: {
+    geo: 'Location',
+    media: 'Photo or file',
+    date: 'Date',
+    stars: 'Rating',
+    venue: 'Place',
+    reference: 'Post or page',
+    hashtag: 'Hashtags',
+    payment: 'Payment',
+  },
+  messageMenu: 'Message options',
+  react: (emoji) => `React with ${emoji}`,
+  reply: 'Reply',
+  edit: 'Edit',
+  delete: 'Delete',
+  hide: 'Hide for me',
+  hidePerson: (name) => `Hide ${name}`,
+  copy: 'Copy text',
+  info: 'Info',
+  forward: 'Forward',
+  forwardTo: (name) => `Forward to ${name}`,
+  forwardLess: 'This chat protects messages less than the one it comes from. Forward it anyway?',
+  save: 'Save file',
+  from: 'From',
+  sentAt: 'Sent',
+  sentWith: 'Sent with',
+  reactions: 'Reactions',
+  link: 'Link',
+  copyLink: 'Copy link',
+  copyNpub: 'Copy npub',
+  kind: 'Kind',
+  shareAgain: 'Share again',
+  sharedAgain: (name) => `First sent by ${name}`,
+  load: (what) => `Show ${what}`,
+  loadHint: 'Loads it from another server, which then sees your IP address.',
+  details: 'details',
+  download: (name) => `Download ${name}`,
+  missingTitle: 'Not everyone can use the most secure chat yet',
+  missingText: (names) => `Their app doesn't support it yet: ${names}`,
+  invite: 'Copy an invitation',
+  inviteText: "Let's chat with better encryption: open a Nostr chat app that supports Marmot.",
+  invited: 'Invitation copied',
+  continueWith: (transport) => `Continue with ${transport}`,
+  lessWarning:
+    'Still end-to-end encrypted, but if a key leaks, older messages can be read, and relays see more about who writes to whom.',
+  upgradeText: 'Everyone here can use a more secure chat now.',
+  upgrade: 'Switch',
+  switchDown: 'Use a less secure chat…',
+  chatMenu: 'Chat options',
+  mute: 'Mute',
+  unmute: 'Unmute',
+  pin: 'Pin',
+  unpin: 'Unpin',
+  archive: 'Archive',
+  unarchive: 'Move out of the archive',
+  addPerson: 'Add a person',
+  add: 'Add',
+  markUnread: 'Mark as unread',
+  searchChat: 'Search messages',
+  nothingFound: 'Nothing found',
+  allMedia: 'All media',
+  noMedia: 'No photos or files yet',
+  disappearing: 'Disappearing messages',
+  duration: (seconds) => {
+    const units: Array<[number, string]> = [
+      [7 * 24 * 60 * 60, 'week'],
+      [24 * 60 * 60, 'day'],
+      [60 * 60, 'hour'],
+      [60, 'minute'],
+    ];
+    if (!seconds) return 'Off';
+    const [size, unit] = units.find(([size]) => seconds % size === 0) ?? [1, 'second'];
+    const count = seconds / size;
+    return `${count} ${unit}${count === 1 ? '' : 's'}`;
+  },
+  disappearsAt: (when) => `Disappears ${when}`,
+  disappearChat: (duration) =>
+    `Messages here disappear for everyone ${duration} after they were sent, older ones too.`,
+  disappearOwn: (duration) =>
+    `Messages you send here disappear ${duration} after you send them. Everyone chooses for their own messages.`,
+  disappearOff: 'Messages here stay. A timer applies to everyone, older messages too.',
+  disappearOffOwn: 'Messages you send here stay. Everyone chooses for their own messages.',
+  disappearPublic: 'This chat is public: relays and readers may keep messages anyway.',
+  disappearKept: "Apps that don't support it may keep them, and anyone can take a screenshot.",
+  history: 'Message history',
+  historyShared:
+    'This chat keeps a shared history, encrypted for its members. They can read it on new devices, and so can people added later.',
+  historyNotShared: 'This chat keeps no shared history. People added later see only new messages.',
+  historyShare: 'Keep a shared history from now on',
+  historyStop: 'Stop the shared history',
+  historyAdmins: "Only the chat's admins can change this.",
+  historyOwn:
+    'Your copy is in your own sync too: it is on your other devices, and comes back when you sign in again.',
+  historyDevice:
+    'Your copy is only in this browser. Turn sync on under "On this device" to keep it there too.',
+  syncWaits: 'Your private chats are in your sync. Unlock it to have them here.',
+  syncOpen: 'Unlock',
+  leave: 'Leave chat',
+  leaveConfirm: 'Leave this chat? Its messages are removed from this device.',
+  back: 'Back to the chats',
+  chats: 'Chats',
+  noChats: 'No chats yet',
+  noChatsHint: 'Start one with someone you know.',
+  search: 'Search chats',
+  newChat: 'New chat',
+  newChannel: 'New public channel',
+  people: 'People',
+  peopleHint: 'npub or hex, one or more',
+  notPeople: 'This is not a Nostr account',
+  groupTitle: 'Title (for groups)',
+  about: 'About',
+  create: 'Start',
+  openChannel: 'Open a channel or group',
+  channelHint: "A channel's id, or a group's address (relay'group)",
+  locked: (count) =>
+    count === 1 ? '1 message is still encrypted' : `${count} messages are still encrypted`,
+  unlock: 'Read them',
+  deviceNew: "Marmot chats from your other devices aren't here yet.",
+  deviceAsk: 'Get them',
+  deviceCompare:
+    'Open your chats on another device and add this one there. It must show the same code:',
+  deviceAsks:
+    'A new device wants your Marmot chats. Add it only if it is yours and shows this code now:',
+  deviceAdd: 'Add it',
+  deviceRefuse: "It's not mine",
+  notNow: 'Not now',
+  unread: (count) => `${count} unread`,
+  markedUnread: 'Marked as unread',
+  notificationTitle: (name, account) => (account ? `${name} (to ${account})` : name),
+};

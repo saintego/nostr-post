@@ -9,6 +9,7 @@
 
 import { isAddressableKind } from '@nostr-post/core/comments';
 import type { DisplayableEvent, EventBundle, NostrPostManifest } from '@nostr-post/core/types';
+import { destinationOf } from '@nostr-post/local/private';
 import { extractPrefillFromEvent, publishUpdateComment } from '@nostr-post/posts';
 import type { TemplateResult } from 'lit';
 import { html, nothing } from 'lit';
@@ -83,6 +84,7 @@ export function renderInlineComposer(
         <nostr-post-composer
           .manifest=${manifest}
           .dTag=${dTag}
+          .space=${destinationOf(event)}
           .prefill=${prefill}
           .defaultFormatId=${matchingFormat?.id}
           .messages=${{ submit: m.save, submitting: m.saving }}

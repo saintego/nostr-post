@@ -6,7 +6,8 @@
 
 import type { UnsignedNostrEvent } from '@nostr-post/core/types';
 import { isDryRun, logDryRunEvent } from './dryRun';
-import { publishCapture } from './publishSigned';
+import { captured, type PublishOptions, publishToRelay } from './publishRelay';
+import { withCaptureTags } from './publishSigned';
 import { DEFAULT_RELAYS } from './fetch';
 import { setKnownPublicKey } from './knownPubkey';
 import { getPublishRelays } from './relays';
@@ -59,8 +60,12 @@ const notifySigning = (kind?: number): void => {
 /**
  * Sign an event using NIP-07 (window.nostr). While the signer works (e.g. waits for
  * the user to approve), `window` gets SIGNING_EVENT, so UIs can say what they wait for.
+ * `exact`: without the tags a capture adds (chat messages aren't part of a post).
  */
-export async function signEvent(event: UnsignedNostrEvent): Promise<SignedEvent> {
+export async function signEvent(
+  event: UnsignedNostrEvent,
+  { exact = false } = {}
+): Promise<SignedEvent> {
   if (!window.nostr) {
     throw new Error(
       'No Nostr signer available. Please install a browser extension like Alby or use nostr-login.'
@@ -69,7 +74,7 @@ export async function signEvent(event: UnsignedNostrEvent): Promise<SignedEvent>
   pendingSignatures += 1;
   notifySigning(event.kind);
   try {
-    return await window.nostr.signEvent(event);
+    return await window.nostr.signEvent(exact ? event : withCaptureTags(event));
   } finally {
     pendingSignatures -= 1;
     notifySigning();
@@ -104,6 +109,12 @@ if (typeof document !== 'undefined') {
     const detail = (e as CustomEvent<{ type?: string; pubkey?: unknown } | undefined>).detail;
     if (detail?.type === 'logout') setKnownPublicKey(undefined);
     else if (typeof detail?.pubkey === 'string') setKnownPublicKey(detail.pubkey);
+  });
+  // nostr-shard-signer: signed in or out, or switched to another identity
+  globalThis.window?.addEventListener?.('nostr-bridge:auth', (e) => {
+    clearPublicKeyCache();
+    const { pubkey } = (e as CustomEvent<{ pubkey: string | null }>).detail;
+    setKnownPublicKey(pubkey ?? undefined);
   });
 }
 
@@ -150,73 +161,6 @@ export function clearPublicKeyCache(): void {
  */
 export function hasNostrSigner(): boolean {
   return typeof window !== 'undefined' && !!window.nostr;
-}
-
-/** Options of publishing */
-export interface PublishOptions {
-  /** Send to the relays also in dry-run mode (publishing logged events for real) */
-  ignoreDryRun?: boolean;
-  /** Send to the relays also while a capture is on (`setPublishCapture`) */
-  ignoreCapture?: boolean;
-}
-
-/** Hands the event to the capture, if one is on: true when it took it */
-const captured = (event: SignedEvent, relays: string[], options: PublishOptions): boolean => {
-  const handler = options.ignoreCapture ? undefined : publishCapture();
-  handler?.(event, relays);
-  return !!handler;
-};
-
-/**
- * Publish a signed event to a single relay. In dry-run mode it is only logged.
- */
-export function publishToRelay(
-  event: SignedEvent,
-  relayUrl: string,
-  options: PublishOptions = {}
-): Promise<boolean> {
-  if (captured(event, [relayUrl], options)) return Promise.resolve(true);
-  if (isDryRun() && !options.ignoreDryRun) {
-    logDryRunEvent(event, [relayUrl]);
-    return Promise.resolve(true);
-  }
-  return new Promise((resolve, reject) => {
-    const ws = new WebSocket(relayUrl);
-    const timeout = setTimeout(() => {
-      ws.close();
-      reject(new Error(`Timeout connecting to ${relayUrl}`));
-    }, 10000);
-
-    ws.onopen = () => {
-      ws.send(JSON.stringify(['EVENT', event]));
-    };
-
-    ws.onmessage = (msg) => {
-      try {
-        const data = JSON.parse(msg.data);
-        if (data[0] === 'OK') {
-          clearTimeout(timeout);
-          ws.close();
-          if (data[2] === true) {
-            resolve(true);
-          } else {
-            reject(new Error(data[3] || 'Relay rejected event'));
-          }
-        }
-      } catch {
-        // Ignore parse errors, wait for OK
-      }
-    };
-
-    ws.onerror = () => {
-      clearTimeout(timeout);
-      reject(new Error(`Failed to connect to ${relayUrl}`));
-    };
-
-    ws.onclose = () => {
-      clearTimeout(timeout);
-    };
-  });
 }
 
 export interface PublishResults {
@@ -364,6 +308,16 @@ export interface FetchFilter {
 /**
  * Fetch events from a single relay
  */
+export {
+  type Account,
+  type AccountBackend,
+  type Accounts,
+  type AccountSigner,
+  type AccountStorage,
+  createAccounts,
+  followPageSigner,
+  pageBackend,
+} from './accounts';
 export { fetchBlossomServers, newestBlossomServers } from './blossomServers';
 export {
   type BlobFile,
@@ -401,6 +355,8 @@ export {
   readSources,
   sourcesFoundIn,
 } from './readSources';
+export { type PublishOptions, publishToRelay } from './publishRelay';
+export type { RelayLogin } from './relayLogin';
 export { type SubscriptionHandlers, subscribe as subscribeToRelay } from './relayPool';
 export {
   KNOWN_PUBKEY_EVENT,
@@ -436,6 +392,7 @@ export {
 } from './dryRunPublish';
 export {
   type PublishCapture,
+  type PublishCaptureOptions,
   type PublishSignedOptions,
   publishCapture,
   publishSignedEvents,

@@ -15,7 +15,7 @@ against a storage interface; `/web` keeps it in the browser and shows the queue.
 ## Event stores
 
 An `EventStore` is where events are read from and published to. The relays are the default;
-an offline cache and private stores implement the same interface, so views, composers and the
+the offline cache and [private spaces](#private-spaces) implement the same interface, so views, composers and the
 outbox work with any of them.
 
 - `query(filters, { onUpdate?, waitForAll? })`: its events matching any filter, newest first, as
@@ -280,6 +280,44 @@ For Next: `turbopack: { rules: { 'Sqlite.js': { loaders: [require.resolve('@nost
   data stays.
 - `indexedDbCache(name?)`: the `CacheBackend` in IndexedDB (indexes on id, author, kind, and
   category with last use).
+
+## Private spaces
+
+Posts only a group can read, beside the public ones ([#460](https://github.com/saintego/nostr-post/issues/460)).
+`@nostr-post/local/private` has no UI. `groupSpace` of [`@nostr-post/chat`](../chat/README.md#private-posts-of-a-group)
+opens a Marmot group's space in one call.
+
+- `addSpace({ id, name, store, readonly? })` makes a store a place to publish to and read from;
+  `spaces()`, `onSpacesChange`, `spaceOf(eventId)`.
+- `publishToSpace(space, publish)` runs any publish. Everything it signs, plugins' events included,
+  gets the `-` tag (NIP-70) and goes to the space, nothing to relays. Not in test mode.
+- `publishBeside(event, publish)` publishes a reaction or comment where the event is. If that space
+  isn't open, it refuses.
+- `makePublic(event, relays?)`: the author signs it again without the `-` tag and publishes it.
+- `groupStore({ name, keys, open, readonly? })`: the event store of a group. `keys` is a
+  `SpaceKeyProvider`, `open` keeps the rows (`memoryRows`, or `evoluRows` below). `size()` and
+  `remove()` are for storage managers. Rows may have `synced()`: whether a relay has everything. `readonly` is a setting of this device: whoever has the keys
+  could write.
+- `wrapEvent(event, keys)`, `unwrapEvent(wrapper, keys)`: the format of the rows
+  ([conventions](../../NOSTR_CONVENTIONS.md#private-spaces)).
+
+### `/evolu`
+
+Syncs spaces between the members through [Evolu](https://www.evolu.dev) relays, which see only
+encrypted changes. Needs `@evolu/common` and `@evolu/web`.
+
+- `evoluRows(evolu, relays)`: the `open` of `groupStore`.
+- `spaceRows(relays)`: the same with the page's own database, opened on first use.
+- `openSpaceDatabase()`: a database for it. An app with its own Evolu database merges `spaceSchema`
+  into its schema instead.
+
+### `/web/spaces`
+
+- `<nostr-post-destination>`: "Publish to", everyone or a space. In every composer that publishes
+  itself, once the page has a space. Fires `destination-change`.
+- `<nostr-post-private .event>`: marks a private post with its space; its author can make it public.
+  In every post's header.
+- Text: `SpacesMessages`, `DEFAULT_SPACES_MESSAGES`.
 
 ## Items
 
