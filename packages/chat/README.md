@@ -204,7 +204,8 @@ to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 The + menu has the form's fields: "Photo or file" opens plugin-media's input (`defer`: the files are
 kept and sent encrypted), and a place picked by name names the message.
 
-With the `markdown` plugin, the text box formats as the user types (`<np-markdown-live>`), and
+With the `markdown` plugin, the text box formats as the user types (`<np-markdown-live>`): an `@` mention
+shows the person's name and is deleted as one, while the message keeps `nostr:npub1…`. And
 "Formatting" in its + menu opens a format bar (bold, italic, strikethrough, code, heading, quote, list, link),
 also as Ctrl/⌘ B, I, Shift X, E and K. The message is Markdown: other apps show the signs.
 

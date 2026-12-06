@@ -9,6 +9,7 @@ import { NpElement, npStyles } from '@nostr-post/ui/web';
 import '@nostr-post/ui/web/dialog';
 import '@nostr-post/ui/web/menu-button';
 import { encodeNpub } from '@nostr-post/core/nip19';
+import { fetchProfiles } from '@nostr-post/signer';
 import '@nostr-post/plugin-markdown/web/live';
 import type { NpMarkdownLive } from '@nostr-post/plugin-markdown/web/live';
 import type { MediaPluginConfig } from '@nostr-post/plugin-media';
@@ -32,6 +33,7 @@ import {
   writesMarkdown,
 } from '../chatForm';
 import { fieldMessage } from '../fieldMessages';
+import { toPubkey } from '../openConversation';
 import { nameOf } from '../people';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { inputStyles } from './chatStyles';
@@ -43,6 +45,8 @@ import { loadPlugin } from './plugins';
 const typedName = (text: string): string | undefined => /(?:^|\s)@([^\s@]*)$/.exec(text)?.[1];
 
 const hasKeyboard = (): boolean => matchMedia('(hover: hover)').matches;
+
+const mentionsIn = (text = ''): string[] => text.match(/nostr:\S+/g) ?? [];
 
 @customElement('np-chat-input')
 export class NpChatInput extends NpElement {
@@ -68,6 +72,11 @@ export class NpChatInput extends NpElement {
   @state() _about = '';
   /** The format bar is open */
   @state() _formatting = false;
+  /** A mention's name in the box; a new function once profiles came, so the box shows them */
+  @state() _names = (uri: string): string | undefined => {
+    const pubkey = toPubkey(uri);
+    return pubkey ? `@${nameOf(pubkey)}` : undefined;
+  };
   /** Choosing photos and files */
   @state() _picking = false;
   /** Photos and files to send with the message (their local URLs, `deferFile`) */
@@ -77,6 +86,11 @@ export class NpChatInput extends NpElement {
 
   override updated(changed: PropertyValues<this>): void {
     if (changed.has('context') && this.context) this._box?.focus();
+    // People mentioned since: their names
+    if (changed.has('text')) {
+      const before = new Set(mentionsIn(changed.get('text') as string | undefined));
+      if (mentionsIn(this.text).some((m) => !before.has(m))) void this._loadNames(this.text);
+    }
   }
 
   _fire(name: string, detail?: unknown): void {
@@ -140,6 +154,16 @@ export class NpChatInput extends NpElement {
     this._fire('chat-send', { draft });
   }
 
+  /** Loads the names of the people the text mentions, then shows them */
+  async _loadNames(text: string): Promise<void> {
+    const mentioned = [...text.matchAll(/nostr:((?:npub1|nprofile1)[a-z0-9]+)/g)].flatMap(
+      (m) => toPubkey(m[1] ?? '') ?? []
+    );
+    if (mentioned.length === 0 || (await fetchProfiles(mentioned)).size === 0) return;
+    const names = this._names;
+    this._names = (uri) => names(uri);
+  }
+
   _mention(pubkey: string, typed: string): void {
     const start = this.text.slice(0, this.text.length - typed.length - 1);
     this._setText(`${start}nostr:${encodeNpub(pubkey) ?? pubkey} `);
@@ -180,6 +204,7 @@ export class NpChatInput extends NpElement {
           exportparts="input"
           .placeholder=${m.placeholder}
           .value=${live(this.text)}
+          .names=${this._names}
           @input=${onInput}
           @keydown=${onKey}
           @paste=${onPaste}
@@ -191,6 +216,7 @@ export class NpChatInput extends NpElement {
           aria-label=${m.placeholder}
           placeholder=${m.placeholder}
           .value=${live(this.text)}
+          .names=${this._names}
           @input=${onInput}
           @keydown=${onKey}
           @paste=${onPaste}

@@ -1,6 +1,6 @@
 /** Names and pictures of people and chats */
 
-import { encodeNpub } from '@nostr-post/core/nip19';
+import { decodeProfile, encodeNpub } from '@nostr-post/core/nip19';
 import { getCachedProfile } from '@nostr-post/signer';
 import type { Conversation } from './types';
 
@@ -10,6 +10,13 @@ export const nameOf = (pubkey: string): string => {
     profile?.display_name || profile?.name || `${(encodeNpub(pubkey) ?? pubkey).slice(0, 12)}…`
   );
 };
+
+/** A text with its mentions (`nostr:npub1…`, NIP-27) as names: `@Alice` */
+export const withNames = (text: string): string =>
+  text.replace(/nostr:((?:npub1|nprofile1)[a-z0-9]+)/g, (mention, code: string) => {
+    const pubkey = decodeProfile(code)?.pubkey;
+    return pubkey ? `@${nameOf(pubkey)}` : mention;
+  });
 
 /** Only https pictures: others aren't loaded */
 export const pictureOf = (pubkey: string): string | undefined => {

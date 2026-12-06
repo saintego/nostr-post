@@ -9,8 +9,12 @@ import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { formatMarkdown, type MarkdownEdit, type MarkdownFormat, shortcutFormat } from '../format';
-import { boxText, runsHtml, select, selectionIn } from './liveDom';
+import { boxText, type MentionName, runsHtml, select, selectionIn } from './liveDom';
 import { markdownLiveStyles } from './liveStyles';
+
+/** Bare npubs and nprofiles in a text, as mentions (NIP-27) */
+const asMentions = (text: string): string =>
+  text.replace(/(^|[^:\w])((?:npub1|nprofile1)[a-z0-9]{20,})/g, '$1nostr:$2');
 
 /** Typing within this time is one step of undo */
 const UNDO_PAUSE_MS = 1000;
@@ -24,6 +28,11 @@ export class NpMarkdownLive extends NpElement {
   @property() placeholder = '';
   /** Its name for screen readers; default: the placeholder */
   @property() label = '';
+  /**
+   * Shows a mention (`nostr:npub1…`) as a name, e.g. `@Alice`; pasted bare npubs become mentions.
+   * Give a new function when names change (profiles loaded): the box shows them then.
+   */
+  @property({ attribute: false }) names?: MentionName;
 
   @query('.box') _box?: HTMLDivElement;
   _history: MarkdownEdit[] = [];
@@ -31,9 +40,15 @@ export class NpMarkdownLive extends NpElement {
   _typedAt = 0;
   _composing = false;
 
-  override updated(): void {
+  override updated(changed: Map<string, unknown>): void {
     const box = this._box;
-    if (!box || boxText(box) === this.value) return;
+    if (!box) return;
+    if (boxText(box) === this.value) {
+      // Names came: shown in place, the caret kept
+      const at = changed.has('names') ? selectionIn(box) : undefined;
+      if (this._paint() && at) select(box, at.start, at.end);
+      return;
+    }
     // Set from outside: a new start for undo, the caret at the end
     const end = this.value.length;
     this._history = [{ text: this.value, start: end, end }];
@@ -67,7 +82,7 @@ export class NpMarkdownLive extends NpElement {
   /** Shows the value formatted; only when it looks different, so the caret stays */
   _paint(): boolean {
     const box = this._box;
-    const html = runsHtml(this.value);
+    const html = runsHtml(this.value, this.names);
     if (!box || box.innerHTML === html) return false;
     box.innerHTML = html;
     return true;
@@ -120,16 +135,29 @@ export class NpMarkdownLive extends NpElement {
     if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
       e.preventDefault();
       this._undo(e.inputType === 'historyUndo' ? -1 : 1);
+    } else if (e.inputType === 'insertFromPaste' && this.names) {
+      // A pasted npub is a mention
+      const pasted = e.dataTransfer?.getData('text/plain') ?? '';
+      const text = asMentions(pasted);
+      if (text === pasted) return;
+      e.preventDefault();
+      this._insert(text);
     } else if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') {
       // A new line as text, not as the browser's blocks
       e.preventDefault();
-      const { start, end } = selectionIn(box) ?? {
-        start: this.value.length,
-        end: this.value.length,
-      };
-      const text = `${this.value.slice(0, start)}\n${this.value.slice(end)}`;
-      this._apply({ text, start: start + 1, end: start + 1 });
+      this._insert('\n');
     }
+  }
+
+  /** Puts `text` in place of the selection, the caret after it */
+  _insert(text: string): void {
+    const box = this._box;
+    if (!box) return;
+    const end = this.value.length;
+    const at = selectionIn(box) ?? { start: end, end };
+    const value = this.value.slice(0, at.start) + text + this.value.slice(at.end);
+    const caret = at.start + text.length;
+    this._apply({ text: value, start: caret, end: caret });
   }
 
   _onKey(e: KeyboardEvent): void {

@@ -21,7 +21,9 @@ export type MarkdownMark =
   /** Every run of a list item's line; the editor makes the line a block with a hanging indent */
   | 'item'
   | 'bullet'
-  | 'rule';
+  | 'rule'
+  /** A person: `nostr:npub1…` or `nostr:nprofile1…` (NIP-27); editors show their name */
+  | 'mention';
 
 export interface MarkdownRun {
   text: string;
@@ -31,6 +33,7 @@ export interface MarkdownRun {
 const INLINE = new RegExp(
   [
     '`(?<code>[^`\\n]+)`',
+    'nostr:(?<mention>(?:npub1|nprofile1)[a-z0-9]+)',
     '!\\[(?<alt>[^\\]\\n]*)\\]\\((?<src>[^)\\s]+)\\)',
     '\\[(?<label>[^\\]\\n]+)\\]\\((?<url>[^)\\s]+)\\)',
     '\\*\\*(?=\\S)(?<bold>.+?)(?<=\\S)\\*\\*',
@@ -92,6 +95,9 @@ function inline(text: string, marks: readonly MarkdownMark[]): MarkdownRun[] {
   if (!found || !groups) return run(text, marks);
   const before = run(text.slice(0, found.index), marks);
   const after = inline(text.slice(found.index + found[0].length), marks);
+  if (groups.mention !== undefined) {
+    return [...before, ...run(found[0], [...marks, 'mention']), ...after];
+  }
   if (groups.alt !== undefined && groups.src !== undefined) {
     return [...before, ...image(groups.alt, groups.src, marks), ...after];
   }

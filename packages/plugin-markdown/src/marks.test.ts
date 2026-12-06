@@ -75,4 +75,16 @@ describe('Markdown runs', () => {
     expect(show('* * *')).toEqual(['* * *:rule+sign']);
     expect(show('- -')).toEqual(['- :item+bullet+sign', '-:item']);
   });
+
+  it('mark mentions as one run', () => {
+    const npub = `npub1${'q'.repeat(58)}`;
+    expect(show(`hi nostr:${npub} **x**`)).toEqual([
+      'hi ',
+      `nostr:${npub}:mention`,
+      ' ',
+      '**:bold+sign',
+      'x:bold',
+      '**:bold+sign',
+    ]);
+  });
 });
