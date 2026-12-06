@@ -148,3 +148,13 @@ export function markdownRuns(text: string): MarkdownRun[] {
   });
   return runs;
 }
+
+/**
+ * The text without its Markdown signs, for a preview or a notification: `**Hello**` is `Hello`,
+ * a link its label, a picture its description, a list item its text; lines stay
+ */
+export const markdownText = (text: string): string =>
+  markdownRuns(text)
+    .filter(({ marks }) => !marks.includes('sign'))
+    .map(({ text }) => text)
+    .join('');

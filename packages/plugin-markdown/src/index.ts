@@ -19,6 +19,6 @@ export {
   type MarkdownToolbarMessages,
 } from './toolbar';
 export { type MarkdownSourceNode, markdownFromHtml } from './fromHtml';
-export { type MarkdownMark, type MarkdownRun, markdownRuns } from './marks';
+export { type MarkdownMark, type MarkdownRun, markdownRuns, markdownText } from './marks';
 export { markdownPlugin, type MarkdownPluginConfig } from './core';
 export { type RenderMarkdownOptions, renderMarkdown } from './render';

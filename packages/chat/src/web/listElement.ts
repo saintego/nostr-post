@@ -17,7 +17,7 @@ import {
   withSamePeople,
 } from '../listFilter';
 import { type OpenedConversation, openConversation, parsePeople } from '../openConversation';
-import { conversationName, conversationPicture, withNames } from '../people';
+import { conversationName, conversationPicture, previewText } from '../people';
 import type { Conversation, DeviceState, Result, TransportId } from '../types';
 import { ChatElement } from './chatBase';
 import { securityChoice, transportName } from './chatHeader';
@@ -158,9 +158,9 @@ export class NostrChatList extends ChatElement {
 
   /** The draft, or the last message */
   _lastLine({ last, lastText, settings }: ConversationSummary): string {
-    if (settings.draft) return `✎ ${withNames(settings.draft)}`;
+    if (settings.draft) return `✎ ${previewText(settings.draft)}`;
     const isFile = last && !lastText && (this._chat?.attachments(last).length ?? 0) > 0;
-    const text = isFile ? this._m.file : withNames(lastText);
+    const text = isFile ? this._m.file : previewText(lastText);
     return last?.pubkey === this._chat?.pubkey && text ? `${this._m.you}: ${text}` : text;
   }
 

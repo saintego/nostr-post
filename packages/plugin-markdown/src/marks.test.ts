@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { markdownRuns } from './marks';
+import { markdownRuns, markdownText } from './marks';
 
 const show = (text: string) =>
   markdownRuns(text).map(({ text, marks }) => (marks.length ? `${text}:${marks.join('+')}` : text));
@@ -86,5 +86,16 @@ describe('Markdown runs', () => {
       'x:bold',
       '**:bold+sign',
     ]);
+  });
+});
+
+describe('markdownText', () => {
+  it('is the text without its signs', () => {
+    expect(
+      markdownText(
+        '# Title\n\nHello **world** [here](https://x.org) ![a cat](https://x.org/c.png)\n- one\n> quoted'
+      )
+    ).toBe('Title\n\nHello world here a cat\none\nquoted');
+    expect(markdownText('hi nostr:npub1abc and `code`')).toBe('hi nostr:npub1abc and code');
   });
 });

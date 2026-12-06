@@ -209,7 +209,7 @@ bold, headings, lists and links formatted, Markdown signs typed at a line's star
 make their block, and pasted Markdown shows formatted. An `@` mention shows the person's name and is
 deleted as one, while the message keeps `nostr:npub1…`. "Formatting" in its + menu opens a format bar
 (bold, italic, strikethrough, code, heading, quote, list, link), also as Ctrl/⌘ B, I, Shift X, E and K.
-The message is sent as Markdown: other apps show the signs.
+The message is sent as Markdown: other apps show the signs. The chat list's last line and notifications show it as plain text.
 
 The menus have Disappearing messages, Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info
 (with the raw data) for a message. Forwarding to a chat that protects less asks first. A chat whose
