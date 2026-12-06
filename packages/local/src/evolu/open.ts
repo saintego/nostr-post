@@ -9,8 +9,8 @@ import {
   type SyncState,
 } from '@evolu/common';
 import { createEvoluDeps, createRun } from '@evolu/web';
+import type { GroupRows } from '../private/groupStore';
 import { type GenerationKeys, toHex } from '../private/keys';
-import type { SharedRows } from '../private/sharedStore';
 import { evoluRows, type SpaceEvolu } from './rows';
 import { spaceSchema } from './schema';
 
@@ -58,7 +58,7 @@ export const openSpaceDatabase = async (): Promise<SpaceEvolu> => (await openOnc
 /** Opens generations' rows in the device's database, synced through `relays` (Evolu relays) */
 export async function spaceRows(
   relays: readonly string[]
-): Promise<(keys: GenerationKeys) => SharedRows> {
+): Promise<(keys: GenerationKeys) => GroupRows> {
   const { evolu, states } = await openOnce();
   return evoluRows(evolu, relays, states);
 }

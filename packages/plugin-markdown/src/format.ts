@@ -3,13 +3,22 @@
  * away when they are already there. Pure: the caller puts the text and the selection back.
  */
 
-export type MarkdownFormat = 'bold' | 'italic' | 'strike' | 'code' | 'quote' | 'list' | 'link';
+export type MarkdownFormat =
+  | 'bold'
+  | 'italic'
+  | 'strike'
+  | 'code'
+  | 'heading'
+  | 'quote'
+  | 'list'
+  | 'link';
 
 export const MARKDOWN_FORMATS: readonly MarkdownFormat[] = [
   'bold',
   'italic',
   'strike',
   'code',
+  'heading',
   'quote',
   'list',
   'link',
@@ -28,7 +37,12 @@ const SIGNS: Partial<Record<MarkdownFormat, string>> = {
   strike: '~~',
   code: '`',
 };
-const LINE_SIGNS: Partial<Record<MarkdownFormat, string>> = { quote: '> ', list: '- ' };
+/** Signs at a line's start: the one a format adds, and what counts as it when taking it away */
+const LINE_SIGNS: Partial<Record<MarkdownFormat, { add: string; has: RegExp }>> = {
+  heading: { add: '## ', has: /^#{1,6} / },
+  quote: { add: '> ', has: /^> ?/ },
+  list: { add: '- ', has: /^[-*+] / },
+};
 const URL_HINT = 'https://';
 
 /** Ctrl/⌘ with these keys: B, I, E (code), K (link), Shift X (strikethrough) */
@@ -71,18 +85,23 @@ const wrap = ({ text, start, end }: MarkdownEdit, sign: string): MarkdownEdit =>
 };
 
 /** Each line the selection touches gets the sign at its start; none of them, when all had it */
-const prefixLines = ({ text, start, end }: MarkdownEdit, sign: string): MarkdownEdit => {
+const prefixLines = (
+  { text, start, end }: MarkdownEdit,
+  { add, has }: { add: string; has: RegExp }
+): MarkdownEdit => {
   const from = text.lastIndexOf('\n', start - 1) + 1;
   const next = text.indexOf('\n', end);
   const to = next === -1 ? text.length : next;
   const lines = text.slice(from, to).split('\n');
-  const remove = lines.every((line) => line.startsWith(sign));
-  const changed = lines.map((line) => (remove ? line.slice(sign.length) : sign + line)).join('\n');
-  const shift = remove ? -sign.length : sign.length;
+  const remove = lines.every((line) => has.test(line));
+  const changed = lines.map((line) => (remove ? line.replace(has, '') : add + line));
+  const joined = changed.join('\n');
+  // The caret moves with its line's start
+  const shift = (changed[0]?.length ?? 0) - (lines[0]?.length ?? 0);
   return {
-    text: text.slice(0, from) + changed + text.slice(to),
+    text: text.slice(0, from) + joined + text.slice(to),
     start: Math.max(from, start + shift),
-    end: from + changed.length - (to - end),
+    end: from + joined.length - (to - end),
   };
 };
 

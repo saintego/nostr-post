@@ -1,5 +1,5 @@
 /**
- * Entries kept outside the browser: encrypted rows (Evolu, or any `SharedRows`) that whoever has
+ * Entries kept outside the browser: encrypted rows (Evolu, or any `GroupRows`) that whoever has
  * the keys reads. An entry has a name; writing it again replaces it.
  */
 
@@ -8,8 +8,8 @@ import {
   currentSecret,
   type GenerationKeys,
   type GenerationSecret,
+  type GroupRows,
   generationKeys,
-  type SharedRows,
   type SpaceKeyProvider,
   unwrapEvent,
   wrapEvent,
@@ -20,7 +20,7 @@ import { finalizeEvent } from 'nostr-tools/pure';
 const ENTRY_KIND = 30078;
 
 /** Opens a generation's rows; loads what it needs (Evolu) on first use */
-export type OpenRows = (keys: GenerationKeys) => Promise<SharedRows>;
+export type OpenRows = (keys: GenerationKeys) => Promise<GroupRows>;
 
 export interface HistoryEntry {
   name: string;
@@ -52,7 +52,7 @@ const parse = (event: SignedEvent): HistoryEntry[] => {
 
 interface Opened {
   keys: GenerationKeys;
-  rows: SharedRows;
+  rows: GroupRows;
 }
 
 export function historyLog(

@@ -44,7 +44,13 @@ describe('Markdown runs', () => {
 
   it('mark lines: quotes, lists, headings and code blocks', () => {
     expect(show('> hi')).toEqual(['> :quote+sign', 'hi:quote']);
-    expect(show('- hi')).toEqual(['- :sign', 'hi']);
+    expect(show('- hi')).toEqual(['- :item+bullet+sign', 'hi:item']);
+    expect(show('2. **hi**')).toEqual([
+      '2. :item+bullet+sign',
+      '**:item+bold+sign',
+      'hi:item+bold',
+      '**:item+bold+sign',
+    ]);
     expect(show('```\n_a_\n```')).toEqual([
       '```:code+sign',
       '\n',
@@ -52,5 +58,21 @@ describe('Markdown runs', () => {
       '\n',
       '```:code+sign',
     ]);
+  });
+
+  it('mark heading levels, images and rules', () => {
+    expect(show('# a')).toEqual(['# :heading+h1+sign', 'a:heading+h1']);
+    expect(show('### a')).toEqual(['### :heading+h3+sign', 'a:heading+h3']);
+    expect(show('#### a')).toEqual(['#### :heading+sign', 'a:heading']);
+    expect(show('![cat](u)')).toEqual([
+      '![:image+sign',
+      'cat:image',
+      '](:image+sign',
+      'u:url+sign',
+      '):image+sign',
+    ]);
+    expect(show('---')).toEqual(['---:rule+sign']);
+    expect(show('* * *')).toEqual(['* * *:rule+sign']);
+    expect(show('- -')).toEqual(['- :item+bullet+sign', '-:item']);
   });
 });

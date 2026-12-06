@@ -2,6 +2,7 @@ import type { SignedEvent } from '@nostr-post/signer';
 import { finalizeEvent, generateSecretKey } from 'nostr-tools/pure';
 import { describe, expect, it, vi } from 'vitest';
 import { fail, ok } from '../store';
+import { groupStore, memoryRows } from './groupStore';
 import {
   currentSecret,
   type GenerationSecret,
@@ -11,7 +12,6 @@ import {
   type SpaceKeyProvider,
   toHex,
 } from './keys';
-import { memoryRows, sharedStore } from './sharedStore';
 import { unwrapEvent, wrapEvent } from './wrap';
 
 const secret = (generation: number, fill: string, createdAt = generation): GenerationSecret => ({
@@ -130,11 +130,11 @@ describe('wrapped events', () => {
   });
 });
 
-describe('a shared store', () => {
+describe('a group store', () => {
   it('is read by every member, newest versions only', async () => {
     const shared = new Map();
     const { provider } = testKeys([secret(1, 'a')]);
-    const member = () => sharedStore({ name: 's', keys: provider, open: memoryRows(shared) });
+    const member = () => groupStore({ name: 's', keys: provider, open: memoryRows(shared) });
     const [a, b] = [member(), member()];
     const at = (created_at: number, content: string) =>
       sign({ kind: 30023, created_at, content, tags: [['d', 'x'], ['-']] });
@@ -146,10 +146,10 @@ describe('a shared store', () => {
   it('moves to the new keys when they change, with what was written late to the old ones', async () => {
     const shared = new Map();
     const keys = testKeys([secret(1, 'a')]);
-    const store = sharedStore({ name: 's', keys: keys.provider, open: memoryRows(shared) });
+    const store = groupStore({ name: 's', keys: keys.provider, open: memoryRows(shared) });
     data(await store.publish(sign({ content: 'before', tags: [['-']] })));
     keys.add(secret(2, 'b'));
-    const newcomer = sharedStore({
+    const newcomer = groupStore({
       name: 'n',
       keys: testKeys([secret(2, 'b')]).provider,
       open: memoryRows(shared),
@@ -162,14 +162,14 @@ describe('a shared store', () => {
   it('gives its subscribers new events only, and refuses readers', async () => {
     const { provider } = testKeys([secret(1, 'a')]);
     const open = memoryRows(new Map());
-    const store = sharedStore({ name: 's', keys: provider, open });
+    const store = groupStore({ name: 's', keys: provider, open });
     data(await store.publish(sign({ content: '1', tags: [['-']] })));
     const got: string[] = [];
     store.subscribe([{}], (event) => got.push(event.content));
     await new Promise((resolve) => setTimeout(resolve, 50));
     data(await store.publish(sign({ content: '2', tags: [['-']] })));
     await vi.waitFor(() => expect(got).toEqual(['2']));
-    const reader = sharedStore({ name: 'r', keys: provider, open, readonly: true });
+    const reader = groupStore({ name: 'r', keys: provider, open, readonly: true });
     expect((await reader.publish(sign({ tags: [['-']] }))).success).toBe(false);
   });
 });

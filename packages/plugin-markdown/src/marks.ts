@@ -12,8 +12,16 @@ export type MarkdownMark =
   | 'code'
   | 'link'
   | 'url'
+  | 'image'
   | 'quote'
-  | 'heading';
+  | 'heading'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  /** Every run of a list item's line; the editor makes the line a block with a hanging indent */
+  | 'item'
+  | 'bullet'
+  | 'rule';
 
 export interface MarkdownRun {
   text: string;
@@ -23,6 +31,7 @@ export interface MarkdownRun {
 const INLINE = new RegExp(
   [
     '`(?<code>[^`\\n]+)`',
+    '!\\[(?<alt>[^\\]\\n]*)\\]\\((?<src>[^)\\s]+)\\)',
     '\\[(?<label>[^\\]\\n]+)\\]\\((?<url>[^)\\s]+)\\)',
     '\\*\\*(?=\\S)(?<bold>.+?)(?<=\\S)\\*\\*',
     '__(?=\\S)(?<bold2>.+?)(?<=\\S)__',
@@ -66,12 +75,26 @@ const link = (label: string, url: string, marks: readonly MarkdownMark[]): Markd
   ];
 };
 
+const image = (alt: string, src: string, marks: readonly MarkdownMark[]): MarkdownRun[] => {
+  const shown: MarkdownMark[] = [...marks, 'image'];
+  return [
+    ...signed('![', shown),
+    ...run(alt, shown),
+    ...signed('](', shown),
+    ...run(src, [...marks, 'url', 'sign']),
+    ...signed(')', shown),
+  ];
+};
+
 function inline(text: string, marks: readonly MarkdownMark[]): MarkdownRun[] {
   const found = INLINE.exec(text);
   const groups = found?.groups;
   if (!found || !groups) return run(text, marks);
   const before = run(text.slice(0, found.index), marks);
   const after = inline(text.slice(found.index + found[0].length), marks);
+  if (groups.alt !== undefined && groups.src !== undefined) {
+    return [...before, ...image(groups.alt, groups.src, marks), ...after];
+  }
   if (groups.label !== undefined && groups.url !== undefined) {
     return [...before, ...link(groups.label, groups.url, marks), ...after];
   }
@@ -80,14 +103,27 @@ function inline(text: string, marks: readonly MarkdownMark[]): MarkdownRun[] {
 }
 
 const LINE_START = /^(\s*)(>\s?|[-*+]\s|\d+[.)]\s|#{1,6}\s)/;
+const RULE = /^ {0,3}([-*_])( *\1){2,} *$/;
+
+/** The marks a line's start gives: a quote, a list item, or a heading and its level */
+function lineMarks(sign: string): MarkdownMark[] {
+  const first = sign.trim()[0];
+  if (first === '>') return ['quote'];
+  if (first === '#') {
+    const level = sign.trim().length;
+    return level <= 3 ? ['heading', `h${level}` as MarkdownMark] : ['heading'];
+  }
+  return ['item'];
+}
 
 function line(text: string): MarkdownRun[] {
+  if (RULE.test(text)) return signed(text, ['rule']);
   const start = LINE_START.exec(text);
   if (!start) return inline(text, []);
   const sign = start[0];
-  const first = sign.trim()[0];
-  const marks: MarkdownMark[] = first === '>' ? ['quote'] : first === '#' ? ['heading'] : [];
-  return [...signed(sign, marks), ...inline(text.slice(sign.length), marks)];
+  const marks = lineMarks(sign);
+  const signMarks: MarkdownMark[] = marks.includes('item') ? [...marks, 'bullet'] : marks;
+  return [...signed(sign, signMarks), ...inline(text.slice(sign.length), marks)];
 }
 
 /** The runs of a Markdown text; joined, they are the text again */

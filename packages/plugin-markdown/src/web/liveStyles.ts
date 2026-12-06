@@ -29,6 +29,36 @@ export const markdownLiveStyles = css`
   .m-heading {
     font-weight: 700;
   }
+  .m-h1 {
+    font-size: var(--np-text-2xl);
+  }
+  .m-h2 {
+    font-size: var(--np-text-xl);
+  }
+  .m-h3 {
+    font-size: var(--np-text-lg);
+  }
+  /* A list item's line: wrapped lines start under its text, not under the sign */
+  .m-item {
+    display: block;
+    padding-left: var(--np-space-5);
+  }
+  .m-bullet {
+    display: inline-block;
+    min-width: var(--np-space-5);
+    margin-left: calc(-1 * var(--np-space-5));
+    color: var(--np-color-primary);
+    opacity: 1;
+  }
+  .m-image {
+    color: var(--np-color-primary);
+  }
+  .m-rule {
+    display: inline-block;
+    width: 100%;
+    background: linear-gradient(var(--np-color-outline-variant), var(--np-color-outline-variant))
+      center / 100% 1px no-repeat;
+  }
   .m-italic {
     font-style: italic;
   }

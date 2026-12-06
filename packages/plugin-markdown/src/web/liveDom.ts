@@ -3,7 +3,7 @@
  * browser made of it, and the caret as an offset into the text.
  */
 
-import { markdownRuns } from '../marks';
+import { type MarkdownRun, markdownRuns } from '../marks';
 
 /** Escaped as the browser writes text back (`innerHTML`), so equal HTML means nothing changed */
 const escapeText = (text: string): string =>
@@ -15,16 +15,33 @@ const escapeText = (text: string): string =>
 /** The end mark: a last empty line shows only with a `<br>` after it */
 const END = '<br data-end="">';
 
-/** The HTML of a text, each run in a span with its marks as classes */
+const spanOf = ({ text, marks }: MarkdownRun): string => {
+  const shown = marks.filter((m) => m !== 'item');
+  return shown.length
+    ? `<span class="${shown.map((m) => `m-${m}`).join(' ')}">${escapeText(text)}</span>`
+    : escapeText(text);
+};
+
+/**
+ * The HTML of a text, each run in a span with its marks as classes. A list item's line, its line
+ * break included, is in one more span the styles make a block, for a hanging indent.
+ */
 export function runsHtml(text: string): string {
-  const spans = markdownRuns(text)
-    .map(({ text: t, marks }) =>
-      marks.length
-        ? `<span class="${marks.map((m) => `m-${m}`).join(' ')}">${escapeText(t)}</span>`
-        : escapeText(t)
-    )
-    .join('');
-  return text.endsWith('\n') ? spans + END : spans;
+  let html = '';
+  let inItem = false;
+  for (const r of markdownRuns(text)) {
+    if (!inItem && r.marks.includes('item')) {
+      html += '<span class="m-item">';
+      inItem = true;
+    }
+    html += spanOf(r);
+    if (inItem && r.text === '\n') {
+      html += '</span>';
+      inItem = false;
+    }
+  }
+  if (inItem) html += '</span>';
+  return text.endsWith('\n') ? html + END : html;
 }
 
 interface Piece {
@@ -43,7 +60,9 @@ const isEndMark = (node: Node): boolean =>
 /** What a node adds of its own: its text, a line break, or a new line where a block starts */
 const ownLength = (node: Node, at: number): number => {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent?.length ?? 0;
-  if (node instanceof HTMLBRElement) return isEndMark(node) ? 0 : 1;
+  // A last `<br>` is the browser's placeholder of an empty line (left after deleting it all):
+  // our own line breaks are text
+  if (node instanceof HTMLBRElement) return isEndMark(node) || !node.nextSibling ? 0 : 1;
   return isBlock(node) && at > 0 && node.previousSibling ? 1 : 0;
 };
 
@@ -81,7 +100,14 @@ export function offsetOf(root: Node, node: Node, offset: number): number {
 /** The DOM position of an offset in the text */
 export function pointAt(root: Node, offset: number): [Node, number] {
   for (const piece of pieces(root)) {
-    if (piece.node.nodeType === Node.TEXT_NODE && offset <= piece.start + piece.length) {
+    const end = piece.start + piece.length;
+    // Right after a list item's line break is the next line's start: the break's end in the
+    // item's block would still be on the item's line
+    const breaksAtEnd =
+      offset === end &&
+      piece.node.parentElement?.classList.contains('m-item') &&
+      piece.node.textContent?.endsWith('\n');
+    if (piece.node.nodeType === Node.TEXT_NODE && offset <= end && !breaksAtEnd) {
       return [piece.node, offset - piece.start];
     }
     if (piece.node.nodeType !== Node.TEXT_NODE && offset === piece.start) {
@@ -89,9 +115,9 @@ export function pointAt(root: Node, offset: number): [Node, number] {
       return [parent, Array.prototype.indexOf.call(parent.childNodes, piece.node)];
     }
   }
-  const end =
+  const last =
     root.lastChild instanceof HTMLBRElement ? root.childNodes.length - 1 : root.childNodes.length;
-  return [root, Math.max(0, end)];
+  return [root, Math.max(0, last)];
 }
 
 /** The selection inside a shadow root, as offsets into its box's text */

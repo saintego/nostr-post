@@ -197,7 +197,7 @@ The + menu has the form's fields: "Photo or file" opens plugin-media's input (`d
 kept and sent encrypted), and a place picked by name names the message.
 
 With the `markdown` plugin, the text box formats as the user types (`<np-markdown-live>`), and
-"Formatting" in its + menu opens a format bar (bold, italic, strikethrough, code, quote, list, link),
+"Formatting" in its + menu opens a format bar (bold, italic, strikethrough, code, heading, quote, list, link),
 also as Ctrl/⌘ B, I, Shift X, E and K. The message is Markdown: other apps show the signs.
 
 The menus have Disappearing messages, Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info

@@ -2,17 +2,12 @@
 
 import type { Result } from '@nostr-post/local';
 import type { GenerationKeys } from '@nostr-post/local/private';
-import {
-  addSpace,
-  type SharedRows,
-  type SharedStore,
-  sharedStore,
-} from '@nostr-post/local/private';
+import { addSpace, type GroupRows, type GroupStore, groupStore } from '@nostr-post/local/private';
 import type { Chat } from './chat';
 import { type GroupKeys, groupKeys } from './groupKeys';
 
 export interface GroupSpace {
-  store: SharedStore;
+  store: GroupStore;
   keys: GroupKeys;
   /** Makes the first keys (an admin), or asks an admin for them */
   start: () => Promise<Result<unknown>>;
@@ -27,10 +22,10 @@ export function groupSpace(
   chat: Chat,
   conversation: string,
   name: string,
-  open: (keys: GenerationKeys) => SharedRows
+  open: (keys: GenerationKeys) => GroupRows
 ): GroupSpace {
   const keys = groupKeys(chat, conversation);
-  const store = sharedStore({ name: conversation, keys, open });
+  const store = groupStore({ name: conversation, keys, open });
   const remove = addSpace({ id: conversation, name, store });
   return {
     store,

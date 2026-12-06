@@ -17,7 +17,7 @@ import {
 import { unwrapEvent, wrapEvent } from './wrap';
 
 /** One generation's rows: wrappers by their `d` tag */
-export interface SharedRows {
+export interface GroupRows {
   all: () => Promise<readonly SignedEvent[]>;
   put: (wrapper: SignedEvent) => Promise<void>;
   onChange: (listener: () => void) => () => void;
@@ -30,17 +30,17 @@ export interface SharedRows {
   stop: () => void;
 }
 
-export interface SharedStoreOptions {
+export interface GroupStoreOptions {
   /** Shown where an event came from; unique among the stores */
   name: string;
   keys: SpaceKeyProvider;
   /** Opens a generation's rows */
-  open: (keys: GenerationKeys) => SharedRows;
+  open: (keys: GenerationKeys) => GroupRows;
   /** Can read, not write */
   readonly?: boolean;
 }
 
-export interface SharedStore extends EventStore {
+export interface GroupStore extends EventStore {
   /** Bytes it takes on this device */
   size: () => Promise<number>;
   /** Removes it from this device; the other members keep theirs */
@@ -50,7 +50,7 @@ export interface SharedStore extends EventStore {
 
 interface Opened {
   keys: GenerationKeys;
-  rows: SharedRows;
+  rows: GroupRows;
 }
 
 const asError = (error: unknown): Error =>
@@ -67,7 +67,7 @@ export function newestVersions(events: readonly SignedEvent[]): Map<string, Sign
   return newest;
 }
 
-export function sharedStore(options: SharedStoreOptions): SharedStore {
+export function groupStore(options: GroupStoreOptions): GroupStore {
   const { name, keys: provider } = options;
   const opened = new Map<string, Promise<Opened>>();
   const unwrapped = new Map<string, SignedEvent | undefined>();
@@ -204,7 +204,7 @@ export function sharedStore(options: SharedStoreOptions): SharedStore {
 /** Rows in memory, for tests and apps without Evolu; `shared` holds them by generation */
 export function memoryRows(shared: Map<string, Map<string, SignedEvent>>) {
   const listeners = new Set<() => void>();
-  return (keys: GenerationKeys): SharedRows => {
+  return (keys: GenerationKeys): GroupRows => {
     const id = keys.ownerSecret.join();
     const rows = shared.get(id) ?? new Map<string, SignedEvent>();
     shared.set(id, rows);

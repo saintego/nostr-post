@@ -10,6 +10,7 @@ const FACES: Record<MarkdownFormat, string> = {
   italic: 'I',
   strike: 'S',
   code: '</>',
+  heading: 'H',
   quote: '❝',
   list: '•',
   link: '🔗',

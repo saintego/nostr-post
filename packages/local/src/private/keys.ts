@@ -26,7 +26,7 @@ export interface GenerationKeys {
   contentKey: Uint8Array<ArrayBuffer>;
   /** Signs the wrappers, so no member's key is on them and the signer isn't asked */
   wrapperKey: Uint8Array<ArrayBuffer>;
-  /** The shared store's owner secret */
+  /** The group store's owner secret */
   ownerSecret: Uint8Array<ArrayBuffer>;
 }
 

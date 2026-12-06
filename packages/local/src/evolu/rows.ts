@@ -17,8 +17,8 @@ import {
 } from '@evolu/common';
 import { syncStateToOwnerSyncStatus } from '@evolu/common/local-first';
 import type { SignedEvent } from '@nostr-post/signer';
+import type { GroupRows } from '../private/groupStore';
 import type { GenerationKeys } from '../private/keys';
-import type { SharedRows } from '../private/sharedStore';
 import { type SpaceSchema, spaceSchema } from './schema';
 
 /** Any Evolu database whose schema includes the spaces' table */
@@ -76,7 +76,7 @@ async function isSynced(
  */
 export const evoluRows =
   (evolu: SpaceEvolu, relays: readonly string[], states?: ReadonlyStore<SyncState | null>) =>
-  (keys: GenerationKeys): SharedRows => {
+  (keys: GenerationKeys): GroupRows => {
     const owner = createSharedOwner(OwnerSecret.orThrow(keys.ownerSecret));
     const [first, ...others] = relays.map((url) =>
       createOwnerWebSocketTransport({ url: RelayUrl.orThrow(new URL(url).href), ownerId: owner.id })

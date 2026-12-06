@@ -205,6 +205,7 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
     italic: 'Italic (Ctrl+I)',
     strike: 'Strikethrough (Ctrl+Shift+X)',
     code: 'Code (Ctrl+E)',
+    heading: 'Heading',
     quote: 'Quote',
     list: 'List',
     link: 'Link (Ctrl+K)',

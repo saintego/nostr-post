@@ -34,6 +34,11 @@ describe('formatting Markdown', () => {
     expect(show(formatMarkdown(at('|hi|'), 'quote'))).toBe('> |hi|');
   });
 
+  it('makes lines headings, and takes any heading level away', () => {
+    expect(show(formatMarkdown(at('h||i'), 'heading'))).toBe('## h||i');
+    expect(show(formatMarkdown(at('# h||i'), 'heading'))).toBe('h||i');
+  });
+
   it('links the selection, with the address selected to type', () => {
     expect(show(formatMarkdown(at('see |docs|'), 'link'))).toBe('see [docs](|https://|)');
     expect(show(formatMarkdown(at('|https://x.org|'), 'link'))).toBe('[||](https://x.org)');

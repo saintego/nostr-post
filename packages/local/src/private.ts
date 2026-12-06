@@ -4,6 +4,13 @@
  */
 
 export {
+  type GroupRows,
+  type GroupStore,
+  type GroupStoreOptions,
+  groupStore,
+  memoryRows,
+} from './private/groupStore';
+export {
   currentSecret,
   deriveKey,
   type GenerationKeys,
@@ -15,13 +22,6 @@ export {
   type SpaceKeyProvider,
 } from './private/keys';
 export { isProtected } from './private/protected';
-export {
-  memoryRows,
-  type SharedRows,
-  type SharedStore,
-  type SharedStoreOptions,
-  sharedStore,
-} from './private/sharedStore';
 export {
   addSpace,
   destinationOf,
