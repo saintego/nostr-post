@@ -25,10 +25,6 @@ export const mediaInputStyles = css`
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  .drop-zone:focus-visible {
-    outline: 2px solid var(--np-color-primary);
-    outline-offset: 2px;
-  }
   .gallery-item {
     display: flex;
     flex-direction: column;
@@ -99,47 +95,11 @@ export const mediaInputStyles = css`
     background: color-mix(in srgb, var(--np-color-error) 80%, transparent);
   }
 
-  /* Drop zone */
-  .drop-zone {
-    border: 2px dashed var(--np-color-outline-variant);
-    border-radius: var(--np-radius-sm);
-    padding: 1.5rem 1rem;
-    text-align: center;
-    cursor: pointer;
-    transition:
-      border-color 0.15s,
-      background 0.15s;
-  }
-  .drop-zone:hover,
-  .drop-zone.dragover {
-    border-color: var(--np-color-primary);
-    background: color-mix(in srgb, var(--np-color-primary) 4%, transparent);
-  }
-  .drop-zone.uploading {
-    border-color: color-mix(in srgb, var(--np-color-primary) 40%, transparent);
-    opacity: 0.7;
-    pointer-events: none;
-  }
-  .drop-icon {
-    font-size: var(--np-text-2xl);
-    margin-bottom: 0.25rem;
-  }
-  .drop-text {
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface-variant);
-    margin: 0;
-  }
-  .drop-hint {
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
-    margin: 0.25rem 0 0;
-  }
-  /* Phones: one row of buttons, the quality on one line, no "or" */
+  /* Phones: one row of buttons, no "or" */
   .phone-picker {
     flex-wrap: wrap;
     gap: var(--np-space-2);
   }
-  .touch .quality + .np-hint,
   .touch .separator {
     display: none;
   }
@@ -182,19 +142,6 @@ export const mediaInputStyles = css`
     font-size: var(--np-text-sm);
     color: var(--np-color-on-surface-variant);
     text-align: center;
-  }
-
-  .quality {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
-  }
-  .quality select {
-    width: auto;
-    min-height: 2.25em;
-    padding: var(--np-space-1) var(--np-space-2);
   }
 
 `;

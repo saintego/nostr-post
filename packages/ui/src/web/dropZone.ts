@@ -1,0 +1,93 @@
+/**
+ * <np-drop-zone>: where files are chosen or dropped. A Choose button (`label`) over a hint, in a
+ * dashed area that takes dropped files. It opens the browser's file picker itself (`accept`,
+ * `multiple`) and fires `files` (detail: File[]); with `pick="none"` the button fires `choose`
+ * instead, for a caller that opens its own. No media logic: what the files are for is the
+ * caller's. Parts: `button`.
+ */
+
+import { html } from 'lit';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import { dropZoneStyles } from './dropZoneStyles';
+import { icon } from './icon';
+import { NpElement } from './npElement';
+import { npStyles } from './styles';
+
+@customElement('np-drop-zone')
+export class NpDropZone extends NpElement {
+  static override styles = [...npStyles, dropZoneStyles];
+
+  /** The button's text, e.g. "Choose photos or videos" */
+  @property() label = '';
+  /** Under it: dropping, where files go, limits */
+  @property() hint = '';
+  /** File types, as `<input type="file">` takes them */
+  @property() accept = '';
+  @property({ type: Boolean }) multiple = false;
+  @property({ type: Boolean }) disabled = false;
+  /** `none`: the button fires `choose`, the caller picks the files */
+  @property() pick: 'files' | 'none' = 'files';
+
+  @state() _over = false;
+  @query('input[type=file]') _input?: HTMLInputElement;
+
+  _fire(name: string, detail?: unknown): void {
+    this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+  }
+
+  _choose(): void {
+    if (this.pick === 'none') this._fire('choose');
+    else this._input?.click();
+  }
+
+  _drop(e: DragEvent): void {
+    e.preventDefault();
+    this._over = false;
+    const files = [...(e.dataTransfer?.files ?? [])];
+    if (files.length > 0 && !this.disabled) this._fire('files', files);
+  }
+
+  override render() {
+    return html`<div
+      class="drop ${this._over ? 'over' : ''}"
+      @dragover=${(e: DragEvent) => {
+        if (this.disabled) return;
+        e.preventDefault();
+        this._over = true;
+      }}
+      @dragleave=${() => {
+        this._over = false;
+      }}
+      @drop=${(e: DragEvent) => this._drop(e)}
+    >
+      ${icon('upload')}
+      <button
+        type="button"
+        class="np-button np-filled np-small"
+        part="button primary"
+        ?disabled=${this.disabled}
+        @click=${() => this._choose()}
+      >
+        ${this.label}
+      </button>
+      ${this.hint ? html`<span>${this.hint}</span>` : ''}
+      <input
+        type="file"
+        accept=${this.accept}
+        ?multiple=${this.multiple}
+        @change=${(e: Event) => {
+          const input = e.target as HTMLInputElement;
+          const files = [...(input.files ?? [])];
+          input.value = '';
+          if (files.length > 0) this._fire('files', files);
+        }}
+      />
+    </div>`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'np-drop-zone': NpDropZone;
+  }
+}

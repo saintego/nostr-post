@@ -12,6 +12,8 @@
 import { dismissActivity, startActivity } from '@nostr-post/plugins/activity';
 import type { PostField } from '@nostr-post/plugins/types';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
+import '@nostr-post/ui/web/choice-list';
+import '@nostr-post/ui/web/drop-zone';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { pastedFiles } from '../browser/clipboard';
@@ -32,7 +34,7 @@ import {
   toArray,
 } from '../core';
 import { rememberMediaFile } from '../mediaFiles';
-import { formatBytes, type MediaMessages, mediaMessages } from '../mediaMessages';
+import { chooseLabel, formatBytes, type MediaMessages, mediaMessages } from '../mediaMessages';
 import { targetHost, uploadTargets } from '../uploadServers';
 import { accepts, hasTouchScreen, renderPhonePicker } from './camera';
 import { renderInputGallery } from './inputGallery';
@@ -51,7 +53,6 @@ export class NpMediaInput extends NpElement {
   @property({ type: Object })
   messages: Partial<MediaMessages> = {};
 
-  @state() private _dragover = false;
   /** What's uploading now, e.g. "Uploading a.jpg (1/3)", with the sizes */
   @state() private _uploading = '';
   @state() private _uploadDetail = '';
@@ -134,29 +135,8 @@ export class NpMediaInput extends NpElement {
     this._emitValue(this._urls.filter((_, i) => i !== index));
   }
 
-  // --- Drag & Drop ---
-
-  private _handleDragOver(e: DragEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    this._dragover = true;
-  }
-
-  private _handleDragLeave(e: DragEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    this._dragover = false;
-  }
-
   /** Adds files as if dropped (e.g. shared from another app; `addFilesToComposer`) */
   addFiles = (files: File[]): Promise<void> => this._uploadFiles(files);
-
-  private _handleDrop(e: DragEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    this._dragover = false;
-    if (e.dataTransfer?.files) void this._uploadFiles(Array.from(e.dataTransfer.files));
-  }
 
   /**
    * Ctrl+V / ⌘V anywhere in the field (the URL input, the focused drop zone): pasted photos and
@@ -383,25 +363,20 @@ export class NpMediaInput extends NpElement {
   private _renderQuality() {
     const m = this._m;
     const selected = isMediaQuality(this._quality) ? this._quality : uploadQuality(this._config);
-    return html`
-      <label class="quality">
-        ${m.quality}
-        <select
-          class="np-input"
-          part="input"
-          ?disabled=${this._uploading !== ''}
-          @change=${(e: Event) => this._pickQuality((e.target as HTMLSelectElement).value)}
-        >
-          ${MEDIA_QUALITIES.map(
-            (q) =>
-              html`<option value=${q} ?selected=${q === selected}>${m.qualityLevels[q]}</option>`
-          )}
-        </select>
-      </label>
-      <span class="np-hint" part="hint">
-        ${m.qualityDescription(selected, MEDIA_QUALITY_PRESETS[selected]?.maxSide)}
-      </span>
-    `;
+    const options = MEDIA_QUALITIES.map((value) => ({
+      value,
+      label: m.qualityLevels[value],
+      description: m.qualityDescription(value, MEDIA_QUALITY_PRESETS[value]?.maxSide),
+    }));
+    return html`<np-choice-list
+      class="quality"
+      label=${m.quality}
+      hint=${this._config.keepMetadata ? m.qualityHintKeepsMetadata : m.qualityHint}
+      value=${selected}
+      .options=${options}
+      ?disabled=${this._uploading !== ''}
+      @change=${(e: CustomEvent<string>) => this._pickQuality(e.detail)}
+    ></np-choice-list>`;
   }
 
   private _renderGallery() {
@@ -443,31 +418,15 @@ export class NpMediaInput extends NpElement {
       )}
         <input class="file-input" type="file" accept=${this._accept} multiple @change=${this._handleFileSelected} />`;
     }
-    return html`
-      <div
-        class="drop-zone ${this._dragover ? 'dragover' : ''} ${this._uploading ? 'uploading' : ''}"
-        @dragover=${this._handleDragOver}
-        @dragleave=${this._handleDragLeave}
-        @drop=${this._handleDrop}
-        @click=${this._openFilePicker}
-        @keydown=${(e: KeyboardEvent) => {
-          if (e.key === 'Enter' || e.key === ' ') this._openFilePicker();
-        }}
-        tabindex="0"
-        role="button"
-      >
-        <div class="drop-icon">📷</div>
-        <p class="drop-text">${m.dropFiles}</p>
-        <p class="drop-hint">${this._dropHint(host)}</p>
-        <input
-          class="file-input"
-          type="file"
-          accept=${this._accept}
-          multiple
-          @change=${this._handleFileSelected}
-        />
-      </div>
-    `;
+    return html`<np-drop-zone
+      class="drop-zone"
+      label=${chooseLabel(this._config.accept, m)}
+      hint=${`${m.dropOrPaste} · ${this._dropHint(host)}`}
+      accept=${this._accept}
+      multiple
+      ?disabled=${this._uploading !== ''}
+      @files=${(e: CustomEvent<File[]>) => void this._uploadFiles(e.detail)}
+    ></np-drop-zone>`;
   }
 }
 

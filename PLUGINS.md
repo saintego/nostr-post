@@ -462,9 +462,10 @@ interface NostrUIPlugin {
   // onClick gets { field, targetField, formData, getFormData, onUpdateField }: read getFormData()
   // when work finishes later (an upload), the user may have typed meanwhile. With a `setting`
   // ({ label, options: [{ value, label, description? }], value, onChange, hint? }) the button
-  // opens a panel (<np-field-action-panel>): a button running onClick (`runLabel`), a drop zone
-  // when `onDropFiles(files, ctx)` is given (`dropLabel`), and the choice as radios, each with
-  // its description. E.g. the media plugin's Add media with its photo quality.
+  // opens a panel (<np-field-action-panel>): a drop zone (<np-drop-zone> of @nostr-post/ui) whose
+  // button runs onClick (`runLabel`) and that takes files when `onDropFiles(files, ctx)` is given
+  // (`dropLabel`), and the choice (<np-choice-list>), each option with its description. E.g. the
+  // media plugin's Add media with its photo quality.
   getFieldActions?(field: PostField): FieldAction[];
 
   // Completions while typing in the text field this field is attached to (attachTo), e.g.
@@ -626,7 +627,7 @@ When a plugin reads a new key, add it there.
 | `@nostr-post/plugin-links`    | `links`     | `string`, `object` | Links shown as their JSON rule says: players (YouTube, Spotify, SoundCloud, Vimeo, Bandcamp; a "Play" button first, the provider loads on click), sites' buttons in their colours, QR codes or links; a ⋯ menu per link (QR, copy, share, open); profile links also as `i` tags |
 | `@nostr-post/plugin-profile`   | `profile`   | `profile` | People picker: search profiles (NIP-50) or paste an npub, a role each; `p` tags `["p", pubkey, relay, role]` (NIP-52 participants). Text overridable through `messages` (`ProfileMessages`) |
 | `@nostr-post/plugin-venue`     | `venue`     | `geo`    | OSM venue search + NIP-73 identity tags; wraps `plugin-geo`                      |
-| `@nostr-post/plugin-media`     | `media`     | `string` | Multi-file upload: the user's Blossom servers, then nostr.build (NIP-98); `imeta` tags; paste/drop on textarea via `attachTo`; `defer` on `<np-media-input>` keeps the files instead (shrunk, `deferFile` in `/browser`: a local URL each, `deferredFile(url)` gives the file back, `releaseDeferred(url)`) for an app that sends them itself, e.g. encrypted in a chat |
+| `@nostr-post/plugin-media`     | `media`     | `string` | Multi-file upload: the user's Blossom servers, then nostr.build (NIP-98); `imeta` tags; paste/drop on textarea via `attachTo`; `<np-media-input>` and the text field's Add media panel choose files the same way (`<np-drop-zone>`, its button named by `accept`: `chooseLabel`) and offer the photo quality as `<np-choice-list>`; `defer` on `<np-media-input>` keeps the files instead (shrunk, `deferFile` in `/browser`: a local URL each, `deferredFile(url)` gives the file back, `releaseDeferred(url)`) for an app that sends them itself, e.g. encrypted in a chat |
 | `@nostr-post/plugin-markdown`  | `markdown`  | `string` | Markdown editor, formatted as it's typed: `<np-markdown-input>` is the formatting toolbar (`<np-markdown-toolbar>`, `/web/toolbar`) over `<np-markdown-live>` (`/web/live`), with a Preview; the view and the main entry's `renderMarkdown(text)` give safe HTML (raw HTML shown as text, no script links), for text from anyone (`{ images: false }` links images instead of loading them). Main entry: `formatMarkdown({ text, start, end }, format)` wraps or unwraps a text box's selection (`MARKDOWN_FORMATS`: bold, italic, strike, code, h1–h3, quote, list, numbered, link, rule), `MARKDOWN_FORMAT_INFO` (each one's icon, shortcut and group) and `DEFAULT_MARKDOWN_TOOLBAR_MESSAGES` for any toolbar, `shortcutFormat(keyEvent)` maps Ctrl/⌘ B, I, E, K, Shift X; `markdownRuns(text)` splits Markdown into runs with their marks (headings by level, list items, images, rules). `<np-markdown-toolbar>`: `formats` (which, default all), `messages`, fires `markdown-format`; `<np-markdown-live>`: `value`, `placeholder`, `names` (shows a `nostr:npub1…` mention as a name, deleted as one; pasted npubs become mentions), `format(format)`, fires `input` |
 | `@nostr-post/plugin-hashtag`   | `hashtag`   | `string` | Hashtag array input; auto-extracts from target field when `attachTo` is set      |
 | `@nostr-post/plugin-reference` | `reference` | `string` | URL/nostr reference list; auto-extracts from target field when `attachTo` is set |

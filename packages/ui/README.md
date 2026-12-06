@@ -314,6 +314,29 @@ html`<np-menu-button>
 - Parts: `button`, `menu`.
 - Messages (`MenuButtonMessages`): `more`.
 
+### `<np-drop-zone>` (`@nostr-post/ui/web/drop-zone`)
+
+```ts
+html`<np-drop-zone label="Choose photos or videos" hint="or drop them here" accept="image/*,video/*"
+  multiple @files=${(e) => upload(e.detail)}></np-drop-zone>`;
+```
+
+- Where files are chosen or dropped: a Choose button (`label`) and a `hint` in a dashed area that
+  takes dropped files. It opens the browser's file picker (`accept`, `multiple`) and fires `files`
+  (detail: the files). `pick="none"`: the button fires `choose`, for a caller with its own picker.
+- `disabled`. Its text comes from the caller (`label`, `hint`): it knows what the files are for.
+- Parts: `button`.
+
+### `<np-choice-list>` (`@nostr-post/ui/web/choice-list`)
+
+```ts
+html`<np-choice-list label="Photo quality" .options=${options} value="standard"
+  hint="Photos are shrunk on your device" @change=${(e) => pick(e.detail)}></np-choice-list>`;
+```
+
+- One of a few options, each with what it means: `options` (`{ value, label, description? }`),
+  `value`, `label` over them, `hint` under them, `disabled`. Fires `change` (detail: the value).
+
 ### `<np-account-switcher>` (`@nostr-post/ui/web/account-switcher`)
 
 ```ts

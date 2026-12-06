@@ -67,3 +67,4 @@ export {
   SHORT_VIDEO_KIND,
   VIDEO_KIND,
 } from './eventMedia';
+export { chooseLabel } from './mediaMessages';
