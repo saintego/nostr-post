@@ -60,17 +60,19 @@
     <button id="open-settings" slot="end" type="button" class="np-icon-button" aria-label="Settings" title="Settings">⚙</button>
   </nostr-chat-panel>
 
-  <np-dialog id="add-account" heading="Add account">
+  <!-- The first sign-in is the signer's widget: this only adds accounts beside it -->
+  <np-dialog id="add-account" heading="Another account">
     <form id="bunker">
-      <button id="sign-in" type="button" class="np-button np-filled">Sign in with Google, Apple, X or an extension</button>
-      <hr class="np-divider" />
+      <p>Keep another account on this device. Its messages arrive while you use this one.</p>
       <label class="np-field">
-        <span class="np-label">Or connect a bunker (Amber, nsec.app…)</span>
+        <span class="np-label">Its bunker (Amber, nsec.app…)</span>
         <input class="np-input" name="address" placeholder="bunker://…" required />
-        <span class="np-hint">Its messages also arrive while another account is active.</span>
       </label>
-      <button type="submit" class="np-button np-tonal">Connect</button>
+      <button type="submit" class="np-button np-filled">Connect</button>
       <p id="bunker-error" class="np-message np-error" hidden></p>
+      <hr class="np-divider" />
+      <p class="np-hint">Or switch the signer at the top to another account. It has one at a time: this one is signed out of it, and stays in your list.</p>
+      <button id="sign-in" type="button" class="np-button np-tonal">Switch the signer's account</button>
     </form>
   </np-dialog>
 
@@ -78,7 +80,7 @@
     <form id="options">
       <div class="np-toolbar">
         <button id="notify" type="button" class="np-button np-tonal">Turn on notifications</button>
-        <button id="open-accounts" type="button" class="np-button np-tonal">Add account</button>
+        <button id="open-accounts" type="button" class="np-button np-tonal" hidden>Another account</button>
         <button id="get-chats" type="button" class="np-button np-tonal">Get chats from my other devices</button>
         <nostr-post-install></nostr-post-install>
       </div>

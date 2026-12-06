@@ -31,6 +31,7 @@ const $ = (id) => document.getElementById(id);
 const panel = $('panel');
 keepChatInAddress(panel); // a reload opens the same chat
 const switcher = $('accounts');
+switcher.messages = { add: 'Another account' };
 
 // Where Marmot messages are kept besides this browser (Evolu loads on first use): in the user's own
 // sync, once they turn it on, and in a history a chat shares
@@ -83,6 +84,8 @@ async function showAccounts() {
   // With one account, the signer's widget is all it needs
   const signedIn = document.body.classList.contains('signed-in');
   switcher.hidden = items.length === 0 || (items.length === 1 && signedIn);
+  // Signed out, the widget's sign-in is the only one: another account comes after the first
+  $('open-accounts').hidden = items.length === 0;
 }
 
 // After signing out: the chats move to the user's sync, or they choose what to do with them
