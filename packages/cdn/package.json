@@ -6,6 +6,7 @@
   "description": "CDN bundle — a single JS file that includes all nostr-post packages and registers custom elements",
   "scripts": {
     "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
     "dev": "node build.mjs --watch",
     "clean": "rm -rf dist"
   },
