@@ -283,7 +283,10 @@ export {
 // Design system (@nostr-post/ui): tokens, primitives and style overrides
 export {
   clearStyles,
+  iconSvg,
+  NP_ICON_VIEW_BOX,
   npClass,
+  npIcons,
   npPart,
   primitivesCss,
   registerStyles,

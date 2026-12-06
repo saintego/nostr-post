@@ -70,7 +70,9 @@ export const chatHeader = (context: HeaderContext) => {
       ${about ? html`<div class="about">${about}</div>` : nothing}
     </div>
     <span class="np-badge ${LEVEL_TONE[level]}" part="badge" title=${m.levelHints[level]}
-      >${level === 'public' ? '' : '🔒 '}${m.levels[level]}</span
+      >${level === 'public' ? nothing : html`<span aria-hidden="true">🔒 </span>`}<span class="level-text"
+        >${m.levels[level]}</span
+      ></span
     >
     <np-menu-button label=${m.chatMenu}>
       ${item(m.markUnread, () => on.configure({ unread: true }))}

@@ -201,7 +201,7 @@ Each plugin package includes: core logic + web component input + web component v
 **Creates:** Markdown editor with live preview
 
 **Core:** Markdown validation (plain string passthrough)  
-**Input:** <np-markdown-input> toolbar, split pane, WYSIWYG toggle  
+**Input:** <np-markdown-input>: toolbar, visual editor with a switch to Markdown  
 **View:** <np-markdown-view> HTML rendering  
 **Tags:** Single content field (usually Kind 30023 target: 'content')
 

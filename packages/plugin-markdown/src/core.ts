@@ -8,8 +8,6 @@
 import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
 
 export interface MarkdownPluginConfig {
-  /** Default editor mode ('raw' | 'wysiwyg'), default: 'wysiwyg' */
-  defaultMode?: 'raw' | 'wysiwyg';
   /** Minimum length (default: 0) */
   minLength?: number;
   /** Maximum length (default: unlimited) */
@@ -18,6 +16,8 @@ export interface MarkdownPluginConfig {
   placeholder?: string;
   /** Editor min height in px (default: 200) */
   minHeight?: number;
+  /** The editor it starts in: 'wysiwyg' (formatted, default) or 'raw' (Markdown) */
+  defaultMode?: 'raw' | 'wysiwyg';
 }
 
 export const markdownPlugin: NostrUIPlugin = {

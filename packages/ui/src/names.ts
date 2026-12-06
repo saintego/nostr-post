@@ -12,6 +12,7 @@ export const npClass = {
   title: 'np-title',
   button: 'np-button',
   iconButton: 'np-icon-button',
+  icon: 'np-icon',
   field: 'np-field',
   label: 'np-label',
   input: 'np-input',

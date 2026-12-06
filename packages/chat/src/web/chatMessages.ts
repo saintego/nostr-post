@@ -11,6 +11,8 @@ export interface ChatMessages {
   starting: string;
   failed: (reason: string) => string;
   noMessages: string;
+  /** Under it, in a chat that can be read once (Marmot) */
+  olderElsewhere: string;
   nothingOpen: string;
   deleted: string;
   edited: string;
@@ -38,7 +40,8 @@ export interface ChatMessages {
   formatting: string;
   hideFormatting: string;
   /** Each format's name, with its shortcut */
-  formats: Record<MarkdownFormat, string>;
+  /** Names of the format bar's buttons; plugin-markdown's names for the rest */
+  formats: Partial<Record<MarkdownFormat, string>>;
   file: string;
   /** Closes the files dialog: they wait with the message */
   filesDone: string;
@@ -120,6 +123,11 @@ export interface ChatMessages {
   disappearPublic: string;
   disappearKept: string;
   history: string;
+  /** A group's private posts (`<np-chat-posts>`) */
+  posts: string;
+  postsAbout: string;
+  postsOpening: string;
+  postsNotOpen: string;
   historyShared: string;
   historyNotShared: string;
   historyShare: string;
@@ -169,6 +177,8 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   starting: 'Starting the chat… Your signer may ask you.',
   failed: (reason) => `This didn't work: ${reason}`,
   noMessages: 'No messages yet',
+  olderElsewhere:
+    "On a new device, older messages come from your own sync or the chat's shared history.",
   nothingOpen: 'Choose a chat',
   deleted: 'Message deleted',
   edited: 'edited',
@@ -200,16 +210,7 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   attach: 'Attach',
   formatting: 'Formatting',
   hideFormatting: 'Hide formatting',
-  formats: {
-    bold: 'Bold (Ctrl+B)',
-    italic: 'Italic (Ctrl+I)',
-    strike: 'Strikethrough (Ctrl+Shift+X)',
-    code: 'Code (Ctrl+E)',
-    heading: 'Heading',
-    quote: 'Quote',
-    list: 'List',
-    link: 'Link (Ctrl+K)',
-  },
+  formats: { h2: 'Heading' },
   file: 'Photo or file',
   filesDone: 'Done',
   removeFile: (name) => `Remove ${name}`,
@@ -306,6 +307,11 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   disappearPublic: 'This chat is public: relays and readers may keep messages anyway.',
   disappearKept: "Apps that don't support it may keep them, and anyone can take a screenshot.",
   history: 'Message history',
+  posts: 'Private posts',
+  postsAbout: 'Posts only the members of this group can read.',
+  postsOpening: 'Opening the group…',
+  postsNotOpen:
+    "This group isn't open on this device yet. Wait a moment, or reopen the app, then try again.",
   historyShared:
     'This chat keeps a shared history, encrypted for its members. They can read it on new devices, and so can people added later.',
   historyNotShared: 'This chat keeps no shared history. People added later see only new messages.',

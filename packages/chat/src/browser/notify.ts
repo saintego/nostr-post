@@ -2,7 +2,7 @@
 
 import type { Chat } from '../chat';
 import { type ChatNotification, notifyMessages } from '../notifications';
-import { nameOf } from '../people';
+import { nameOf, plainText } from '../people';
 
 export interface ShowNotificationsOptions {
   /** The notification's title; default: the sender, and the account when there are several */
@@ -34,7 +34,7 @@ export function showNotifications(
     const { pubkey, conversation, message } = notification;
     const heading = (options.title ?? title)(notification);
     const details = {
-      body: (options.text ?? (() => message.content.slice(0, 200)))(notification),
+      body: (options.text ?? (() => plainText(message.content).slice(0, 200)))(notification),
       tag: `${pubkey}:${conversation.id}`,
       data: { pubkey, conversation: conversation.id },
       ...(options.icon ? { icon: options.icon } : {}),

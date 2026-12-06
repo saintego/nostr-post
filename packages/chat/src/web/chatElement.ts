@@ -188,6 +188,12 @@ export class NostrChat extends ChatElement {
   }
 
   override _changed: ChatListener = ({ conversation, message }) => {
+    // The chat asked for has come (its transport loaded after the page asked)
+    if (conversation && this._opened.type === 'error' && conversation === this.conversation) {
+      this._asked = '';
+      void this._openAsked();
+      return;
+    }
     if (conversation && conversation !== this._open?.id) return;
     if (message) {
       void fetchProfiles([message.pubkey]).then(() => this.requestUpdate());

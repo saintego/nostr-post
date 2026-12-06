@@ -34,7 +34,7 @@ registerOutboxJobs({ upload: uploadPrepared });
 registerSectionView({ view: 'gallery', tagName: 'np-media-gallery' });
 
 import { rememberQuality } from './browser/compress';
-import { mediaMessages } from './mediaMessages';
+import { chooseLabel, mediaMessages } from './mediaMessages';
 import {
   handleMediaDrop,
   handleMediaPaste,
@@ -60,7 +60,7 @@ pluginRegistry.register({
         icon: '🖼️',
         label: m.addMedia,
         // With the quality choice the button opens a panel: choose or drop files, pick quality
-        runLabel: m.chooseMedia,
+        runLabel: chooseLabel(config.accept, m),
         dropLabel: m.dropMedia,
         onDropFiles: (files, { targetField, formData, getFormData, onUpdateField }) =>
           uploadIntoContent(files.filter(isMediaFile), targetField, {
@@ -118,6 +118,7 @@ export {
 export { mediaPlugin } from './core';
 
 export {
+  chooseLabel,
   DEFAULT_MEDIA_MESSAGES,
   type MediaMessages,
   setMediaMessages,

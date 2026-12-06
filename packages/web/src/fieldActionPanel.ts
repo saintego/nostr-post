@@ -1,13 +1,16 @@
 /**
  * <np-field-action-panel> - a field action that has a choice (FieldAction `setting`, e.g. the
  * media plugin's photo quality): its icon button opens a panel in the page's top layer with a
- * button running the action, a drop zone (`onDropFiles`) and the choice, each option with what it
- * means. The text field's toolbar keeps only icons. Escape or a click outside closes it.
+ * drop zone whose button runs the action and that takes files (`onDropFiles`), and the choice,
+ * each option with what it means (`<np-drop-zone>`, `<np-choice-list>` of `@nostr-post/ui`). The
+ * text field's toolbar keeps only icons. Escape or a click outside closes it.
  */
 
 import { panelPosition } from '@nostr-post/plugins/panelPosition';
 import type { FieldActionSetting } from '@nostr-post/plugins/types';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
+import '@nostr-post/ui/web/choice-list';
+import '@nostr-post/ui/web/drop-zone';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { fieldActionStyles } from './fieldActionStyles';
@@ -32,7 +35,6 @@ export class NpFieldActionPanel extends NpElement {
   /** The option picked here; until then the setting's value */
   @state() _value = '';
   @state() _open = false;
-  @state() _over = false;
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
@@ -54,6 +56,7 @@ export class NpFieldActionPanel extends NpElement {
     const panel = this._panel();
     const button = this.renderRoot.querySelector<HTMLElement>('.field-action');
     if (!panel || !button) return;
+    panel.style.maxHeight = '';
     const { top, left } = panelPosition(
       button.getBoundingClientRect(),
       panel.getBoundingClientRect(),
@@ -62,6 +65,8 @@ export class NpFieldActionPanel extends NpElement {
     );
     panel.style.top = `${top}px`;
     panel.style.left = `${left}px`;
+    // taller than the room on its side: it scrolls inside the window
+    panel.style.maxHeight = `${window.innerHeight - top - 8}px`;
   };
 
   _onToggle(e: ToggleEvent): void {
@@ -86,13 +91,10 @@ export class NpFieldActionPanel extends NpElement {
     return drop ? (files) => drop(files) : undefined;
   }
 
-  _drop(e: DragEvent): void {
-    e.preventDefault();
-    this._over = false;
-    const files = Array.from(e.dataTransfer?.files ?? []);
-    if (!files.length) return;
+  _dropped(files: File[]): void {
+    if (!this.action?.dropFiles) return;
     this._close();
-    void this.action?.dropFiles?.(files);
+    void this.action.dropFiles(files);
   }
 
   _pick(value: string): void {
@@ -125,46 +127,20 @@ export class NpFieldActionPanel extends NpElement {
         aria-label=${action.label}
         @toggle=${this._onToggle}
       >
-        <div
-          class="drop ${this._over ? 'over' : ''}"
-          @dragover=${(e: DragEvent) => {
-            if (!action.dropFiles) return;
-            e.preventDefault();
-            this._over = true;
-          }}
-          @dragleave=${() => {
-            this._over = false;
-          }}
-          @drop=${this._drop}
-        >
-          <button type="button" class="np-button np-filled np-small" part="button primary" @click=${this._run}>
-            ${action.runLabel ?? action.label}
-          </button>
-          ${action.dropFiles && action.dropLabel ? html`<span>${action.dropLabel}</span>` : nothing}
-        </div>
-        <fieldset>
-          <legend>${setting.label}</legend>
-          ${setting.options.map(
-            (option) => html`
-              <label class="option">
-                <input
-                  type="radio"
-                  name="setting"
-                  .value=${option.value}
-                  .checked=${option.value === selected}
-                  @change=${() => this._pick(option.value)}
-                />
-                <span>${option.label}</span>
-                ${
-                  option.description
-                    ? html`<span class="description">${option.description}</span>`
-                    : nothing
-                }
-              </label>
-            `
-          )}
-        </fieldset>
-        ${setting.hint ? html`<p class="hint np-hint">${setting.hint}</p>` : nothing}
+        <np-drop-zone
+          pick="none"
+          label=${action.runLabel ?? action.label}
+          hint=${action.dropFiles ? (action.dropLabel ?? '') : ''}
+          @choose=${this._run}
+          @files=${(e: CustomEvent<File[]>) => this._dropped(e.detail)}
+        ></np-drop-zone>
+        <np-choice-list
+          label=${setting.label}
+          hint=${setting.hint ?? ''}
+          value=${selected}
+          .options=${setting.options}
+          @change=${(e: CustomEvent<string>) => this._pick(e.detail)}
+        ></np-choice-list>
       </div>
     `;
   }

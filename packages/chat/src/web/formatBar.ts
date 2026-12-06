@@ -1,41 +1,37 @@
-/** The format bar of the chat input (from its + menu): formats the selection, for who doesn't know Markdown */
+/**
+ * The format bar of the chat input (from its + menu): plugin-markdown's toolbar with the formats a
+ * chat message needs, and a close button
+ */
 
-import { MARKDOWN_FORMATS, type MarkdownFormat } from '@nostr-post/plugin-markdown';
+import type { MarkdownFormat } from '@nostr-post/plugin-markdown';
+import '@nostr-post/plugin-markdown/web/toolbar';
+import { icon } from '@nostr-post/ui/web';
 import { html } from 'lit';
 import type { ChatMessages } from './chatMessages';
 
-/** What each button shows; its name comes from the messages */
-const FACES: Record<MarkdownFormat, string> = {
-  bold: 'B',
-  italic: 'I',
-  strike: 'S',
-  code: '</>',
-  heading: 'H',
-  quote: '❝',
-  list: '•',
-  link: '🔗',
-};
+/** One heading level is enough in a message */
+export const CHAT_FORMATS: readonly MarkdownFormat[] = [
+  'bold',
+  'italic',
+  'strike',
+  'code',
+  'h2',
+  'quote',
+  'list',
+  'link',
+];
 
 export const formatBar = (
   m: ChatMessages,
   onFormat: (format: MarkdownFormat) => void,
   onClose: () => void
 ) =>
-  html`<div class="format" role="toolbar" aria-label=${m.formatting}>
-    ${MARKDOWN_FORMATS.map(
-      (format) =>
-        html`<button
-          type="button"
-          class="np-icon-button ${format}"
-          part="button"
-          title=${m.formats[format]}
-          aria-label=${m.formats[format]}
-          @mousedown=${(e: Event) => e.preventDefault()}
-          @click=${() => onFormat(format)}
-        >
-          ${FACES[format]}
-        </button>`
-    )}
+  html`<div class="format">
+    <np-markdown-toolbar
+      .formats=${CHAT_FORMATS}
+      .messages=${{ toolbar: m.formatting, formats: m.formats }}
+      @markdown-format=${(e: CustomEvent<MarkdownFormat>) => onFormat(e.detail)}
+    ></np-markdown-toolbar>
     <button
       type="button"
       class="np-icon-button close"
@@ -44,6 +40,6 @@ export const formatBar = (
       aria-label=${m.hideFormatting}
       @click=${onClose}
     >
-      ✕
+      ${icon('close')}
     </button>
   </div>`;

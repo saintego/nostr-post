@@ -10,6 +10,7 @@ export const chatStyles = css`
     background: var(--np-color-surface);
     color: var(--np-color-on-surface);
     overflow: hidden;
+    container-type: inline-size;
   }
   .header {
     display: flex;
@@ -31,6 +32,20 @@ export const chatStyles = css`
   .about {
     color: var(--np-color-on-surface-variant);
     font-size: var(--np-text-xs);
+  }
+  .header > .np-badge {
+    flex-shrink: 0;
+  }
+  /* Narrow (phones): the badge is its lock, the name gets the room; its text stays for readers */
+  @container (max-width: 30rem) {
+    .header .level-text:not(:only-child) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
   /* The newest message stays in view: the box scrolls from its end */
   .scroll {
@@ -198,10 +213,21 @@ export const inputStyles = css`
     padding-inline-end: calc(var(--np-space-3) + var(--np-chat-end-space, 0px));
     border-top: 1px solid var(--np-color-outline-variant);
   }
+  /* ＋, the box and Send: one height on the box's first line; as the box grows they stay at its
+     bottom */
   .line {
     display: flex;
     align-items: flex-end;
     gap: var(--np-space-2);
+  }
+  .line > np-menu-button::part(button),
+  .line > .send {
+    width: 2.75em;
+    height: 2.75em;
+  }
+  .line > :not(np-menu-button, .send) {
+    flex: 1;
+    min-width: 0;
   }
   .staged {
     display: flex;
@@ -231,9 +257,6 @@ export const inputStyles = css`
     white-space: nowrap;
     font-size: var(--np-text-sm);
   }
-  .format .close {
-    margin-inline-start: auto;
-  }
   .text {
     flex: 1;
     min-width: 0;
@@ -246,21 +269,13 @@ export const inputStyles = css`
   }
   .format {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: var(--np-space-1);
     padding-bottom: var(--np-space-2);
   }
-  .format .bold {
-    font-weight: 700;
-  }
-  .format .italic {
-    font-style: italic;
-  }
-  .format .strike {
-    text-decoration: line-through;
-  }
-  .format .code {
-    font-family: var(--np-font-family-mono);
+  .format np-markdown-toolbar {
+    flex: 1;
+    min-width: 0;
   }
   .context {
     display: flex;

@@ -2,9 +2,10 @@
 
 A plain-HTML installable app (no build) around `<nostr-chat-panel>` from the CDN's `split/chat.js`.
 
-- **Several accounts**: the page's signer (nostr-shard-signer or an extension) and bunkers, with
+- **Several accounts**: you sign in with the page's signer (nostr-shard-signer's widget, or an
+  extension). "Another account" (Settings, or the account list) then keeps bunkers beside it, with
   notifications for all of them while the app is open.
-- **Private posts** (🔒 on Marmot chats, experimental): posts only the group's members can read.
+- **Private posts** (a Marmot chat's ⋯ menu, experimental): posts only the group's members can read.
 - **Sync** (in Settings): Marmot messages on all your devices, back after signing out and in. A chat's
   "Message history" (⋯) shares them with people added later. Both use Evolu's test relay, which may
   delete data: use your own for a real app.

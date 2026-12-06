@@ -72,13 +72,28 @@ const RESTORE_WAIT_MS = 20_000;
  * once what the user's sync had is back (keys included), or there's nothing to wait for.
  */
 export function followHistory(chat: Chat, onRestored: () => void = () => {}): () => void {
-  const timer = setTimeout(onRestored, RESTORE_WAIT_MS);
+  let done = false;
+  let expired = false;
   const restored = () => {
+    if (done) return;
+    done = true;
     clearTimeout(timer);
     onRestored();
   };
+  // While the sync waits for the user (unlock, a passkey), its keys may still come: keep waiting
+  const giveUp = () => {
+    if (expired && !askingUser(chat.pubkey)) restored();
+  };
+  const timer = setTimeout(() => {
+    expired = true;
+    giveUp();
+  }, RESTORE_WAIT_MS);
+  const unlisten = onHistorySync(giveUp);
   if (!options || !mayRestore()) restored();
-  if (!options) return () => {};
+  if (!options) {
+    unlisten();
+    return () => {};
+  }
   const { open } = options;
   const history = chatHistory(chat, {
     open: async (keys) => (await open())(keys),
@@ -90,12 +105,17 @@ export function followHistory(chat: Chat, onRestored: () => void = () => {}): ()
   updateOwn(entry);
   return () => {
     clearTimeout(timer);
+    unlisten();
     history.stop();
     if (histories.get(chat.pubkey) === entry) histories.delete(chat.pubkey);
   };
 }
 
 const WAITING = new Set(['needsUserAction', 'vaultChanged', 'error']);
+
+/** The user's sync is on for chats and asks the user something (not failed: that may never end) */
+const askingUser = (pubkey: string): boolean =>
+  ['needsUserAction', 'vaultChanged'].includes(waitingSync(pubkey)?.state().state ?? '');
 
 /** The user's sync while it waits for them: until then, the chats it keeps can't come back */
 export const waitingSync = (pubkey: string): HistorySync | undefined => {
@@ -111,6 +131,9 @@ export const onHistorySync = (listener: () => void): (() => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
+
+/** Opens a group's encrypted rows (`ChatHistoryOptions.open`), when the app gave it */
+export const groupRows = (): ChatHistoryOptions['open'] | undefined => options?.open;
 
 /** The history of an account's open chat, if the app keeps one */
 export const historyOf = (pubkey: string): ChatHistory | undefined =>

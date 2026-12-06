@@ -9,8 +9,10 @@ import type { MediaQuality } from './core';
 export interface MediaMessages {
   /** The text field's button */
   addMedia: string;
-  /** In its panel: the button choosing files, and the drop zone's text */
+  /** In its panel and <np-media-input>: the button choosing files (by what the field takes) */
   chooseMedia: string;
+  choosePhotos: string;
+  chooseAny: string;
   dropMedia: string;
   /** Label of the photo quality choice */
   quality: string;
@@ -40,8 +42,8 @@ export interface MediaMessages {
   /** The upload server wants the user signed in (NIP-98) and no one is */
   signInToUpload: (fileName: string) => string;
   tooLarge: (maxMb: number) => string;
-  /** <np-media-input>'s drop zone */
-  dropFiles: string;
+  /** <np-media-input>'s drop zone, under its button */
+  dropOrPaste: string;
   /** Under it: where files go (the first server tried) and the size limit */
   dropHint: (host: string, maxMb: number) => string;
   /** The drop zone of an input that keeps its files for the app to send (`defer`) */
@@ -69,6 +71,8 @@ export interface MediaMessages {
 export const DEFAULT_MEDIA_MESSAGES: MediaMessages = {
   addMedia: 'Add media',
   chooseMedia: 'Choose photos or videos',
+  choosePhotos: 'Choose photos',
+  chooseAny: 'Choose photos or files',
   dropMedia: 'or drop them here',
   quality: 'Photo quality',
   qualityLevels: { low: 'Low', mid: 'Medium', full: 'Full (original)' },
@@ -94,7 +98,7 @@ export const DEFAULT_MEDIA_MESSAGES: MediaMessages = {
   uploadFailed: (name) => `Couldn't upload ${name}`,
   signInToUpload: (name) => `Sign in to upload ${name}: the upload is signed with your Nostr key`,
   tooLarge: (maxMb) => `File too large (max ${maxMb} MB)`,
-  dropFiles: 'Drop files here, click to browse, or paste',
+  dropOrPaste: 'or drop or paste them here',
   chooseFiles: 'Choose files',
   takePhoto: 'Take photo',
   recordVideo: 'Record video',
@@ -132,3 +136,14 @@ export const formatBytes = (bytes: number): string =>
   bytes < 1024 * 1024
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`
     : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+/** The Choose button's text for what a field takes (`accept`; default photos and videos) */
+export function chooseLabel(
+  accept: readonly string[] | undefined,
+  m: Pick<MediaMessages, 'chooseMedia' | 'choosePhotos' | 'chooseAny'>
+): string {
+  const types = accept ?? ['image/*', 'video/*'];
+  if (types.some((t) => t === '*/*' || t === '*' || !/^(image|video)\//.test(t)))
+    return m.chooseAny;
+  return types.every((t) => t.startsWith('image/')) ? m.choosePhotos : m.chooseMedia;
+}

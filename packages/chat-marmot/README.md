@@ -29,6 +29,11 @@ marmotTransport({ storage: indexedDbMarmotStorage, exclusive: oneTab });
   to `save` first, for one other device to take over (`chat.unpack`); the device stays in its chats.
 - Disappearing messages are a timer of the group (MLS group data `messageRetention`), set by its admins
   (both people in a chat of two) and applied to every message, older ones too.
+- What the user's signer is asked: a kind 450 proof that a device key is the account's, signed
+  once for the key package and once for each new chat (Marmot binds every group member's key to the
+  account, and a new group's key is a new one, so the key package's proof can't serve it); a kind 13
+  seal per device invited (the gift-wrapped invitation); the 30443 key package and 10050 inbox once. Messages themselves
+  are signed with the device's keys, without the signer.
 - `relays` and `mediaServers` are for new groups. One tab at a time runs the groups (`exclusive`).
 
 ## Limits

@@ -50,6 +50,18 @@ export const markdownLiveStyles = css`
     color: var(--np-color-primary);
     opacity: 1;
   }
+  /* A mention shows its name; its text (nostr:npub1…) stays in the box, hidden */
+  .m-mention[data-name] {
+    font-size: 0;
+  }
+  .m-mention[data-name]::before {
+    content: attr(data-name);
+    padding: 0 var(--np-space-1);
+    border-radius: var(--np-radius-xs);
+    background: var(--np-color-surface-container-high);
+    color: var(--np-color-primary);
+    font-size: var(--np-text-md);
+  }
   .m-image {
     color: var(--np-color-primary);
   }

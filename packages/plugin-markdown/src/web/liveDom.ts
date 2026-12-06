@@ -15,18 +15,27 @@ const escapeText = (text: string): string =>
 /** The end mark: a last empty line shows only with a `<br>` after it */
 const END = '<br data-end="">';
 
-const spanOf = ({ text, marks }: MarkdownRun): string => {
+/** A mention's name, from the app: undefined leaves the mention as text */
+export type MentionName = (uri: string) => string | undefined;
+
+const escapeAttribute = (text: string): string => escapeText(text).replace(/"/g, '&quot;');
+
+const spanOf = ({ text, marks }: MarkdownRun, names?: MentionName): string => {
   const shown = marks.filter((m) => m !== 'item');
+  const name = marks.includes('mention') ? names?.(text) : undefined;
+  // Shown as its name, kept as its text; not editable inside, so it's deleted as one
+  const mention = name ? ` contenteditable="false" data-name="${escapeAttribute(name)}"` : '';
   return shown.length
-    ? `<span class="${shown.map((m) => `m-${m}`).join(' ')}">${escapeText(text)}</span>`
+    ? `<span class="${shown.map((m) => `m-${m}`).join(' ')}"${mention}>${escapeText(text)}</span>`
     : escapeText(text);
 };
 
 /**
  * The HTML of a text, each run in a span with its marks as classes. A list item's line, its line
- * break included, is in one more span the styles make a block, for a hanging indent.
+ * break included, is in one more span the styles make a block, for a hanging indent. With `names`,
+ * a mention shows its name.
  */
-export function runsHtml(text: string): string {
+export function runsHtml(text: string, names?: MentionName): string {
   let html = '';
   let inItem = false;
   for (const r of markdownRuns(text)) {
@@ -34,7 +43,7 @@ export function runsHtml(text: string): string {
       html += '<span class="m-item">';
       inItem = true;
     }
-    html += spanOf(r);
+    html += spanOf(r, names);
     if (inItem && r.text === '\n') {
       html += '</span>';
       inItem = false;

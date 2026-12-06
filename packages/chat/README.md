@@ -45,7 +45,9 @@ says when.
 
 **Security.** A private chat uses the most secure transport everyone has. When someone lacks it, the
 user decides (`choose` returns `needsChoice`): it never gets weaker silently. `minSecurity` and
-`allowDowngrade` limit the choice, `setDefaultTransport` is the user's own default.
+`allowDowngrade` limit the choice, `setDefaultTransport` is the user's own default. With the same
+people, a chat is continued on its transport; asking for another one (`openConversation` with
+`transport`, or picking it in New chat) starts that one beside it.
 
 **Public channels.** The user can hide a message or a person for themselves (`hide`, `mute`; NIP-28), in
 the message's menu.
@@ -99,11 +101,17 @@ const space = groupSpace(chat, conversation.id, 'Our group', rows);
 await space.start(); // an admin makes the first keys, others ask for them
 ```
 
-Composers then offer the space as a destination. Keys travel in the group's own messages
+`<nostr-chat>` does this from its menu (see below); call it yourself for your own UI. Composers then
+offer the space as a destination. Keys travel in the group's own messages
 (`groupKeys`). When someone leaves, an admin's app makes new ones and moves the posts. See
 [private spaces](../local/README.md#private-spaces).
 
 ## Where messages are kept
+
+NIP-17 messages stay on the relays: each device, and each site the account is used on, reads them
+again (the last 90 days; `inbox: { history }` in seconds changes that). Each is decrypted by the
+user's signer, one at a time, so a signer that asks gets one question, and none once it allows chats.
+The user's sync doesn't keep them: they would come back from it no faster than from the relays.
 
 Marmot messages can be read once, so afterwards they are only where they were kept. Besides this
 browser, that can be:
@@ -196,16 +204,21 @@ to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 The + menu has the form's fields: "Photo or file" opens plugin-media's input (`defer`: the files are
 kept and sent encrypted), and a place picked by name names the message.
 
-With the `markdown` plugin, the text box formats as the user types (`<np-markdown-live>`), and
-"Formatting" in its + menu opens a format bar (bold, italic, strikethrough, code, heading, quote, list, link),
-also as Ctrl/⌘ B, I, Shift X, E and K. The message is Markdown: other apps show the signs.
+With the `markdown` plugin, the text box shows the message as it will look (`<np-markdown-wysiwyg>`):
+bold, headings, lists and links formatted, Markdown signs typed at a line's start (`# `, `- `, `> `)
+make their block, and pasted Markdown shows formatted. An `@` mention shows the person's name and is
+deleted as one, while the message keeps `nostr:npub1…`. "Formatting" in its + menu opens a format bar
+(bold, italic, strikethrough, code, heading, quote, list, link), also as Ctrl/⌘ B, I, Shift X, E and K.
+The message is sent as Markdown: other apps show the signs. The chat list's last line and notifications show it as plain text.
 
 The menus have Disappearing messages, Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info
 (with the raw data) for a message. Forwarding to a chat that protects less asks first. A chat whose
 messages disappear shows ⏱ and the time in its header, and on each message that will.
 
 With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
-sync must be unlocked to get their chats back.
+sync must be unlocked to get their chats back. A Marmot chat's menu also has "Private posts"
+(`<np-chat-posts>`): the group's [private posts](#private-posts-of-a-group), in rows from the same
+`open`, with a composer. While the group isn't open on this device yet it says so, with Try again.
 
 The chat's "⋯" menu has packages' items too, as posts do: "On this device", and "Embed / Share" with
 `@nostr-post/embed/web`. `no-local` and `no-embed` leave them out.

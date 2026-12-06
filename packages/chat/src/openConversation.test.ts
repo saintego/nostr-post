@@ -48,6 +48,17 @@ describe('opening a conversation', () => {
     expect(await openConversation(c, { members: [bob] })).toEqual(first);
   });
 
+  it('starts the chosen transport beside a more secure chat with the same people', async () => {
+    const c = await chat();
+    await openConversation(c, { members: [bob] });
+    const basic = await openConversation(c, { members: [bob], transport: 'nip17' });
+    expect(basic).toMatchObject({ type: 'open', conversation: { transport: 'nip17' } });
+    expect((await c.list()).map((s) => s.conversation.transport).sort()).toEqual([
+      'marmot',
+      'nip17',
+    ]);
+  });
+
   it('asks before using a less secure one', async () => {
     const c = await chat();
     expect(await openConversation(c, { members: [bob, carol] })).toMatchObject({
@@ -55,6 +66,18 @@ describe('opening a conversation', () => {
       choice: { best: 'marmot', missing: [carol] },
     });
     expect(await c.list()).toHaveLength(0);
+  });
+
+  it("says a private chat's id isn't here, rather than reading it as a channel", async () => {
+    const c = await chat();
+    expect(await openConversation(c, { target: 'marmot:abc' })).toMatchObject({
+      type: 'error',
+      error: { message: "This chat isn't on this device yet" },
+    });
+    expect(await openConversation(c, { target: 'nip28:abc' })).toMatchObject({
+      type: 'open',
+      conversation: { transport: 'nip28', target: 'abc' },
+    });
   });
 
   it('opens channels, unless the chat must be private', async () => {

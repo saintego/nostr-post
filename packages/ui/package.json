@@ -42,6 +42,14 @@
       "types": "./dist/web/accountSwitcher.d.ts",
       "import": "./dist/web/accountSwitcher.js"
     },
+    "./web/drop-zone": {
+      "types": "./dist/web/dropZone.d.ts",
+      "import": "./dist/web/dropZone.js"
+    },
+    "./web/choice-list": {
+      "types": "./dist/web/choiceList.d.ts",
+      "import": "./dist/web/choiceList.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./ui.css": "./dist/ui.css"
   },
@@ -55,6 +63,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/writeCss.mjs",
+    "icons": "node scripts/icons.mjs",
     "dev": "tsc --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --dir src && node scripts/releases.mjs --check",
@@ -76,6 +85,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
+    "@material-symbols/svg-400": "0.50.0",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
   }

@@ -20,7 +20,15 @@ const isFirst = (entries: readonly TimelineEntry[], i: number): boolean => {
 export const messageList = (context: RowContext) => {
   const m = context.messages;
   const days = byDay([...context.entries.values()]);
-  if (days.length === 0) return html`<div class="np-empty">${m.noMessages}</div>`;
+  if (days.length === 0) {
+    // Read once: older messages are on the devices that received them, unless kept for this one
+    const { chat, conversation } = context;
+    const readOnce = chat.transports.find((t) => t.id === conversation.transport)?.readOnce;
+    return html`<div class="np-empty">
+      <p>${m.noMessages}</p>
+      ${readOnce ? html`<p class="np-hint">${m.olderElsewhere}</p>` : ''}
+    </div>`;
+  }
   return html`<div class="messages" role="log">
     ${days.map(
       ({ entries }) => html`<div class="day">

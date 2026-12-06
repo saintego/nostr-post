@@ -8,20 +8,29 @@ export type MarkdownFormat =
   | 'italic'
   | 'strike'
   | 'code'
-  | 'heading'
+  | 'h1'
+  | 'h2'
+  | 'h3'
   | 'quote'
   | 'list'
-  | 'link';
+  | 'numbered'
+  | 'link'
+  | 'rule';
 
+/** Every format, in toolbar order */
 export const MARKDOWN_FORMATS: readonly MarkdownFormat[] = [
   'bold',
   'italic',
   'strike',
   'code',
-  'heading',
+  'h1',
+  'h2',
+  'h3',
   'quote',
   'list',
+  'numbered',
   'link',
+  'rule',
 ];
 
 /** A text and its selection */
@@ -37,11 +46,30 @@ const SIGNS: Partial<Record<MarkdownFormat, string>> = {
   strike: '~~',
   code: '`',
 };
-/** Signs at a line's start: the one a format adds, and what counts as it when taking it away */
-const LINE_SIGNS: Partial<Record<MarkdownFormat, { add: string; has: RegExp }>> = {
-  heading: { add: '## ', has: /^#{1,6} / },
-  quote: { add: '> ', has: /^> ?/ },
-  list: { add: '- ', has: /^[-*+] / },
+/**
+ * Signs at a line's start: the one a format adds (by the line's number), the same format's sign
+ * (all lines have it: it's taken away), and the signs of its kind that it replaces (a heading's
+ * level, a list's style)
+ */
+interface LineSign {
+  add: (index: number) => string;
+  same: RegExp;
+  kind: RegExp;
+}
+const HEADING = /^#{1,6} /;
+const LIST = /^([-*+]|\d+[.)]) /;
+const heading = (level: number): LineSign => ({
+  add: () => `${'#'.repeat(level)} `,
+  same: new RegExp(`^#{${level}} `),
+  kind: HEADING,
+});
+const LINE_SIGNS: Partial<Record<MarkdownFormat, LineSign>> = {
+  h1: heading(1),
+  h2: heading(2),
+  h3: heading(3),
+  quote: { add: () => '> ', same: /^> ?/, kind: /^> ?/ },
+  list: { add: () => '- ', same: /^[-*+] /, kind: LIST },
+  numbered: { add: (i) => `${i + 1}. `, same: /^\d+[.)] /, kind: LIST },
 };
 const URL_HINT = 'https://';
 
@@ -85,16 +113,15 @@ const wrap = ({ text, start, end }: MarkdownEdit, sign: string): MarkdownEdit =>
 };
 
 /** Each line the selection touches gets the sign at its start; none of them, when all had it */
-const prefixLines = (
-  { text, start, end }: MarkdownEdit,
-  { add, has }: { add: string; has: RegExp }
-): MarkdownEdit => {
+const prefixLines = ({ text, start, end }: MarkdownEdit, sign: LineSign): MarkdownEdit => {
   const from = text.lastIndexOf('\n', start - 1) + 1;
   const next = text.indexOf('\n', end);
   const to = next === -1 ? text.length : next;
   const lines = text.slice(from, to).split('\n');
-  const remove = lines.every((line) => has.test(line));
-  const changed = lines.map((line) => (remove ? line.replace(has, '') : add + line));
+  const remove = lines.every((line) => sign.same.test(line));
+  const changed = lines.map((line, i) =>
+    remove ? line.replace(sign.kind, '') : sign.add(i) + line.replace(sign.kind, '')
+  );
   const joined = changed.join('\n');
   // The caret moves with its line's start
   const shift = (changed[0]?.length ?? 0) - (lines[0]?.length ?? 0);
@@ -103,6 +130,14 @@ const prefixLines = (
     start: Math.max(from, start + shift),
     end: from + joined.length - (to - end),
   };
+};
+
+/** A rule on a line of its own where the selection ends; the caret after it */
+const rule = ({ text, end }: MarkdownEdit): MarkdownEdit => {
+  const before = end > 0 && text[end - 1] !== '\n' ? '\n' : '';
+  const inserted = `${before}---\n`;
+  const at = end + inserted.length;
+  return { text: text.slice(0, end) + inserted + text.slice(end), start: at, end: at };
 };
 
 const link = ({ text, start, end }: MarkdownEdit): MarkdownEdit => {
@@ -128,6 +163,7 @@ const link = ({ text, start, end }: MarkdownEdit): MarkdownEdit => {
 /** The text with `format` applied to the selection (or taken away), and what to select then */
 export function formatMarkdown(edit: MarkdownEdit, format: MarkdownFormat): MarkdownEdit {
   if (format === 'link') return link(edit);
+  if (format === 'rule') return rule(edit);
   const lineSign = LINE_SIGNS[format];
   if (lineSign) return prefixLines(edit, lineSign);
   // Code over several lines is a block

@@ -15,7 +15,6 @@ import {
   followColorScheme,
   followPageSigner,
   forgetChat,
-  groupSpace,
   keepChatInAddress,
   nameOf,
   notificationsAllowed,
@@ -32,6 +31,7 @@ const $ = (id) => document.getElementById(id);
 const panel = $('panel');
 keepChatInAddress(panel); // a reload opens the same chat
 const switcher = $('accounts');
+switcher.messages = { add: 'Another account' };
 
 // Where Marmot messages are kept besides this browser (Evolu loads on first use): in the user's own
 // sync, once they turn it on, and in a history a chat shares
@@ -84,6 +84,8 @@ async function showAccounts() {
   // With one account, the signer's widget is all it needs
   const signedIn = document.body.classList.contains('signed-in');
   switcher.hidden = items.length === 0 || (items.length === 1 && signedIn);
+  // Signed out, the widget's sign-in is the only one: another account comes after the first
+  $('open-accounts').hidden = items.length === 0;
 }
 
 // After signing out: the chats move to the user's sync, or they choose what to do with them
@@ -244,45 +246,5 @@ notify.addEventListener('click', async () => {
   notify.hidden = await allowNotifications();
 });
 $('open-settings').addEventListener('click', () => $('settings').showModal());
-
-// A Marmot group's private posts (experimental): Evolu and the composer load on first use
-const spaceButton = $('open-space');
-const showSpaceButton = () => {
-  spaceButton.hidden = !panel.conversation?.startsWith('marmot:');
-};
-panel.addEventListener('chat-select', showSpaceButton);
-panel.addEventListener('chat-open', showSpaceButton);
-const spacesOpen = new Map();
-spaceButton.addEventListener('click', async () => {
-  const { chat, conversation: id } = panel;
-  const dialog = $('space');
-  dialog.replaceChildren('Opening…');
-  dialog.showModal();
-  const [rows] = await Promise.all([openRows(), import('../../split/base.js')]);
-  const name = chat.conversation(id)?.title || 'This chat';
-  const key = `${chat.pubkey}:${id}`;
-  if (!spacesOpen.has(key)) spacesOpen.set(key, groupSpace(chat, id, name, rows));
-  const space = spacesOpen.get(key);
-  const started = await space.start();
-  if (!started.success) {
-    dialog.replaceChildren(started.error.message);
-    return;
-  }
-  const composer = document.createElement('nostr-post-composer');
-  Object.assign(composer, { autoPublish: true, hideHeader: true, space: id });
-  const posts = document.createElement('div');
-  const show = async () => {
-    const found = await space.store.query([{ kinds: [1] }]);
-    posts.replaceChildren(
-      ...(found.success ? found.data : []).map((event) =>
-        Object.assign(document.createElement('nostr-post-view'), { event })
-      )
-    );
-  };
-  space.store.subscribe([{ kinds: [1] }], show);
-  composer.addEventListener('nostr-post-published', show);
-  dialog.replaceChildren(composer, posts);
-  await show();
-});
 
 registerServiceWorker('sw.js');

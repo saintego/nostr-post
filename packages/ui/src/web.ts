@@ -6,6 +6,7 @@
  */
 
 export { followColorScheme, setSignerColorScheme } from './web/colorScheme';
+export { icon } from './web/icon';
 export { isWithin } from './web/isWithin';
 export { NpElement } from './web/npElement';
 export { installTokens, npBase, npPrimitives, npStyles } from './web/styles';

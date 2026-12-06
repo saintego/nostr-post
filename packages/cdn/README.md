@@ -270,6 +270,9 @@ The bundle re-exports utilities for advanced usage:
   `<np-markdown-view>` shows it
 - `formatMarkdown({ text, start, end }, format)`: a text box's selection made bold, italic, … in
   Markdown (or not anymore); `shortcutFormat(keyEvent)` gives the format of Ctrl/⌘ B, I, E, K, Shift X
+- `MARKDOWN_FORMATS`, `MARKDOWN_FORMAT_INFO`, `DEFAULT_MARKDOWN_TOOLBAR_MESSAGES`: the formats, each
+  one's icon, shortcut and group, and their names, for a toolbar of your own (`<np-markdown-toolbar>`
+  is the elements' one)
 
 - `ARTICLE_MANIFEST`: a long-form article (kind 30023): title, summary, image, Markdown text,
   topics, `published_at` (the first publishing, kept by edits)
@@ -511,6 +514,7 @@ The bundle re-exports utilities for advanced usage:
 - `tokensCss()`, `primitivesCss()`, `uiCss()`: the token and primitive stylesheets as text
 - `resolveTokens(mode, overrides?)`: every token as a plain value (for canvas or other UI libraries)
 - `npClass`, `npPart`: the primitives' class names and the components' part names
+- `npIcons`, `NP_ICON_VIEW_BOX`, `iconSvg(name)`: the icon set's SVG paths (Material Symbols), their viewBox, and an icon's markup (class `np-icon`)
 - `<np-dialog heading open backdrop-close>`: a modal dialog with a title, Close and its children;
   `showModal()`, `close()`, a `close` event; parts `dialog`, `header`, `button`
 - `<np-lightbox .slides>` with `open(index)`: photos and videos large, with previous/next
