@@ -154,6 +154,19 @@ const rules = `
   opacity: 0.45;
   cursor: not-allowed;
 }
+.${c.iconButton}.np-filled {
+  background: var(--np-color-primary);
+  color: var(--np-color-on-primary);
+}
+.${c.iconButton}.np-filled:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--np-color-on-primary) 8%, var(--np-color-primary));
+}
+.${c.icon} {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: currentColor;
+}
 
 .${c.field} {
   display: flex;

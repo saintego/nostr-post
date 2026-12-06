@@ -4,7 +4,7 @@
  * (above it in the lower half of the window), placed against the window (fixed), so a card or a
  * scrolling box around it doesn't cut it off;
  * it closes on a choice, a click elsewhere, Escape, scrolling and resizing. `label` names the
- * button (default "More"), `icon` is what it shows. Parts: `button`, `menu`.
+ * button (default "More"), `icon` is what it shows (or an `icon` slot, e.g. an SVG). Parts: `button`, `menu`.
  */
 
 import { css, html, nothing } from 'lit';
@@ -112,7 +112,7 @@ export class NpMenuButton extends NpElement {
         aria-expanded=${this._open ? 'true' : 'false'}
         @click=${(e: Event) => this._toggle(e.currentTarget as HTMLElement)}
       >
-        ${this.icon}
+        <slot name="icon">${this.icon}</slot>
       </button>
       ${
         this._open

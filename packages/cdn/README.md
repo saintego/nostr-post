@@ -511,6 +511,7 @@ The bundle re-exports utilities for advanced usage:
 - `tokensCss()`, `primitivesCss()`, `uiCss()`: the token and primitive stylesheets as text
 - `resolveTokens(mode, overrides?)`: every token as a plain value (for canvas or other UI libraries)
 - `npClass`, `npPart`: the primitives' class names and the components' part names
+- `npIcons`, `iconSvg(name)`: the icon set's SVG paths, and an icon's markup (class `np-icon`)
 - `<np-dialog heading open backdrop-close>`: a modal dialog with a title, Close and its children;
   `showModal()`, `close()`, a `close` event; parts `dialog`, `header`, `button`
 - `<np-lightbox .slides>` with `open(index)`: photos and videos large, with previous/next

@@ -19,6 +19,7 @@ import {
   preferredQuality,
   releaseDeferred,
 } from '@nostr-post/plugin-media/browser';
+import { icon } from '@nostr-post/ui/web';
 import { html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
@@ -231,12 +232,14 @@ export class NpChatInput extends NpElement {
         ${this._textBox()}
         <button
           type="button"
-          class="np-button np-filled"
+          class="send np-icon-button np-filled"
           part="button primary"
+          aria-label=${m.send}
+          title=${m.send}
           ?disabled=${!this.text.trim() && this._staged.length === 0}
           @click=${() => this._send()}
         >
-          ${m.send}
+          ${icon('send')}
         </button>
       </div>
       <div class="security" part="hint" title=${this.securityHint}>

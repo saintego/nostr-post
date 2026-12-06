@@ -213,10 +213,21 @@ export const inputStyles = css`
     padding-inline-end: calc(var(--np-space-3) + var(--np-chat-end-space, 0px));
     border-top: 1px solid var(--np-color-outline-variant);
   }
+  /* ＋, the box and Send: one height on the box's first line; as the box grows they stay at its
+     bottom */
   .line {
     display: flex;
     align-items: flex-end;
     gap: var(--np-space-2);
+  }
+  .line > np-menu-button::part(button),
+  .line > .send {
+    width: 2.75em;
+    height: 2.75em;
+  }
+  .line > :not(np-menu-button, .send) {
+    flex: 1;
+    min-width: 0;
   }
   .staged {
     display: flex;

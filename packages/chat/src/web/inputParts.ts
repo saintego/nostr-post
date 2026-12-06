@@ -5,6 +5,7 @@
  */
 
 import { deferredFile } from '@nostr-post/plugin-media/browser';
+import { icon } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { type ChatField, formParts, writesMarkdown } from '../chatForm';
@@ -25,7 +26,8 @@ export function attachMenu(input: NpChatInput) {
   const { files, attach } = formParts(form);
   const markdown = writesMarkdown(form);
   if (!files && !markdown && attach.length === 0) return nothing;
-  return html`<np-menu-button icon="＋" label=${m.attach}>
+  return html`<np-menu-button label=${m.attach}>
+    <span slot="icon">${icon('add')}</span>
     ${
       markdown
         ? menuItem(input._formatting ? m.hideFormatting : m.formatting, () => {

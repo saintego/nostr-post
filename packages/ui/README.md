@@ -120,7 +120,7 @@ cascade layer `np.primitives`. Modifiers are extra classes.
 
 | Primitive | Classes |
 |---|---|
-| Button | `np-button` (outlined) + `np-filled`, `np-tonal`, `np-outlined`, `np-text`, `np-danger`, `np-small`; `np-icon-button` |
+| Button | `np-button` (outlined) + `np-filled`, `np-tonal`, `np-outlined`, `np-text`, `np-danger`, `np-small`; `np-icon-button` (+ `np-filled`) with an `np-icon` |
 | Text field | `np-field` (wrapper), `np-label` (+ `np-required`), `np-input` (input, textarea, select with its own arrow; `aria-invalid` or `np-invalid`), `np-hint`, `np-field-error`, `np-checkbox` |
 | Chip, badge | `np-chip` (+ `np-selected` or `aria-pressed`), `np-badge` + `np-primary`, `np-success`, `np-warning`, `np-error`, `np-info`, `np-tertiary` |
 | Containers | `np-card` (+ `np-outlined`, `np-elevated`; a header row: `np-card-header` with `np-card-icon`, `np-card-title`, `np-card-subtitle`), `np-list`, `np-list-item`, `np-divider` |
@@ -130,6 +130,13 @@ cascade layer `np.primitives`. Modifiers are extra classes.
 | Others | `np-app` (page background and text), `np-headline`, `np-title`, `np-avatar`, `np-toolbar`, `np-spacer` |
 
 The class names are also data: `npClass` and `npModifier`.
+
+**Icons.** `npIcons` (main entry) are SVG paths on a 24×24 grid, drawn in `currentColor`: `add`,
+`send`, `close`, `bold`, `italic`, `strike`, `code`, `heading`, `quote`, `list`, `numbered`, `link`,
+`rule`, `image`, `file`, `upload`, `camera`, `more`. `iconSvg(name)` gives the markup, `icon(name)`
+of `/web` a Lit template; both have the class `np-icon` (1.25em, follows the font size) and are
+hidden from screen readers, so the button around one needs a name (`aria-label`). A filled round
+button: `np-icon-button np-filled`.
 
 ```html
 <link rel="stylesheet" href="https://unpkg.com/@nostr-post/ui/dist/ui.css" />
@@ -302,7 +309,8 @@ html`<np-menu-button>
 - It opens under the button, placed against the window, so a card or scrolling box around it
   doesn't cut it off.
 - It closes on a choice, a click elsewhere, Escape, scrolling and resizing.
-- `label`: the button's accessible name (default "More"); `icon`: its character (default ⋯).
+- `label`: the button's accessible name (default "More"); `icon`: its character (default ⋯), or an
+  element in the `icon` slot (`<span slot="icon">${icon('add')}</span>`).
 - Parts: `button`, `menu`.
 - Messages (`MenuButtonMessages`): `more`.
 
