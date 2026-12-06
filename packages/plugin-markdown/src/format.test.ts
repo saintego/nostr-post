@@ -34,9 +34,20 @@ describe('formatting Markdown', () => {
     expect(show(formatMarkdown(at('|hi|'), 'quote'))).toBe('> |hi|');
   });
 
-  it('makes lines headings, and takes any heading level away', () => {
-    expect(show(formatMarkdown(at('h||i'), 'heading'))).toBe('## h||i');
-    expect(show(formatMarkdown(at('# h||i'), 'heading'))).toBe('h||i');
+  it('makes lines headings, changes their level, and takes it away', () => {
+    expect(show(formatMarkdown(at('h||i'), 'h2'))).toBe('## h||i');
+    expect(show(formatMarkdown(at('# h||i'), 'h3'))).toBe('### h||i');
+    expect(show(formatMarkdown(at('## h||i'), 'h2'))).toBe('h||i');
+  });
+
+  it('numbers lines, and turns one list style into the other', () => {
+    expect(formatMarkdown(at('|a\nb|'), 'numbered').text).toBe('1. a\n2. b');
+    expect(formatMarkdown(at('|- a\n- b|'), 'numbered').text).toBe('1. a\n2. b');
+    expect(formatMarkdown(at('|1. a|'), 'list').text).toBe('- a');
+  });
+
+  it('puts a rule on a line of its own', () => {
+    expect(show(formatMarkdown(at('ab||'), 'rule'))).toBe('ab\n---\n||');
   });
 
   it('links the selection, with the address selected to type', () => {

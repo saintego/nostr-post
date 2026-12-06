@@ -40,7 +40,8 @@ export interface ChatMessages {
   formatting: string;
   hideFormatting: string;
   /** Each format's name, with its shortcut */
-  formats: Record<MarkdownFormat, string>;
+  /** Names of the format bar's buttons; plugin-markdown's names for the rest */
+  formats: Partial<Record<MarkdownFormat, string>>;
   file: string;
   /** Closes the files dialog: they wait with the message */
   filesDone: string;
@@ -209,16 +210,7 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   attach: 'Attach',
   formatting: 'Formatting',
   hideFormatting: 'Hide formatting',
-  formats: {
-    bold: 'Bold (Ctrl+B)',
-    italic: 'Italic (Ctrl+I)',
-    strike: 'Strikethrough (Ctrl+Shift+X)',
-    code: 'Code (Ctrl+E)',
-    heading: 'Heading',
-    quote: 'Quote',
-    list: 'List',
-    link: 'Link (Ctrl+K)',
-  },
+  formats: { h2: 'Heading' },
   file: 'Photo or file',
   filesDone: 'Done',
   removeFile: (name) => `Remove ${name}`,

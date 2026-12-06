@@ -270,6 +270,9 @@ The bundle re-exports utilities for advanced usage:
   `<np-markdown-view>` shows it
 - `formatMarkdown({ text, start, end }, format)`: a text box's selection made bold, italic, … in
   Markdown (or not anymore); `shortcutFormat(keyEvent)` gives the format of Ctrl/⌘ B, I, E, K, Shift X
+- `MARKDOWN_FORMATS`, `MARKDOWN_FORMAT_INFO`, `DEFAULT_MARKDOWN_TOOLBAR_MESSAGES`: the formats, each
+  one's icon, shortcut and group, and their names, for a toolbar of your own (`<np-markdown-toolbar>`
+  is the elements' one)
 
 - `ARTICLE_MANIFEST`: a long-form article (kind 30023): title, summary, image, Markdown text,
   topics, `published_at` (the first publishing, kept by edits)

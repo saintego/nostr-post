@@ -45,8 +45,10 @@ export class NpMarkdownLive extends NpElement {
   override focus(options?: FocusOptions): void {
     const box = this._box;
     if (!box) return;
+    // From elsewhere, the caret goes to the end (the browser puts it at the start)
+    const was = this._focused();
     box.focus(options);
-    if (!selectionIn(box)) select(box, this.value.length, this.value.length);
+    if (!was || !selectionIn(box)) select(box, this.value.length, this.value.length);
   }
 
   /** Formats the selection, or takes the format away */

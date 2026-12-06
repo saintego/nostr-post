@@ -24,7 +24,7 @@ Write one with any composer and the manifest:
 <nostr-post-composer .manifest=${ARTICLE_MANIFEST}></nostr-post-composer>
 ```
 
-The text is edited with plugin-markdown's editor (WYSIWYG or raw Markdown) and shown formatted by
+The text is edited with plugin-markdown's editor (Markdown formatted as it's typed, with a toolbar and a preview) and shown formatted by
 its view (`renderMarkdown`: raw HTML is shown as text and script links aren't links, so articles
 from anyone are safe to show).
 

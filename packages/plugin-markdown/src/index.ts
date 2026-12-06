@@ -11,6 +11,13 @@ export {
   type MarkdownFormat,
   shortcutFormat,
 } from './format';
+export {
+  DEFAULT_MARKDOWN_TOOLBAR_MESSAGES,
+  formatTitle,
+  MARKDOWN_FORMAT_INFO,
+  type MarkdownFormatInfo,
+  type MarkdownToolbarMessages,
+} from './toolbar';
 export { type MarkdownMark, type MarkdownRun, markdownRuns } from './marks';
 export { markdownPlugin, type MarkdownPluginConfig } from './core';
 export { type RenderMarkdownOptions, renderMarkdown } from './render';

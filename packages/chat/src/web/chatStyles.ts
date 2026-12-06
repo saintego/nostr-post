@@ -257,9 +257,6 @@ export const inputStyles = css`
     white-space: nowrap;
     font-size: var(--np-text-sm);
   }
-  .format .close {
-    margin-inline-start: auto;
-  }
   .text {
     flex: 1;
     min-width: 0;
@@ -272,21 +269,13 @@ export const inputStyles = css`
   }
   .format {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: var(--np-space-1);
     padding-bottom: var(--np-space-2);
   }
-  .format .bold {
-    font-weight: 700;
-  }
-  .format .italic {
-    font-style: italic;
-  }
-  .format .strike {
-    text-decoration: line-through;
-  }
-  .format .code {
-    font-family: var(--np-font-family-mono);
+  .format np-markdown-toolbar {
+    flex: 1;
+    min-width: 0;
   }
   .context {
     display: flex;
