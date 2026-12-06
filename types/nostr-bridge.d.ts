@@ -1,6 +1,6 @@
 /**
  * Type declarations for nostr-bridge.js
- * https://saintego.github.io/nostr-shard-signer/nostr-bridge.js
+ * https://signer.shardsigner.com/nostr-bridge.js
  *
  * nostr-bridge.js is a classic script (not an ES module): load it with a
  * <script> tag and it defines the globals below. To get these types, copy this
@@ -84,12 +84,12 @@ declare global {
      * NIP-07 extension or a NIP-46 bunker. With it, Google/Apple/X sign-in works
      * on origins registered for it in the portal or listed in the project's
      * Allowlist URLs in the Web3Auth dashboard (which must also list
-     * https://saintego.github.io).
+     * https://signer.shardsigner.com).
      */
     clientId?: string;
     /**
      * Base URL where signer.html is hosted. Defaults to the hosted signer,
-     * "https://saintego.github.io/nostr-shard-signer". Only set it when you
+     * "https://signer.shardsigner.com". Only set it when you
      * self-host the signer.
      */
     bunkerOrigin?: string;

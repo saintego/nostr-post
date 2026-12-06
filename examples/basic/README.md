@@ -63,7 +63,7 @@ import '@nostr-post/web';
 ### Integration with nostr-shard-signer
 
 ```html
-<script src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js"></script>
+<script src="https://signer.shardsigner.com/nostr-bridge.js"></script>
 <script type="module">
   // Listen for auth events (replays the current state to new subscribers)
   NostrBridge.onAuthChange(({ loggedIn, pubkey }) => {

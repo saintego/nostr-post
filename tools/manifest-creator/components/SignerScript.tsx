@@ -14,7 +14,7 @@ import { storedColorScheme } from './ColorSchemeSwitch';
 export function SignerScript() {
   return (
     <Script
-      src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js"
+      src="https://signer.shardsigner.com/nostr-bridge.js"
       // The signer asks these together with its first question
       data-permissions="posting,lists,uploads"
       data-client-id={process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID ?? ''}

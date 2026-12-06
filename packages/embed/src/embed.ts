@@ -10,7 +10,7 @@ import { embedComponent } from './components';
 
 /** Where the snippets load nostr-post from: always its newest build */
 export const DEFAULT_CDN = 'https://saintego.github.io/nostr-post';
-const SIGN_IN_WIDGET = 'https://saintego.github.io/nostr-shard-signer/nostr-bridge.js';
+const SIGN_IN_WIDGET = 'https://signer.shardsigner.com/nostr-bridge.js';
 
 export interface EmbedOptions {
   /** One of EMBED_COMPONENTS, by id */

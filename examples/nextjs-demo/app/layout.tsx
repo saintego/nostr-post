@@ -14,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Without a client ID: Nostr-only sign-in (extension, NIP-46 bunker). Set
             NEXT_PUBLIC_WEB3AUTH_CLIENT_ID to add Google/Apple/X: https://saintego.github.io/nostr-shard-signer/portal/ */}
         <Script
-          src="https://saintego.github.io/nostr-shard-signer/nostr-bridge.js"
+          src="https://signer.shardsigner.com/nostr-bridge.js"
           // The signer asks these together with its first question
           data-permissions="posting,uploads,chats,marmot"
           data-client-id={process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID ?? ''}
