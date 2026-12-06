@@ -68,6 +68,18 @@ describe('opening a conversation', () => {
     expect(await c.list()).toHaveLength(0);
   });
 
+  it("says a private chat's id isn't here, rather than reading it as a channel", async () => {
+    const c = await chat();
+    expect(await openConversation(c, { target: 'marmot:abc' })).toMatchObject({
+      type: 'error',
+      error: { message: "This chat isn't on this device yet" },
+    });
+    expect(await openConversation(c, { target: 'nip28:abc' })).toMatchObject({
+      type: 'open',
+      conversation: { transport: 'nip28', target: 'abc' },
+    });
+  });
+
   it('opens channels, unless the chat must be private', async () => {
     const c = await chat();
     const request = { transport: 'nip28', target: bob };

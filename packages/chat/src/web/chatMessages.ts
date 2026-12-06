@@ -11,6 +11,8 @@ export interface ChatMessages {
   starting: string;
   failed: (reason: string) => string;
   noMessages: string;
+  /** Under it, in a chat that can be read once (Marmot) */
+  olderElsewhere: string;
   nothingOpen: string;
   deleted: string;
   edited: string;
@@ -174,6 +176,8 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   starting: 'Starting the chat… Your signer may ask you.',
   failed: (reason) => `This didn't work: ${reason}`,
   noMessages: 'No messages yet',
+  olderElsewhere:
+    "On a new device, older messages come from your own sync or the chat's shared history.",
   nothingOpen: 'Choose a chat',
   deleted: 'Message deleted',
   edited: 'edited',

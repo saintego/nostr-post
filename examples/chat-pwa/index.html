@@ -25,6 +25,8 @@
     :root { --np-color-primary: #8e30eb; --np-radius: 10px; }
     :root.dark { --np-color-primary: #cfa4ff; --np-color-on-primary: #30005c; }
     html, body { height: 100%; margin: 0; }
+    /* The visible part: in Safari its toolbar covers the bottom of 100% */
+    body { height: 100dvh; }
     body { display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
     nostr-chat-panel { flex: 1; min-height: 0; }
     /* The signer's widget: signed in, it's the account's picture at the top left (its requests open

@@ -10,6 +10,7 @@ export const chatStyles = css`
     background: var(--np-color-surface);
     color: var(--np-color-on-surface);
     overflow: hidden;
+    container-type: inline-size;
   }
   .header {
     display: flex;
@@ -31,6 +32,20 @@ export const chatStyles = css`
   .about {
     color: var(--np-color-on-surface-variant);
     font-size: var(--np-text-xs);
+  }
+  .header > .np-badge {
+    flex-shrink: 0;
+  }
+  /* Narrow (phones): the badge is its lock, the name gets the room; its text stays for readers */
+  @container (max-width: 30rem) {
+    .header .level-text:not(:only-child) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
   /* The newest message stays in view: the box scrolls from its end */
   .scroll {

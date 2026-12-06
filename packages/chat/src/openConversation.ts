@@ -41,6 +41,9 @@ export const parsePeople = (text: string): string[] | undefined => {
 const sameMembers = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((member) => b.includes(member));
 
+/** Its id is a private chat's, but this device doesn't have it (yet: it may still be loading) */
+export const NOT_HERE = "This chat isn't on this device yet";
+
 const error = (message: string): OpenedConversation => ({
   type: 'error',
   error: new Error(message),
@@ -91,6 +94,23 @@ async function openWith(
 const peopleOf = ({ members, target }: ConversationRequest): string[] | undefined =>
   members?.length ? parsePeople(members.join(',')) : target ? parsePeople(target) : undefined;
 
+/**
+ * A conversation's own id (`nip28:…`, `marmot:…`) that isn't open: a channel opens, a private chat
+ * isn't on this device (or not loaded yet). Undefined when the target isn't such an id.
+ */
+async function openByIdOf(
+  chat: Chat,
+  target: string,
+  { relays, minSecurity = 'public' }: ConversationRequest
+): Promise<OpenedConversation | undefined> {
+  const [prefix = '', ...rest] = target.split(':');
+  const own = chat.transports.find((t) => t.id === prefix);
+  if (!own) return undefined;
+  if (own.level !== 'public') return error(NOT_HERE);
+  if (!isAtLeast('public', minSecurity)) return error('This chat is not secure enough');
+  return opened(await chat.open(own.id, rest.join(':'), relays));
+}
+
 /** Opens the conversation, starting it if there is none yet */
 export async function openConversation(
   chat: Chat,
@@ -98,6 +118,8 @@ export async function openConversation(
 ): Promise<OpenedConversation> {
   const { target, transport, relays, minSecurity = 'public' } = request;
   const known = target ? chat.conversation(target) : undefined;
+  const byId = known || !target ? undefined : await openByIdOf(chat, target, request);
+  if (byId) return byId;
   const asked = chat.transports.find((t) => t.id === (known?.transport ?? transport));
   const people = asked?.level === 'public' ? undefined : peopleOf(request);
   const level = asked?.level ?? (people ? 'high' : 'public');
