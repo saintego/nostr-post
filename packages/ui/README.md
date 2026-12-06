@@ -131,9 +131,12 @@ cascade layer `np.primitives`. Modifiers are extra classes.
 
 The class names are also data: `npClass` and `npModifier`.
 
-**Icons.** `npIcons` (main entry) are SVG paths on a 24×24 grid, drawn in `currentColor`: `add`,
+**Icons.** `npIcons` (main entry) are SVG paths of [Material Symbols](https://fonts.google.com/icons)
+(Outlined, weight 400, Apache 2.0) on their grid (`NP_ICON_VIEW_BOX`, `0 -960 960 960`), drawn in
+`currentColor`: `add`,
 `send`, `close`, `bold`, `italic`, `strike`, `code`, `heading`, `quote`, `list`, `numbered`, `link`,
-`rule`, `image`, `file`, `upload`, `camera`, `more`. `iconSvg(name)` gives the markup, `icon(name)`
+`rule`, `image`, `file`, `upload`, `camera`, `more`. `pnpm icons` writes them from the
+`@material-symbols/svg-400` package: a new icon is a name added in `scripts/icons.mjs`. `iconSvg(name)` gives the markup, `icon(name)`
 of `/web` a Lit template; both have the class `np-icon` (1.25em, follows the font size) and are
 hidden from screen readers, so the button around one needs a name (`aria-label`). A filled round
 button: `np-icon-button np-filled`.

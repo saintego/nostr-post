@@ -11,7 +11,7 @@ export {
   isDarkScheme,
   parseColorScheme,
 } from './colorScheme';
-export { iconSvg, type NpIconName, npIcons } from './icons';
+export { iconSvg, NP_ICON_VIEW_BOX, type NpIconName, npIcons } from './icons';
 export { npClass, npExportParts, npModifier, type NpPart, npPart } from './names';
 export { overrideDeclarations, overridesCss } from './overridesCss';
 export { primitiveRules, primitivesCss, primitivesLayer } from './primitivesCss';

@@ -63,6 +63,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/writeCss.mjs",
+    "icons": "node scripts/icons.mjs",
     "dev": "tsc --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --dir src && node scripts/releases.mjs --check",
@@ -84,6 +85,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
+    "@material-symbols/svg-400": "0.50.0",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
   }
