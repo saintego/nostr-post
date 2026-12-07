@@ -221,11 +221,13 @@ export const inputStyles = css`
     gap: var(--np-space-2);
   }
   .line > np-menu-button::part(button),
+  .line > np-field-action-panel::part(button),
+  .line > .files,
   .line > .send {
     width: 2.75em;
     height: 2.75em;
   }
-  .line > :not(np-menu-button, .send) {
+  .line > .text {
     flex: 1;
     min-width: 0;
   }

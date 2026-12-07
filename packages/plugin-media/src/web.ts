@@ -57,7 +57,7 @@ pluginRegistry.register({
     return [
       {
         id: 'media-upload',
-        icon: '🖼️',
+        icon: 'image',
         label: m.addMedia,
         // With the quality choice the button opens a panel: choose or drop files, pick quality
         runLabel: chooseLabel(config.accept, m),
