@@ -66,7 +66,7 @@ export interface ShownMention {
   insert: string;
 }
 
-const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The text as the editor shows it: each mention's `insert` as its `shown` name */
 export const showMentions = (text: string, mentions: readonly ShownMention[]): string =>
@@ -81,7 +81,7 @@ export const unshowMentions = (shown: string, mentions: readonly ShownMention[])
     .sort((a, b) => b.shown.length - a.shown.length)
     .reduce(
       (text, m) =>
-        text.replace(new RegExp(`${escape(m.shown)}(?![\\p{L}\\p{N}_])`, 'gu'), m.insert),
+        text.replace(new RegExp(`${escapeRegExp(m.shown)}(?![\\p{L}\\p{N}_])`, 'gu'), m.insert),
       shown
     );
 
