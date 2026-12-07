@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { encodeNpub } from './nip19';
-import { applyCompletion, completionAt } from './textCompletion';
+import {
+  applyCompletion,
+  completionAt,
+  mentionName,
+  showMentions,
+  unshowMentions,
+} from './textCompletion';
 
 describe('completionAt', () => {
   it('finds the word typed after the trigger', () => {
@@ -9,9 +15,21 @@ describe('completionAt', () => {
     expect(completionAt('(@bob', 5, '@')).toEqual({ start: 1, end: 5, query: 'bob' });
   });
 
-  it('ignores e-mail addresses, finished words and text past the caret', () => {
+  it('takes names of up to three words', () => {
+    expect(completionAt('hi @juraj kar', 13, '@')).toEqual({
+      start: 3,
+      end: 13,
+      query: 'juraj kar',
+    });
+    expect(completionAt('@a b c', 6, '@')?.query).toBe('a b c');
+    expect(completionAt('@a b c d', 8, '@')).toBeUndefined();
+  });
+
+  it('ignores e-mail addresses, finished names and text past the caret', () => {
     expect(completionAt('me@example', 10, '@')).toBeUndefined();
-    expect(completionAt('@alice and', 10, '@')).toBeUndefined();
+    expect(completionAt('@alice\nand', 10, '@')).toBeUndefined();
+    expect(completionAt('@alice  and', 11, '@')).toBeUndefined();
+    expect(completionAt('@ alice', 7, '@')).toBeUndefined();
     expect(completionAt('@alice', 0, '@')).toBeUndefined();
   });
 });
@@ -24,6 +42,27 @@ describe('applyCompletion', () => {
       caret: 16,
     });
     expect(applyCompletion('hi @ali there', match, 'X')).toEqual({ text: 'hi X there', caret: 5 });
+  });
+});
+
+describe('shown mentions', () => {
+  const juraj = { shown: '@Juraj', insert: 'nostr:npub1j' };
+  const karpis = { shown: '@Juraj Karpis', insert: 'nostr:npub1k' };
+
+  it('shows each mention by its name and turns it back', () => {
+    const text = 'hi nostr:npub1k and nostr:npub1j!';
+    const shown = showMentions(text, [juraj, karpis]);
+    expect(shown).toBe('hi @Juraj Karpis and @Juraj!');
+    expect(unshowMentions(shown, [juraj, karpis])).toBe(text);
+  });
+
+  it('turns back whole names only, and leaves an edited name as text', () => {
+    expect(unshowMentions('@Jurajx @Jura', [juraj])).toBe('@Jurajx @Jura');
+  });
+
+  it('names a second person of the same name apart', () => {
+    expect(mentionName('@Juraj', 'nostr:npub1j', [juraj], 'npub1j…')).toBe('@Juraj');
+    expect(mentionName('@Juraj', 'nostr:npub1x', [juraj], 'npub1x…')).toBe('@Juraj (npub1x…)');
   });
 });
 

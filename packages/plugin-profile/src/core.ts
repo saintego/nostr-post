@@ -109,9 +109,11 @@ export const mentionCompletion = (
 ): TextCompletion | undefined => {
   const npub = encodeNpub(pubkey);
   if (!npub) return undefined;
+  const label = profileName(pubkey, profile);
   return {
-    label: profileName(pubkey, profile),
+    label,
     insert: `nostr:${npub}`,
+    showAs: `@${label}`,
     detail: personDetail(pubkey, profile),
     ...(profile.picture ? { image: profile.picture } : {}),
   };

@@ -50,8 +50,9 @@ Few relays search profiles (NIP-50), so `DEFAULT_SEARCH_RELAYS` (`wss://relay.no
 
 Attached to a text field (`attachTo: 'content'`), the field gives `@` mentions: typing `@` and a
 name suggests people (`textareaCompletion` with `findPeople`: those the user follows first, then
-found by name, each with `personDetail`), and the picked one goes into the text as
-`nostr:npub…` (NIP-27), which clients show as the person's name. Its `enrichFormData` adds the
+found by name, each with `personDetail`). Names of up to three words work (`@juraj kar`). The
+picked one shows in the field as `@Name` and is published as `nostr:npub…` (NIP-27), which clients
+show as the person's name. Its `enrichFormData` adds the
 people mentioned in the text to the field, so they get `p` tags. The standard kind 1 post manifest
 has such a field (`mentions`, hidden in the view: the text shows them).
 

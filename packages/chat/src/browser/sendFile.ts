@@ -111,8 +111,37 @@ const firstOf = async (urls: readonly string[]): Promise<Uint8Array | undefined>
   return undefined;
 };
 
-/** A message's file, decrypted; from its sender's other media servers when the first lost it */
-export async function loadFile(
+/** Files loaded on this page, newest last: a photo shown again (re-rendered) isn't downloaded again */
+const loaded = new Map<string, Promise<Result<Blob>>>();
+const KEEP_LOADED = 60;
+
+/**
+ * A message's file, decrypted; from its sender's other media servers when the first lost it.
+ * Kept for the page (the last 60); a failed one is tried again next time.
+ */
+export function loadFile(
+  chat: Chat,
+  message: ChatMessage,
+  attachment: Attachment
+): Promise<Result<Blob>> {
+  const key = `${message.id} ${attachment.url}`;
+  const kept = loaded.get(key);
+  if (kept) return kept;
+  const loading = fetchFile(chat, message, attachment)
+    .catch((e: unknown) => fail(e instanceof Error ? e.message : String(e)))
+    .then((file) => {
+      if (!file.success) loaded.delete(key);
+      return file;
+    });
+  loaded.set(key, loading);
+  for (const old of loaded.keys()) {
+    if (loaded.size <= KEEP_LOADED) break;
+    loaded.delete(old);
+  }
+  return loading;
+}
+
+async function fetchFile(
   chat: Chat,
   message: ChatMessage,
   attachment: Attachment

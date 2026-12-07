@@ -108,6 +108,7 @@ describe('mentions', () => {
         detail: expect.stringMatching(/^f@x · npub1/),
         image: 'https://p',
         insert: `nostr:${NPUB}`,
+        showAs: '@fiatjaf',
       }
     );
   });

@@ -3,6 +3,9 @@
  * while typing (`textareaCompletion`, e.g. `@name` mentions). Typing after a trigger shows
  * what the plugin finds; ↑/↓ choose, Enter or Tab inserts, Esc closes.
  *
+ * A picked mention shows by its name (`showAs`, e.g. `@Alice`) while the field's value keeps
+ * what it inserts (`nostr:npub1…`); editing the name by hand leaves it as plain text.
+ *
  * Light DOM, so the composer's textarea styles apply. Finding and replacing the typed text
  * is core's `completionAt` / `applyCompletion`.
  */
@@ -11,6 +14,10 @@ import {
   applyCompletion,
   type CompletionMatch,
   completionAt,
+  mentionName,
+  type ShownMention,
+  showMentions,
+  unshowMentions,
 } from '@nostr-post/core/textCompletion';
 import type { PostField, TextCompletion } from '@nostr-post/plugins/types';
 import { NpElement } from '@nostr-post/ui/web';
@@ -40,6 +47,8 @@ export class NpCompletingTextarea extends NpElement {
   @state() _items: TextCompletion[] = [];
   @state() _active = 0;
 
+  /** The mentions picked here, shown by name */
+  _mentions: ShownMention[] = [];
   _match?: CompletionMatch;
   _timer?: ReturnType<typeof setTimeout>;
   /** Counts searches, so an older, slower one doesn't replace a newer one's results */
@@ -60,13 +69,21 @@ export class NpCompletingTextarea extends NpElement {
     this._items = [];
   }
 
+  /** The field's value behind what the textarea shows */
+  _valueOf(shown: string): string {
+    return unshowMentions(shown, this._mentions);
+  }
+
   _onInput(e: Event): void {
     const textarea = e.target as HTMLTextAreaElement;
-    this.onInput?.(textarea.value);
+    this.onInput?.(this._valueOf(textarea.value));
     const caret = textarea.selectionStart ?? textarea.value.length;
     for (const completer of this.completers) {
       const match = completionAt(textarea.value, caret, completer.trigger);
       if (!match || match.query.length < MIN_QUERY) continue;
+      // Typing after a name picked before: not a new one
+      const from = textarea.value.slice(match.start);
+      if (this._mentions.some((m) => from.startsWith(m.shown))) continue;
       this._match = match;
       clearTimeout(this._timer);
       this._timer = setTimeout(() => void this._search(completer, match.query), SEARCH_DELAY_MS);
@@ -86,12 +103,18 @@ export class NpCompletingTextarea extends NpElement {
   _pick(item: TextCompletion): void {
     const textarea = this._textarea;
     if (!textarea || !this._match) return;
-    const { text, caret } = applyCompletion(textarea.value, this._match, item.insert);
+    const shown = item.showAs
+      ? mentionName(item.showAs, item.insert, this._mentions, `${item.insert.slice(6, 16)}…`)
+      : item.insert;
+    if (item.showAs && !this._mentions.some((m) => m.shown === shown)) {
+      this._mentions = [...this._mentions, { shown, insert: item.insert }];
+    }
+    const { text, caret } = applyCompletion(textarea.value, this._match, shown);
     this._close();
     textarea.value = text;
     textarea.setSelectionRange(caret, caret);
     textarea.focus();
-    this.onInput?.(text);
+    this.onInput?.(this._valueOf(text));
   }
 
   _onKeydown(e: KeyboardEvent): void {
@@ -114,7 +137,7 @@ export class NpCompletingTextarea extends NpElement {
     return html`
       <div class="completing">
         <textarea
-          .value=${live(this.value)}
+          .value=${live(showMentions(this.value, this._mentions))}
           @input=${this._onInput}
           @keydown=${this._onKeydown}
           @blur=${() => this._close()}
