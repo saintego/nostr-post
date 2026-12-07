@@ -39,12 +39,11 @@ export interface ChatMessages {
   /** The + menu item that shows the format bar, and the bar's name */
   formatting: string;
   hideFormatting: string;
-  /** Each format's name, with its shortcut */
-  /** Names of the format bar's buttons; plugin-markdown's names for the rest */
+  /** Names of the format bar's buttons, where they differ from plugin-markdown's */
   formats: Partial<Record<MarkdownFormat, string>>;
   file: string;
-  /** Closes the files dialog: they wait with the message */
-  filesDone: string;
+  /** Files left out for their size (each up to the media field's `maxSize`) */
+  tooLarge: (names: readonly string[]) => string;
   removeFile: (name: string) => string;
   uploading: string;
   waiting: (count: number) => string;
@@ -210,9 +209,9 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   attach: 'Attach',
   formatting: 'Formatting',
   hideFormatting: 'Hide formatting',
-  formats: { h2: 'Heading' },
+  formats: {},
   file: 'Photo or file',
-  filesDone: 'Done',
+  tooLarge: (names) => `Too large to send: ${names.join(', ')}`,
   removeFile: (name) => `Remove ${name}`,
   uploading: 'Uploading…',
   waiting: (count) =>

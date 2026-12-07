@@ -72,8 +72,8 @@ registerMessageAction({
 ```
 
 **The input's form.** What the input offers is a form like a post composer's manifest (`ChatForm`):
-the field `content` is the text box (`uiPlugin: 'markdown'` formats it), a `media` field adds "Photo
-or file", and every other field is a value to attach under +, each with its plugin's own input and
+the field `content` is the text box (`uiPlugin: 'markdown'` formats it), a `media` field adds photos
+and files (its label, default "Photo or file"), and every other field is a value to attach under +, each with its plugin's own input and
 config (`metadata`, e.g. a photo `quality`, `alt`, `accept`, or a place's `precision`).
 `chatFormOf(plugins)` makes the usual form from a plugin list (a place is exact there, and any file
 type is taken); `formParts(form)` says what each field is, `parseChatForm(json)` reads one.
@@ -201,14 +201,17 @@ Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `butto
 `input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 
-The + menu has the form's fields: "Photo or file" opens plugin-media's input (`defer`: the files are
-kept and sent encrypted), and a place picked by name names the message.
+Photos and files have the long text field's Add media panel next to + (`<np-field-action-panel>`:
+choose or drop them, and the photo quality); chosen, dropped or pasted, they're kept with
+plugin-media's `keepFiles` (shrunk to the quality) and sent encrypted with the message. The + menu
+has Formatting and the form's other fields; a place picked by name names the message.
 
 With the `markdown` plugin, the text box shows the message as it will look (`<np-markdown-wysiwyg>`):
 bold, headings, lists and links formatted, Markdown signs typed at a line's start (`# `, `- `, `> `)
 make their block, and pasted Markdown shows formatted. An `@` mention shows the person's name and is
 deleted as one, while the message keeps `nostr:npub1…`. "Formatting" in its + menu opens a format bar
-(bold, italic, strikethrough, code, heading, quote, list, link), also as Ctrl/⌘ B, I, Shift X, E and K.
+with the same formats as a long text field (bold, italic, strikethrough, code, headings 1–3, quote,
+bulleted and numbered list, link, rule), also as Ctrl/⌘ B, I, Shift X, E and K.
 The message is sent as Markdown: other apps show the signs. The chat list's last line and notifications show it as plain text.
 
 The menus have Disappearing messages, Search messages, All media and Mark as unread for a chat, and Forward, Save file and Info

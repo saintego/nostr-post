@@ -8,7 +8,7 @@
 
 import { panelPosition } from '@nostr-post/plugins/panelPosition';
 import type { FieldActionSetting } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { iconOrText, NpElement, npStyles } from '@nostr-post/ui/web';
 import '@nostr-post/ui/web/choice-list';
 import '@nostr-post/ui/web/drop-zone';
 import { html, nothing } from 'lit';
@@ -117,7 +117,7 @@ export class NpFieldActionPanel extends NpElement {
         aria-haspopup="dialog"
         aria-expanded=${this._open ? 'true' : 'false'}
         popovertarget="panel"
-      >${action.icon}</button>
+      >${iconOrText(action.icon)}</button>
       <div
         id="panel"
         class="panel"

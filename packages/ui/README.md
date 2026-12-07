@@ -137,7 +137,7 @@ The class names are also data: `npClass` and `npModifier`.
 `send`, `close`, `bold`, `italic`, `strike`, `code`, `heading`, `quote`, `list`, `numbered`, `link`,
 `rule`, `image`, `file`, `upload`, `camera`, `more`. `pnpm icons` writes them from the
 `@material-symbols/svg-400` package: a new icon is a name added in `scripts/icons.mjs`. `iconSvg(name)` gives the markup, `icon(name)`
-of `/web` a Lit template; both have the class `np-icon` (1.25em, follows the font size) and are
+of `/web` a Lit template (`iconOrText(value)`: the icon if `value` names one, else the text, e.g. an emoji); both have the class `np-icon` (1.25em, follows the font size) and are
 hidden from screen readers, so the button around one needs a name (`aria-label`). A filled round
 button: `np-icon-button np-filled`.
 

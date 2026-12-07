@@ -16,6 +16,7 @@ import type {
   NostrUIPlugin,
   TextareaEventContext,
 } from '@nostr-post/plugins/types';
+import { iconOrText } from '@nostr-post/ui/web';
 import { html, nothing, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
@@ -350,7 +351,7 @@ function renderFieldToolbar(
                 title=${action.label}
                 aria-label=${action.label}
                 @click=${() => action.run()}
-              >${action.icon}</button>
+              >${iconOrText(action.icon)}</button>
             `
       )}
       ${expandableAttached.map((attachedField) => {

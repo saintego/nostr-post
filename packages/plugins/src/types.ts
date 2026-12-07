@@ -94,7 +94,7 @@ export interface FieldActionSetting {
  */
 export interface FieldAction {
   id: string;
-  /** Emoji or short text used as the button icon. */
+  /** The button's icon: a name of `@nostr-post/ui`'s icons (`image`), or an emoji or short text. */
   icon: string;
   /** Accessible label and tooltip text. */
   label: string;

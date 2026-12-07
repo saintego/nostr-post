@@ -13,13 +13,7 @@ import { fetchProfiles } from '@nostr-post/signer';
 import '@nostr-post/plugin-markdown/web/wysiwyg';
 import type { NpMarkdownWysiwyg } from '@nostr-post/plugin-markdown/web/wysiwyg';
 import type { MediaPluginConfig } from '@nostr-post/plugin-media';
-import {
-  compressImage,
-  deferFile,
-  deferredFile,
-  preferredQuality,
-  releaseDeferred,
-} from '@nostr-post/plugin-media/browser';
+import { deferredFile, keepFiles, releaseDeferred } from '@nostr-post/plugin-media/browser';
 import { icon } from '@nostr-post/ui/web';
 import { html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
@@ -38,7 +32,7 @@ import { nameOf } from '../people';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { inputStyles } from './chatStyles';
 import { formatBar } from './formatBar';
-import { attachMenu, fieldDialog, filesDialog, stagedFiles } from './inputParts';
+import { attachMenu, fieldDialog, filesPanel, stagedFiles } from './inputParts';
 import { loadPlugin } from './plugins';
 
 /** The name being typed after an `@` at the cursor */
@@ -77,14 +71,21 @@ export class NpChatInput extends NpElement {
     const pubkey = toPubkey(uri);
     return pubkey ? `@${nameOf(pubkey)}` : undefined;
   };
-  /** Choosing photos and files */
-  @state() _picking = false;
+  /** The media plugin has loaded: the photo and file panel can show */
+  @state() _mediaReady = false;
+  /** What went wrong keeping files (too large), shown under the text box until the next ones */
+  @state() _fileError = '';
   /** Photos and files to send with the message (their local URLs, `deferFile`) */
   @state() _staged: readonly string[] = [];
   /** The text box: formatted as it's typed when the text field writes Markdown, else plain */
   @query('.text') _box?: HTMLTextAreaElement | NpMarkdownWysiwyg;
 
   override updated(changed: PropertyValues<this>): void {
+    if (changed.has('form') && formParts(this.form).files && !this._mediaReady) {
+      void loadPlugin('media').then(() => {
+        this._mediaReady = true;
+      });
+    }
     if (changed.has('context') && this.context) this._box?.focus();
     // People mentioned since: their names
     if (changed.has('text')) {
@@ -114,6 +115,7 @@ export class NpChatInput extends NpElement {
     if (!text && files.length === 0) return;
     this._fire('chat-send', { text, files });
     this._stage([]);
+    this._fileError = '';
   }
 
   _onKey(e: KeyboardEvent): void {
@@ -123,21 +125,21 @@ export class NpChatInput extends NpElement {
     this._send();
   }
 
-  /** Pasted photos and files wait with the message, shrunk to the user's quality */
-  _onPaste(e: ClipboardEvent): void {
+  /** Photos and files chosen, dropped or pasted wait with the message, shrunk to the user's quality */
+  async _keep(files: readonly File[]): Promise<void> {
     const field = formParts(this.form).files;
-    const pasted = [...(e.clipboardData?.files ?? [])];
-    if (!field || pasted.length === 0) return;
-    e.preventDefault();
-    const quality = preferredQuality(field.metadata as MediaPluginConfig | undefined);
-    void Promise.all(pasted.map((file) => compressImage(file, quality))).then((files) =>
-      this._stage([...this._staged, ...files.map(deferFile)])
-    );
+    if (!field || files.length === 0) return;
+    const config = field.metadata as MediaPluginConfig | undefined;
+    const { urls, tooLarge } = await keepFiles(files, config, this._staged.length);
+    this._stage([...this._staged, ...urls]);
+    this._fileError = tooLarge.length > 0 ? this.messages.tooLarge(tooLarge) : '';
   }
 
-  async _openFiles(): Promise<void> {
-    await loadPlugin('media');
-    this._picking = true;
+  _onPaste(e: ClipboardEvent): void {
+    const pasted = [...(e.clipboardData?.files ?? [])];
+    if (!formParts(this.form).files || pasted.length === 0) return;
+    e.preventDefault();
+    void this._keep(pasted);
   }
 
   async _openField(field: ChatField): Promise<void> {
@@ -254,7 +256,7 @@ export class NpChatInput extends NpElement {
       }
       ${stagedFiles(this)}
       <div class="line">
-        ${attachMenu(this)}
+        ${attachMenu(this)} ${filesPanel(this)}
         ${this._textBox()}
         <button
           type="button"
@@ -269,9 +271,9 @@ export class NpChatInput extends NpElement {
         </button>
       </div>
       <div class="security" part="hint" title=${this.securityHint}>
-        ${this.uploading ? m.uploading : this.security}
+        ${this._fileError || (this.uploading ? m.uploading : this.security)}
       </div>
-      ${fieldDialog(this)} ${filesDialog(this)}`;
+      ${fieldDialog(this)}`;
   }
 }
 

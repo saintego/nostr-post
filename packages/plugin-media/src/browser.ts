@@ -7,6 +7,7 @@
 export { pastedFiles } from './browser/clipboard';
 export { compressImage, preferredQuality, rememberQuality } from './browser/compress';
 export { deferFile, deferredFile, releaseDeferred } from './browser/deferred';
+export { type KeptFiles, keepFiles } from './browser/keep';
 export { otherServersOf } from './browser/otherServers';
 export {
   type ContentUploadContext,

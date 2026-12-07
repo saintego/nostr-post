@@ -1,11 +1,15 @@
 /**
- * Parts of <np-chat-input> from its form: the + menu, the dialog of a value to attach, the files
- * dialog (plugin-media's input, keeping the files to send them encrypted) and the files waiting
- * to be sent.
+ * Parts of <np-chat-input> from its form: the + menu, the dialog of a value to attach, the photo
+ * and file panel (the long text field's: choose or drop them, the photo quality; they're kept to
+ * be sent encrypted) and the files waiting to be sent.
  */
 
+import type { MediaPluginConfig } from '@nostr-post/plugin-media';
 import { deferredFile } from '@nostr-post/plugin-media/browser';
-import { icon } from '@nostr-post/ui/web';
+import { pluginRegistry } from '@nostr-post/plugins/registry';
+import '@nostr-post/web/field-action-panel';
+import { icon, iconOrText } from '@nostr-post/ui/web';
+import type { PanelFieldAction } from '@nostr-post/web/field-action-panel';
 import { html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { type ChatField, formParts, writesMarkdown } from '../chatForm';
@@ -23,9 +27,9 @@ const menuItem = (label: string, onClick: () => void) =>
 
 export function attachMenu(input: NpChatInput) {
   const { messages: m, form } = input;
-  const { files, attach } = formParts(form);
+  const { attach } = formParts(form);
   const markdown = writesMarkdown(form);
-  if (!files && !markdown && attach.length === 0) return nothing;
+  if (!markdown && attach.length === 0) return nothing;
   return html`<np-menu-button label=${m.attach}>
     <span slot="icon">${icon('add')}</span>
     ${
@@ -36,7 +40,6 @@ export function attachMenu(input: NpChatInput) {
           })
         : nothing
     }
-    ${files ? menuItem(fieldLabel(input, files), () => void input._openFiles()) : nothing}
     ${attach.map((field) => menuItem(fieldLabel(input, field), () => void input._openField(field)))}
   </np-menu-button>`;
 }
@@ -90,29 +93,51 @@ export function fieldDialog(input: NpChatInput) {
   </np-dialog>`;
 }
 
-/** Choosing photos and files with plugin-media's input: kept here, sent with the message */
-export function filesDialog(input: NpChatInput) {
+/** The system's file picker; the files picked wait with the message */
+function pickFiles(input: NpChatInput, accept?: readonly string[]): void {
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.multiple = true;
+  if (accept?.length) picker.accept = accept.join(',');
+  picker.onchange = () => void input._keep([...(picker.files ?? [])]);
+  picker.click();
+}
+
+/**
+ * Photos and files: the media plugin's Add media panel, as the long text field shows it (its icon,
+ * button, drop zone and photo quality), but the files wait with the message instead of uploading
+ */
+export function filesPanel(input: NpChatInput) {
   const files = formParts(input.form).files;
-  if (!input._picking || !files) return nothing;
+  if (!files || !input._mediaReady) return nothing;
   const label = fieldLabel(input, files);
   const [field] = fieldForm('media', label, files).fields;
-  const close = () => {
-    input._picking = false;
-    input._box?.focus();
+  const [media] = (field && pluginRegistry.get('media')?.getFieldActions?.(field)) || [];
+  if (!media) return nothing;
+  const config = files.metadata as MediaPluginConfig | undefined;
+  const run = () => pickFiles(input, config?.accept);
+  if (!media.setting) {
+    return html`<button
+      type="button"
+      class="files np-icon-button"
+      part="button"
+      title=${label}
+      aria-label=${label}
+      @click=${run}
+    >
+      ${iconOrText(media.icon)}
+    </button>`;
+  }
+  const action: PanelFieldAction = {
+    icon: media.icon,
+    label,
+    runLabel: media.runLabel,
+    setting: media.setting,
+    run,
+    dropLabel: media.dropLabel,
+    dropFiles: (dropped) => input._keep(dropped),
   };
-  return html`<np-dialog open heading=${label} @close=${close}>
-    <np-media-input
-      defer
-      .field=${field}
-      .value=${input._staged}
-      @np-value-changed=${(e: CustomEvent<{ value: string[] }>) => input._stage(e.detail.value)}
-    ></np-media-input>
-    <div class="np-dialog-actions">
-      <button type="button" class="np-button np-filled" @click=${close}>
-        ${input.messages.filesDone}
-      </button>
-    </div>
-  </np-dialog>`;
+  return html`<np-field-action-panel .action=${action}></np-field-action-panel>`;
 }
 
 /** The files waiting to go with the message: a preview each, and remove */
