@@ -97,6 +97,22 @@ describe('NIP-17 chats', () => {
     expect(a.messages(made.data.id)).toHaveLength(3);
   });
 
+  it('skip expired wraps without decrypting them', async () => {
+    const past = Math.floor(Date.now() / 1000) - 60;
+    const rumor = makeRumor(
+      { kind: 14, created_at: past - 60, tags: [['p', alice.pubkey]], content: 'old' },
+      bob.pubkey
+    );
+    const wrap = await giftWrap(rumor, alice.pubkey, bob.signer, [['expiration', String(past)]]);
+    await (relays.current as ReturnType<typeof memoryRelays>).sendTo(wrap);
+    const decrypt = vi.fn(alice.signer.nip44.decrypt);
+    const signer = { ...alice.signer, nip44: { ...alice.signer.nip44, decrypt } };
+    const a = await createChat({ signer, transports: [nip17Transport()] });
+    await new Promise((done) => setTimeout(done, 50));
+    expect(decrypt).not.toHaveBeenCalled();
+    expect(await a.list()).toEqual([]);
+  });
+
   it('refuse a message sealed by someone else than its author', async () => {
     const forged = makeRumor(
       { kind: 14, created_at: 1, tags: [['p', bob.pubkey]], content: 'I owe you' },

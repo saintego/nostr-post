@@ -46,6 +46,10 @@ describe("an account's devices", () => {
     await vi.waitFor(async () => expect((await phone.devices?.state())?.isNew).toBe(true), SLOW);
     const code = unwrap((await phone.devices?.ask()) ?? { success: false, error: new Error() });
     expect(code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    // The request expires when it's no longer shown: relays drop it, devices skip it unread
+    const request = relay.filter((e) => e.kind === 1059).at(-1);
+    const expiry = Number(request?.tags.find((t) => t[0] === 'expiration')?.[1]);
+    expect(expiry - Date.now() / 1000).toBeGreaterThan(23 * 60 * 60);
     await vi.waitFor(
       async () => expect((await b.devices?.state())?.requests).toMatchObject([{ code }]),
       SLOW
