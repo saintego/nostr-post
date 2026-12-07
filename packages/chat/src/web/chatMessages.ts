@@ -152,6 +152,10 @@ export interface ChatMessages {
   /** Starting a chat with nobody picked */
   noPeople: string;
   removePerson: (name: string) => string;
+  /** The user themselves in New chat's people: a chat only they read */
+  noteToSelf: string;
+  /** Marks a suggested person the user already chats with */
+  inYourChats: string;
   groupTitle: string;
   about: string;
   create: string;
@@ -340,6 +344,8 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   notPeople: 'This is not a Nostr account',
   noPeople: 'Pick at least one person',
   removePerson: (name) => `Remove ${name}`,
+  noteToSelf: 'Note to self',
+  inYourChats: 'In your chats',
   groupTitle: 'Title (for groups)',
   about: 'About',
   create: 'Start',

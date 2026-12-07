@@ -10,6 +10,7 @@
 import {
   fetchEvents,
   fetchProfiles,
+  getCachedProfile,
   knownPublicKey,
   type NostrProfile,
   type SignedEvent,
@@ -28,11 +29,21 @@ export interface PeopleSources {
   searchRelays?: string[];
   /** At most this many people; default 12 */
   limit?: number;
+  /**
+   * How long to wait for the follow list and the profiles not loaded yet (ms, default 1500); they
+   * keep loading after it, for the next time. Those without a profile by then match by key only.
+   */
+  waitMs?: number;
 }
 
 /** Follows read from a list at most; a longer one is cut (its first ones are kept) */
 const MAX_FOLLOWS = 500;
 const DEFAULT_LIMIT = 12;
+const DEFAULT_WAIT_MS = 1500;
+
+/** The promise's value, or `fallback` when it takes longer than `ms` */
+const within = <T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> =>
+  Promise.race([promise, new Promise<T>((done) => setTimeout(() => done(fallback), ms))]);
 
 /** The pubkeys a follow list (kind 3) names, in its order, without repeats */
 export function followsOf(list: { tags: readonly (readonly string[])[] } | undefined): string[] {
@@ -115,14 +126,28 @@ export async function nearPeople(
   sources: PeopleSources = {}
 ): Promise<FoundProfile[]> {
   const self = sources.self ?? knownPublicKey();
-  const followed = self ? await fetchFollows(self, sources.relays) : [];
+  const wait = sources.waitMs ?? DEFAULT_WAIT_MS;
+  const followed = self ? await within(fetchFollows(self, sources.relays), wait, []) : [];
   const pubkeys = [...new Set([...(sources.known ?? []), ...followed])].filter((p) => p !== self);
-  const profiles = await fetchProfiles(pubkeys, sources.relays ? { relays: sources.relays } : {});
+  const loading = fetchProfiles(pubkeys, sources.relays ? { relays: sources.relays } : {});
+  await within(loading, wait, undefined);
+  const profiles = new Map(
+    pubkeys.flatMap((p) => {
+      const profile = getCachedProfile(p);
+      return profile ? [[p, profile] as const] : [];
+    })
+  );
   const known = new Set(sources.known ?? []);
-  const ranked = rankPeople(query, pubkeys, profiles);
+  const followedSet = new Set(followed);
+  const relationOf = (pubkey: string): FoundProfile['relation'] =>
+    known.has(pubkey) ? 'known' : followedSet.has(pubkey) ? 'follows' : undefined;
+  const ranked = rankPeople(query, pubkeys, profiles).map((p) => {
+    const relation = relationOf(p.pubkey);
+    return relation ? { ...p, relation } : p;
+  });
   // Among the matches, those the app knows come before follows
   return mergePeople(
-    ranked.filter((p) => known.has(p.pubkey)),
+    ranked.filter((p) => p.relation === 'known'),
     ranked
   ).slice(0, sources.limit ?? DEFAULT_LIMIT);
 }

@@ -30,6 +30,8 @@ export {
 export {
   DEFAULT_SEARCH_RELAYS,
   type FoundProfile,
+  personDetail,
   profileName,
   searchProfiles,
+  shortNpub,
 } from './search';

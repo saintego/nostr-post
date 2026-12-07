@@ -387,6 +387,17 @@ export const listStyles = css`
   }
   .person {
     gap: var(--np-space-1);
+    max-width: 100%;
+  }
+  .person > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .person .np-avatar,
+  .person button {
+    flex: none;
   }
   .person .np-avatar {
     width: 1.5em;

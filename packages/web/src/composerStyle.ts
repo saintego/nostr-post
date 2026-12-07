@@ -50,6 +50,19 @@ export const composerStyle = css`
     font-size: var(--np-text-sm);
   }
 
+  /* Long names and details on one line, cut with … */
+  .completions .label,
+  .completions .detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .completions .detail {
+    flex: 1;
+  }
+
   .composer-header {
     display: flex;
     justify-content: space-between;

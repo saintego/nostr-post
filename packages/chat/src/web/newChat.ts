@@ -50,8 +50,10 @@ const field = (name: string, label: string, hint = '', required = false) =>
 const button = (label: string) =>
   html`<button type="submit" class="np-button np-filled" part="button primary">${label}</button>`;
 
-const shownName = ({ pubkey, profile }: PickedPerson): string =>
-  profile?.display_name?.trim() || profile?.name?.trim() || nameOf(pubkey);
+const shownName = ({ pubkey, profile }: PickedPerson, self: string, m: ChatMessages): string =>
+  pubkey === self
+    ? m.noteToSelf
+    : profile?.display_name?.trim() || profile?.name?.trim() || nameOf(pubkey);
 
 /** Who the chat is with: the people picked, and a search for more */
 const peopleField = ({ messages: m, picked, known, self, on }: NewChatContext) =>
@@ -61,7 +63,7 @@ const peopleField = ({ messages: m, picked, known, self, on }: NewChatContext) =
       picked.length > 0
         ? html`<div class="picked">
           ${picked.map((person) => {
-            const name = shownName(person);
+            const name = shownName(person, self, m);
             const picture = person.profile?.picture?.startsWith('https://')
               ? person.profile.picture
               : pictureOf(person.pubkey);
@@ -81,6 +83,8 @@ const peopleField = ({ messages: m, picked, known, self, on }: NewChatContext) =
     }
     <np-people-search
       .known=${known}
+      selfLabel=${m.noteToSelf}
+      knownLabel=${m.inYourChats}
       .exclude=${picked.map((p) => p.pubkey)}
       self=${self}
       placeholder=${m.peopleHint}

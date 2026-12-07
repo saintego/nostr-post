@@ -29,17 +29,18 @@ A field's value is a list of `Person`: `{ pubkey, role?, relay? }` (hex pubkey).
 | `personTag(person)`, `peopleFromTags(tags, tagName?)` | A person's `p` tag; the people in an event's tags, each once  |
 | `withPerson(people, person)`, `withoutPerson(people, pubkey)` | Adding (or updating a role) and removing            |
 | `fieldRoles(field)`                        | The roles a field suggests (`metadata.roles`)                            |
-| `searchProfiles(query, { relays?, limit? })` | Profiles (kind 0) matching a name, through NIP-50 search relays; names starting with the query first; 2 characters at least |
+| `searchProfiles(query, { relays?, limit?, settleMs?, onFound? })` | Profiles (kind 0) matching a name, through NIP-50 search relays; names starting with the query first; 2 characters at least. Resolves `settleMs` (1 s) after the first relay answered; `onFound` gets the results as each relay answers |
+| `personDetail(pubkey, profile?)`, `shortNpub(pubkey)` | What tells people of the same name apart: their NIP-05 or zap address (not checked) and the start of their npub |
 | `DEFAULT_SEARCH_RELAYS`, `profileName(pubkey, profile?)` | The relays searched by default; what a profile is called |
 
 | `findPeople(query, sources?)`              | People for a query: those the user knows (`nearPeople`), then found by name; each once, at most `limit` (12) |
-| `nearPeople(query, sources?)`              | Only those the user knows: `known` (e.g. the people they chat with), then their follows; matching names first (name start, a word's start, anywhere or the NIP-05 address); nothing typed lists them all |
+| `nearPeople(query, sources?)`              | Only those the user knows: `known` (e.g. the people they chat with), then their follows, each with its `relation` (`'known'`, `'follows'`); matching names first (name start, a word's start, anywhere or the NIP-05 address); nothing typed lists them all. Waits at most `waitMs` (1.5 s) for the follow list and profiles; they keep loading for the next time |
 | `fetchFollows(pubkey, relays?)`, `followsOf(list)` | Whom someone follows (their newest kind 3, read once per page; at most 500); the pubkeys of a follow list |
 | `matchRank(query, pubkey, profile?)`, `rankPeople(query, pubkeys, profiles)`, `mergePeople(...lists)` | How well a person matches; matching people best first; lists as one, each person once |
 
 `sources` (`PeopleSources`): `known` (pubkeys listed first), `self` (whose follows; default the
 signed-in user if the app knows them, `knownPublicKey()` of `@nostr-post/signer`), `relays` (for the
-follow list and profiles), `searchRelays`, `limit`.
+follow list and profiles), `searchRelays`, `limit`, `waitMs`.
 
 Few relays search profiles (NIP-50), so `DEFAULT_SEARCH_RELAYS` (`wss://relay.nostr.band`,
 `wss://search.nos.today`) can be replaced per field with `metadata.searchRelays`. Pasting an
@@ -49,7 +50,7 @@ Few relays search profiles (NIP-50), so `DEFAULT_SEARCH_RELAYS` (`wss://relay.no
 
 Attached to a text field (`attachTo: 'content'`), the field gives `@` mentions: typing `@` and a
 name suggests people (`textareaCompletion` with `findPeople`: those the user follows first, then
-found by name), and the picked one goes into the text as
+found by name, each with `personDetail`), and the picked one goes into the text as
 `nostr:npub…` (NIP-27), which clients show as the person's name. Its `enrichFormData` adds the
 people mentioned in the text to the field, so they get `p` tags. The standard kind 1 post manifest
 has such a field (`mentions`, hidden in the view: the text shows them).
@@ -76,8 +77,11 @@ plugin with them. The composer loads it by itself for manifests with `uiPlugin: 
   (`import '@nostr-post/plugin-profile/web/people-search'`, without registering the plugin). On
   focus it lists the people the user knows (`.known`, then the follows of `self`, default the
   signed-in user); typing narrows them and adds people found by name (`.searchRelays`); a pasted
-  `npub`, `nprofile` or hex key is that person. ↑/↓ choose, Enter picks, Esc closes. `.exclude`:
-  pubkeys not offered (those already picked); `placeholder`. Dispatches `np-person-pick` with
+  `npub`, `nprofile` or hex key is that person. Each row shows the name on one line, what tells
+  them apart (`personDetail`), and "Known" (`knownLabel`) or "Following". Search results show as
+  each relay answers. ↑/↓ choose, Enter picks, Esc closes. `.exclude`: pubkeys not offered (those
+  already picked); `placeholder`; `selfLabel`: offer the user too, first, under this name (e.g.
+  "Note to self"). Dispatches `np-person-pick` with
   `{ pubkey, profile? }` (`PickedPerson`), then clears itself. Parts: `input`, `menu`.
 - `<np-profile-view>`: avatars, names and roles.
 

@@ -7,6 +7,7 @@ vi.mock('@nostr-post/signer', async (original) => ({
   fetchEvents: (...args: unknown[]) => fetchEvents(...args),
   fetchProfiles: async (pubkeys: string[]) =>
     new Map(pubkeys.flatMap((p) => (profiles.has(p) ? [[p, profiles.get(p)]] : []))),
+  getCachedProfile: (pubkey: string) => profiles.get(pubkey),
 }));
 
 import { clearFollows, findPeople, nearPeople } from './people';
@@ -42,6 +43,13 @@ describe('nearPeople', () => {
     fetchEvents.mockResolvedValue([followList(key('b'), key('c'))]);
     const found = await nearPeople('an', { self: key('0'), known: [key('a')] });
     expect(found.map((p) => p.profile.name)).toEqual(['Anna', 'Andrew']);
+    expect(found.map((p) => p.relation)).toEqual(['known', 'follows']);
+  });
+
+  it("doesn't wait for a follow list that takes long", async () => {
+    fetchEvents.mockReturnValue(new Promise(() => {}));
+    const found = await nearPeople('', { self: key('0'), known: [key('a')], waitMs: 20 });
+    expect(found.map((p) => p.profile.name)).toEqual(['Anna']);
   });
 
   it('reads a follow list once', async () => {

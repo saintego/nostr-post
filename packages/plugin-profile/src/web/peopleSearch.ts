@@ -3,7 +3,10 @@
  *
  * A field for finding one person: on focus it lists those the user knows (`known`, then their
  * follows); typing narrows them and adds people found by name (`nearPeople`, `searchProfiles`);
- * a pasted npub, nprofile or hex key is that person. ↑/↓ choose, Enter picks, Esc closes.
+ * a pasted npub, nprofile or hex key is that person. Each shows what tells them apart from
+ * others of the same name (NIP-05 or zap address, the start of the npub) and whether the user
+ * knows or follows them. With `selfLabel`, the user is offered too, first (e.g. "Note to self").
+ * ↑/↓ choose, Enter picks, Esc closes.
  * Dispatches 'np-person-pick' with { detail: { pubkey, profile? } }, then clears itself.
  * Used by <np-profile-input> and chats' "New chat".
  */
@@ -15,7 +18,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { personFromText } from '../core';
 import { mergePeople, nearPeople } from '../people';
-import { type FoundProfile, profileName, searchProfiles } from '../search';
+import { type FoundProfile, personDetail, profileName, searchProfiles } from '../search';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileMessages } from './profileMessages';
 import { renderAvatar } from './profileParts';
 import { profileStyles } from './profileStyles';
@@ -44,6 +47,10 @@ export class NpPeopleSearch extends NpElement {
   @property({ attribute: false }) searchRelays?: string[];
   @property({ attribute: false }) messages: Partial<ProfileMessages> = {};
   @property() placeholder?: string;
+  /** Offer the user themselves (`self`), first, under this name (e.g. "Note to self") */
+  @property() selfLabel?: string;
+  /** How the people of `known` are marked; default `messages.known` */
+  @property() knownLabel?: string;
 
   @state() _query = '';
   @state() _open = false;
@@ -61,9 +68,17 @@ export class NpPeopleSearch extends NpElement {
     return { ...DEFAULT_PROFILE_MESSAGES, ...this.messages };
   }
 
+  /** The user, offered as `selfLabel`, when what's typed is in it */
+  get _selfItem(): FoundProfile[] {
+    const { self, selfLabel } = this;
+    const text = this._query.trim().toLowerCase();
+    if (!self || !selfLabel || (text && !selfLabel.toLowerCase().includes(text))) return [];
+    return [{ pubkey: self, profile: {} }];
+  }
+
   get _items(): FoundProfile[] {
     const excluded = new Set(this.exclude);
-    return mergePeople(this._near, this._found)
+    return mergePeople(this._selfItem, this._near, this._found)
       .filter((p) => !excluded.has(p.pubkey))
       .slice(0, SHOWN);
   }
@@ -91,23 +106,29 @@ export class NpPeopleSearch extends NpElement {
     const lookup = ++this._lookups;
     clearTimeout(this._timer);
     this._error = '';
-    const sources = { known: this.known, ...(this.self ? { self: this.self } : {}) };
-    const near = await nearPeople(text, { ...sources, limit: SHOWN + this.exclude.length });
-    if (lookup !== this._lookups) return;
-    this._near = near;
     this._found = [];
     this._active = 0;
-    if (text.trim().length < 2) return;
-    this._searching = true;
-    this._timer = setTimeout(() => void this._search(text, lookup), SEARCH_DELAY_MS);
+    // The search by name doesn't wait for the people the user knows
+    const searching = text.trim().length >= 2;
+    this._searching = searching;
+    if (searching) {
+      this._timer = setTimeout(() => void this._search(text, lookup), SEARCH_DELAY_MS);
+    }
+    const sources = { known: this.known, ...(this.self ? { self: this.self } : {}) };
+    const near = await nearPeople(text, { ...sources, limit: SHOWN + this.exclude.length });
+    if (lookup === this._lookups) this._near = near;
   }
 
   async _search(text: string, lookup: number): Promise<void> {
     try {
-      const found = await searchProfiles(
-        text,
-        this.searchRelays ? { relays: this.searchRelays } : {}
-      );
+      // Shown as each relay answers
+      const onFound = (found: FoundProfile[]) => {
+        if (lookup === this._lookups) this._found = found;
+      };
+      const found = await searchProfiles(text, {
+        ...(this.searchRelays ? { relays: this.searchRelays } : {}),
+        onFound,
+      });
       if (lookup === this._lookups) this._found = found;
     } catch (error) {
       if (lookup === this._lookups) {
@@ -155,6 +176,35 @@ export class NpPeopleSearch extends NpElement {
     return html`<div class="note">${text}</div>`;
   }
 
+  _row({ pubkey, profile, relation }: FoundProfile, i: number) {
+    const m = this._m;
+    const isSelf = pubkey === this.self && !!this.selfLabel;
+    const mark = isSelf
+      ? ''
+      : relation === 'known'
+        ? (this.knownLabel ?? m.known)
+        : relation === 'follows'
+          ? m.follows
+          : '';
+    return html`<button
+      type="button"
+      class="result np-menu-item ${i === this._active ? 'np-active' : ''}"
+      role="option"
+      id=${`person-${i}`}
+      aria-selected=${i === this._active ? 'true' : 'false'}
+      tabindex="-1"
+      @mousedown=${(e: Event) => e.preventDefault()}
+      @click=${() => this._pick({ pubkey, profile })}
+    >
+      ${renderAvatar(profile)}
+      <span class="who">
+        <span class="name">${isSelf ? this.selfLabel : profileName(pubkey, profile)}</span>
+        ${isSelf ? nothing : html`<span class="detail">${personDetail(pubkey, profile)}</span>`}
+      </span>
+      ${mark ? html`<span class="mark">${mark}</span>` : nothing}
+    </button>`;
+  }
+
   _renderList() {
     const m = this._m;
     const items = this._items;
@@ -168,24 +218,7 @@ export class NpPeopleSearch extends NpElement {
       return html`<div class="results np-menu" part="menu">${this._note(m.noResults)}</div>`;
     }
     return html`<div class="results np-menu" part="menu" role="listbox" id="people">
-      ${items.map(
-        ({ pubkey, profile }, i) => html`
-          <button
-            type="button"
-            class="result np-menu-item ${i === this._active ? 'np-active' : ''}"
-            role="option"
-            id=${`person-${i}`}
-            aria-selected=${i === this._active ? 'true' : 'false'}
-            tabindex="-1"
-            @mousedown=${(e: Event) => e.preventDefault()}
-            @click=${() => this._pick({ pubkey, profile })}
-          >
-            ${renderAvatar(profile)}
-            <span class="name">${profileName(pubkey, profile)}</span>
-            ${profile.nip05 ? html`<span class="nip05">${profile.nip05}</span>` : nothing}
-          </button>
-        `
-      )}
+      ${items.map((person, i) => this._row(person, i))}
       ${this._searching ? this._note(m.searching) : nothing}
       ${this._error ? this._note(this._error) : nothing}
     </div>`;
