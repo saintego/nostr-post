@@ -29,7 +29,7 @@ describe('searchProfiles', () => {
     expect(fetchEvents).toHaveBeenCalledWith(
       { kinds: [0], search: 'ali', limit: 20 },
       ['wss://search'],
-      { waitForAll: true }
+      { waitForAll: true, settleMs: 1000, relayTimeoutMs: 5000 }
     );
     expect(found.map((f) => f.profile.name)).toEqual(['Alice', 'Bob Alison']);
   });

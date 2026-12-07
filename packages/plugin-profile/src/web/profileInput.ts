@@ -1,8 +1,9 @@
 /**
  * @nostr-post/plugin-profile - <np-profile-input>
  *
- * People picker: search profiles by name (NIP-50 search relays) or paste an npub/nprofile;
- * each picked person can get a role (suggestions from `metadata.roles`).
+ * People picker: people the user knows and follows first, then found by name (NIP-50 search
+ * relays), or a pasted npub/nprofile (<np-people-search>); each picked person can get a role
+ * (suggestions from `metadata.roles`).
  * Accepts .value (Person[]) and .field (PostField).
  * Dispatches 'np-value-changed' with { detail: { value: Person[] | undefined } }.
  */
@@ -10,24 +11,15 @@
 import type { PostField } from '@nostr-post/plugins/types';
 import { fetchProfiles, type NostrProfile } from '@nostr-post/signer';
 import { NpElement, npStyles } from '@nostr-post/ui/web';
-import { html, nothing } from 'lit';
+import { html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { live } from 'lit/directives/live.js';
-import {
-  fieldRoles,
-  type Person,
-  peopleOf,
-  personFromText,
-  withoutPerson,
-  withPerson,
-} from '../core';
-import { type FoundProfile, profileName, searchProfiles } from '../search';
+import { fieldRoles, type Person, peopleOf, withoutPerson, withPerson } from '../core';
+import { profileName } from '../search';
+import './peopleSearch';
+import type { PickedPerson } from './peopleSearch';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileMessages } from './profileMessages';
-import { renderAvatar, renderPersonName } from './profileParts';
+import { renderPersonName } from './profileParts';
 import { profileStyles } from './profileStyles';
-
-/** Wait this long after typing before searching */
-const SEARCH_DELAY_MS = 350;
 
 @customElement('np-profile-input')
 export class NpProfileInput extends NpElement {
@@ -37,17 +29,8 @@ export class NpProfileInput extends NpElement {
   @property({ type: Object }) field?: PostField;
   @property({ type: Object }) messages: Partial<ProfileMessages> = {};
 
-  @state() _query = '';
-  /** Search results; undefined while there's no search */
-  @state() _results?: FoundProfile[];
-  @state() _searching = false;
-  @state() _error = '';
-  /** Profiles of found and picked people, by pubkey */
+  /** Profiles of picked people, by pubkey */
   @state() _profiles = new Map<string, NostrProfile>();
-
-  _timer?: ReturnType<typeof setTimeout>;
-  /** Counts searches, so an older, slower one doesn't replace a newer one's results */
-  _searches = 0;
 
   get _m(): ProfileMessages {
     return { ...DEFAULT_PROFILE_MESSAGES, ...this.messages };
@@ -76,80 +59,18 @@ export class NpProfileInput extends NpElement {
     );
   }
 
-  _pick(person: Person, profile?: NostrProfile): void {
-    if (profile) this._profiles = new Map([...this._profiles, [person.pubkey, profile]]);
-    this._emit(withPerson(this._people, person));
-    this._query = '';
-    this._results = undefined;
-  }
-
-  _onQuery(text: string): void {
-    this._query = text;
-    clearTimeout(this._timer);
-    // A pasted npub, nprofile or key: that person, no search
-    const pasted = personFromText(text);
-    if (pasted) {
-      this._pick(pasted);
-      return;
-    }
-    if (text.trim().length < 2) {
-      this._results = undefined;
-      return;
-    }
-    this._timer = setTimeout(() => void this._search(text), SEARCH_DELAY_MS);
-  }
-
-  async _search(text: string): Promise<void> {
-    const search = ++this._searches;
-    this._searching = true;
-    this._error = '';
-    const relays = this.field?.metadata?.searchRelays;
-    try {
-      const results = await searchProfiles(text, {
-        relays: Array.isArray(relays) ? (relays as string[]) : undefined,
-      });
-      if (search === this._searches) this._results = results;
-    } catch (error) {
-      if (search === this._searches) {
-        this._error = this._m.searchFailed(error instanceof Error ? error.message : String(error));
-      }
-    } finally {
-      if (search === this._searches) this._searching = false;
-    }
-  }
-
-  _renderResults() {
-    const m = this._m;
-    if (this._error)
-      return html`<div class="results np-menu" part="menu"><div class="note">${this._error}</div></div>`;
-    if (this._searching && !this._results) {
-      return html`<div class="results np-menu" part="menu"><div class="note">${m.searching}</div></div>`;
-    }
-    if (!this._results) return nothing;
-    if (this._results.length === 0) {
-      return html`<div class="results np-menu" part="menu"><div class="note">${m.noResults}</div></div>`;
-    }
-    return html`<div class="results np-menu" part="menu" role="listbox">
-      ${this._results.map(
-        ({ pubkey, profile }) => html`
-          <button
-            type="button"
-            class="result np-menu-item"
-            role="option"
-            @click=${() => this._pick({ pubkey }, profile)}
-          >
-            ${renderAvatar(profile)}
-            <span class="name">${profileName(pubkey, profile)}</span>
-            ${profile.nip05 ? html`<span class="nip05">${profile.nip05}</span>` : nothing}
-          </button>
-        `
-      )}
-    </div>`;
+  _pick({ pubkey, profile }: PickedPerson): void {
+    if (profile) this._profiles = new Map([...this._profiles, [pubkey, profile]]);
+    this._emit(withPerson(this._people, { pubkey }));
   }
 
   override render() {
     const m = this._m;
     const roles = fieldRoles(this.field);
+    const relays = this.field?.metadata?.searchRelays;
+    const searchRelays = Array.isArray(relays)
+      ? relays.filter((r): r is string => typeof r === 'string')
+      : undefined;
     return html`
       <div class="people">
         ${this._people.map((person) => {
@@ -192,22 +113,13 @@ export class NpProfileInput extends NpElement {
       <datalist id="np-profile-roles">
         ${roles.map((role) => html`<option value=${role}></option>`)}
       </datalist>
-      <div class="search">
-        <input
-          class="np-input"
-          part="input"
-          type="search"
-          autocomplete="off"
-          placeholder=${m.searchPlaceholder}
-          aria-label=${m.searchPlaceholder}
-          .value=${live(this._query)}
-          @input=${(e: Event) => this._onQuery((e.target as HTMLInputElement).value)}
-          @keydown=${(e: KeyboardEvent) => {
-            if (e.key === 'Escape') this._results = undefined;
-          }}
-        />
-        ${this._renderResults()}
-      </div>
+      <np-people-search
+        .exclude=${this._people.map((p) => p.pubkey)}
+        .searchRelays=${searchRelays}
+        .messages=${this.messages}
+        exportparts="input, menu"
+        @np-person-pick=${(e: CustomEvent<PickedPerson>) => this._pick(e.detail)}
+      ></np-people-search>
     `;
   }
 }

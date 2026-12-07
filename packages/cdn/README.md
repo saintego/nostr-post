@@ -243,6 +243,8 @@ The bundle re-exports utilities for advanced usage:
 - `mentionsIn(text)`: the people in a text's `nostr:npub…` mentions; the composer completes `@name` in
   text fields with an attached `profile` field (the standard kind 1 post has one)
 - `searchProfiles(query, { relays? })`, `profileName(pubkey, profile?)`, `DEFAULT_SEARCH_RELAYS`, `FoundProfile`
+- `findPeople(query, sources?)`, `nearPeople(query, sources?)`, `fetchFollows(pubkey)`, `PeopleSources`:
+  people the user knows and follows first, then found by name; `<np-people-search>` picks one
 
 **Payments** (see [plugin-payment](../plugin-payment/README.md), [plugin-qr](../plugin-qr/README.md))
 

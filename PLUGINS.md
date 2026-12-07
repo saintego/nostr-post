@@ -471,12 +471,17 @@ interface NostrUIPlugin {
   getFieldActions?(field: PostField): FieldAction[];
 
   // Completions while typing in the text field this field is attached to (attachTo), e.g.
-  // @mentions: after `trigger` and 2+ characters the composer shows what `search` finds
-  // (label, detail, image) and replaces the trigger and query with the picked `insert`.
-  // The finding/replacing is @nostr-post/core/textCompletion (completionAt, applyCompletion).
+  // @mentions: after `trigger` and 2+ characters (a name of up to three words) the composer
+  // shows what `search` finds (label, detail, image) and replaces the trigger and query with the
+  // picked `insert`. With `showAs` (e.g. `@Alice`) the field shows that name while its value
+  // keeps `insert` (`nostr:npub1…`); editing the name by hand leaves it as plain text. The list
+  // says "Searching…" and "Nothing found", and with the caret at a picked name a note says whom it
+  // names (text in ComposerMessages: completionSearching, completionNone, mentionOf). The
+  // finding/replacing is @nostr-post/core/textCompletion (completionAt, applyCompletion,
+  // showMentions, unshowMentions, mentionName).
   textareaCompletion?: {
     trigger: string;
-    search(query: string, field: PostField): Promise<TextCompletion[]>; // { label, detail?, image?, insert }
+    search(query: string, field: PostField): Promise<TextCompletion[]>; // { label, detail?, image?, insert, showAs? }
   };
 
   // Web-only: intercept clipboard paste on textarea fields (e.g. media plugin handles image paste)

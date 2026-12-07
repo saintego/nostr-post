@@ -431,6 +431,7 @@ export class NostrPostComposer extends NostrPostElement {
       }),
       pubkey: this.pubkey,
       uploadLater: this.uploadLater,
+      completionMessages: this._m,
       getFormData: () => this._formData,
       isReadonly: (f) => isFieldReadonly(f, this.readonlyFields),
       onFieldChange: (id, val) => this.handleFieldChange(id, val),

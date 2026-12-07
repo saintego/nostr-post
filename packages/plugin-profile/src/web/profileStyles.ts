@@ -56,12 +56,36 @@ export const profileStyles = css`
 
   .result {
     width: 100%;
+    height: auto;
+    min-height: 3em;
+    text-align: start;
   }
 
-  .nip05 {
+  /* A name and what tells it apart, each on one line, cut with … */
+  .who {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .who > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .detail {
     color: var(--np-color-on-surface-variant);
     font-size: var(--np-text-sm);
   }
+
+  .mark {
+    flex: none;
+    color: var(--np-color-on-surface-variant);
+    font-size: var(--np-text-xs);
+  }
+
 
   .note {
     padding: 0.375rem 0.5rem;

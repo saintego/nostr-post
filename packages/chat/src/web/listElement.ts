@@ -3,6 +3,7 @@
  * `chat-select` with its conversation; `selected` marks the open one. See the README.
  */
 
+import type { PickedPerson } from '@nostr-post/plugin-profile/web/people-search';
 import { fetchProfiles } from '@nostr-post/signer';
 import { npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
@@ -16,8 +17,8 @@ import {
   parseChatFilter,
   withSamePeople,
 } from '../listFilter';
-import { type OpenedConversation, openConversation, parsePeople } from '../openConversation';
-import { conversationName, conversationPicture, previewText } from '../people';
+import { type OpenedConversation, openConversation } from '../openConversation';
+import { chatPeople, conversationName, conversationPicture, previewText } from '../people';
 import type { Conversation, DeviceState, Result, TransportId } from '../types';
 import { ChatElement } from './chatBase';
 import { securityChoice, transportName } from './chatHeader';
@@ -50,6 +51,8 @@ export class NostrChatList extends ChatElement {
   @state() _list: readonly ConversationSummary[] = [];
   @state() _query = '';
   @state() _new = false;
+  /** Who a new chat is with, picked in its dialog */
+  @state() _picked: readonly PickedPerson[] = [];
   @state() _error = '';
   /** A chat is being started: its dialog is hidden, so the signer's questions can be answered */
   @state() _starting = false;
@@ -115,6 +118,7 @@ export class NostrChatList extends ChatElement {
 
   _close(): void {
     this._new = false;
+    this._picked = [];
     this._choice = undefined;
     this._error = '';
   }
@@ -124,12 +128,12 @@ export class NostrChatList extends ChatElement {
     else this._error = this._m.failed(result.error.message);
   }
 
-  async _start(text: string, title: string): Promise<void> {
+  async _start(title: string): Promise<void> {
     const chat = this._chat;
-    const members = parsePeople(text);
+    const members = this._picked.map((p) => p.pubkey);
     if (!chat) return;
-    if (!members) {
-      this._error = this._m.notPeople;
+    if (members.length === 0) {
+      this._error = this._m.noPeople;
       return;
     }
     this._title = title;
@@ -218,9 +222,24 @@ export class NostrChatList extends ChatElement {
       transports: chat.transports,
       defaultTransport: this._default,
       error: this._error,
+      picked: this._picked,
+      known: chatPeople(
+        this._list.map((s) => s.conversation),
+        chat.pubkey
+      ),
+      self: chat.pubkey,
       hidden: this._starting,
       on: {
-        start: (people, title) => void this._startWith(() => this._start(people, title)),
+        start: (title) => void this._startWith(() => this._start(title)),
+        pick: (person) => {
+          this._picked = [...this._picked, person];
+          this._error = '';
+          // A pasted key comes without its profile: its name once it's loaded
+          if (!person.profile) void fetchProfiles([person.pubkey]).then(() => this.requestUpdate());
+        },
+        unpick: (pubkey) => {
+          this._picked = this._picked.filter((p) => p.pubkey !== pubkey);
+        },
         channel: (title, about) =>
           void this._startWith(async () =>
             this._take(await chat.create('nip28', { title, about }))
@@ -259,6 +278,7 @@ export class NostrChatList extends ChatElement {
                 part="button"
                 @click=${() => {
                   this._new = true;
+                  this._picked = [];
                 }}
               >
                 ${m.newChat}

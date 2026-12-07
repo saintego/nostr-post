@@ -59,6 +59,11 @@ export interface TextCompletion {
   image?: string;
   /** The text that replaces the trigger and the typed query, e.g. `nostr:npub1…` */
   insert: string;
+  /**
+   * What the editor shows in place of `insert`, e.g. `@Alice` for `nostr:npub1…`; the field's
+   * value keeps `insert`. Without it the editor shows `insert`.
+   */
+  showAs?: string;
 }
 
 /** Context passed to FieldAction.onClick handlers. */

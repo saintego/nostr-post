@@ -401,8 +401,8 @@ fields that failed validation (the first one is scrolled into view) and why a su
 dispatched as `nostr-post-error`). Publish hooks that take longer than 90 s fail the submit. After the
 post is out, plugins' after-publish steps run (e.g. saving its venue to lists); one that fails is shown
 next to the button but doesn't undo the post. A publish format with `kinds: []` publishes no post, only
-the plugins' steps ("Done!"). The text
-comes from `messages` (`ComposerMessages`, defaults in `DEFAULT_COMPOSER_MESSAGES`), which apps can
+the plugins' steps ("Done!"). The text, the `@` mention list's "Searching…" and "Nothing found"
+included, comes from `messages` (`ComposerMessages`, defaults in `DEFAULT_COMPOSER_MESSAGES`), which apps can
 override, e.g. for translations.
 
 `<nostr-post-view>` metadata visibility defaults:

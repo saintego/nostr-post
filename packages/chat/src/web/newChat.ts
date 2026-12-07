@@ -1,10 +1,14 @@
 /** Starting a chat: with people, or a public channel */
 
+import '@nostr-post/plugin-profile/web/people-search';
+import type { PickedPerson } from '@nostr-post/plugin-profile/web/people-search';
 import '@nostr-post/ui/web/dialog';
 import { html, nothing } from 'lit';
+import { nameOf, pictureOf } from '../people';
 import type { ChatTransport, TransportId } from '../types';
 import { transportName } from './chatHeader';
 import type { ChatMessages } from './chatMessages';
+import { avatar } from './parts';
 
 export interface NewChatContext {
   messages: ChatMessages;
@@ -12,10 +16,17 @@ export interface NewChatContext {
   transports: readonly ChatTransport[];
   defaultTransport: TransportId | 'auto';
   error: string;
+  /** The people picked so far */
+  picked: readonly PickedPerson[];
+  /** Offered first: the people of the user's chats */
+  known: readonly string[];
+  self: string;
   /** Out of the way while the chat starts: the signer may ask, and a dialog would cover it */
   hidden: boolean;
   on: {
-    start: (people: string, title: string) => void;
+    start: (title: string) => void;
+    pick: (person: PickedPerson) => void;
+    unpick: (pubkey: string) => void;
     channel: (title: string, about: string) => void;
     open: (target: string) => void;
     prefer: (transport: TransportId | 'auto') => void;
@@ -39,9 +50,53 @@ const field = (name: string, label: string, hint = '', required = false) =>
 const button = (label: string) =>
   html`<button type="submit" class="np-button np-filled" part="button primary">${label}</button>`;
 
-const people = ({ messages: m, create, transports, defaultTransport, on }: NewChatContext) =>
-  html`<form class="form" @submit=${submit((v) => on.start(v('people'), v('title')))}>
-    ${field('people', m.people, m.peopleHint, true)}
+const shownName = ({ pubkey, profile }: PickedPerson, self: string, m: ChatMessages): string =>
+  pubkey === self
+    ? m.noteToSelf
+    : profile?.display_name?.trim() || profile?.name?.trim() || nameOf(pubkey);
+
+/** Who the chat is with: the people picked, and a search for more */
+const peopleField = ({ messages: m, picked, known, self, on }: NewChatContext) =>
+  html`<div class="np-field">
+    <span class="np-label">${m.people}</span>
+    ${
+      picked.length > 0
+        ? html`<div class="picked">
+          ${picked.map((person) => {
+            const name = shownName(person, self, m);
+            const picture = person.profile?.picture?.startsWith('https://')
+              ? person.profile.picture
+              : pictureOf(person.pubkey);
+            return html`<span class="np-chip person">
+              ${avatar(name, picture)} <span>${name}</span>
+              <button
+                type="button"
+                class="np-icon-button"
+                part="button"
+                aria-label=${m.removePerson(name)}
+                @click=${() => on.unpick(person.pubkey)}
+              >×</button>
+            </span>`;
+          })}
+        </div>`
+        : nothing
+    }
+    <np-people-search
+      .known=${known}
+      selfLabel=${m.noteToSelf}
+      knownLabel=${m.inYourChats}
+      .exclude=${picked.map((p) => p.pubkey)}
+      self=${self}
+      placeholder=${m.peopleHint}
+      exportparts="input, menu"
+      @np-person-pick=${(e: CustomEvent<PickedPerson>) => on.pick(e.detail)}
+    ></np-people-search>
+  </div>`;
+
+const people = (context: NewChatContext) => {
+  const { messages: m, create, transports, defaultTransport, on } = context;
+  return html`<form class="form" @submit=${submit((v) => on.start(v('title')))}>
+    ${peopleField(context)}
     ${create.includes('group') ? field('title', m.groupTitle) : nothing}
     <label class="np-field">
       <span class="np-label">${m.defaultTransport}</span>
@@ -63,6 +118,7 @@ const people = ({ messages: m, create, transports, defaultTransport, on }: NewCh
     </label>
     ${button(m.create)}
   </form>`;
+};
 
 const channels = ({ messages: m, on }: NewChatContext) =>
   html`<form class="form" @submit=${submit((v) => on.open(v('target')))}>

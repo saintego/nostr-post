@@ -13,6 +13,10 @@ export interface ProfileMessages {
   /** Placeholder of the role input */
   rolePlaceholder: string;
   remove: (name: string) => string;
+  /** Marks a found person the app named (`known`, e.g. the people of the user's chats) */
+  known: string;
+  /** Marks a found person the user follows */
+  follows: string;
 }
 
 export const DEFAULT_PROFILE_MESSAGES: ProfileMessages = {
@@ -23,4 +27,6 @@ export const DEFAULT_PROFILE_MESSAGES: ProfileMessages = {
   role: 'Role',
   rolePlaceholder: 'Role (optional)',
   remove: (name) => `Remove ${name}`,
+  known: 'Known',
+  follows: 'Following',
 };

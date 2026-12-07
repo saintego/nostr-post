@@ -15,7 +15,8 @@ import type {
   ValidationError,
 } from '@nostr-post/plugins/types';
 import { parseProfileJson, profileJsonSchema } from './profileJson';
-import { profileName, searchProfiles } from './search';
+import { findPeople } from './people';
+import { personDetail, profileName } from './search';
 
 /** A person in a people field */
 export interface Person {
@@ -98,14 +99,22 @@ export const mentionsIn = (text: string): Person[] => {
 /** A mention completion: the profile's name, inserting its `nostr:npub…` */
 export const mentionCompletion = (
   pubkey: string,
-  profile: { name?: string; display_name?: string; picture?: string; nip05?: string }
+  profile: {
+    name?: string;
+    display_name?: string;
+    picture?: string;
+    nip05?: string;
+    lud16?: string;
+  }
 ): TextCompletion | undefined => {
   const npub = encodeNpub(pubkey);
   if (!npub) return undefined;
+  const label = profileName(pubkey, profile);
   return {
-    label: profileName(pubkey, profile),
+    label,
     insert: `nostr:${npub}`,
-    ...(profile.nip05 ? { detail: profile.nip05 } : {}),
+    showAs: `@${label}`,
+    detail: personDetail(pubkey, profile),
     ...(profile.picture ? { image: profile.picture } : {}),
   };
 };
@@ -160,7 +169,8 @@ export const profilePlugin: NostrUIPlugin = {
   textareaCompletion: {
     trigger: '@',
     search: async (query: string, field: PostField): Promise<TextCompletion[]> => {
-      const found = await searchProfiles(query, { relays: searchRelaysOf(field) });
+      const searchRelays = searchRelaysOf(field);
+      const found = await findPeople(query, searchRelays ? { searchRelays } : {});
       return found.flatMap(({ pubkey, profile }) => mentionCompletion(pubkey, profile) ?? []);
     },
   },

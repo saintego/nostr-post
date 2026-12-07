@@ -3,6 +3,11 @@
  * while typing (`textareaCompletion`, e.g. `@name` mentions). Typing after a trigger shows
  * what the plugin finds; ↑/↓ choose, Enter or Tab inserts, Esc closes.
  *
+ * A picked mention shows by its name (`showAs`, e.g. `@Alice`) while the field's value keeps
+ * what it inserts (`nostr:npub1…`); editing the name by hand leaves it as plain text. While the
+ * caret is at a picked mention, a note says whom it names. While searching, and when nothing is
+ * found, the list says so.
+ *
  * Light DOM, so the composer's textarea styles apply. Finding and replacing the typed text
  * is core's `completionAt` / `applyCompletion`.
  */
@@ -11,12 +16,17 @@ import {
   applyCompletion,
   type CompletionMatch,
   completionAt,
+  mentionName,
+  type ShownMention,
+  showMentions,
+  unshowMentions,
 } from '@nostr-post/core/textCompletion';
 import type { PostField, TextCompletion } from '@nostr-post/plugins/types';
 import { NpElement } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
+import { type CompletionMessages, DEFAULT_COMPLETION_MESSAGES } from './completionMessages';
 
 /** A plugin's completions, for the field it's attached with */
 export interface Completer {
@@ -36,10 +46,18 @@ export class NpCompletingTextarea extends NpElement {
   @property({ attribute: false }) onInput?: (value: string) => void;
   @property({ attribute: false }) onPaste?: (e: ClipboardEvent) => void;
   @property({ attribute: false }) onDrop?: (e: DragEvent) => void;
+  @property({ attribute: false }) messages: Partial<CompletionMessages> = {};
 
   @state() _items: TextCompletion[] = [];
   @state() _active = 0;
+  /** What the list says when it has no items: searching for `_query`, or nothing found */
+  @state() _status?: 'searching' | 'none';
+  @state() _query = '';
+  /** The picked mention the caret is at */
+  @state() _at?: ShownMention;
 
+  /** The mentions picked here, shown by name */
+  _mentions: ShownMention[] = [];
   _match?: CompletionMatch;
   _timer?: ReturnType<typeof setTimeout>;
   /** Counts searches, so an older, slower one doesn't replace a newer one's results */
@@ -47,6 +65,10 @@ export class NpCompletingTextarea extends NpElement {
 
   override createRenderRoot() {
     return this;
+  }
+
+  get _m(): CompletionMessages {
+    return { ...DEFAULT_COMPLETION_MESSAGES, ...this.messages };
   }
 
   get _textarea(): HTMLTextAreaElement | null {
@@ -58,16 +80,43 @@ export class NpCompletingTextarea extends NpElement {
     this._searches++;
     this._match = undefined;
     this._items = [];
+    this._status = undefined;
+  }
+
+  /** Notes the picked mention the caret is in or right after, if any */
+  _caretMoved(): void {
+    const textarea = this._textarea;
+    if (!textarea) return;
+    const caret = textarea.selectionStart ?? 0;
+    const text = textarea.value;
+    this._at = this._mentions.find((m) => {
+      for (let at = text.indexOf(m.shown); at >= 0; at = text.indexOf(m.shown, at + 1)) {
+        if (caret > at && caret <= at + m.shown.length) return true;
+      }
+      return false;
+    });
+  }
+
+  /** The field's value behind what the textarea shows */
+  _valueOf(shown: string): string {
+    return unshowMentions(shown, this._mentions);
   }
 
   _onInput(e: Event): void {
     const textarea = e.target as HTMLTextAreaElement;
-    this.onInput?.(textarea.value);
+    this.onInput?.(this._valueOf(textarea.value));
+    this._caretMoved();
     const caret = textarea.selectionStart ?? textarea.value.length;
     for (const completer of this.completers) {
       const match = completionAt(textarea.value, caret, completer.trigger);
       if (!match || match.query.length < MIN_QUERY) continue;
+      // Typing after a name picked before: not a new one
+      const from = textarea.value.slice(match.start);
+      if (this._mentions.some((m) => from.startsWith(m.shown))) continue;
       this._match = match;
+      this._query = match.query;
+      this._status = 'searching';
+      this._items = [];
       clearTimeout(this._timer);
       this._timer = setTimeout(() => void this._search(completer, match.query), SEARCH_DELAY_MS);
       return;
@@ -80,21 +129,34 @@ export class NpCompletingTextarea extends NpElement {
     const items = await completer.search(query, completer.field).catch(() => []);
     if (search !== this._searches) return;
     this._items = items.slice(0, 8);
+    this._status = items.length ? undefined : 'none';
     this._active = 0;
   }
 
   _pick(item: TextCompletion): void {
     const textarea = this._textarea;
     if (!textarea || !this._match) return;
-    const { text, caret } = applyCompletion(textarea.value, this._match, item.insert);
+    const shown = item.showAs
+      ? mentionName(item.showAs, item.insert, this._mentions, `${item.insert.slice(6, 16)}…`)
+      : item.insert;
+    if (item.showAs && !this._mentions.some((m) => m.shown === shown)) {
+      this._mentions = [...this._mentions, { shown, insert: item.insert }];
+    }
+    const { text, caret } = applyCompletion(textarea.value, this._match, shown);
     this._close();
     textarea.value = text;
     textarea.setSelectionRange(caret, caret);
     textarea.focus();
-    this.onInput?.(text);
+    this.onInput?.(this._valueOf(text));
+    this._caretMoved();
   }
 
   _onKeydown(e: KeyboardEvent): void {
+    if (e.key === 'Escape' && this._status) {
+      e.preventDefault();
+      this._close();
+      return;
+    }
     if (this._items.length === 0) return;
     const count = this._items.length;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -114,10 +176,15 @@ export class NpCompletingTextarea extends NpElement {
     return html`
       <div class="completing">
         <textarea
-          .value=${live(this.value)}
+          .value=${live(showMentions(this.value, this._mentions))}
           @input=${this._onInput}
           @keydown=${this._onKeydown}
-          @blur=${() => this._close()}
+          @keyup=${() => this._caretMoved()}
+          @click=${() => this._caretMoved()}
+          @blur=${() => {
+            this._close();
+            this._at = undefined;
+          }}
           @paste=${(e: ClipboardEvent) => this.onPaste?.(e)}
           @drop=${(e: DragEvent) => this.onDrop?.(e)}
           @dragover=${(e: DragEvent) => e.preventDefault()}
@@ -144,10 +211,27 @@ export class NpCompletingTextarea extends NpElement {
                   </li>`
                 )}
               </ul>`
-            : nothing
+            : this._renderNote()
         }
       </div>
     `;
+  }
+
+  /** Searching, nothing found, or whom the mention at the caret names */
+  _renderNote() {
+    const m = this._m;
+    if (this._status) {
+      const text =
+        this._status === 'searching' ? m.completionSearching : m.completionNone(this._query);
+      return html`<div class="completions note" role="status">${text}</div>`;
+    }
+    const at = this._at;
+    if (!at) return nothing;
+    const id = at.insert.replace(/^nostr:/, '');
+    const key = id.length > 16 ? `${id.slice(0, 9)}…${id.slice(-4)}` : id;
+    return html`<div class="completions note mention-note" role="status">
+      ${m.mentionOf(at.shown, key)}
+    </div>`;
   }
 }
 

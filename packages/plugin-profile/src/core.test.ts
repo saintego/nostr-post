@@ -105,9 +105,10 @@ describe('mentions', () => {
     expect(mentionCompletion(HEX, { name: 'fiatjaf', nip05: 'f@x', picture: 'https://p' })).toEqual(
       {
         label: 'fiatjaf',
-        detail: 'f@x',
+        detail: expect.stringMatching(/^f@x · npub1/),
         image: 'https://p',
         insert: `nostr:${NPUB}`,
+        showAs: '@fiatjaf',
       }
     );
   });
