@@ -20,6 +20,7 @@ import { iconOrText } from '@nostr-post/ui/web';
 import { html, nothing, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
+import type { CompletionMessages } from './completionMessages';
 import { renderEnumInput } from './composerEnum';
 import './fieldActionPanel';
 
@@ -76,6 +77,8 @@ export interface FieldRenderContext {
   pubkey?: string;
   /** The composer offers "Upload later" (media inputs) */
   uploadLater?: boolean;
+  /** Text of the suggestions while typing (e.g. `@` mentions); default English */
+  completionMessages?: Partial<CompletionMessages>;
   /** The form data as it is now, for plugin work that finishes later (an upload) */
   getFormData: () => Record<string, unknown>;
   isReadonly: (field: PostField) => boolean;
@@ -202,6 +205,7 @@ function renderTextarea(
         .onInput=${(text: string) => ctx.onFieldChange(field.id, text)}
         .onPaste=${handlers.onPaste}
         .onDrop=${handlers.onDrop}
+        .messages=${ctx.completionMessages ?? {}}
       ></np-completing-textarea>`;
   }
 

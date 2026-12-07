@@ -63,6 +63,21 @@ export const composerStyle = css`
     flex: 1;
   }
 
+  /* Searching, nothing found, or whom the mention at the caret names */
+  .completions.note {
+    padding: 0.375rem 0.75rem;
+    color: var(--np-color-on-surface-variant);
+    font-size: var(--np-text-sm);
+  }
+
+  .completions.mention-note {
+    right: auto;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .composer-header {
     display: flex;
     justify-content: space-between;

@@ -4,8 +4,9 @@
  */
 
 import { DEFAULT_PUBLISH_MESSAGES, type PublishMessages } from '@nostr-post/posts';
+import { type CompletionMessages, DEFAULT_COMPLETION_MESSAGES } from './completionMessages';
 
-export interface ComposerMessages extends PublishMessages {
+export interface ComposerMessages extends PublishMessages, CompletionMessages {
   submit: string;
   submitting: string;
   loadingManifest: string;
@@ -45,6 +46,7 @@ export interface ComposerMessages extends PublishMessages {
 
 export const DEFAULT_COMPOSER_MESSAGES: ComposerMessages = {
   ...DEFAULT_PUBLISH_MESSAGES,
+  ...DEFAULT_COMPLETION_MESSAGES,
   submit: 'Create Post',
   submitting: 'Creating...',
   loadingManifest: 'Loading Manifest...',

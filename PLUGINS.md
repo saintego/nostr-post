@@ -474,7 +474,9 @@ interface NostrUIPlugin {
   // @mentions: after `trigger` and 2+ characters (a name of up to three words) the composer
   // shows what `search` finds (label, detail, image) and replaces the trigger and query with the
   // picked `insert`. With `showAs` (e.g. `@Alice`) the field shows that name while its value
-  // keeps `insert` (`nostr:npub1…`); editing the name by hand leaves it as plain text. The
+  // keeps `insert` (`nostr:npub1…`); editing the name by hand leaves it as plain text. The list
+  // says "Searching…" and "Nothing found", and with the caret at a picked name a note says whom it
+  // names (text in ComposerMessages: completionSearching, completionNone, mentionOf). The
   // finding/replacing is @nostr-post/core/textCompletion (completionAt, applyCompletion,
   // showMentions, unshowMentions, mentionName).
   textareaCompletion?: {
