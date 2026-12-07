@@ -1,6 +1,7 @@
 /** An account's private inbox: gift wraps read one at a time, for every transport */
 
 import { DEFAULT_RELAYS, type SignedEvent } from '@nostr-post/signer';
+import { isExpired } from './disappearing';
 import { GIFT_WRAP_KIND, isWrapFor, unwrapGift } from './giftWrap';
 import { accountLogin, announceInbox, followRelays, inboxRelays } from './relays';
 import { now } from './rumor';
@@ -122,7 +123,8 @@ export function createInbox(context: InboxContext): AccountInbox {
       relays,
       () => [{ kinds: [GIFT_WRAP_KIND], '#p': [pubkey], since }],
       (wrap) => {
-        if (isWrapFor(wrap, pubkey)) void queue.add(wrap);
+        // An expired wrap isn't decrypted: no question to the signer for what nobody reads
+        if (isWrapFor(wrap, pubkey) && !isExpired(wrap, undefined, now())) void queue.add(wrap);
       },
       accountLogin(pubkey, signer)
     );

@@ -16,6 +16,7 @@ import {
   type DeviceLinks,
   type DeviceRequest,
   draftToRumor,
+  expirationTags,
   giftWrap,
   type Rumor,
   sendTo,
@@ -224,7 +225,10 @@ export function deviceLinks({ context, storage, client }: DeviceLinksOptions) {
       const groups = c.groups.loaded.map((g) => g.idStr);
       const message: Join = { type: 'join', keyPackage, groups };
       await own.setItem('state', code);
-      const wrap = await giftWrap(deviceMessage(message), pubkey, signer);
+      // Expires when it's no longer shown, so relays drop it and other devices skip it unread
+      const rumor = deviceMessage(message);
+      const expiry = expirationTags(REQUEST_AGE, rumor.created_at);
+      const wrap = await giftWrap(rumor, pubkey, signer, expiry);
       if (!(await sendTo(wrap, await inbox.relaysOf(pubkey)))) return fail('No relay took it');
       context.onChange();
       return ok(code);

@@ -111,6 +111,7 @@ offer the space as a destination. Keys travel in the group's own messages
 NIP-17 messages stay on the relays: each device, and each site the account is used on, reads them
 again (the last 90 days; `inbox: { history }` in seconds changes that). Each is decrypted by the
 user's signer, one at a time, so a signer that asks gets one question, and none once it allows chats.
+A wrap that has expired (NIP-40 `expiration`) isn't decrypted.
 The user's sync doesn't keep them: they would come back from it no faster than from the relays.
 
 Marmot messages can be read once, so afterwards they are only where they were kept. Besides this

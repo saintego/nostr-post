@@ -24,7 +24,8 @@ marmotTransport({ storage: indexedDbMarmotStorage, exclusive: oneTab });
   their inbox relays (kind 10050) if they have none. `reachable: false` leaves that out.
 - A new chat is on the devices its people have then (the last 5 of each). A device set up later asks the
   others (`chat.devices`), and the user compares a code there. Any site that can sign as the user could
-  ask, so it's never added without that.
+  ask, so it's never added without that. The request expires after a day (NIP-40), so relays drop it
+  and the other devices don't decrypt it once it's old.
 - `chat.forget()` takes this device out of its chats and deletes their keys. `chat.forget(save)` gives them
   to `save` first, for one other device to take over (`chat.unpack`); the device stays in its chats.
 - Disappearing messages are a timer of the group (MLS group data `messageRetention`), set by its admins
