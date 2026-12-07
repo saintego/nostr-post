@@ -53,3 +53,8 @@ export const conversationPicture = (
   const [only, ...more] = others(conversation, self);
   return only && more.length === 0 ? pictureOf(only) : undefined;
 };
+
+/** The people of the user's chats, those of the newest chats first, each once (not the user) */
+export const chatPeople = (conversations: readonly Conversation[], self: string): string[] => [
+  ...new Set(conversations.flatMap((c) => others(c, self))),
+];

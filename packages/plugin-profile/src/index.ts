@@ -1,7 +1,7 @@
 /**
  * @nostr-post/plugin-profile - Core entrypoint
  *
- * Import this for headless usage (people values, `p` tags, profile search).
+ * Import this for headless usage (people values, `p` tags, finding people: known, follows, search by name).
  * Import '@nostr-post/plugin-profile/web' for the input and view components.
  */
 export {
@@ -17,6 +17,16 @@ export {
   withoutPerson,
   withPerson,
 } from './core';
+export {
+  fetchFollows,
+  findPeople,
+  followsOf,
+  matchRank,
+  mergePeople,
+  nearPeople,
+  type PeopleSources,
+  rankPeople,
+} from './people';
 export {
   DEFAULT_SEARCH_RELAYS,
   type FoundProfile,

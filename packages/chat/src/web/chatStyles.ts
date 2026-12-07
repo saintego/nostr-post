@@ -380,6 +380,18 @@ export const listStyles = css`
     flex-direction: column;
     gap: var(--np-space-3);
   }
+  .picked {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--np-space-1);
+  }
+  .person {
+    gap: var(--np-space-1);
+  }
+  .person .np-avatar {
+    width: 1.5em;
+    height: 1.5em;
+  }
 `;
 
 export const panelStyles = css`

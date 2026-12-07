@@ -149,6 +149,9 @@ export interface ChatMessages {
   people: string;
   peopleHint: string;
   notPeople: string;
+  /** Starting a chat with nobody picked */
+  noPeople: string;
+  removePerson: (name: string) => string;
   groupTitle: string;
   about: string;
   create: string;
@@ -333,8 +336,10 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   newChat: 'New chat',
   newChannel: 'New public channel',
   people: 'People',
-  peopleHint: 'npub or hex, one or more',
+  peopleHint: 'Search by name, or paste an npub',
   notPeople: 'This is not a Nostr account',
+  noPeople: 'Pick at least one person',
+  removePerson: (name) => `Remove ${name}`,
   groupTitle: 'Title (for groups)',
   about: 'About',
   create: 'Start',

@@ -417,6 +417,9 @@ importers:
       '@nostr-post/plugin-media':
         specifier: workspace:*
         version: link:../plugin-media
+      '@nostr-post/plugin-profile':
+        specifier: workspace:*
+        version: link:../plugin-profile
       '@nostr-post/plugins':
         specifier: workspace:*
         version: link:../plugins

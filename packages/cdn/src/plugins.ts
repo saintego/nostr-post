@@ -111,7 +111,11 @@ export {
 export {
   DEFAULT_SEARCH_RELAYS,
   type FoundProfile,
+  fetchFollows,
+  findPeople,
   mentionsIn,
+  nearPeople,
+  type PeopleSources,
   type Person,
   peopleFromTags,
   personFromText,

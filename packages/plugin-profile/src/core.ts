@@ -15,7 +15,8 @@ import type {
   ValidationError,
 } from '@nostr-post/plugins/types';
 import { parseProfileJson, profileJsonSchema } from './profileJson';
-import { profileName, searchProfiles } from './search';
+import { findPeople } from './people';
+import { profileName } from './search';
 
 /** A person in a people field */
 export interface Person {
@@ -160,7 +161,8 @@ export const profilePlugin: NostrUIPlugin = {
   textareaCompletion: {
     trigger: '@',
     search: async (query: string, field: PostField): Promise<TextCompletion[]> => {
-      const found = await searchProfiles(query, { relays: searchRelaysOf(field) });
+      const searchRelays = searchRelaysOf(field);
+      const found = await findPeople(query, searchRelays ? { searchRelays } : {});
       return found.flatMap(({ pubkey, profile }) => mentionCompletion(pubkey, profile) ?? []);
     },
   },
