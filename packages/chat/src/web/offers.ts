@@ -1,17 +1,20 @@
 /**
  * <np-chat-offers>: in the chat list, once the user has a chat, offers what the app has and the
- * user hasn't turned on: notifications of new messages (when the app shows them,
- * `showNotifications`, and the browser hasn't asked yet). "Turn on" asks in the user's click, as
- * browsers require. "Not now" hides an offer for a week on this device. Parts: `button`.
+ * user hasn't turned on, one at a time: notifications of new messages (when the app shows them,
+ * `showNotifications`, and the browser hasn't asked yet), then sync (when the app gave it to
+ * `startChatHistory` and it's off). "Turn on" asks in the user's click, as browsers require; for
+ * sync it fires `chat-sync-show`, and the list's <np-chat-sync> shows the steps until it's ready.
+ * "Not now" hides an offer for a week on this device. Parts: `button`.
  */
 
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { offerableSync, onHistorySync } from '../browser/history';
 import { allowNotifications, mayOfferNotifications } from '../browser/notify';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 
-type Offer = 'notify';
+type Offer = 'notify' | 'sync';
 
 /** How long "Not now" hides an offer */
 const LATER_MS = 7 * 24 * 60 * 60 * 1000;
@@ -60,10 +63,23 @@ export class NpChatOffers extends NpElement {
 
   /** Offers hidden in this page (answered, or "Not now") */
   @state() _hidden: ReadonlySet<Offer> = new Set();
+  _stop?: () => void;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this._stop = onHistorySync(() => this.requestUpdate());
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._stop?.();
+  }
+
   get _offer(): Offer | undefined {
     if (!this.hasChats) return undefined;
     const open = (offer: Offer) => !this._hidden.has(offer) && !isLater(offer);
     if (open('notify') && mayOfferNotifications()) return 'notify';
+    if (open('sync') && offerableSync(this.pubkey)) return 'sync';
     return undefined;
   }
 
@@ -73,7 +89,13 @@ export class NpChatOffers extends NpElement {
 
   async _turnOn(offer: Offer): Promise<void> {
     this._hide(offer);
-    await allowNotifications();
+    if (offer === 'notify') {
+      await allowNotifications();
+      return;
+    }
+    // Asked in the click: the signer may open a window
+    void offerableSync(this.pubkey)?.turnOn?.();
+    this.dispatchEvent(new CustomEvent('chat-sync-show', { bubbles: true, composed: true }));
   }
 
   override render() {
@@ -81,7 +103,7 @@ export class NpChatOffers extends NpElement {
     const offer = this._offer;
     if (!offer) return nothing;
     return html`<div class="notice np-message np-info" role="status">
-      <span>${m.notifyOffer}</span>
+      <span>${offer === 'notify' ? m.notifyOffer : m.syncOffer}</span>
       <button
         type="button"
         class="np-button np-tonal np-small"

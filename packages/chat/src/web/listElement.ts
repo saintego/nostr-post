@@ -317,6 +317,7 @@ export class NostrChatList extends ChatElement {
       }
       <np-chat-sync .pubkey=${chat.pubkey} .messages=${m}></np-chat-sync>
       <np-chat-offers
+        @chat-sync-show=${() => void this.renderRoot.querySelector('np-chat-sync')?.show()}
         .pubkey=${chat.pubkey}
         .hasChats=${this._list.length > 0}
         .messages=${m}

@@ -229,7 +229,10 @@ messages disappear shows ⏱ and the time in its header, and on each message tha
 
 With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
 sync must be unlocked to get their chats back. Its Unlock asks the signer (or passkey) at once and
-shows the sync's progress in place; a recovery phrase or another choice is asked there. A Marmot chat's menu also has "Private posts"
+shows the sync's progress in place; a recovery phrase or another choice is asked there. While the
+sync is off (and the user has a chat) the list offers it ("Keep your chats on your other devices
+too?"), after notifications: Turn on starts it (`HistorySync.turnOn`) and shows its progress the
+same way. A Marmot chat's menu also has "Private posts"
 (`<np-chat-posts>`): the group's [private posts](#private-posts-of-a-group), in rows from the same
 `open`, with a composer. While the group isn't open on this device yet it says so, with Try again.
 

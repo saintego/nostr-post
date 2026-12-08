@@ -7,7 +7,7 @@ A plain-HTML installable app (no build) around `<nostr-chat-panel>` from the CDN
   notifications for all of them while the app is open. The chat list offers notifications once you
   have a chat (or Settings turns them on).
 - **Private posts** (a Marmot chat's ⋯ menu, experimental): posts only the group's members can read.
-- **Sync** (in Settings): Marmot messages on all your devices, back after signing out and in. A chat's
+- **Sync** (offered in the chat list, and in Settings): Marmot messages on all your devices, back after signing out and in. A chat's
   "Message history" (⋯) shares them with people added later. Both use Evolu's test relay, which may
   delete data: use your own for a real app.
 - **On this device** (a chat's ⋯ menu): the space chats take, and the offline cache of profiles,

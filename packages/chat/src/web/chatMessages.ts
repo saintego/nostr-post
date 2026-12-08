@@ -138,6 +138,8 @@ export interface ChatMessages {
   syncOpen: string;
   /** The chat list offers notifications of new messages (the app shows them) */
   notifyOffer: string;
+  /** The chat list offers sync (the app has it, and it's off) */
+  syncOffer: string;
   offerTurnOn: string;
   offerLater: string;
   leave: string;
@@ -335,6 +337,7 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
   syncWaits: 'Your private chats are in your sync. Unlock it to have them here.',
   syncOpen: 'Unlock',
   notifyOffer: 'Get notified of new messages?',
+  syncOffer: 'Keep your chats on your other devices too?',
   offerTurnOn: 'Turn on',
   offerLater: 'Not now',
   leave: 'Leave chat',
