@@ -341,6 +341,30 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
   ): Promise<SyncState> =>
     result.ok ? becameReady() : set({ state: 'error', message: result.error.message });
 
+  /**
+   * An answer of the user's (unlock, a choice) that may wait for the signer or a passkey: shown as
+   * "Connecting…" with its steps, said when slow, and an error if it throws (#600), so a press
+   * never looks like nothing happened
+   */
+  const answer = async (
+    run: () => Promise<{ ok: true } | { ok: false; error: { message: string } }>
+  ): Promise<SyncState> => {
+    set({ state: 'connecting' });
+    const slow = setTimeout(() => {
+      if (current.state === 'connecting' && !current.otherTab) set({ ...current, slow: true });
+    }, SLOW_CONNECT_MS);
+    try {
+      return await settle(await run());
+    } catch (error) {
+      return set({
+        state: 'error',
+        message: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      clearTimeout(slow);
+    }
+  };
+
   /** After the parts changed: what syncs now moves over, what doesn't comes back */
   const resync = async () => {
     // Items move once sync is ready; settings also before (the bridge keeps them meanwhile)
@@ -428,15 +452,17 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     },
     unlock: async (recoveryPhrase) => {
       if (!client) return turnOn();
+      const unlocking = client;
       if (current.state === 'needsUserAction' && current.action === 'recoveryPhrase') {
-        return settle(await client.restoreFromPhrase(recoveryPhrase ?? ''));
+        return answer(() => unlocking.restoreFromPhrase(recoveryPhrase ?? ''));
       }
-      return settle(await client.unlock(recoveryPhrase ? { recoveryPhrase } : undefined));
+      return answer(() => unlocking.unlock(recoveryPhrase ? { recoveryPhrase } : undefined));
     },
     resolveVaultChange: async (choice, recoveryPhrase) => {
       if (!client) return turnOn();
-      return settle(
-        await client.resolveVaultChange(choice, recoveryPhrase ? { recoveryPhrase } : undefined)
+      const resolving = client;
+      return answer(() =>
+        resolving.resolveVaultChange(choice, recoveryPhrase ? { recoveryPhrase } : undefined)
       );
     },
     turnOff: async (deleteLocalData = false) => {

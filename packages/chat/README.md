@@ -223,7 +223,8 @@ The menus have Disappearing messages, Search messages, All media and Mark as unr
 messages disappear shows ⏱ and the time in its header, and on each message that will.
 
 With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
-sync must be unlocked to get their chats back. A Marmot chat's menu also has "Private posts"
+sync must be unlocked to get their chats back. Its Unlock asks the signer (or passkey) at once and
+shows the sync's progress in place; a recovery phrase or another choice is asked there. A Marmot chat's menu also has "Private posts"
 (`<np-chat-posts>`): the group's [private posts](#private-posts-of-a-group), in rows from the same
 `open`, with a composer. While the group isn't open on this device yet it says so, with Try again.
 

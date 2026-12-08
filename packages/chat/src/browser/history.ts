@@ -10,7 +10,9 @@ import type { OpenRows } from '../historyLog';
 
 /** What it needs of `startEvolustrSync` (`@nostr-post/local/evolustr`) */
 export interface HistorySync {
-  state: () => { state: string };
+  state: () => { state: string; action?: string };
+  /** After `needsUserAction`: asks the signer or a passkey */
+  unlock?: () => Promise<unknown>;
   parts: () => ReadonlyArray<{ name: string; on: boolean }>;
   subscribe: (listener: () => void) => () => void;
   settings: SettingsStore;
@@ -117,13 +119,17 @@ const WAITING = new Set(['needsUserAction', 'vaultChanged', 'error']);
 const askingUser = (pubkey: string): boolean =>
   ['needsUserAction', 'vaultChanged'].includes(waitingSync(pubkey)?.state().state ?? '');
 
-/** The user's sync while it waits for them: until then, the chats it keeps can't come back */
-export const waitingSync = (pubkey: string): HistorySync | undefined => {
+/** The user's sync, when it keeps their chats (its chats part is on) */
+export const historySync = (pubkey: string): HistorySync | undefined => {
   const sync = options?.sync;
   const isOn = sync?.parts().some((p) => p.name === (options?.part ?? 'chats') && p.on);
-  return sync && isOn && WAITING.has(sync.state().state) && knownPublicKey() === pubkey
-    ? sync
-    : undefined;
+  return sync && isOn && knownPublicKey() === pubkey ? sync : undefined;
+};
+
+/** The user's sync while it waits for them: until then, the chats it keeps can't come back */
+export const waitingSync = (pubkey: string): HistorySync | undefined => {
+  const sync = historySync(pubkey);
+  return sync && WAITING.has(sync.state().state) ? sync : undefined;
 };
 
 /** Calls `listener` when the user's sync changes; also before `startChatHistory` */
