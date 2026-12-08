@@ -136,6 +136,12 @@ export interface ChatMessages {
   historyDevice: string;
   syncWaits: string;
   syncOpen: string;
+  /** The chat list offers notifications of new messages (the app shows them) */
+  notifyOffer: string;
+  /** The chat list offers sync (the app has it, and it's off) */
+  syncOffer: string;
+  offerTurnOn: string;
+  offerLater: string;
   leave: string;
   leaveConfirm: string;
   back: string;
@@ -330,6 +336,10 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessages = {
     'Your copy is only in this browser. Turn sync on under "On this device" to keep it there too.',
   syncWaits: 'Your private chats are in your sync. Unlock it to have them here.',
   syncOpen: 'Unlock',
+  notifyOffer: 'Get notified of new messages?',
+  syncOffer: 'Keep your chats on your other devices too?',
+  offerTurnOn: 'Turn on',
+  offerLater: 'Not now',
   leave: 'Leave chat',
   leaveConfirm: 'Leave this chat? Its messages are removed from this device.',
   back: 'Back to the chats',

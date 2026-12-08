@@ -4,7 +4,7 @@
  */
 
 import type { Result } from '@nostr-post/local';
-import { localStorageSettings } from '@nostr-post/local/browser';
+import { addKeptData, indexedDbUsage, localStorageSettings } from '@nostr-post/local/browser';
 import { getPublicKey, onKnownPublicKeyChange } from '@nostr-post/signer';
 import { type Chat, createChat } from '../chat';
 import { nip17Transport } from '../transports/nip17';
@@ -27,6 +27,23 @@ const loaders = new Map<string, LoadTransport>([
 const chats = new Map<string, Promise<Chat>>();
 const saving = new Map<string, Promise<Result<unknown>>>();
 let guest: Promise<Chat> | undefined;
+let listed = false;
+
+/** "On this device" lists the chats and files waiting to be sent, with their size (#604) */
+function listKeptData(): void {
+  if (listed) return;
+  listed = true;
+  addKeptData({
+    id: 'chats',
+    label: 'Chats (messages)',
+    usage: () => indexedDbUsage(['nostr-post-chat:'], ['messages']),
+  });
+  addKeptData({
+    id: 'chatFiles',
+    label: 'Files waiting to be sent',
+    usage: () => indexedDbUsage(['nostr-post-chat-files']),
+  });
+}
 
 /**
  * Adds a transport to the chats made from now on (or replaces it, e.g. with other relays). It's
@@ -73,6 +90,7 @@ export function saveChat(pubkey: string): Promise<Result<unknown>> {
 export function accountChat(pubkey: string, signer: ChatSigner): Promise<Chat> {
   const open = chats.get(pubkey);
   if (open) return open;
+  listKeptData();
   // Signed in again while the chats were still being saved
   const started = Promise.resolve(saving.get(pubkey))
     .then(transports)

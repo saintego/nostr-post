@@ -15,6 +15,16 @@ export interface ShowNotificationsOptions {
   onClick?: (notification: ChatNotification) => void;
 }
 
+// Module state: whether the app shows notifications, so the chat list may offer them
+let shown = 0;
+
+/**
+ * The chat list may offer notifications: the app shows them (`showNotifications`), the browser has
+ * them, and the user hasn't answered yet
+ */
+export const mayOfferNotifications = (): boolean =>
+  shown > 0 && 'Notification' in globalThis && Notification.permission === 'default';
+
 /** Asks for permission; call it from a click, browsers refuse it otherwise */
 export const allowNotifications = async (): Promise<boolean> =>
   'Notification' in globalThis && (await Notification.requestPermission()) === 'granted';
@@ -51,10 +61,18 @@ export function showNotifications(
       await (await navigator.serviceWorker?.getRegistration())?.showNotification(heading, details);
     }
   };
-  return notifyMessages(
+  shown++;
+  const stop = notifyMessages(
     chats,
     (notification) => void show(notification),
     (notification) =>
       document.visibilityState === 'visible' && (options.isShown?.(notification) ?? true)
   );
+  let stopped = false;
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    shown--;
+    stop();
+  };
 }

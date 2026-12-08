@@ -13,6 +13,8 @@ export interface HistorySync {
   state: () => { state: string; action?: string };
   /** After `needsUserAction`: asks the signer or a passkey */
   unlock?: () => Promise<unknown>;
+  /** Turns it on (the chat list offers it while it's off) */
+  turnOn?: () => Promise<unknown>;
   parts: () => ReadonlyArray<{ name: string; on: boolean }>;
   subscribe: (listener: () => void) => () => void;
   settings: SettingsStore;
@@ -130,6 +132,13 @@ export const historySync = (pubkey: string): HistorySync | undefined => {
 export const waitingSync = (pubkey: string): HistorySync | undefined => {
   const sync = historySync(pubkey);
   return sync && WAITING.has(sync.state().state) ? sync : undefined;
+};
+
+/** The app's sync while it's off: the chat list may offer to turn it on */
+export const offerableSync = (pubkey: string): HistorySync | undefined => {
+  const sync = options?.sync;
+  const off = sync?.state().state === 'off' && knownPublicKey() === pubkey;
+  return off && sync.turnOn ? sync : undefined;
 };
 
 /** Calls `listener` when the user's sync changes; also before `startChatHistory` */

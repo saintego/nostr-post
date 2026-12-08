@@ -159,6 +159,8 @@ Without a browser, `chatHistory(chat, { open, settings })` does the same for one
   `sendFileLater` keeps a file until the device is online.
 - `allowNotifications()`, `showNotifications(chats, { icon, isShown, onClick })`: while the app is
   open, for every account. Reaching a closed app needs a push server: write a `PushDriver` for it.
+  While an app shows them and the browser hasn't asked yet, the chat list offers them once the user
+  has a chat ("Get notified of new messages?" Turn on · Not now; Not now hides it for a week).
 
 **Several accounts.** `createAccounts` (`@nostr-post/signer`) lists them and gives each a signer;
 `bunkerBackend` (`@nostr-post/signer/bunker`) adds NIP-46 bunkers, which also answer for accounts that
@@ -190,6 +192,7 @@ device, for the next sign-in.
 | `mode` | chat, panel | `read-write` (default), `read`, `write` |
 | `min-security` | chat, panel | `public` (default), `basic`, `high` |
 | `allow-downgrade` | chat, panel | `true` (default), `false` |
+| `files-button` | chat, panel | Photos and files as a button next to + instead of in its menu |
 | `plugins` | chat, panel | Shorthand for the input's form and the views, e.g. `markdown,media,geo` |
 | `input` | chat, panel | The input's form: JSON, a manifest's `30078:` address, or (`.input`) the object |
 | `view-plugins` | chat, panel | Which plugins' views show in messages, e.g. `markdown,media,stars`, or `*` |
@@ -205,10 +208,12 @@ Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `butto
 `input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 
-Photos and files have the long text field's Add media panel next to + (`<np-field-action-panel>`:
-choose or drop them, and the photo quality); chosen, dropped or pasted, they're kept with
-plugin-media's `keepFiles` (shrunk to the quality) and sent encrypted with the message. The + menu
-has Formatting and the form's other fields; a place picked by name names the message.
+The + menu has, each with its icon and name, photos and files first, Formatting, and the form's
+other fields; a place picked by name names the message. Photos and files open the long text field's
+Add media panel in a dialog (choose or drop them, and the photo quality); with `files-button` they
+have that panel as a button of their own next to + instead (`<np-field-action-panel>`). Chosen,
+dropped or pasted, they're kept with plugin-media's `keepFiles` (shrunk to the quality) and sent
+encrypted with the message.
 
 With the `markdown` plugin, the text box shows the message as it will look (`<np-markdown-wysiwyg>`):
 bold, headings, lists and links formatted, Markdown signs typed at a line's start (`# `, `- `, `> `)
@@ -224,12 +229,17 @@ messages disappear shows ⏱ and the time in its header, and on each message tha
 
 With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
 sync must be unlocked to get their chats back. Its Unlock asks the signer (or passkey) at once and
-shows the sync's progress in place; a recovery phrase or another choice is asked there. A Marmot chat's menu also has "Private posts"
+shows the sync's progress in place; a recovery phrase or another choice is asked there. While the
+sync is off (and the user has a chat) the list offers it ("Keep your chats on your other devices
+too?"), after notifications: Turn on starts it (`HistorySync.turnOn`) and shows its progress the
+same way. A Marmot chat's menu also has "Private posts"
 (`<np-chat-posts>`): the group's [private posts](#private-posts-of-a-group), in rows from the same
 `open`, with a composer. While the group isn't open on this device yet it says so, with Try again.
 
 The chat's "⋯" menu has packages' items too, as posts do: "On this device", and "Embed / Share" with
-`@nostr-post/embed/web`. `no-local` and `no-embed` leave them out.
+`@nostr-post/embed/web`. "On this device" lists the chats' messages, files waiting to be sent and
+Marmot's groups and keys with their size (`addKeptData` of `@nostr-post/local/browser`; ids `chats`,
+`chatFiles`, `marmot`). `no-local` and `no-embed` leave them out.
 
 ## `/react`
 

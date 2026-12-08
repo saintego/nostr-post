@@ -2,7 +2,8 @@
  * <np-chat-sync>: in the chat list, says when the user's sync waits for them (e.g. after signing in
  * again), as their private chats are there. Its Unlock asks the signer (or passkey) at once, and
  * shows <nostr-post-sync> in place for the progress, an error, or what needs the user's choice
- * (recovery phrase, strict mode, a changed vault), until the sync is ready. Parts: `button`.
+ * (recovery phrase, strict mode, a changed vault), until the sync is ready; `show()` does the same
+ * when sync was turned on elsewhere (the list's sync offer). Parts: `button`.
  */
 
 import { NpElement, npStyles } from '@nostr-post/ui/web';
@@ -58,7 +59,7 @@ export class NpChatSync extends NpElement {
   }
 
   /** One press: what needs no choice (the signer, a passkey) starts here, in the user's gesture */
-  async _show(): Promise<void> {
+  async show(): Promise<void> {
     const sync = waitingSync(this.pubkey);
     const { state, action } = sync?.state() ?? {};
     if (state === 'needsUserAction' && !NEEDS_INPUT.has(action ?? '')) void sync?.unlock?.();
@@ -78,7 +79,7 @@ export class NpChatSync extends NpElement {
         type="button"
         class="np-button np-tonal np-small"
         part="button"
-        @click=${() => void this._show()}
+        @click=${() => void this.show()}
       >
         ${m.syncOpen}
       </button>

@@ -27,6 +27,7 @@ import { listStyles } from './chatStyles';
 import { deviceNotices } from './deviceNotices';
 import { newChatDialog } from './newChat';
 import { avatar, clock, dayName } from './parts';
+import './offers';
 import './syncNotice';
 
 /** How many messages are unread, or a dot where the user marked the chat */
@@ -315,6 +316,12 @@ export class NostrChatList extends ChatElement {
           : nothing
       }
       <np-chat-sync .pubkey=${chat.pubkey} .messages=${m}></np-chat-sync>
+      <np-chat-offers
+        @chat-sync-show=${() => void this.renderRoot.querySelector('np-chat-sync')?.show()}
+        .pubkey=${chat.pubkey}
+        .hasChats=${this._list.length > 0}
+        .messages=${m}
+      ></np-chat-offers>
       ${
         this._starting
           ? html`<div class="np-message np-info" role="status">${m.starting}</div>`

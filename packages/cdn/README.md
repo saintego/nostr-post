@@ -102,7 +102,7 @@ Exports: `accountChat`, `addChatTransport`, `allowNotifications`, `browserChatSi
 `followColorScheme`, `followPageSigner`, `forgetChat`, `keepChatInAddress`, `groupSpace`, `messageActionsFor`, `nameOf`,
 `notificationsAllowed`, `notifyMessages`, `openConversation`, `pageBackend`, `pageChat`, `parsePeople`,
 `pictureOf`, `registerMessageAction`, `registerMessageView`, `saveChat`, `showNotifications`,
-`startChatHistory`, `textMessage`,
+`startChatHistory`, `startOfflineCache`, `textMessage`,
 `typedContent`, `typedMessage`. See [@nostr-post/chat](../chat/README.md).
 
 ## What's Included

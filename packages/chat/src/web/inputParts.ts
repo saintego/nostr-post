@@ -1,14 +1,18 @@
 /**
- * Parts of <np-chat-input> from its form: the + menu, the dialog of a value to attach, the photo
- * and file panel (the long text field's: choose or drop them, the photo quality; they're kept to
- * be sent encrypted) and the files waiting to be sent.
+ * Parts of <np-chat-input> from its form: the + menu (each item with its icon and name; photos and
+ * files first), the dialog of a value to attach, photos and files (the long text field's panel:
+ * choose or drop them, the photo quality; they're kept to be sent encrypted; in the menu, or as a
+ * button of their own with `files-button`) and the files waiting to be sent.
  */
 
 import type { MediaPluginConfig } from '@nostr-post/plugin-media';
 import { deferredFile } from '@nostr-post/plugin-media/browser';
 import { pluginRegistry } from '@nostr-post/plugins/registry';
 import '@nostr-post/web/field-action-panel';
+import type { NpIconName } from '@nostr-post/ui';
 import { icon, iconOrText } from '@nostr-post/ui/web';
+import '@nostr-post/ui/web/choice-list';
+import '@nostr-post/ui/web/drop-zone';
 import type { PanelFieldAction } from '@nostr-post/web/field-action-panel';
 import { html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
@@ -20,27 +24,68 @@ import type { NpChatInput } from './inputElement';
 export const fieldLabel = (input: NpChatInput, field: ChatField): string =>
   field.metadata?.label ?? input.messages.plugins[field.uiPlugin] ?? field.id;
 
-const menuItem = (label: string, onClick: () => void) =>
+/** The + menu's icon of each field plugin; others show their name only */
+const PLUGIN_ICONS: Record<string, NpIconName> = {
+  media: 'image',
+  geo: 'location',
+  date: 'date',
+  stars: 'star',
+  venue: 'place',
+  reference: 'link',
+  hashtag: 'tag',
+  payment: 'payment',
+};
+
+const menuItem = (label: string, onClick: () => void, iconName?: NpIconName) =>
   html`<button type="button" class="np-menu-item" role="menuitem" @click=${onClick}>
-    ${label}
+    ${iconName ? icon(iconName) : nothing}${label}
   </button>`;
+
+/** The media plugin's action for the form's files field, once the plugin has loaded */
+function mediaAction(input: NpChatInput) {
+  const files = formParts(input.form).files;
+  if (!files || !input._mediaReady) return undefined;
+  const label = fieldLabel(input, files);
+  const [field] = fieldForm('media', label, files).fields;
+  const [media] = (field && pluginRegistry.get('media')?.getFieldActions?.(field)) || [];
+  if (!media) return undefined;
+  const config = files.metadata as MediaPluginConfig | undefined;
+  return { media, label, run: () => pickFiles(input, config?.accept) };
+}
 
 export function attachMenu(input: NpChatInput) {
   const { messages: m, form } = input;
   const { attach } = formParts(form);
   const markdown = writesMarkdown(form);
-  if (!markdown && attach.length === 0) return nothing;
+  const files = input.filesButton ? undefined : mediaAction(input);
+  if (!markdown && attach.length === 0 && !files) return nothing;
+  // With a choice (photo quality) the panel opens, else the file picker
+  const openFiles = () => {
+    if (files?.media.setting) input._filesOpen = true;
+    else files?.run();
+  };
   return html`<np-menu-button label=${m.attach}>
     <span slot="icon">${icon('add')}</span>
+    ${files ? menuItem(files.label, openFiles, 'image') : nothing}
     ${
       markdown
-        ? menuItem(input._formatting ? m.hideFormatting : m.formatting, () => {
-            input._formatting = !input._formatting;
-            input._box?.focus();
-          })
+        ? menuItem(
+            input._formatting ? m.hideFormatting : m.formatting,
+            () => {
+              input._formatting = !input._formatting;
+              input._box?.focus();
+            },
+            'format'
+          )
         : nothing
     }
-    ${attach.map((field) => menuItem(fieldLabel(input, field), () => void input._openField(field)))}
+    ${attach.map((field) =>
+      menuItem(
+        fieldLabel(input, field),
+        () => void input._openField(field),
+        PLUGIN_ICONS[field.uiPlugin]
+      )
+    )}
   </np-menu-button>`;
 }
 
@@ -104,18 +149,14 @@ function pickFiles(input: NpChatInput, accept?: readonly string[]): void {
 }
 
 /**
- * Photos and files: the media plugin's Add media panel, as the long text field shows it (its icon,
- * button, drop zone and photo quality), but the files wait with the message instead of uploading
+ * Photos and files as a button of their own (`files-button`): the media plugin's Add media panel,
+ * as the long text field shows it (its icon, button, drop zone and photo quality), but the files
+ * wait with the message instead of uploading
  */
 export function filesPanel(input: NpChatInput) {
-  const files = formParts(input.form).files;
-  if (!files || !input._mediaReady) return nothing;
-  const label = fieldLabel(input, files);
-  const [field] = fieldForm('media', label, files).fields;
-  const [media] = (field && pluginRegistry.get('media')?.getFieldActions?.(field)) || [];
-  if (!media) return nothing;
-  const config = files.metadata as MediaPluginConfig | undefined;
-  const run = () => pickFiles(input, config?.accept);
+  const files = input.filesButton ? mediaAction(input) : undefined;
+  if (!files) return nothing;
+  const { media, label, run } = files;
   if (!media.setting) {
     return html`<button
       type="button"
@@ -138,6 +179,38 @@ export function filesPanel(input: NpChatInput) {
     dropFiles: (dropped) => input._keep(dropped),
   };
   return html`<np-field-action-panel .action=${action}></np-field-action-panel>`;
+}
+
+/** Photos and files from the + menu: the same panel's drop zone and photo quality, in a dialog */
+export function filesDialog(input: NpChatInput) {
+  const files = input._filesOpen ? mediaAction(input) : undefined;
+  const setting = files?.media.setting;
+  if (!files || !setting) return nothing;
+  const close = () => {
+    input._filesOpen = false;
+  };
+  return html`<np-dialog open heading=${files.label} @close=${close}>
+    <np-drop-zone
+      pick="none"
+      label=${files.media.runLabel ?? files.label}
+      hint=${files.media.dropLabel ?? ''}
+      @choose=${() => {
+        close();
+        files.run();
+      }}
+      @files=${(e: CustomEvent<File[]>) => {
+        close();
+        void input._keep(e.detail);
+      }}
+    ></np-drop-zone>
+    <np-choice-list
+      label=${setting.label}
+      hint=${setting.hint ?? ''}
+      value=${setting.value}
+      .options=${setting.options}
+      @change=${(e: CustomEvent<string>) => setting.onChange(e.detail)}
+    ></np-choice-list>
+  </np-dialog>`;
 }
 
 /** The files waiting to go with the message: a preview each, and remove */

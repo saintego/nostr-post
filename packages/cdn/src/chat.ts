@@ -43,6 +43,8 @@ export {
   startChatHistory,
 } from '@nostr-post/chat/browser';
 export { DEFAULT_CHAT_MESSAGES } from '@nostr-post/chat/web';
+// Names and pictures of the people chatted with, offline too, with limits under "On this device"
+export { startOfflineCache } from '@nostr-post/local/idb';
 export {
   createAccounts,
   fetchProfiles,

@@ -7,6 +7,14 @@
 export { connectionConditions, mayDownload } from './browser/connection';
 export { deviceId, notifyOutboxChanged, OUTBOX_CHANGED_EVENT } from './browser/device';
 export { indexedDbStorage, requestPersistentStorage } from './browser/indexedDb';
+export {
+  addKeptData,
+  indexedDbUsage,
+  type KeptData,
+  type KeptUsage,
+  keptData,
+  onKeptDataChange,
+} from './browser/keptData';
 export { localStorageSettings } from './browser/localSettings';
 export {
   browserOutbox,
