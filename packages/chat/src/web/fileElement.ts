@@ -1,6 +1,7 @@
 /**
  * <np-chat-file>: a message's photo, video, sound or file. `auto` loads it at once; otherwise it
- * waits for a click, as the server it's on sees who loads it. Photos open in a lightbox.
+ * waits for a click, as the server it's on sees who loads it. Photos open in a lightbox. A file
+ * is loaded once per page (`fileUrl`): a row made again shows it without loading it again.
  * Parts: `media`, `button`.
  */
 
@@ -9,7 +10,7 @@ import '@nostr-post/ui/web/lightbox';
 import type { NpLightbox } from '@nostr-post/ui/web/lightbox';
 import { css, html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
-import { loadFile } from '../browser/sendFile';
+import { fileUrl } from '../browser/sendFile';
 import type { Chat } from '../chat';
 import type { Attachment, ChatMessage } from '../types';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
@@ -48,24 +49,26 @@ export class NpChatFile extends NpElement {
   @state() _state: 'idle' | 'loading' | 'failed' = 'idle';
   @query('np-lightbox') _lightbox?: NpLightbox;
 
-  override updated(): void {
-    if (this.auto && this._state === 'idle' && !this._url) void this._load();
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // Shown again (a row moved): load it if it should have loaded meanwhile
+    if (this.auto && !this._url) this.requestUpdate();
   }
 
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    if (this._url) URL.revokeObjectURL(this._url);
-    this._url = undefined;
-    this._state = 'idle';
+  override updated(): void {
+    // Only while shown: a removed row still updates, and loading there again and again froze
+    // the page (#601). Once it failed, the user retries.
+    if (this.auto && this.isConnected && this._state === 'idle' && !this._url) void this._load();
   }
 
   async _load(): Promise<void> {
     const { chat, message, attachment } = this;
     if (!chat || !message || !attachment || this._state === 'loading') return;
     this._state = 'loading';
-    const file = await loadFile(chat, message, attachment);
-    this._state = file.success ? 'idle' : 'failed';
-    if (file.success && this.isConnected) this._url = URL.createObjectURL(file.data);
+    const url = await fileUrl(chat, message, attachment);
+    // The URL is kept for the page, so it isn't revoked here when the row goes away
+    if (url.success) this._url = url.data;
+    this._state = url.success ? 'idle' : 'failed';
   }
 
   override render() {

@@ -113,7 +113,19 @@ const firstOf = async (urls: readonly string[]): Promise<Uint8Array | undefined>
 
 /** Files loaded on this page, newest last: a photo shown again (re-rendered) isn't downloaded again */
 const loaded = new Map<string, Promise<Result<Blob>>>();
+/** Their object URLs, made once: revoked when the file leaves `loaded` */
+const urls = new Map<string, string>();
 const KEEP_LOADED = 60;
+
+const fileKey = (message: ChatMessage, attachment: Attachment): string =>
+  `${message.id} ${attachment.url}`;
+
+const forget = (key: string): void => {
+  loaded.delete(key);
+  const url = urls.get(key);
+  if (url) URL.revokeObjectURL(url);
+  urls.delete(key);
+};
 
 /**
  * A message's file, decrypted; from its sender's other media servers when the first lost it.
@@ -124,7 +136,7 @@ export function loadFile(
   message: ChatMessage,
   attachment: Attachment
 ): Promise<Result<Blob>> {
-  const key = `${message.id} ${attachment.url}`;
+  const key = fileKey(message, attachment);
   const kept = loaded.get(key);
   if (kept) return kept;
   const loading = fetchFile(chat, message, attachment)
@@ -136,9 +148,27 @@ export function loadFile(
   loaded.set(key, loading);
   for (const old of loaded.keys()) {
     if (loaded.size <= KEEP_LOADED) break;
-    loaded.delete(old);
+    forget(old);
   }
   return loading;
+}
+
+/**
+ * A message's file as an object URL (`loadFile`), the same one each time it's shown: a row made
+ * again shows it at once. Revoked once the file is no longer kept, so don't keep it elsewhere.
+ */
+export async function fileUrl(
+  chat: Chat,
+  message: ChatMessage,
+  attachment: Attachment
+): Promise<Result<string>> {
+  const file = await loadFile(chat, message, attachment);
+  if (!file.success) return file;
+  const key = fileKey(message, attachment);
+  const url = urls.get(key) ?? URL.createObjectURL(file.data);
+  // Still kept (it may have left `loaded` meanwhile, then it's this caller's alone)
+  if (loaded.has(key)) urls.set(key, url);
+  return ok(url);
 }
 
 async function fetchFile(

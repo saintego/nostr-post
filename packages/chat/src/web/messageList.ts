@@ -30,7 +30,10 @@ export const messageList = (context: RowContext) => {
     </div>`;
   }
   return html`<div class="messages" role="log">
-    ${days.map(
+    ${repeat(
+      days,
+      // By day: when an earlier day arrives, the others' rows (and their files) stay as they are
+      ({ day }) => day,
       ({ entries }) => html`<div class="day">
           ${dayName(entries[0]?.message.created_at ?? 0, m)}
         </div>

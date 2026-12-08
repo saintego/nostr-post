@@ -154,7 +154,8 @@ Without a browser, `chatHistory(chat, { open, settings })` does the same for one
 - `addChatTransport(id, load)`: adds a transport to every chat made from then on.
 - `sendFile(chat, conversation, file)`, `sendWithFiles(chat, conversation, files, text?)`, `loadFile`:
   through the user's media servers (Blossom), or public ones that take encrypted files when theirs
-  don't.
+  don't. `loadFile` keeps the last 60 files of the page; `fileUrl` gives one's object URL, the
+  same each time, revoked when the file is no longer kept.
   `sendFileLater` keeps a file until the device is online.
 - `allowNotifications()`, `showNotifications(chats, { icon, isShown, onClick })`: while the app is
   open, for every account. Reaching a closed app needs a push server: write a `PushDriver` for it.
