@@ -22,6 +22,8 @@ export interface StorageMessages {
   amount: (count: number, size: string) => string;
   /** The outbox is never removed */
   alwaysKept: string;
+  /** Names of what apps keep here (`addKeptData`), by its id, e.g. `{ chats: 'Chats' }` */
+  kept: Record<string, string>;
   free: string;
   /** Confirming "free space"; own events and what they point to only go where relays hold copies */
   confirmFree: (category: KeepCategory, count: number, size: string) => string;
@@ -67,6 +69,7 @@ export const DEFAULT_STORAGE_MESSAGES: StorageMessages = {
   outbox: 'Outbox (drafts and posts not sent yet)',
   amount: (count, s) => `${count} · ${s}`,
   alwaysKept: 'Always kept',
+  kept: {},
   free: 'Free space',
   confirmFree: (category, count, s) =>
     category === 'own' || category === 'referenced'

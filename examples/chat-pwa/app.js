@@ -23,6 +23,7 @@ import {
   saveChat,
   showNotifications,
   startChatHistory,
+  startOfflineCache,
 } from '../../split/chat.js';
 import { registerServiceWorker } from '../../split/pwa.js';
 import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from '../../split/sync.js';
@@ -46,6 +47,8 @@ $('sync').addEventListener('click', (event) => {
   if (event.composedPath().some((e) => e.part?.contains('primary'))) $('settings').close();
 });
 startChatHistory({ open: openRows, sync });
+// Profiles, follow lists and relay lists, offline too; "On this device" shows them with limits
+startOfflineCache({ plan: { kinds: [0, 3, 10002] } });
 
 // Accounts: the page's signer has one at a time, each bunker answers for its own
 const openPage = (url) => window.open(url, '_blank', 'noopener');

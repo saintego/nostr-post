@@ -415,6 +415,11 @@ The outbox and the device in the browser, without UI (no Lit), for React or an a
 - `waitingCount()`: how many of the user's posts and drafts wait on this device.
 - `runningParts()`, `onRunningPartsChange(listener)`: the offline cache and sync running in this page.
   `startOfflineCache` and `startEvolustrSync` announce themselves there.
+- `addKeptData({ id, label, usage })`: data an app keeps here besides the cache and the outbox (e.g.
+  the chats), which `<nostr-post-storage>` lists with its size; it returns how to take it off.
+  `keptData()`, `onKeptDataChange(listener)`. `indexedDbUsage(prefixes, counted?)`: the records and
+  about the size of the IndexedDB databases whose name starts with one of `prefixes` (with
+  `counted`, only those object stores' records are counted).
 - `storageEstimate()`: how much this site stores here, and how much it may.
 
 ## `/web`
@@ -471,7 +476,9 @@ entry: an app can make its own UI from the same functions.
   in MB with `.cache`, saved per browser), and "Free space" after the user confirms. For own and
   referenced events the user chooses: "Remove those relays hold" (where two relays hold copies) or
   "Remove all, also the only copies"; removing own events forgets the coverage, so a later load
-  fetches them again. The outbox is always kept. The browser itself never evicts single events: it
+  fetches them again. The outbox is always kept, and so is what apps keep here (`addKeptData`, e.g.
+the chats' messages, files waiting to be sent, Marmot groups and keys), listed with its size and named
+by `messages.kept[id]`. The browser itself never evicts single events: it
   clears all of the site's data at once (cache, outbox, settings) when it wasn't asked to keep it,
   which the element says next to "Keep data on this device". Properties:
   `cache` (from `startOfflineCache()`) or `store`, `outbox` (default `browserOutbox()`), `messages`

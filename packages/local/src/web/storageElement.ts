@@ -12,6 +12,7 @@ import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { requestPersistentStorage } from '../browser/indexedDb';
+import { type KeptData, type KeptUsage, keptData, onKeptDataChange } from '../browser/keptData';
 import { browserOutbox } from '../browser/runner';
 import { type StorageEstimate, storageEstimate } from '../browser/storageEstimate';
 import { evict, evictableIn, type StorageBudget } from '../budget';
@@ -43,6 +44,8 @@ export class NostrPostStorage extends NpElement {
   @state() _usage: Usage = emptyUsage();
   @state() _budget?: StorageBudget;
   @state() _outbox = { count: 0, bytes: 0 };
+  /** What apps keep here (`addKeptData`), with their size */
+  @state() _kept: ReadonlyArray<{ data: KeptData; usage: KeptUsage }> = [];
   /** The category waiting for the user to confirm "Free space" */
   @state() _confirming?: KeepCategory;
   @state() _result = '';
@@ -55,18 +58,31 @@ export class NostrPostStorage extends NpElement {
     return this.cache?.store ?? this.store;
   }
 
+  _unfollow?: () => void;
+
   override connectedCallback(): void {
     super.connectedCallback();
     void this._load();
+    this._unfollow = onKeptDataChange(() => void this._load());
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._unfollow?.();
   }
 
   async _load(): Promise<void> {
-    const [estimate, usage, budget, items] = await Promise.all([
+    const none = { count: 0, bytes: 0 };
+    const [estimate, usage, budget, items, kept] = await Promise.all([
       storageEstimate(),
       this._store?.backend.usage().catch(() => emptyUsage()) ?? Promise.resolve(emptyUsage()),
       this.cache?.budget().catch(() => undefined),
       (this.outbox ?? browserOutbox()).list().catch(() => []),
+      Promise.all(
+        keptData().map(async (data) => ({ data, usage: await data.usage().catch(() => none) }))
+      ),
     ]);
+    this._kept = kept;
     this._estimate = estimate;
     this._usage = usage;
     this._budget = budget;
@@ -221,6 +237,13 @@ export class NostrPostStorage extends NpElement {
           >
           <span class="np-badge" part="badge">${m.alwaysKept}</span>
         </li>
+        ${this._kept.map(
+          ({ data, usage }) => html`<li class="np-list-item" part="card">
+            <span class="label" part="label">${m.kept[data.id] ?? data.label}</span>
+            <span class="amount" part="hint">${m.amount(usage.count, m.size(usage.bytes))}</span>
+            <span class="np-badge" part="badge">${m.alwaysKept}</span>
+          </li>`
+        )}
       </ul>
       ${this._result ? html`<p class="np-message np-success" part="hint">${this._result}</p>` : nothing}
     </div>`;

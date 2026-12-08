@@ -232,7 +232,9 @@ shows the sync's progress in place; a recovery phrase or another choice is asked
 `open`, with a composer. While the group isn't open on this device yet it says so, with Try again.
 
 The chat's "⋯" menu has packages' items too, as posts do: "On this device", and "Embed / Share" with
-`@nostr-post/embed/web`. `no-local` and `no-embed` leave them out.
+`@nostr-post/embed/web`. "On this device" lists the chats' messages, files waiting to be sent and
+Marmot's groups and keys with their size (`addKeptData` of `@nostr-post/local/browser`; ids `chats`,
+`chatFiles`, `marmot`). `no-local` and `no-embed` leave them out.
 
 ## `/react`
 

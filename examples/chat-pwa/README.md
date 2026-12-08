@@ -9,6 +9,8 @@ A plain-HTML installable app (no build) around `<nostr-chat-panel>` from the CDN
 - **Sync** (in Settings): Marmot messages on all your devices, back after signing out and in. A chat's
   "Message history" (⋯) shares them with people added later. Both use Evolu's test relay, which may
   delete data: use your own for a real app.
+- **On this device** (a chat's ⋯ menu): the space chats take, and the offline cache of profiles,
+  follow lists and relay lists, with their limits.
 - **Settings** (⚙): the theme, and a playground for the panel's parameters that shows the HTML to
   copy.
 
