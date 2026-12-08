@@ -32,7 +32,7 @@ import { nameOf } from '../people';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { inputStyles } from './chatStyles';
 import { formatBar } from './formatBar';
-import { attachMenu, fieldDialog, filesPanel, stagedFiles } from './inputParts';
+import { attachMenu, fieldDialog, filesDialog, filesPanel, stagedFiles } from './inputParts';
 import { loadPlugin } from './plugins';
 
 /** The name being typed after an `@` at the cursor */
@@ -58,6 +58,8 @@ export class NpChatInput extends NpElement {
   @property() security = '';
   @property({ attribute: 'security-hint' }) securityHint = '';
   @property({ type: Boolean }) uploading = false;
+  /** Photos and files get a button of their own next to the + menu, not an item in it */
+  @property({ type: Boolean, attribute: 'files-button' }) filesButton = false;
   @property({ attribute: false }) messages: ChatMessages = DEFAULT_CHAT_MESSAGES;
 
   /** The field whose input is open, and what was entered */
@@ -66,6 +68,8 @@ export class NpChatInput extends NpElement {
   @state() _about = '';
   /** The format bar is open */
   @state() _formatting = false;
+  /** Photos and files from the + menu: their dialog is open */
+  @state() _filesOpen = false;
   /** A mention's name in the box; a new function once profiles came, so the box shows them */
   @state() _names = (uri: string): string | undefined => {
     const pubkey = toPubkey(uri);
@@ -273,7 +277,7 @@ export class NpChatInput extends NpElement {
       <div class="security" part="hint" title=${this.securityHint}>
         ${this._fileError || (this.uploading ? m.uploading : this.security)}
       </div>
-      ${fieldDialog(this)}`;
+      ${fieldDialog(this)} ${filesDialog(this)}`;
   }
 }
 

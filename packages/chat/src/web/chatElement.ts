@@ -68,6 +68,8 @@ export class NostrChat extends ChatElement {
     converter: (value) => value !== 'false',
   })
   allowDowngrade = true;
+  /** Photos and files get a button of their own next to the + menu, not an item in it */
+  @property({ type: Boolean, attribute: 'files-button' }) filesButton = false;
   @property() heading = '';
   @property({ type: Object }) config?: ChatConfig;
 
@@ -393,6 +395,7 @@ export class NostrChat extends ChatElement {
       .security=${`${transportName(conversation.transport, m)} · ${m.levels[level]}`}
       .securityHint=${m.levelHints[level]}
       ?uploading=${this._uploading}
+      ?files-button=${this.filesButton}
       .messages=${m}
       @chat-text=${(e: CustomEvent<string>) => this._setDraft(e.detail)}
       @chat-send=${({

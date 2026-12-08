@@ -25,6 +25,13 @@ const ICONS = {
   upload: 'upload',
   camera: 'photo_camera',
   more: 'more_horiz',
+  format: 'text_format',
+  location: 'location_on',
+  date: 'calendar_today',
+  star: 'star',
+  place: 'storefront',
+  tag: 'tag',
+  payment: 'payments',
 };
 
 const STYLE = 'outlined';

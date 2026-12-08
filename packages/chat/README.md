@@ -190,6 +190,7 @@ device, for the next sign-in.
 | `mode` | chat, panel | `read-write` (default), `read`, `write` |
 | `min-security` | chat, panel | `public` (default), `basic`, `high` |
 | `allow-downgrade` | chat, panel | `true` (default), `false` |
+| `files-button` | chat, panel | Photos and files as a button next to + instead of in its menu |
 | `plugins` | chat, panel | Shorthand for the input's form and the views, e.g. `markdown,media,geo` |
 | `input` | chat, panel | The input's form: JSON, a manifest's `30078:` address, or (`.input`) the object |
 | `view-plugins` | chat, panel | Which plugins' views show in messages, e.g. `markdown,media,stars`, or `*` |
@@ -205,10 +206,12 @@ Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `butto
 `input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 
-Photos and files have the long text field's Add media panel next to + (`<np-field-action-panel>`:
-choose or drop them, and the photo quality); chosen, dropped or pasted, they're kept with
-plugin-media's `keepFiles` (shrunk to the quality) and sent encrypted with the message. The + menu
-has Formatting and the form's other fields; a place picked by name names the message.
+The + menu has, each with its icon and name, photos and files first, Formatting, and the form's
+other fields; a place picked by name names the message. Photos and files open the long text field's
+Add media panel in a dialog (choose or drop them, and the photo quality); with `files-button` they
+have that panel as a button of their own next to + instead (`<np-field-action-panel>`). Chosen,
+dropped or pasted, they're kept with plugin-media's `keepFiles` (shrunk to the quality) and sent
+encrypted with the message.
 
 With the `markdown` plugin, the text box shows the message as it will look (`<np-markdown-wysiwyg>`):
 bold, headings, lists and links formatted, Markdown signs typed at a line's start (`# `, `- `, `> `)

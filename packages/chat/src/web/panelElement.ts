@@ -35,6 +35,8 @@ export class NostrChatPanel extends NpElement {
   @property({ attribute: 'min-security' }) minSecurity: SecurityLevel = 'public';
   @property({ attribute: 'allow-downgrade', converter: (value) => value !== 'false' })
   allowDowngrade = true;
+  /** Photos and files get a button of their own next to the + menu, not an item in it */
+  @property({ type: Boolean, attribute: 'files-button' }) filesButton = false;
   @property({ reflect: true }) theme?: string;
 
   _unfollow?: () => void;
@@ -88,6 +90,7 @@ export class NostrChatPanel extends NpElement {
         .mode=${this.mode}
         .minSecurity=${this.minSecurity}
         .allowDowngrade=${this.allowDowngrade}
+        ?files-button=${this.filesButton}
         @chat-open=${(e: CustomEvent<Conversation>) => this._open(e.detail.id)}
         @chat-left=${() => this._open(undefined)}
       >
