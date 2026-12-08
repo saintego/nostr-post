@@ -63,6 +63,12 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
 - The same goes for docs: a package README documents its main entry first (what works without
   any UI), and `/web` and `/react` in their own sections.
 - pnpm workspaces: depend on sibling packages with `workspace:*`.
+- Signer independent: packages work with any signer (a NIP-07 extension, a bunker, any sign-in
+  widget). nostr-shard-signer is one of them, never required: don't add code that needs it or
+  checks for its `window.NostrBridge` outside `@nostr-post/signer`'s sign-in providers (#616), and
+  don't hard-code its URLs. Code from before this rule is listed in #616.
+- Nostr libraries: don't add a new one (NDK, applesauce, Nostrify, …) or take over a part of ours
+  with one before the choice in #618; until then nostr-tools is the one we use.
 
 ### Types
 
