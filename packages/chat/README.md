@@ -154,7 +154,8 @@ Without a browser, `chatHistory(chat, { open, settings })` does the same for one
 - `addChatTransport(id, load)`: adds a transport to every chat made from then on.
 - `sendFile(chat, conversation, file)`, `sendWithFiles(chat, conversation, files, text?)`, `loadFile`:
   through the user's media servers (Blossom), or public ones that take encrypted files when theirs
-  don't.
+  don't. `loadFile` keeps the last 60 files of the page; `fileUrl` gives one's object URL, the
+  same each time, revoked when the file is no longer kept.
   `sendFileLater` keeps a file until the device is online.
 - `allowNotifications()`, `showNotifications(chats, { icon, isShown, onClick })`: while the app is
   open, for every account. Reaching a closed app needs a push server: write a `PushDriver` for it.
@@ -222,7 +223,8 @@ The menus have Disappearing messages, Search messages, All media and Mark as unr
 messages disappear shows ⏱ and the time in its header, and on each message that will.
 
 With `startChatHistory`, the chat's "⋯" menu has "Message history", and the list says when the user's
-sync must be unlocked to get their chats back. A Marmot chat's menu also has "Private posts"
+sync must be unlocked to get their chats back. Its Unlock asks the signer (or passkey) at once and
+shows the sync's progress in place; a recovery phrase or another choice is asked there. A Marmot chat's menu also has "Private posts"
 (`<np-chat-posts>`): the group's [private posts](#private-posts-of-a-group), in rows from the same
 `open`, with a composer. While the group isn't open on this device yet it says so, with Try again.
 

@@ -242,7 +242,9 @@ dependencies, installed by apps that sync). They load only when the user turns s
   (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
   `reason` and the user's `options`) or `error` (its `message`; also when the database can't start
   here, e.g. its SQLite file didn't load, instead of waiting at Unlock, and when sync couldn't start
-  at all, e.g. its code didn't load, instead of waiting at Connecting; Retry turns it on again). `items` is the outbox's item store (set as the
+  at all, e.g. its code didn't load, instead of waiting at Connecting; Retry turns it on again).
+  `unlock` and `resolveVaultChange` show `connecting` (with its steps, and `slow`) while the signer
+  or passkey answers, and `error` when they fail or throw. `items` is the outbox's item store (set as the
   browser outbox's, unless `outbox: false`); `settings` the app's settings, synced and local. What
   was kept here while sync was off moves over when it's ready; turning it off keeps the synced
   items on the device, local only.

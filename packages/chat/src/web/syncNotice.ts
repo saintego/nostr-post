@@ -1,13 +1,18 @@
 /**
  * <np-chat-sync>: in the chat list, says when the user's sync waits for them (e.g. after signing in
- * again), as their private chats are there; its button opens <nostr-post-sync>. Parts: `button`.
+ * again), as their private chats are there. Its Unlock asks the signer (or passkey) at once, and
+ * shows <nostr-post-sync> in place for the progress, an error, or what needs the user's choice
+ * (recovery phrase, strict mode, a changed vault), until the sync is ready. Parts: `button`.
  */
 
 import { NpElement, npStyles } from '@nostr-post/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { onHistorySync, waitingSync } from '../browser/history';
+import { historySync, onHistorySync, waitingSync } from '../browser/history';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
+
+/** Unlocks that need the user's input in <nostr-post-sync> first */
+const NEEDS_INPUT = new Set(['recoveryPhrase', 'setupStrong']);
 
 @customElement('np-chat-sync')
 export class NpChatSync extends NpElement {
@@ -41,7 +46,8 @@ export class NpChatSync extends NpElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this._stop = onHistorySync(() => {
-      if (!waitingSync(this.pubkey)) this._open = false;
+      const state = historySync(this.pubkey)?.state().state;
+      if (!state || state === 'ready' || state === 'off') this._open = false;
       this.requestUpdate();
     });
   }
@@ -51,14 +57,19 @@ export class NpChatSync extends NpElement {
     this._stop?.();
   }
 
+  /** One press: what needs no choice (the signer, a passkey) starts here, in the user's gesture */
   async _show(): Promise<void> {
+    const sync = waitingSync(this.pubkey);
+    const { state, action } = sync?.state() ?? {};
+    if (state === 'needsUserAction' && !NEEDS_INPUT.has(action ?? '')) void sync?.unlock?.();
     await import('@nostr-post/local/web/sync');
     this._open = true;
   }
 
   override render() {
     const m = this.messages;
-    const sync = waitingSync(this.pubkey);
+    // Once opened, it stays while the unlock runs ("Connecting…"), until ready
+    const sync = this._open ? historySync(this.pubkey) : waitingSync(this.pubkey);
     if (!sync) return nothing;
     if (this._open) return html`<nostr-post-sync .sync=${sync}></nostr-post-sync>`;
     return html`<div class="notice np-message np-info" role="status">
