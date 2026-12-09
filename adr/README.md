@@ -1,0 +1,26 @@
+# Architecture decision records
+
+One file per decision that is costly to reverse: what was decided, why, and what follows from it. Small points stay in their issues.
+
+- **Issues are the list of work; ADRs hold decisions.** An issue links the ADR ("decided, see ADR-0010") instead of repeating it, so the decision text lives in one place.
+- **Status:** `Proposed` (written down, not agreed), `Accepted`, `Superseded by ADR-NNNN`, `Rejected`. An ADR may be accepted before its code exists; it says so under "Consequences".
+- **Changing a decision:** add a new ADR that supersedes the old one, and mark the old one `Superseded`. Don't rewrite history; fix typos and links freely.
+- **Format:** title, status, date, context, decision, consequences, links. Keep it short.
+- **Numbering:** next free number, never reused.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-no-barrel-files.md) | No barrel files; explicit subpath exports | Accepted |
+| [0002](0002-functional-core.md) | Functional core: pure functions, no classes holding state | Accepted |
+| [0003](0003-framework-agnostic.md) | Core and plugins framework agnostic | Accepted |
+| [0004](0004-type-first.md) | TypeScript strict mode | Accepted |
+| [0005](0005-pnpm-monorepo.md) | pnpm workspaces monorepo | Accepted |
+| [0006](0006-small-files.md) | Source files under 500 lines | Accepted |
+| [0007](0007-manifest-v2-no-compatibility-layer.md) | Manifest v2: no compatibility layer, v1 manifests updated in place | Accepted |
+| [0008](0008-json-schema-for-manifests.md) | JSON Schema for value contracts and the manifest manifest, not zod | Accepted |
+| [0009](0009-action-meaning.md) | "Action" means an operation that may produce events, as in applesauce | Accepted |
+| [0010](0010-components-by-registry-id.md) | Data names components by registry id, never by element tag | Accepted |
+| [0011](0011-package-split.md) | Split `core`: manifest package, standard helpers, format spec | Accepted |
+| [0012](0012-translations-as-events.md) | Translations are their own events, not manifest keys | Accepted |
+| [0013](0013-client-tag.md) | Posts name their manifest; `client` tag for the publishing app | Accepted |
+| [0014](0014-no-secrets-in-manifests.md) | No secrets in manifests | Accepted |
