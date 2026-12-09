@@ -563,6 +563,8 @@ Open work is tracked in [GitHub Issues](https://github.com/saintego/nostr-post/i
 
 ## Key Design Decisions
 
+Each decision, with its reason, is an ADR in [`adr/`](adr/README.md) (ADR-0001 to ADR-0006 below; later ones there).
+
 1. **No Barrel Files:** Use explicit subpath exports for better tree-shaking
 2. **Functional Core:** All logic is pure functions, no classes
 3. **Framework Agnostic:** Core and plugins have zero framework dependencies

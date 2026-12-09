@@ -181,6 +181,10 @@ not a dependency.
 - When a change alters behaviour a doc describes, fix that doc. Don't add new docs for it;
   extend the existing one.
 - Docs describe what exists. Planned work goes to GitHub Issues.
+- Decisions that are costly to reverse go to `adr/` (one file each, see `adr/README.md`), with the
+  reason, even before their code exists; the ADR says so. Issues link the ADR instead of repeating
+  the decision, and a changed decision gets a new ADR that supersedes the old one. Don't record a
+  proposal as accepted: until the user agrees, it is `Proposed`.
 
 ## Look ahead with GitHub Issues
 
