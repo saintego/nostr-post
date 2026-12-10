@@ -24,3 +24,4 @@ One file per decision that is costly to reverse: what was decided, why, and what
 | [0012](0012-translations-as-events.md) | Translations are their own events, not manifest keys | Accepted |
 | [0013](0013-client-tag.md) | Posts name their manifest; `client` tag for the publishing app | Accepted |
 | [0014](0014-no-secrets-in-manifests.md) | No secrets in manifests | Accepted |
+| [0015](0015-applesauce-base.md) | applesauce as the Nostr base library | Accepted |
