@@ -67,8 +67,10 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
   widget). nostr-shard-signer is one of them, never required: don't add code that needs it or
   checks for its `window.NostrBridge` outside `@nostr-post/signer`'s sign-in providers (#616), and
   don't hard-code its URLs. Code from before this rule is listed in #616.
-- Nostr libraries: don't add a new one (NDK, applesauce, Nostrify, …) or take over a part of ours
-  with one before the choice in #618; until then nostr-tools is the one we use.
+- Nostr libraries: **applesauce** is the base (ADR-0015, #618), on nostr-tools for crypto. Import
+  it by file subpath (`applesauce-common/helpers/zap`), never by package root: its roots don't
+  tree-shake. Pin exact versions. Its classes and RxJS are its code; wrap them in functions where
+  our API needs it. Don't add another Nostr library (NDK, Nostrify, …).
 
 ### Types
 
