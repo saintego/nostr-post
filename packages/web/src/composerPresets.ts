@@ -114,7 +114,7 @@ export function composerOptionsManifest(post?: NostrPostManifest): NostrPostMani
     return [optionField(name, kind, metadata)];
   });
   return {
-    id: 'nostr-post-composer-options',
+    id: 'stufftr-composer-options',
     version: '1',
     linkManifest: false,
     metadata: { name: 'Composer options' },

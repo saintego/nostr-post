@@ -136,8 +136,8 @@ export function NostrPostView({
       const detail = (e as CustomEvent<{ event: SignedEvent; dTag?: string }>).detail;
       onEditRequest(detail.event, detail.dTag);
     };
-    element.addEventListener('nostr-post-edit-request', handler);
-    return () => element.removeEventListener('nostr-post-edit-request', handler);
+    element.addEventListener('str-post-edit-request', handler);
+    return () => element.removeEventListener('str-post-edit-request', handler);
   }, [onEditRequest]);
 
   return (

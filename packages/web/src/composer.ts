@@ -241,7 +241,7 @@ export class NostrPostComposer extends NostrPostElement {
 
   private dispatchFormChange(): void {
     this.dispatchEvent(
-      new CustomEvent('nostr-post-form-change', {
+      new CustomEvent('str-post-form-change', {
         detail: { formData: this._formData },
         bubbles: true,
         composed: true,
@@ -262,7 +262,7 @@ export class NostrPostComposer extends NostrPostElement {
     this.dispatchFormChange();
   }
 
-  /** Shown below the submit button, and dispatched as `nostr-post-error` */
+  /** Shown below the submit button, and dispatched as `str-post-error` */
   protected override showError(message: string): void {
     this._submitError = message;
     super.showError(message);
@@ -327,7 +327,7 @@ export class NostrPostComposer extends NostrPostElement {
         await this._publishOrQueue(manifest, pubkey);
       } else {
         // formData + manifest let the app run plugin hooks itself (runBeforePublish)
-        this.dispatchCustomEvent<NostrPostSubmitDetail>('nostr-post-submit', {
+        this.dispatchCustomEvent<NostrPostSubmitDetail>('str-post-submit', {
           bundle,
           dTag: addressableDTag,
           formData: { ...this._formData },
@@ -353,8 +353,8 @@ export class NostrPostComposer extends NostrPostElement {
         signLater: { manifest, options: this._coordinateOptions, relays: this.relays },
       }
     );
-    if (queued) this.dispatchCustomEvent('nostr-post-queued', queued);
-    else this.dispatchCustomEvent<SignedEvent[]>('nostr-post-published', published.events);
+    if (queued) this.dispatchCustomEvent('str-post-queued', queued);
+    else this.dispatchCustomEvent<SignedEvent[]>('str-post-published', published.events);
     const notice = publishedNotice(published, this._m);
     this.successMessage = queued ? queuedMessage(queued, this._m) : notice.success;
     if (notice.error) this.showError(notice.error);
@@ -375,7 +375,7 @@ export class NostrPostComposer extends NostrPostElement {
       if (!item) return this.showError(this._m.signInToPublish);
       this.draftId = item.id;
       this.successMessage = this._m.draftSaved;
-      this.dispatchCustomEvent('nostr-post-draft-saved', item);
+      this.dispatchCustomEvent('str-post-draft-saved', item);
     });
   }
 

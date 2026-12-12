@@ -66,7 +66,7 @@ describe('composer submit area', async () => {
       ],
     };
     const published: unknown[] = [];
-    document.addEventListener('nostr-post-published', (e) =>
+    document.addEventListener('str-post-published', (e) =>
       published.push((e as CustomEvent).detail)
     );
     const c = await make(manifest, { x: 'v' });
@@ -166,7 +166,7 @@ describe('composer submit area', async () => {
     c.pubkey = 'a'.repeat(64);
     c.prefill = { body: 'Nice bar' };
     const submitted: unknown[] = [];
-    c.addEventListener('nostr-post-submit', (e) => submitted.push((e as CustomEvent).detail));
+    c.addEventListener('str-post-submit', (e) => submitted.push((e as CustomEvent).detail));
     document.body.appendChild(c);
     const updated = () => (c as unknown as { updateComplete: Promise<void> }).updateComplete;
     const submit = async () => {

@@ -27,9 +27,13 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
 - Elements, primitive classes and tokens use the `str-` prefix (`<str-post-view>`, `str-button`,
   `--str-color-primary`; ADR-0017); TypeScript names that carry it too (`StrElement`, `strStyles`).
 - Data written to relays uses the `stufftr` namespace (`NAMESPACE` in `@stufftr/core/nip78`); code
-  that reads it also accepts `nostr-post` from before the rename (`NAMESPACES`, #648). Browser
-  storage names (IndexedDB, `localStorage`, Evolu row ids), DOM event names and values that
-  encryption depends on keep `nostr-post`, so data on devices and relays stays readable.
+  that reads it also accepts `nostr-post` from before the rename (`NAMESPACES`, #648).
+- DOM events of elements use the element prefix (`str-post-published`); events on `window` the
+  namespace (`stufftr:signing`).
+- Browser storage names start with `stufftr` (`stufftr:accounts`, `stufftr-outbox`). Data under the
+  old names is moved once: `moveLegacyKeys()` of `@stufftr/signer` before reading `localStorage`,
+  `moveLegacyDatabase(name)` of `@stufftr/local/browser` before opening a database. Exception:
+  Evolu's database (`nostr-post-spaces`) and its row ids (`np-outbox:`, …), which can't be moved.
 
 ### Exports
 

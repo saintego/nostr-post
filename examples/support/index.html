@@ -221,7 +221,7 @@
       composer.pubkey = pubkey;
       composer.hidden = false;
     });
-    composer.addEventListener('nostr-post-published', () => {
+    composer.addEventListener('str-post-published', () => {
       composer.hidden = true;
       // Relays may need a moment; read the page again
       setTimeout(() => {

@@ -27,7 +27,7 @@ vi.mock('@stufftr/signer', () => ({
   // The wiki view looks up the manifest of the page it shows: none here
   fetchManifestForEvent: vi.fn(async () => undefined),
   // The wiki composer listens for it to show "Waiting for your signer…"
-  SIGNING_EVENT: 'nostr-post:signing',
+  SIGNING_EVENT: 'stufftr:signing',
 }));
 
 import './web';
@@ -92,7 +92,7 @@ describe('<wiki-entity-picker> create', () => {
 
     // The dialog doesn't publish: its form becomes the entity, created with the post
     composer.dispatchEvent(
-      new CustomEvent('nostr-wiki-submit', {
+      new CustomEvent('str-wiki-submit', {
         detail: {
           event: {
             tags: [

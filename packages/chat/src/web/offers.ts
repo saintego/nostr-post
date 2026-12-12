@@ -7,6 +7,7 @@
  * "Not now" hides an offer for a week on this device. Parts: `button`.
  */
 
+import { moveLegacyKeys } from '@stufftr/signer';
 import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
@@ -18,10 +19,11 @@ type Offer = 'notify' | 'sync';
 
 /** How long "Not now" hides an offer */
 const LATER_MS = 7 * 24 * 60 * 60 * 1000;
-const laterKey = (offer: Offer) => `nostr-post-chat:offer-later:${offer}`;
+const laterKey = (offer: Offer) => `stufftr-chat:offer-later:${offer}`;
 
 const isLater = (offer: Offer): boolean => {
   try {
+    moveLegacyKeys();
     return Date.now() - Number(localStorage.getItem(laterKey(offer)) ?? 0) < LATER_MS;
   } catch {
     return false;

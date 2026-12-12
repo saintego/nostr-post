@@ -6,6 +6,7 @@ import {
   type DryRunEntry,
   dryRunEvents,
   isDryRun,
+  moveLegacyKeys,
   setDryRun,
 } from '@stufftr/signer';
 import { type DetailedHTMLProps, type HTMLAttributes, useEffect, useState } from 'react';
@@ -21,7 +22,7 @@ declare module 'react' {
 }
 
 /** Remembers the toggle for the browser tab, so a reload doesn't silently publish for real */
-const STORAGE_KEY = 'nostr-post-manifest-creator-test-mode';
+const STORAGE_KEY = 'stufftr-manifest-creator-test-mode';
 
 const styles = {
   toggle: {
@@ -79,6 +80,7 @@ const styles = {
 
 const readStoredToggle = (): boolean => {
   try {
+    moveLegacyKeys(sessionStorage);
     return sessionStorage.getItem(STORAGE_KEY) === '1';
   } catch {
     return false;
@@ -100,7 +102,7 @@ export const TestModeToggle = () => {
   useEffect(() => {
     setDryRun(readStoredToggle());
     setEnabled(isDryRun());
-    const onChange = (e: WindowEventMap['nostr-post:dry-run']) => setEnabled(e.detail.enabled);
+    const onChange = (e: WindowEventMap['stufftr:dry-run']) => setEnabled(e.detail.enabled);
     window.addEventListener(DRY_RUN_CHANGE_EVENT, onChange);
     return () => window.removeEventListener(DRY_RUN_CHANGE_EVENT, onChange);
   }, []);
@@ -157,7 +159,7 @@ export const TestModeLog = () => {
   useEffect(() => {
     setEnabled(isDryRun());
     setEntries(dryRunEvents());
-    const onChange = (e: WindowEventMap['nostr-post:dry-run']) => {
+    const onChange = (e: WindowEventMap['stufftr:dry-run']) => {
       setEnabled(e.detail.enabled);
       setEntries(dryRunEvents(e.detail.entries));
     };

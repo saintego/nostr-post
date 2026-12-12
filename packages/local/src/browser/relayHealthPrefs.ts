@@ -4,6 +4,7 @@
  * checking. Missing storage (private mode) just means it asks again.
  */
 
+import { moveLegacyKeys } from '@stufftr/signer';
 import type { RelayReport } from '../relayHealth';
 
 interface Prefs {
@@ -14,10 +15,11 @@ interface Prefs {
   muted: string[];
 }
 
-const key = (pubkey: string) => `nostr-post:relay-health:${pubkey}`;
+const key = (pubkey: string) => `stufftr:relay-health:${pubkey}`;
 
 export function readPrefs(pubkey: string): Prefs {
   try {
+    moveLegacyKeys();
     const saved = JSON.parse(localStorage.getItem(key(pubkey)) ?? '{}') as Partial<Prefs>;
     return { dismissed: {}, muted: [], ...saved };
   } catch {

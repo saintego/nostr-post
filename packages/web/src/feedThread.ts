@@ -82,7 +82,7 @@ export const renderFeedThread = (thread: FeedThread, ctx: FeedThreadContext): Te
                 .rootEventId=${ctx.activeReplyTarget?.rootEventId}
                 .rootPubkey=${ctx.activeReplyTarget?.rootPubkey}
                 .rootAddress=${ctx.activeReplyTarget?.rootAddress}
-                @nostr-post-published=${ctx.onCommentPublished}
+                @str-post-published=${ctx.onCommentPublished}
               ></str-post-composer>
             </div>
           `

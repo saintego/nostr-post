@@ -5,6 +5,7 @@
  */
 
 import type { FetchFilter } from '@stufftr/signer';
+import { moveLegacyDatabase } from '../browser/legacyDatabase';
 import {
   addUsage,
   type CacheBackend,
@@ -28,7 +29,8 @@ const done = (tx: IDBTransaction): Promise<void> =>
     tx.onabort = () => reject(tx.error);
   });
 
-const openDb = (name: string): Promise<IDBDatabase> => {
+const openDb = async (name: string): Promise<IDBDatabase> => {
+  await moveLegacyDatabase(name);
   const req = indexedDB.open(name, 2);
   req.onupgradeneeded = () => {
     // A cache: an older layout is dropped, not migrated
@@ -69,7 +71,7 @@ const byIndex = async (
   ).flat();
 
 /** The offline cache's records in IndexedDB database `name` */
-export function indexedDbCache(name = 'nostr-post-cache'): CacheBackend {
+export function indexedDbCache(name = 'stufftr-cache'): CacheBackend {
   let db: Promise<IDBDatabase> | undefined;
   const objectStore = async (mode: IDBTransactionMode) => {
     db ??= openDb(name);

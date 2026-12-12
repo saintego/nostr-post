@@ -39,9 +39,9 @@ export interface PostPreset {
 }
 
 /** Where presets are kept in a settings store; also what `presetSyncPart` syncs */
-export const PRESET_PREFIX = 'nostr-post:preset:';
+export const PRESET_PREFIX = 'stufftr:preset:';
 /** The preset used last (picked first next time) */
-export const LAST_PRESET_SETTING = 'nostr-post:preset-last';
+export const LAST_PRESET_SETTING = 'stufftr:preset-last';
 
 const now = () => Math.floor(Date.now() / 1000);
 const newId = () =>

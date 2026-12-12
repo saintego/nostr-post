@@ -84,7 +84,7 @@ async function databaseUsage(name: string, counted?: readonly string[]): Promise
 
 /**
  * The records of the IndexedDB databases whose name starts with one of `prefixes`, and about
- * their size, e.g. one database per account (`nostr-post-chat:`). With `counted`, only the records
+ * their size, e.g. one database per account (`stufftr-chat:`). With `counted`, only the records
  * of those object stores are counted (e.g. messages, not what they're kept with); all take space.
  */
 export async function indexedDbUsage(

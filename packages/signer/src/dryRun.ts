@@ -1,4 +1,5 @@
 import type { SignedEvent } from './index';
+import { moveLegacyKeys } from './legacyStorage';
 
 /**
  * Dry-run (test) mode: events are still signed, but publishing keeps them in
@@ -18,7 +19,7 @@ export interface DryRunEntry {
 }
 
 /** Window event fired when dry-run mode is toggled or an event is logged or cleared */
-export const DRY_RUN_CHANGE_EVENT = 'nostr-post:dry-run';
+export const DRY_RUN_CHANGE_EVENT = 'stufftr:dry-run';
 
 export interface DryRunChangeDetail {
   enabled: boolean;
@@ -27,17 +28,18 @@ export interface DryRunChangeDetail {
 
 declare global {
   interface WindowEventMap {
-    'nostr-post:dry-run': CustomEvent<DryRunChangeDetail>;
+    'stufftr:dry-run': CustomEvent<DryRunChangeDetail>;
   }
 }
 
 /** Where the log is kept in the browser */
-export const DRY_RUN_STORAGE_KEY = 'nostr-post:dry-run-log';
+export const DRY_RUN_STORAGE_KEY = 'stufftr:dry-run-log';
 /** Entries kept in the browser, the newest */
 const MAX_LOGGED = 300;
 
 const storage = (): Storage | undefined => {
   try {
+    moveLegacyKeys();
     return typeof localStorage === 'undefined' ? undefined : localStorage;
   } catch {
     return undefined;

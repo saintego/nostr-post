@@ -10,7 +10,7 @@ import { addKeptData, indexedDbUsage } from '@stufftr/local/browser';
 addKeptData({
   id: 'marmot',
   label: 'Marmot groups and keys',
-  usage: () => indexedDbUsage(['nostr-post-marmot:']),
+  usage: () => indexedDbUsage(['stufftr-marmot:']),
 });
 
 addChatTransport('marmot', async () => {

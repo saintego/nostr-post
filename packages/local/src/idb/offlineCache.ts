@@ -20,7 +20,7 @@ import { indexedDbCache } from './indexedDbCache';
 export type DownloadWhen = 'wifi' | 'always' | (() => boolean);
 
 export interface OfflineCacheOptions {
-  /** IndexedDB database name; default `nostr-post-cache` */
+  /** IndexedDB database name; default `stufftr-cache` */
   name?: string;
   /** What to keep of what the user reads (`kinds`, `follows`, `conversations`, `seen`, …) */
   plan?: Omit<KeepPlan, 'pubkey'> | (() => Omit<KeepPlan, 'pubkey'>);
@@ -53,7 +53,7 @@ export interface OfflineCache {
 const budgetKey = (name: string) => `${name}:budget`;
 
 /** The budget the user saved in this browser, if any */
-export function savedBudget(name = 'nostr-post-cache'): StorageBudget | undefined {
+export function savedBudget(name = 'stufftr-cache'): StorageBudget | undefined {
   try {
     const saved = localStorage.getItem(budgetKey(name));
     return saved ? (JSON.parse(saved) as StorageBudget) : undefined;
@@ -104,7 +104,7 @@ const allowed = (when: DownloadWhen = 'wifi'): boolean =>
 
 /** Starts the offline cache; reads go through it until `stop()` */
 export function startOfflineCache(options: OfflineCacheOptions = {}): OfflineCache {
-  const name = options.name ?? 'nostr-post-cache';
+  const name = options.name ?? 'stufftr-cache';
   const extra = () => (typeof options.plan === 'function' ? options.plan() : (options.plan ?? {}));
   const store = cacheStore(indexedDbCache(name), {
     plan: () => ({ ...extra(), pubkey: knownPublicKey() }),

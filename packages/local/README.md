@@ -265,7 +265,7 @@ For Next: `turbopack: { rules: { 'Sqlite.js': { loaders: [require.resolve('@stuf
 ## `/idb`
 
 - `startOfflineCache({ name?, plan?, precache?, budget? })`: turns the offline cache on in the
-  browser: an IndexedDB cache (`nostr-post-cache`) that every read goes through, keeping what
+  browser: an IndexedDB cache (`stufftr-cache`) that every read goes through, keeping what
   `plan` names of what the user reads (the signed-in user is `knownPublicKey`).
   - `precache`: load the user's own events ahead when they sign in, off by default;
     `{ kinds?, when? }`, `when` `'wifi'` (default: not on mobile data or with data saving on),
@@ -413,6 +413,10 @@ The outbox and the device in the browser, without UI (no Lit), for React or an a
   `notifyOutboxChanged()` fires `OUTBOX_CHANGED_EVENT`. `localStorageSettings(prefix?)`: a
   `SettingsStore` in this browser.
 - `waitingCount()`: how many of the user's posts and drafts wait on this device.
+- `moveLegacyDatabase(name)`: moves the database `name` had before the rename (`nostr-post-outbox`
+  for `stufftr-outbox`, `legacyDatabaseName(name)`) to `name`, once per page; await it before
+  opening `name`. The outbox, the offline cache and the chats' databases do. For `localStorage`,
+  `moveLegacyKeys()` of `@stufftr/signer` moves every `nostr-post…` key to `stufftr…`.
 - `runningParts()`, `onRunningPartsChange(listener)`: the offline cache and sync running in this page.
   `startOfflineCache` and `startEvolustrSync` announce themselves there.
 - `addKeptData({ id, label, usage })`: data an app keeps here besides the cache and the outbox (e.g.

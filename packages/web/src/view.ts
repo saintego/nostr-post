@@ -109,7 +109,7 @@ export class NostrPostView extends NostrPostElement {
    * kind-1 update-comment reply (`update:{fieldId}:{value}` per changed field)
    * so the change is applied locally while remaining visible as a plain comment
    * in other clients.
-   * Clicking always dispatches `nostr-post-edit-request` (cancelable) with
+   * Clicking always dispatches `str-post-edit-request` (cancelable) with
    * `{ event, dTag }`. Call `preventDefault()` to suppress the inline composer
    * and handle editing yourself.
    */
@@ -310,7 +310,7 @@ export class NostrPostView extends NostrPostElement {
   private handleEditRequest(event: DisplayableEvent) {
     const dTag = event.tags.find((t: string[]) => t[0] === 'd')?.[1];
     const dispatched = this.dispatchCustomEvent(
-      'nostr-post-edit-request',
+      'str-post-edit-request',
       { event, dTag },
       { cancelable: true }
     );

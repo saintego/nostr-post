@@ -56,12 +56,12 @@ export function WikiView({ manifest, entityId, event }: WikiViewProps) {
   return <str-wiki-view ref={ref} />;
 }
 
-/** detail of nostr-wiki-submit / nostr-wiki-published */
+/** detail of str-wiki-submit / str-wiki-published */
 export interface WikiComposerDetail {
   /** The unsigned event */
   event: unknown;
   dTag?: string;
-  /** nostr-wiki-published only: the signed event and where it went */
+  /** str-wiki-published only: the signed event and where it went */
   results?: { signedEvent: unknown };
 }
 
@@ -106,11 +106,11 @@ export function WikiComposer({
     if (!el) return;
     const submit = (e: Event) => onSubmit?.((e as CustomEvent<WikiComposerDetail>).detail);
     const published = (e: Event) => onPublished?.((e as CustomEvent<WikiComposerDetail>).detail);
-    el.addEventListener('nostr-wiki-submit', submit);
-    el.addEventListener('nostr-wiki-published', published);
+    el.addEventListener('str-wiki-submit', submit);
+    el.addEventListener('str-wiki-published', published);
     return () => {
-      el.removeEventListener('nostr-wiki-submit', submit);
-      el.removeEventListener('nostr-wiki-published', published);
+      el.removeEventListener('str-wiki-submit', submit);
+      el.removeEventListener('str-wiki-published', published);
     };
   }, [onSubmit, onPublished]);
 

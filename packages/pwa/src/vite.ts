@@ -146,7 +146,7 @@ export function nostrPostPwa(options: PwaPluginOptions): Plugin {
   let publicDir = '';
   const manifestJson = () => `${JSON.stringify(buildWebManifest(options), null, 2)}\n`;
   return {
-    name: 'nostr-post-pwa',
+    name: 'stufftr-pwa',
     configResolved(config) {
       root = config.root;
       publicDir = config.publicDir;

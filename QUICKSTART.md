@@ -60,7 +60,7 @@ Plugins register when imported. Add them at the top of your script:
 
     <script>
       const composer = document.querySelector("str-post-composer");
-      composer.addEventListener("nostr-post-submit", (e) => {
+      composer.addEventListener("str-post-submit", (e) => {
         console.log("Published:", e.detail.events);
       });
     </script>

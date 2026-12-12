@@ -271,7 +271,7 @@ Create and publish Nostr posts.
 **Attributes:**
 
 - `manifest-ref` - Address of a published manifest (`30078:<pubkey>:stufftr:<id>`), fetched from relays
-- `auto-publish` - Sign and publish the post itself (boolean). Without it the composer only emits `nostr-post-submit`
+- `auto-publish` - Sign and publish the post itself (boolean). Without it the composer only emits `str-post-submit`
 - `pubkey` - Author's public key (with `auto-publish` it's read from the signer when not set)
 - `d-tag` - d-tag for an addressable post (to update an existing one)
 - `exclude-fields`, `readonly-fields` - JSON arrays of field IDs
@@ -293,26 +293,26 @@ Create and publish Nostr posts.
 
 **Events:**
 
-- `nostr-post-published` - With `auto-publish`: the post was signed and published
+- `str-post-published` - With `auto-publish`: the post was signed and published
   ```typescript
   event.detail = SignedEvent[]
   ```
-- `nostr-post-queued` - With `auto-publish`, when photos upload later ("Upload later, on wifi" in the media field): the signed post waits in the outbox, `event.detail` is the outbox item
-- `nostr-post-draft-saved` - "Save draft": `event.detail` is the outbox item
-- `nostr-post-submit` - Without `auto-publish`: the post is ready for the app to sign and publish
+- `str-post-queued` - With `auto-publish`, when photos upload later ("Upload later, on wifi" in the media field): the signed post waits in the outbox, `event.detail` is the outbox item
+- `str-post-draft-saved` - "Save draft": `event.detail` is the outbox item
+- `str-post-submit` - Without `auto-publish`: the post is ready for the app to sign and publish
   ```typescript
   event.detail = { bundle: EventBundle; dTag?: string; formData: Record<string, unknown>; manifest: NostrPostManifest }
   ```
-- `nostr-post-form-change` - A field changed: `event.detail = { formData }`
-- `nostr-post-error` - Validation or publishing failed: `event.detail = { message: string }`
+- `str-post-form-change` - A field changed: `event.detail = { formData }`
+- `str-post-error` - Validation or publishing failed: `event.detail = { message: string }`
 
 **Plugin publish hooks:** with `auto-publish`, plugins can publish related events before the post and
 link them (e.g. the venue plugin creates the venue's wiki page and adds its `a` tag), and show what
-they'll do next to the publish button. An app that publishes `nostr-post-submit` itself runs the hooks
+they'll do next to the publish button. An app that publishes `str-post-submit` itself runs the hooks
 with `runBeforePublish` and adds their tags with `withTags` (both from `@stufftr/web`):
 
 ```js
-composer.addEventListener("nostr-post-submit", async (e) => {
+composer.addEventListener("str-post-submit", async (e) => {
   const { bundle, formData, manifest } = e.detail;
   const tags = await runBeforePublish(manifest, formData, await getPublicKey());
   const post = withTags(bundle, tags); // then sign and publish post.events
@@ -329,7 +329,7 @@ composer.addEventListener("nostr-post-submit", async (e) => {
 
   const composer = document.getElementById('composer');
 
-  composer.addEventListener('nostr-post-published', (e) => {
+  composer.addEventListener('str-post-published', (e) => {
     console.log('Published:', e.detail);
   });
 
@@ -386,10 +386,10 @@ Set `editable` to show an "Edit" button. The button's behaviour depends on the e
 
 Update comments apply when the event's editors wrote them (`eventEditors`): its author, the people it names in `p` tags with an editor role (`host`, `co-host`, `organizer`, `editor`, as NIP-52 events list organizers), and the view's `trustedEditors` (e.g. the maintainer of the calendar an agenda shows). Others' update comments are suggested changes (`suggestedUpdates`): the view lists them with who suggested what, and each viewer can show the event with one applied ("Show with this change", only for them, nothing is published; `applyUpdateCommentsToEvent`'s `accepted`). Comments on a note are kind-1 replies (NIP-10); on any other event NIP-22 comments (kind 1111), which on an addressable event name its address (`A`; the composer's `root-address`), so they stay with the event when it's republished. See [NOSTR_CONVENTIONS.md](./NOSTR_CONVENTIONS.md#comments).
 
-When the user clicks "Edit", a cancelable `nostr-post-edit-request` CustomEvent is dispatched:
+When the user clicks "Edit", a cancelable `str-post-edit-request` CustomEvent is dispatched:
 
 ```typescript
-element.addEventListener("nostr-post-edit-request", (e) => {
+element.addEventListener("str-post-edit-request", (e) => {
   // e.detail = { event: DisplayableEvent, dTag?: string }
   // Call e.preventDefault() to suppress the inline composer and handle editing yourself
 });
@@ -417,7 +417,7 @@ viewer.interactionEvents = updateCommentReplies; // kind-1 events from same pubk
   const viewer = document.getElementById("viewer");
 
   // Optional: intercept the edit request instead of using the built-in composer
-  viewer.addEventListener("nostr-post-edit-request", (e) => {
+  viewer.addEventListener("str-post-edit-request", (e) => {
     e.preventDefault(); // suppress inline composer
     console.log("Edit requested for", e.detail.event);
   });
@@ -492,7 +492,7 @@ Display a feed of Nostr events. Filters go straight into the relay `REQ` (see
 
 **Events:**
 
-- `nostr-post-interaction-published` - A comment or reaction was published
+- `str-post-interaction-published` - A comment or reaction was published
 
 **Example:**
 

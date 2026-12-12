@@ -10,8 +10,8 @@ import type { ChatField } from './chatForm';
 import { typedContent, typedMessage } from './messages';
 import type { MessageDraft, Rumor } from './types';
 
-/** The message type; kept from before the rename (#648), so older clients show the values */
-export const FIELD_MESSAGE = 'nostr-post/field';
+/** The message type */
+export const FIELD_MESSAGE = 'stufftr/field';
 
 const FIELD_ID = 'value';
 

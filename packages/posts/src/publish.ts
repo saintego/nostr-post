@@ -174,7 +174,7 @@ export const validateAndCoordinate = (
   return { bundle, addressableDTag };
 };
 
-/** Detail of the composer's `nostr-post-submit` event (when it doesn't publish itself) */
+/** Detail of the composer's `str-post-submit` event (when it doesn't publish itself) */
 export interface NostrPostSubmitDetail {
   bundle: EventBundle;
   dTag?: string;

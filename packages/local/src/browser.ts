@@ -15,6 +15,7 @@ export {
   keptData,
   onKeptDataChange,
 } from './browser/keptData';
+export { legacyDatabaseName, moveLegacyDatabase } from './browser/legacyDatabase';
 export { localStorageSettings } from './browser/localSettings';
 export {
   browserOutbox,

@@ -89,7 +89,7 @@ export function renderInlineComposer(
           .defaultFormatId=${matchingFormat?.id}
           .messages=${{ submit: m.save, submitting: m.saving }}
           auto-publish
-          @nostr-post-published=${() => onComposerClose()}
+          @str-post-published=${() => onComposerClose()}
         ></str-post-composer>
       </div>
     `;
@@ -107,7 +107,7 @@ export function renderInlineComposer(
         .pubkey=${editPubkey || undefined}
         .defaultFormatId=${matchingFormat?.id}
         .messages=${isAuthor ? { submit: m.save, submitting: m.saving } : { submit: m.suggestSubmit, submitting: m.suggestSubmitting }}
-        @nostr-post-submit=${(e: Event) => {
+        @str-post-submit=${(e: Event) => {
           void submitUpdate(e, event, prefill ?? {}, state);
         }}
       ></str-post-composer>

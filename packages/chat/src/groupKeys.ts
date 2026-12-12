@@ -17,11 +17,10 @@ import type { Chat } from './chat';
 import { APP_DATA_KIND, typedContent, typedMessage } from './messages';
 import type { ChatMessage } from './types';
 
-// Message types and label kept from before the rename (#648): older clients share keys with them
-const KEYS = 'nostr-post/space-keys';
-const REQUEST = 'nostr-post/space-keys-request';
+const KEYS = 'stufftr/space-keys';
+const REQUEST = 'stufftr/space-keys-request';
 const MAX_AHEAD = 100;
-const EXPORT_LABEL = 'nostr-post/private/v1';
+const EXPORT_LABEL = 'stufftr/private/v1';
 
 /** What an admin shares: the ring, and who was in the group then */
 interface SharedKeys {

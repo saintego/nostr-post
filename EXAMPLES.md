@@ -242,13 +242,13 @@ Built-in plugins are lazy-loaded when a manifest uses them, so manifests using `
       const composer = document.querySelector("str-post-composer");
 
       // Listen for published events
-      composer.addEventListener("nostr-post-submit", (e) => {
+      composer.addEventListener("str-post-submit", (e) => {
         console.log("Published events:", e.detail.events);
         alert("Post published successfully!");
       });
 
       // Listen for errors
-      composer.addEventListener("nostr-post-error", (e) => {
+      composer.addEventListener("str-post-error", (e) => {
         console.error("Error:", e.detail.error);
         alert("Error: " + e.detail.error);
       });

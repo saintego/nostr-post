@@ -17,7 +17,7 @@ const HINTS: Partial<Record<OptionKind, string>> = { list: 'One per line', json:
 
 export const optionsManifest = (options: readonly ElementOption[]): NostrPostManifest =>
   ({
-    id: 'nostr-post-embed-options',
+    id: 'stufftr-embed-options',
     version: '1',
     linkManifest: false,
     metadata: { name: 'Options' },

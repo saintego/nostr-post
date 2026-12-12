@@ -188,8 +188,8 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
       setPreviewValidationErrors(uniqueErrors);
     };
 
-    composer.addEventListener('nostr-post-form-change', handleFormChange);
-    return () => composer.removeEventListener('nostr-post-form-change', handleFormChange);
+    composer.addEventListener('str-post-form-change', handleFormChange);
+    return () => composer.removeEventListener('str-post-form-change', handleFormChange);
   }, [manifest, manifestRef]);
 
   const handlePublished = useCallback((eventDetail: unknown) => {
@@ -228,8 +228,8 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
     const composer = composerRef.current;
     if (!composer) return;
     const handle = (e: Event) => handlePublished((e as CustomEvent).detail);
-    composer.addEventListener('nostr-post-published', handle);
-    return () => composer.removeEventListener('nostr-post-published', handle);
+    composer.addEventListener('str-post-published', handle);
+    return () => composer.removeEventListener('str-post-published', handle);
   }, [handlePublished]);
 
   const clearEvents = () => {

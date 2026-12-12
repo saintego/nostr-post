@@ -3,8 +3,9 @@
  * kept in localStorage, and the event that tells the outbox its items changed elsewhere (another
  * device, or sync starting).
  */
+import { moveLegacyKeys } from '@stufftr/signer';
 
-const DEVICE_KEY = 'nostr-post:device';
+const DEVICE_KEY = 'stufftr:device';
 
 // Module state: the id when localStorage can't keep it (private mode)
 let fallback: string | undefined;
@@ -16,6 +17,7 @@ const randomId = (): string =>
 /** This browser's device id (random, kept in localStorage) */
 export function deviceId(): string {
   try {
+    moveLegacyKeys();
     const known = localStorage.getItem(DEVICE_KEY);
     if (known) return known;
     const id = randomId();
@@ -28,7 +30,7 @@ export function deviceId(): string {
 }
 
 /** Fired on `window` when the outbox's items changed outside this page's outbox (synced items) */
-export const OUTBOX_CHANGED_EVENT = 'nostr-post:outbox-changed';
+export const OUTBOX_CHANGED_EVENT = 'stufftr:outbox-changed';
 
 export function notifyOutboxChanged(): void {
   globalThis.dispatchEvent?.(new Event(OUTBOX_CHANGED_EVENT));

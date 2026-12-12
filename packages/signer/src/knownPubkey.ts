@@ -6,7 +6,7 @@
  */
 
 /** Fired on `document` when the known pubkey changes; `detail` is the pubkey, or null for no one */
-export const KNOWN_PUBKEY_EVENT = 'nostr-post:known-pubkey';
+export const KNOWN_PUBKEY_EVENT = 'stufftr:known-pubkey';
 
 let known: string | undefined;
 

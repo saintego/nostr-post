@@ -250,7 +250,7 @@ export class NostrWikiComposer extends StrElement {
     this._formData = { ...this._formData, [fieldId]: value };
     this._scheduleDTagCheck();
     this.dispatchEvent(
-      new CustomEvent('nostr-wiki-field-change', {
+      new CustomEvent('str-wiki-field-change', {
         detail: { fieldId, value, formData: this._formData },
         bubbles: true,
         composed: true,
@@ -302,7 +302,7 @@ export class NostrWikiComposer extends StrElement {
         if (errors.length > 0)
           this._error = this._m.afterPublishFailed(errors.map((e) => e.message));
         this.dispatchEvent(
-          new CustomEvent('nostr-wiki-published', {
+          new CustomEvent('str-wiki-published', {
             detail: {
               event: published.unsignedEvent,
               results: { signedEvent, publishResults },
@@ -316,7 +316,7 @@ export class NostrWikiComposer extends StrElement {
       } else {
         this.dispatchEvent(
           // formData + manifest let the app run plugin hooks itself (runBeforePublish)
-          new CustomEvent('nostr-wiki-submit', {
+          new CustomEvent('str-wiki-submit', {
             detail: {
               event: unsignedEvent,
               dTag,
@@ -331,7 +331,7 @@ export class NostrWikiComposer extends StrElement {
     } catch (err) {
       this._error = err instanceof Error ? err.message : String(err);
       this.dispatchEvent(
-        new CustomEvent('nostr-wiki-error', {
+        new CustomEvent('str-wiki-error', {
           detail: { error: err },
           bubbles: true,
           composed: true,

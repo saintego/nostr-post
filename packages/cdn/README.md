@@ -333,7 +333,7 @@ The bundle re-exports utilities for advanced usage:
   relays publishes to `getPublishRelays` of the signer's pubkey). `publishToRelays` resolves as soon
   as one relay accepted the event; the other relays keep going, and its `all` resolves with every
   relay's answer
-- `RELAYS_PENDING_EVENT` (`'nostr-post:relays-pending'`): `window` gets it while events are still
+- `RELAYS_PENDING_EVENT` (`'stufftr:relays-pending'`): `window` gets it while events are still
   being sent to relays and when the last send ends (detail `{ pending, sent, failed }`);
   `getRelaysPending()` reads it. `<str-activity>` shows it
 - `knownPublicKey()`: who is signed in as far as the app knows, without asking the signer (set by
@@ -371,7 +371,7 @@ The bundle re-exports utilities for advanced usage:
   (every relay reports success), and reads (`fetchEvents`, feeds, pickers) also return logged
   events that match. `getDryRunEntries()` lists `{ event, relays }` newest first,
   `clearDryRunEntries()` empties the log, `removeDryRunEntries(ids)` removes some; `window` fires
-  `DRY_RUN_CHANGE_EVENT` (`'nostr-post:dry-run'`, detail `{ enabled, entries }`) on every change.
+  `DRY_RUN_CHANGE_EVENT` (`'stufftr:dry-run'`, detail `{ enabled, entries }`) on every change.
   The log is kept in the browser (localStorage, the newest 300 entries), so a reload keeps it.
   Blossom media uploads are not affected.
 - Publishing logged events for real (they're signed, so they go as they are): `dryRunEvents()`
@@ -386,7 +386,7 @@ The bundle re-exports utilities for advanced usage:
 - `fetchUserRelays(pubkeys, relays?)`: the NIP-65 relays of one or more users plus `relays`
   (default: `DEFAULT_RELAYS`); falls back to `relays` when no list is found
 - `getPublishRelays(pubkey, relays?)`: where to publish: the signer's write relays, the user's NIP-65 write relays and `relays` (default: `DEFAULT_RELAYS`)
-- `SIGNING_EVENT` (`'nostr-post:signing'`): `window` gets it when `signEvent` starts or stops waiting
+- `SIGNING_EVENT` (`'stufftr:signing'`): `window` gets it when `signEvent` starts or stops waiting
   for the signer (detail `{ pending, kind? }`, `pending` 0 when done), e.g. to show "waiting for
   approval"; the composer uses it
 - `fetchProfile(pubkey, { relays?, hints? })`, `fetchProfiles(pubkeys, { relays?, hints? })`: user
@@ -438,7 +438,7 @@ The bundle re-exports utilities for advanced usage:
   server (nostr.build chooses the URL) the photo gets a placeholder URL (`pending:<sha256>.<ext>`)
   and nothing is signed: the post is queued unsigned and signed once the photos are up (the
   signer is asked then). Publishing queues the post with its files in the outbox
-  (`<str-post-outbox>`, composer event `nostr-post-queued`), which uploads them on wifi or on
+  (`<str-post-outbox>`, composer event `str-post-queued`), which uploads them on wifi or on
   "Upload now" and publishes the post after. `prepareUploadLater(file, config)` and `uploadPrepared(upload, file)`
   (the outbox's upload job, registered by the media plugin) do it from your own code
 

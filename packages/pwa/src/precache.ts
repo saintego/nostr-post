@@ -35,16 +35,16 @@ export const precachePlan = (
   app = 'app',
   options: { byContent?: boolean } = {}
 ): PrecachePlan => ({
-  cacheName: `nostr-post-pwa:${app}:${version}`,
+  cacheName: `stufftr-pwa:${app}:${version}`,
   urls: urls.includes('./') ? urls : ['./', ...urls],
   ...(options.byContent ? { byContent: true } : {}),
 });
 
 /** The prefix of every cache this package makes for `app` (older versions are deleted) */
-export const cachePrefix = (app = 'app'): string => `nostr-post-pwa:${app}:`;
+export const cachePrefix = (app = 'app'): string => `stufftr-pwa:${app}:`;
 
 /** Messages between the page and the service worker */
 export const PWA_MESSAGE = {
   /** Page → waiting worker: take over now (the user chose "Reload") */
-  skipWaiting: 'nostr-post-pwa:skip-waiting',
+  skipWaiting: 'stufftr-pwa:skip-waiting',
 } as const;

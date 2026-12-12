@@ -151,7 +151,7 @@ on events made with calendar manifests, and the kind view of 31922/31923.
 | `messages`           | `Partial<AgendaMessages>` (`DEFAULT_AGENDA_MESSAGES`) |
 
 Previous / Today / Next move the window (by months in month view) and fire
-`nostr-calendar-agenda-change` (`{ from, days, view }`). It is a `<str-post-feed>` with the agenda
+`str-calendar-agenda-change` (`{ from, days, view }`). It is a `<str-post-feed>` with the agenda
 as its layout (`<str-calendar-days>`). Events show as compact rows (time, title, place, topics:
 `agendaItem`), so a month of hundreds of events stays light; one at a time opens in full under its row
 ("Details", or its title without `eventHref`) with its comments, actions and venue map. While the next

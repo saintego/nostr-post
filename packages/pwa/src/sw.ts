@@ -46,14 +46,16 @@ export async function precache(plan: PrecachePlan): Promise<void> {
   await cache.addAll(plan.urls.map((url) => new Request(absolute(url), { cache: 'reload' })));
 }
 
-/** Deletes this app's caches from older versions (at activation) */
+/** The cache names' prefix before the rename (#648) */
+const legacyCachePrefix = (app: string): string => `nostr-post-pwa:${app}:`;
+
+/** Deletes this app's caches from older versions and from before the rename (at activation) */
 export async function deleteOldCaches(plan: PrecachePlan, app = 'app'): Promise<void> {
   const names = await caches.keys();
-  await Promise.all(
-    names
-      .filter((name) => name.startsWith(cachePrefix(app)) && name !== plan.cacheName)
-      .map((name) => caches.delete(name))
-  );
+  const old = (name: string) =>
+    (name.startsWith(cachePrefix(app)) && name !== plan.cacheName) ||
+    name.startsWith(legacyCachePrefix(app));
+  await Promise.all(names.filter(old).map((name) => caches.delete(name)));
 }
 
 /**

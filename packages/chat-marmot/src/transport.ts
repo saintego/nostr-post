@@ -212,7 +212,7 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
       })
     );
     if (options.exclusive) {
-      const release = options.exclusive(`nostr-post-marmot:${context.pubkey}`, run);
+      const release = options.exclusive(`stufftr-marmot:${context.pubkey}`, run);
       if (release) stops.push(release);
     } else await run();
 

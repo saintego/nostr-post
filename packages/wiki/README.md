@@ -406,10 +406,10 @@ shows next to the button (`SIGNING_EVENT` from `@stufftr/signer`; text: `waiting
 
 | Event                     | `detail`             | Description                                        |
 | ------------------------- | -------------------- | -------------------------------------------------- |
-| `nostr-wiki-submit`       | `{ event, dTag, formData, manifest }` | Unsigned event ready (when `autoPublish` is false); plugin publish hooks haven't run: call `runBeforePublish` and add its tags, and `runAfterPublish` once it's published |
-| `nostr-wiki-published`    | `{ event, results, dTag }` | Event signed and published, and plugins' after-publish steps ran (one that failed is shown, the page stays published); `event` is the unsigned event, `results` `{ signedEvent, publishResults }` |
-| `nostr-wiki-error`        | `{ error }`          | Error during sign/publish                          |
-| `nostr-wiki-field-change` | `{ fieldId, value }` | A field value changed                              |
+| `str-wiki-submit`       | `{ event, dTag, formData, manifest }` | Unsigned event ready (when `autoPublish` is false); plugin publish hooks haven't run: call `runBeforePublish` and add its tags, and `runAfterPublish` once it's published |
+| `str-wiki-published`    | `{ event, results, dTag }` | Event signed and published, and plugins' after-publish steps ran (one that failed is shown, the page stays published); `event` is the unsigned event, `results` `{ signedEvent, publishResults }` |
+| `str-wiki-error`        | `{ error }`          | Error during sign/publish                          |
+| `str-wiki-field-change` | `{ fieldId, value }` | A field value changed                              |
 
 ---
 

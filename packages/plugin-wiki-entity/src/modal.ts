@@ -11,10 +11,10 @@ import { ref } from 'lit/directives/ref.js';
 /** Events from the create dialog's composer that must not reach the form around the picker */
 const DIALOG_EVENTS = [
   'str-value-changed',
-  'nostr-wiki-field-change',
-  'nostr-wiki-submit',
-  'nostr-wiki-published',
-  'nostr-wiki-error',
+  'str-wiki-field-change',
+  'str-wiki-submit',
+  'str-wiki-published',
+  'str-wiki-error',
   'wiki-entity-create',
 ];
 

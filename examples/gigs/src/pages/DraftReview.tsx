@@ -172,7 +172,7 @@ export function DraftReview({
         schedule
         uploadLater
         autoPublish
-        onnostr-post-published={onPublished}
+        onstr-post-published={onPublished}
       />
       {published && (
         <p className="str-hint">

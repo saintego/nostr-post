@@ -8,7 +8,7 @@
 import type { NostrPostManifest } from '@stufftr/core/types';
 import { entityNameField, type WikiEntityData } from './core';
 
-/** What the create dialog's `<str-wiki-composer>` submits (`nostr-wiki-submit`) */
+/** What the create dialog's `<str-wiki-composer>` submits (`str-wiki-submit`) */
 export interface PageForm {
   event: { tags: string[][] };
   formData: Record<string, unknown>;

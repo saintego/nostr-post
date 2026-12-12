@@ -188,7 +188,7 @@
     <div class="card full-width">
       <h2>📋 Unsigned event (live preview)</h2>
       <p style="font-size:0.85rem;color:#6b7280;margin-bottom:0.75rem">
-        When you click Publish, the composer emits <code>nostr-wiki-submit</code>. 
+        When you click Publish, the composer emits <code>str-wiki-submit</code>. 
         The raw unsigned event is shown below (sign &amp; send with your own relay client if not using <code>auto-publish</code>).
       </p>
       <div id="event-output">
@@ -284,9 +284,9 @@ const BEER_MANIFEST = {
       composer.entityId = id || undefined;
     };
 
-    // ── Intercept nostr-wiki-submit to show event JSON ───────────────────────
+    // ── Intercept str-wiki-submit to show event JSON ───────────────────────
     // (composer runs without auto-publish so you can inspect the event first)
-    composer.addEventListener('nostr-wiki-submit', (e) => {
+    composer.addEventListener('str-wiki-submit', (e) => {
       const output = document.getElementById('event-output');
       const json   = document.getElementById('event-json');
       const placeholder = document.getElementById('event-placeholder');

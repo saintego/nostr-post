@@ -201,8 +201,8 @@ export class NostrPostSections extends StrElement {
       .manifest=${adding.manifest}
       .prefill=${addPrefill(section, adding.manifest, this.linkValue)}
       .extraTags=${alsoLinkTags([...this._alsoTicked]) || undefined}
-      @nostr-post-published=${() => this._published(adding.index)}
-      @nostr-post-queued=${() => this._queued(adding.index)}
+      @str-post-published=${() => this._published(adding.index)}
+      @str-post-queued=${() => this._queued(adding.index)}
     ></str-post-composer>`;
   }
 

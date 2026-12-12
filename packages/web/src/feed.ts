@@ -381,7 +381,7 @@ export class NostrPostFeed extends NostrPostElement {
 
       this.interactionEvents = result.interactionEvents;
       this.profileMap = result.profileMap;
-      this.dispatchCustomEvent('nostr-post-interaction-published', result.signedEvent);
+      this.dispatchCustomEvent('str-post-interaction-published', result.signedEvent);
       this.showStatus(`Published ${reaction} reaction.`);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to publish reaction.';
@@ -408,7 +408,7 @@ export class NostrPostFeed extends NostrPostElement {
       this.interactionEvents = interactionEvents;
       this.profileMap = profileMap;
       this.activeReplyTarget = undefined;
-      this.dispatchCustomEvent('nostr-post-interaction-published', publishedEvents);
+      this.dispatchCustomEvent('str-post-interaction-published', publishedEvents);
       this.showStatus(`Published ${publishedEvents.length} comment event(s).`);
     });
   }

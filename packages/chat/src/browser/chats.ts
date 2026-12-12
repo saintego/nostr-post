@@ -36,12 +36,12 @@ function listKeptData(): void {
   addKeptData({
     id: 'chats',
     label: 'Chats (messages)',
-    usage: () => indexedDbUsage(['nostr-post-chat:'], ['messages']),
+    usage: () => indexedDbUsage(['stufftr-chat:'], ['messages']),
   });
   addKeptData({
     id: 'chatFiles',
     label: 'Files waiting to be sent',
-    usage: () => indexedDbUsage(['nostr-post-chat-files']),
+    usage: () => indexedDbUsage(['stufftr-chat-files']),
   });
 }
 

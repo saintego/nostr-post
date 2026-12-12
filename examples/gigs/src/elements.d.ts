@@ -1,7 +1,7 @@
 /**
  * stufftr's custom elements in JSX: React 19 sets each prop as the element's property when it
  * has one (objects and functions too), and `on<event-name>` listens to that event, e.g.
- * `onnostr-post-published`. The elements' own types come from the packages
+ * `onstr-post-published`. The elements' own types come from the packages
  * (`HTMLElementTagNameMap`).
  */
 

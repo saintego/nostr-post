@@ -218,18 +218,18 @@ export function NostrPostComposer({
     const handleDraftSaved = (e: Event) => onDraftSaved?.((e as CustomEvent<OutboxItem>).detail);
 
     // Only listen to the full event names to avoid duplicates
-    element.addEventListener('nostr-post-published', handlePublished);
-    element.addEventListener('nostr-post-queued', handleQueued);
-    element.addEventListener('nostr-post-draft-saved', handleDraftSaved);
-    element.addEventListener('nostr-post-submit', handleSubmit);
-    element.addEventListener('nostr-post-error', handleError);
+    element.addEventListener('str-post-published', handlePublished);
+    element.addEventListener('str-post-queued', handleQueued);
+    element.addEventListener('str-post-draft-saved', handleDraftSaved);
+    element.addEventListener('str-post-submit', handleSubmit);
+    element.addEventListener('str-post-error', handleError);
 
     return () => {
-      element.removeEventListener('nostr-post-published', handlePublished);
-      element.removeEventListener('nostr-post-queued', handleQueued);
-      element.removeEventListener('nostr-post-draft-saved', handleDraftSaved);
-      element.removeEventListener('nostr-post-submit', handleSubmit);
-      element.removeEventListener('nostr-post-error', handleError);
+      element.removeEventListener('str-post-published', handlePublished);
+      element.removeEventListener('str-post-queued', handleQueued);
+      element.removeEventListener('str-post-draft-saved', handleDraftSaved);
+      element.removeEventListener('str-post-submit', handleSubmit);
+      element.removeEventListener('str-post-error', handleError);
     };
   }, [onPublished, onQueued, onDraftSaved, onSubmit, onError]);
 

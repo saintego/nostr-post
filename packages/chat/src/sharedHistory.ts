@@ -16,8 +16,7 @@ import { bytes, inParts } from './historyParts';
 import { parseRumor } from './rumor';
 import type { ChatMessage } from './types';
 
-/** Kept from before the rename (#648): older clients check proofs made with it */
-const PROOF = 'nostr-post/chat-history-key';
+const PROOF = 'stufftr/chat-history-key';
 
 /** The account's word that a key is its own */
 const isProof = (event: SignedEvent | undefined, key: string): event is SignedEvent =>

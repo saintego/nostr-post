@@ -337,7 +337,7 @@ export class WikiEntityPicker extends StrElement {
           .prefill=${creating.prefill}
           .relays=${this._relays}
           .messages=${{ publish: this._m.addWithPost }}
-          @nostr-wiki-submit=${(e: CustomEvent<PageForm>) => this._onPageFilled(e)}
+          @str-wiki-submit=${(e: CustomEvent<PageForm>) => this._onPageFilled(e)}
         ></str-wiki-composer>
       `,
       () => {

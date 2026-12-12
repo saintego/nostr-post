@@ -7,7 +7,7 @@
  * `#g` and a genre `#t`), or with `calendar` the events of one calendar by address.
  *
  * It is a <str-post-feed> with the agenda as its layout, so events keep their comments,
- * reactions and actions (RSVP, Add to calendar, .ics). Fires `nostr-calendar-agenda-change`
+ * reactions and actions (RSVP, Add to calendar, .ics). Fires `str-calendar-agenda-change`
  * ({ from, days, view }) when the window moves.
  */
 
@@ -124,7 +124,7 @@ export class NostrCalendarAgenda extends StrElement {
   _move(from: string | undefined): void {
     this.from = from;
     this.dispatchEvent(
-      new CustomEvent('nostr-calendar-agenda-change', {
+      new CustomEvent('str-calendar-agenda-change', {
         detail: { from, days: this.days, view: this.view },
         bubbles: true,
         composed: true,

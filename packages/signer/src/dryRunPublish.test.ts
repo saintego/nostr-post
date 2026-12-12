@@ -153,7 +153,7 @@ describe('the log in the browser', () => {
       removeItem: (k: string) => store.delete(k),
     });
     logDryRunEvent(note, ['wss://r9']);
-    const kept = JSON.parse(store.get('nostr-post:dry-run-log') ?? '[]');
+    const kept = JSON.parse(store.get('stufftr:dry-run-log') ?? '[]');
     expect(kept[0]).toEqual({ event: note, relays: ['wss://r9'] });
   });
 });

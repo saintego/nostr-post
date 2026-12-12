@@ -35,6 +35,6 @@ export class NostrPostElement extends StrElement {
    * Show error state
    */
   protected showError(message: string): void {
-    this.dispatchCustomEvent('nostr-post-error', { message });
+    this.dispatchCustomEvent('str-post-error', { message });
   }
 }

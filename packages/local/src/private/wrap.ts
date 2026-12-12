@@ -15,8 +15,7 @@ import { type GenerationKeys, toHex } from './keys';
 import { isProtected } from './protected';
 
 export const WRAPPER_KIND = 30078;
-/** Kept from before the rename (#648): a new version replaces the old one only by the same d-tag */
-const D_PREFIX = 'nostr-post/private/';
+const D_PREFIX = 'stufftr/private/';
 const VERSION = 1;
 
 /** NIP-44's limit, in bytes */

@@ -36,7 +36,7 @@ const { events } = await publishWithHooks({
 | `resolveAddressableDTag`, `buildGeneratedDTag`, `isAddressableKind` | The d-tag of an addressable post (kind 30000–39999) |
 | `invalidFieldLabels(manifest, errors)` | The labels of the fields with an error, in manifest order |
 | `PublishMessages`, `DEFAULT_PUBLISH_MESSAGES` | What publishing says while it runs and when it fails, to override (translations) |
-| `NostrPostSubmitDetail` | The composer's `nostr-post-submit` detail, for apps that publish it themselves |
+| `NostrPostSubmitDetail` | The composer's `str-post-submit` detail, for apps that publish it themselves |
 
 ## A composer's form
 

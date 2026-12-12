@@ -549,8 +549,8 @@ it unticked, and an app overrides both with `configureVenuePlugin({ createPages 
 automatic imports. Unticked, no page is created or updated, but an existing page of the venue is
 still linked. A place OpenStreetMap doesn't have (placed by its address or the author's pin) gets a
 page too, with NIP-73's `i geo:<geohash>` as its id. This runs when `<str-post-composer auto-publish>` or
-`<str-wiki-composer auto-publish>` publishes; apps that publish `nostr-post-submit` or
-`nostr-wiki-submit` themselves call `runBeforePublish` (see the
+`<str-wiki-composer auto-publish>` publishes; apps that publish `str-post-submit` or
+`str-wiki-submit` themselves call `runBeforePublish` (see the
 [composer docs](./USAGE_GUIDE.md#str-post-composer)).
 
 The venue manifest's fields declare their OSM source with `metadata.sources.osm`:

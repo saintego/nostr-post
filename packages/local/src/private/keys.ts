@@ -42,8 +42,7 @@ export interface SpaceKeyProvider {
   subscribe: (listener: () => void) => () => void;
 }
 
-/** Kept from before the rename (#648): keys derived from it decrypt data already written */
-const LABEL = 'nostr-post/private/v1';
+const LABEL = 'stufftr/private/v1';
 
 const toBytes = (hex: string): Uint8Array<ArrayBuffer> =>
   Uint8Array.from(hex.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));

@@ -61,13 +61,13 @@
 
 
         // Refresh feed after publishing
-        composer.addEventListener('nostr-post-published', () => {
+        composer.addEventListener('str-post-published', () => {
             // Force refresh by re-setting authors
             feed.authors = [...(feed.authors || [])];
         });
 
         // Error handling
-        composer.addEventListener('nostr-post-error', e => alert(e.detail.message));
+        composer.addEventListener('str-post-error', e => alert(e.detail.message));
     </script>
 </body>
 </html>

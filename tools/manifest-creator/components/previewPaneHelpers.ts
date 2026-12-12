@@ -1,7 +1,7 @@
 import { parseManifestATag } from '@stufftr/core/nip78';
 import type { NostrTag } from '@stufftr/core/types';
 import type { SignedEvent } from '@stufftr/react';
-import { getDryRunEntries } from '@stufftr/signer';
+import { getDryRunEntries, moveLegacyKeys } from '@stufftr/signer';
 
 export interface ReplyTarget {
   replyToEventId?: string;
@@ -12,10 +12,11 @@ export interface ReplyTarget {
 
 export const REACTION_OPTIONS = ['👍', '❤️', '🔥', '😂'];
 
-export const STORAGE_KEY = 'nostr-post-manifest-creator-events';
+export const STORAGE_KEY = 'stufftr-manifest-creator-events';
 
 export const loadCachedEvents = (): SignedEvent[] => {
   try {
+    moveLegacyKeys();
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : [];
   } catch {

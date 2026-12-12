@@ -423,7 +423,7 @@ interface NostrUIPlugin {
   // events of its own (e.g. the venue's wiki entity); returned tags are added to every
   // event of the post (e.g. an `a` tag). Throwing stops publishing and shows the error.
   // Runs when a composer publishes itself (<str-post-composer> or <str-wiki-composer>
-  // with auto-publish); apps that publish on nostr-post-submit / nostr-wiki-submit call
+  // with auto-publish); apps that publish on str-post-submit / str-wiki-submit call
   // runBeforePublish (@stufftr/plugins/publish, also exported by @stufftr/web), or
   // runPublishHooks, which also returns the form data with each field's linked wiki page
   // (`wikiEntity`, from the hook's `a` tag) to build the post again before signing.
@@ -437,7 +437,7 @@ interface NostrUIPlugin {
   // the post's venue to the user's lists. `formData` is what runPublishHooks returned (with the
   // pages beforePublish hooks linked, as `wikiEntity`); `events` the published events (none for
   // a hooks-only publish format, `kinds: []`). The post is out by then: throwing doesn't undo
-  // it, the composer shows the error. Apps publishing on nostr-post-submit / nostr-wiki-submit
+  // it, the composer shows the error. Apps publishing on str-post-submit / str-wiki-submit
   // call runAfterPublish(manifest, formData, { pubkey, events }) (@stufftr/plugins/publish).
   afterPublish?(
     value: unknown,

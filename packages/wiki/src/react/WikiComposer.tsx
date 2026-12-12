@@ -71,13 +71,13 @@ export function WikiComposer({
           : new Error(typeof error === 'string' ? error : String(error))
       );
     };
-    el.addEventListener('nostr-wiki-published', handlePublished);
-    el.addEventListener('nostr-wiki-submit', handleSubmit);
-    el.addEventListener('nostr-wiki-error', handleError);
+    el.addEventListener('str-wiki-published', handlePublished);
+    el.addEventListener('str-wiki-submit', handleSubmit);
+    el.addEventListener('str-wiki-error', handleError);
     return () => {
-      el.removeEventListener('nostr-wiki-published', handlePublished);
-      el.removeEventListener('nostr-wiki-submit', handleSubmit);
-      el.removeEventListener('nostr-wiki-error', handleError);
+      el.removeEventListener('str-wiki-published', handlePublished);
+      el.removeEventListener('str-wiki-submit', handleSubmit);
+      el.removeEventListener('str-wiki-error', handleError);
     };
   }, [onPublished, onSubmit, onError]);
 

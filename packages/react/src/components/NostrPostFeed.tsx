@@ -229,9 +229,9 @@ export const NostrPostFeed = forwardRef<NostrPostFeedElement, NostrPostFeedProps
         const detail = (e as CustomEvent<{ event: SignedEvent; dTag?: string }>).detail;
         onEditRequest(detail.event, detail.dTag);
       };
-      wrapper.addEventListener('nostr-post-edit-request', handler);
+      wrapper.addEventListener('str-post-edit-request', handler);
       return () => {
-        wrapper.removeEventListener('nostr-post-edit-request', handler);
+        wrapper.removeEventListener('str-post-edit-request', handler);
       };
     }, [onEditRequest]);
 
