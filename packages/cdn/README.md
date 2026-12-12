@@ -138,10 +138,12 @@ release pinned at `ui/<version>/ui.css` with its SHA-256 sums and SRI hashes:
 
 | File | SRI hash (`integrity`) |
 | --- | --- |
+| `ui/0.2.0/ui.css` | `sha384-WZ2G3LUZ3N19g/VQo73ZNrMm4B84AT6QWo0z91krO/HpYeDZ+VNNbU3TvLDO3fRc` |
+| `ui/0.2.0/tokens.css` | `sha384-YeTZbjhaZ7yZVKi/92Eh0yDoA8RT0Ilf6mnEXdCEHJhcb4rNWvx6qDtDECsR8d70` |
 | `ui/0.1.0/ui.css` | `sha384-U3qaZCw2hGtXjlNyEnIVrYL4Xi94O6W13jh25q+Z3dU9R5Rgi1jcRUAupr9jH43K` |
 | `ui/0.1.0/tokens.css` | `sha384-zG78LBMm/vHrpzhf/tP3cqtcHzaXeYexrjU8CWZ5OMON+T9MNVmXSk9ObzucQX9E` |
 
-See [Pinned stylesheets](../ui/README.md#pinned-stylesheets).
+0.1.0 has the old `np-` class and token names. See [Pinned stylesheets](../ui/README.md#pinned-stylesheets).
 
 The plugins and their UI elements are also registered:
 
