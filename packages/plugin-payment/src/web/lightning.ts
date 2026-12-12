@@ -1,5 +1,5 @@
 /**
- * <np-lightning>: pay one payee (`target`: a Lightning address, an LNURL or an npub), as a card.
+ * <str-lightning>: pay one payee (`target`: a Lightning address, an LNURL or an npub), as a card.
  * It shows the payee's LNURL as a QR code right away (any wallet pays it, asking for the amount);
  * "Pay a set amount" lets the payer pick a preset amount or type one, add a message, and pay: as a NIP-57 zap when the payee's
  * service allows it, the payee's pubkey is known (`recipient`, or the npub's) and the payer has a
@@ -9,9 +9,9 @@
  * conversation, that the receipt reveals who paid whom). Parts: `card`, `button`, `input`.
  */
 
-import '@nostr-post/plugin-qr/web';
-import type { Result } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import '@stufftr/plugin-qr/web';
+import type { Result } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { DEFAULT_AMOUNTS } from '../core';
@@ -44,9 +44,9 @@ const WATCH_FOR_MS = 10 * 60 * 1000;
 
 export type PaymentStatus = 'idle' | 'requesting' | 'invoice' | 'paying' | 'paid' | 'zapped';
 
-@customElement('np-lightning')
-export class NpLightning extends NpElement {
-  static override styles = [...npStyles, lightningStyles];
+@customElement('str-lightning')
+export class StrLightning extends StrElement {
+  static override styles = [...strStyles, lightningStyles];
 
   /** Who to pay: a Lightning address, an LNURL or an npub/nprofile */
   @property() target = '';
@@ -59,7 +59,7 @@ export class NpLightning extends NpElement {
   /** Shown in a private conversation: warns that a zap's receipt is public */
   @property({ type: Boolean, attribute: 'private-context' }) privateContext = false;
   @property({ attribute: false }) messages: Partial<LightningMessages> = {};
-  /** Requests, profiles, relays and signing; `@nostr-post/signer`'s by default */
+  /** Requests, profiles, relays and signing; `@stufftr/signer`'s by default */
   @property({ attribute: false }) deps?: PayDeps;
 
   @state() _payee?: Result<Payee, LightningError>;
@@ -190,7 +190,7 @@ export class NpLightning extends NpElement {
       ${
         zap || commentAllowed > 0
           ? html`<textarea
-              class="np-input"
+              class="str-input"
               part="input"
               rows="2"
               maxlength=${zap ? 280 : commentAllowed}
@@ -216,14 +216,14 @@ export class NpLightning extends NpElement {
       ${
         inRange
           ? nothing
-          : html`<p class="np-message np-error">
+          : html`<p class="str-message str-error">
               ${m.amountRange(Math.ceil(minSendable / 1000), Math.floor(maxSendable / 1000))}
             </p>`
       }
       <div class="ln-actions">
         <button
           type="button"
-          class="np-button np-filled"
+          class="str-button str-filled"
           part="button primary"
           ?disabled=${busy || !inRange}
           @click=${() => this._request(payee)}
@@ -239,18 +239,18 @@ export class NpLightning extends NpElement {
     const payee = this._payee?.success ? this._payee.data : undefined;
     const parsed = parseLightningTarget(target);
     const url = payee?.url ?? (parsed ? payUrl(parsed) : undefined);
-    if (!url) return html`<p class="np-hint">${this._m.loading}</p>`;
+    if (!url) return html`<p class="str-hint">${this._m.loading}</p>`;
     const address = payee?.address ?? (parsed?.type === 'address' ? parsed.address : undefined);
-    return html`<np-qr .text=${payUri(url)} .caption=${address ?? targetLabel(target)}></np-qr>`;
+    return html`<str-qr .text=${payUri(url)} .caption=${address ?? targetLabel(target)}></str-qr>`;
   }
 
   _amountPart() {
     const m = this._m;
     const payee = this._payee;
     if (payee && !payee.success) {
-      return html`<p class="np-message np-error">${payee.error.message}</p>
+      return html`<p class="str-message str-error">${payee.error.message}</p>
         <div>
-          <button type="button" class="np-button np-small" part="button" @click=${() => this._load()}>
+          <button type="button" class="str-button str-small" part="button" @click=${() => this._load()}>
             ${m.retry}
           </button>
         </div>`;
@@ -258,7 +258,7 @@ export class NpLightning extends NpElement {
     if (!this._amountOpen) {
       return html`<button
         type="button"
-        class="np-button np-tonal wide"
+        class="str-button str-tonal wide"
         part="button"
         ?disabled=${!payee}
         @click=${() => {
@@ -281,16 +281,16 @@ export class NpLightning extends NpElement {
           onNew: () => this._reset(),
         })
       : html`${this._staticQr(target)}${this._amountPart()}`;
-    return html`<div class="ln np-card np-outlined" part="card">
+    return html`<div class="ln str-card str-outlined" part="card">
       ${renderCardHeader('⚡', m.title, m.description)}
       ${body}
-      ${this._error ? html`<p class="np-message np-error">${this._error}</p>` : nothing}
+      ${this._error ? html`<p class="str-message str-error">${this._error}</p>` : nothing}
     </div>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-lightning': NpLightning;
+    'str-lightning': StrLightning;
   }
 }

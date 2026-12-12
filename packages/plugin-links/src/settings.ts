@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-links - The app's settings
+ * @stufftr/plugin-links - The app's settings
  *
  * - `rules`: the app's own link rules, before the built-in ones (an id given again replaces the
  *   built-in rule): players of other sites, more tip sites, other formats.
@@ -12,7 +12,7 @@
  * `embedHosts`, see `safeFieldRules`). No DOM dependencies.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
+import type { PostField } from '@stufftr/plugins/types';
 import { DEFAULT_EMBED_HOSTS, DEFAULT_LINK_RULES } from './defaultRules';
 import { type LinkRule, mergeRules, safeFieldRules } from './rules';
 

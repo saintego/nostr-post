@@ -13,24 +13,24 @@ describe('tokensCss', () => {
   });
 
   it('declares light values on :root and dark values on .dark', () => {
-    expect(text).toMatch(/:root \{[^}]*--np-color-primary: #4f46e5;/);
-    expect(text).toMatch(/\.dark \{[^}]*--np-color-primary: #c3c0ff;/);
+    expect(text).toMatch(/:root \{[^}]*--str-color-primary: #4f46e5;/);
+    expect(text).toMatch(/\.dark \{[^}]*--str-color-primary: #c3c0ff;/);
     expect(text).toMatch(/\.dark \{[^}]*color-scheme: dark;/);
   });
 
   it('derives containers, sizes and radii from the base tokens', () => {
     expect(text).toContain(
-      '--np-color-primary-container: color-mix(in srgb, var(--np-color-primary) var(--np-mix-container), var(--np-color-surface));'
+      '--str-color-primary-container: color-mix(in srgb, var(--str-color-primary) var(--str-mix-container), var(--str-color-surface));'
     );
-    expect(text).toContain('--np-text-sm: calc(var(--np-font-size) * 0.857);');
-    expect(text).toContain('--np-radius-md: calc(var(--np-radius) * 1.5);');
-    expect(text).toContain('--np-space-4: calc(var(--np-space) * 4);');
+    expect(text).toContain('--str-text-sm: calc(var(--str-font-size) * 0.857);');
+    expect(text).toContain('--str-radius-md: calc(var(--str-radius) * 1.5);');
+    expect(text).toContain('--str-space-4: calc(var(--str-space) * 4);');
   });
 
-  it('re-derives in .np-theme, without resetting base values', () => {
-    const theme = text.slice(text.indexOf('.np-theme {'));
-    expect(theme).toContain('--np-text-md');
-    expect(theme).not.toContain('--np-color-primary: #');
+  it('re-derives in .str-theme, without resetting base values', () => {
+    const theme = text.slice(text.indexOf('.str-theme {'));
+    expect(theme).toContain('--str-text-md');
+    expect(theme).not.toContain('--str-color-primary: #');
   });
 });
 
@@ -39,7 +39,7 @@ describe('uiCss', () => {
     const text = uiCss();
     expect(text).toContain('@layer np.tokens');
     expect(text).toContain('@layer np.primitives');
-    expect(text).toContain('.np-button.np-filled');
+    expect(text).toContain('.str-button.str-filled');
     expect(primitivesCss()).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
   });
 });
@@ -87,7 +87,7 @@ describe('overridesCss', () => {
   it('writes the overrides as a rule', async () => {
     const { overridesCss } = await import('./overridesCss');
     expect(overridesCss({ color: { primary: '#0b57d0' }, fontSize: 15, radius: 12 })).toBe(
-      ':root {\n  --np-color-primary: #0b57d0;\n  --np-font-size: 15px;\n  --np-radius: 12px;\n}\n'
+      ':root {\n  --str-color-primary: #0b57d0;\n  --str-font-size: 15px;\n  --str-radius: 12px;\n}\n'
     );
     expect(overridesCss({}, '.dark')).toBe('');
   });

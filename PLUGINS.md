@@ -1,6 +1,6 @@
 # Creating Custom Plugins
 
-Plugins extend the nostr-post composer and view with custom field types (star ratings, map pickers, media uploaders, etc.).
+Plugins extend the stufftr composer and view with custom field types (star ratings, map pickers, media uploaders, etc.).
 
 ## Architecture
 
@@ -8,8 +8,8 @@ Each plugin is a **separate npm package** with two entrypoints:
 
 | Entrypoint | Purpose                                                                       | Dependencies                  |
 | ---------- | ----------------------------------------------------------------------------- | ----------------------------- |
-| Root (`.`) | Core logic: validate, serialize/deserialize. No DOM.                          | `@nostr-post/plugins` only    |
-| `/web`     | Lit web components for input & view. Auto-registers with the plugin registry. | `@nostr-post/plugins` + `lit` |
+| Root (`.`) | Core logic: validate, serialize/deserialize. No DOM.                          | `@stufftr/plugins` only    |
+| `/web`     | Lit web components for input & view. Auto-registers with the plugin registry. | `@stufftr/plugins` + `lit` |
 
 This split lets you:
 
@@ -42,7 +42,7 @@ import type {
   NostrUIPlugin,
   PostField,
   ValidationError,
-} from "@nostr-post/plugins/types";
+} from "@stufftr/plugins/types";
 
 // Export any config/value interfaces so web components can import them
 export interface MyPluginConfig {
@@ -95,19 +95,19 @@ export * from "./core";
 The input element **must**:
 
 - Accept `.value` and `.field` properties
-- Dispatch `np-value-changed` CustomEvent with `{ detail: { value } }`
+- Dispatch `str-value-changed` CustomEvent with `{ detail: { value } }`
 
 ```ts
-import type { PostField } from "@nostr-post/plugins/types";
-import { NpElement, npStyles } from "@nostr-post/ui/web";
+import type { PostField } from "@stufftr/plugins/types";
+import { StrElement, strStyles } from "@stufftr/ui/web";
 import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-@customElement("np-my-plugin-input")
-export class NpMyPluginInput extends NpElement {
-  // The shared look first (tokens, np-button, np-input, …), then the plugin's own layout
+@customElement("str-my-plugin-input")
+export class StrMyPluginInput extends StrElement {
+  // The shared look first (tokens, str-button, str-input, …), then the plugin's own layout
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: block;
@@ -124,7 +124,7 @@ export class NpMyPluginInput extends NpElement {
   private handleInput(e: Event) {
     const val = (e.target as HTMLInputElement).value;
     this.dispatchEvent(
-      new CustomEvent("np-value-changed", {
+      new CustomEvent("str-value-changed", {
         detail: { value: val },
         bubbles: true,
         composed: true,
@@ -135,7 +135,7 @@ export class NpMyPluginInput extends NpElement {
   render() {
     const label = (this.field?.metadata?.placeholder as string) || "";
     return html`<input
-      class="np-input"
+      class="str-input"
       part="input"
       .value=${this.value}
       placeholder=${label}
@@ -150,15 +150,15 @@ export class NpMyPluginInput extends NpElement {
 The view element **must** accept `.value` and `.field` properties.
 
 ```ts
-import type { PostField } from "@nostr-post/plugins/types";
-import { NpElement, npStyles } from "@nostr-post/ui/web";
+import type { PostField } from "@stufftr/plugins/types";
+import { StrElement, strStyles } from "@stufftr/ui/web";
 import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-@customElement("np-my-plugin-view")
-export class NpMyPluginView extends NpElement {
+@customElement("str-my-plugin-view")
+export class StrMyPluginView extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: inline;
@@ -178,16 +178,16 @@ export class NpMyPluginView extends NpElement {
 }
 ```
 
-**Styling:** extend `NpElement` and put `npStyles` first, so the plugin looks like every other
+**Styling:** extend `StrElement` and put `strStyles` first, so the plugin looks like every other
 component and follows the page's tokens, dark theme and `registerStyles` overrides. Use the
-shared primitives (`np-button`, `np-input`, `np-chip`, `np-message`, …) and `--np-*` tokens for
+shared primitives (`str-button`, `str-input`, `str-chip`, `str-message`, …) and `--str-*` tokens for
 colors, sizes and radii instead of your own; expose `part`s with the shared names. See
-[packages/ui](packages/ui/README.md). The plugin's package depends on `@nostr-post/ui`.
+[packages/ui](packages/ui/README.md). The plugin's package depends on `@stufftr/ui`.
 
 ### 6. Register with the plugin registry (`src/web.ts`)
 
 ```ts
-import { pluginRegistry } from "@nostr-post/plugins/registry";
+import { pluginRegistry } from "@stufftr/plugins/registry";
 import { myPlugin } from "./core";
 
 // Side-effect: import web components to register custom elements
@@ -197,8 +197,8 @@ import "./web/view";
 // Register the plugin with tag names
 pluginRegistry.register({
   ...myPlugin,
-  inputTagName: "np-my-plugin-input",
-  viewTagName: "np-my-plugin-view",
+  inputTagName: "str-my-plugin-input",
+  viewTagName: "str-my-plugin-view",
 });
 ```
 
@@ -208,7 +208,7 @@ pluginRegistry.register({
 
 ```json
 {
-  "name": "@nostr-post/plugin-my-plugin",
+  "name": "@stufftr/plugin-my-plugin",
   "version": "0.1.0",
   "type": "module",
   "exports": {
@@ -222,7 +222,7 @@ pluginRegistry.register({
     }
   },
   "dependencies": {
-    "@nostr-post/plugins": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
     "lit": "^3.2.1"
   }
 }
@@ -240,8 +240,8 @@ pluginRegistry.register({
     "useDefineForClassFields": false,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "paths": {
-      "@nostr-post/plugins/registry": ["../plugins/dist/registry.d.ts"],
-      "@nostr-post/plugins/types": ["../plugins/dist/types.d.ts"]
+      "@stufftr/plugins/registry": ["../plugins/dist/registry.d.ts"],
+      "@stufftr/plugins/types": ["../plugins/dist/types.d.ts"]
     }
   },
   "include": ["src/**/*"]
@@ -264,7 +264,7 @@ Import the `/web` entrypoint **once** in your app to register the custom element
 
 ```ts
 // In your app entry point
-import "@nostr-post/plugin-my-plugin/web";
+import "@stufftr/plugin-my-plugin/web";
 ```
 
 Then reference it in your manifest:
@@ -316,12 +316,12 @@ The `media`, `hashtag`, and `reference` plugins all use `attachTo` for this beha
 
 ## Background Work
 
-Work that runs on after a click, like an upload, can show in `<np-activity>` (from
-`@nostr-post/web`, added to the page by itself) through `@nostr-post/plugins/activity`, which
+Work that runs on after a click, like an upload, can show in `<str-activity>` (from
+`@stufftr/web`, added to the page by itself) through `@stufftr/plugins/activity`, which
 has no UI of its own:
 
 ```typescript
-import { startActivity } from '@nostr-post/plugins/activity';
+import { startActivity } from '@stufftr/plugins/activity';
 
 const activity = startActivity('Uploading photo.jpg');
 activity.update({ progress: 0.4, detail: '4.2 MB → 610 KB' });
@@ -335,14 +335,14 @@ when it failed; `warnOnLeave`: the browser asks before the user leaves while it 
 listed, when your component shows the progress itself; `cancel`: shown as ✕ while it runs; abort
 your work and call `dismissActivity(activity.id)` (a dismissed publish blocker no longer holds
 publishing).
-The media plugin reports its text-field uploads this way, and `<np-activity>` shows events still
+The media plugin reports its text-field uploads this way, and `<str-activity>` shows events still
 being sent to relays (the signer's `RELAYS_PENDING_EVENT`).
 
 Work that needs a signed-in user (an upload's NIP-98 auth, publishing) asks the app to sign the user
-in through `@nostr-post/plugins/signIn`; the app decides how, e.g. by opening its signer's login:
+in through `@stufftr/plugins/signIn`; the app decides how, e.g. by opening its signer's login:
 
 ```typescript
-import { onSignInNeeded, requestSignIn } from '@nostr-post/plugins/signIn';
+import { onSignInNeeded, requestSignIn } from '@stufftr/plugins/signIn';
 
 // In the app: open the sign-in when something needs it ('upload' or 'publish')
 const stop = onSignInNeeded((reason) => window.NostrBridge?.login());
@@ -352,7 +352,7 @@ requestSignIn('upload'); // true when the app listens
 ```
 
 The media plugin asks when an upload server wants auth and no one is signed in (its message says
-"Sign in to upload …"), and `<nostr-post-composer auto-publish>` when publishing without a signer's
+"Sign in to upload …"), and `<str-post-composer auto-publish>` when publishing without a signer's
 pubkey.
 
 ## Overriding a Built-in Plugin
@@ -361,10 +361,10 @@ Since plugins register by ID, you can replace any built-in plugin by registering
 
 ```ts
 // Import the original (registers as 'geo' with Leaflet/OSM)
-import "@nostr-post/plugin-geo/web";
+import "@stufftr/plugin-geo/web";
 
 // Override with your own implementation (re-registers 'geo' with Google Maps)
-import "@my-org/nostr-post-plugin-geo-gmap/web";
+import "@my-org/stufftr-plugin-geo-gmap/web";
 ```
 
 The last import wins. The plugin registry logs a warning when overwriting.
@@ -416,15 +416,15 @@ interface NostrUIPlugin {
   qualifiers?(value: unknown, field: PostField): string[];
 
   // What a value's files are: a photo or a video each, portrait when known (the media plugin).
-  // A publish format with `select` is chosen by them (selectedFormatFor, @nostr-post/posts)
+  // A publish format with `select` is chosen by them (selectedFormatFor, @stufftr/posts)
   describeMedia?(value: unknown, field: PostField): { media: 'image' | 'video'; portrait?: boolean }[];
 
   // Async, before the post's events are signed (fields with a value only). May publish
   // events of its own (e.g. the venue's wiki entity); returned tags are added to every
   // event of the post (e.g. an `a` tag). Throwing stops publishing and shows the error.
-  // Runs when a composer publishes itself (<nostr-post-composer> or <nostr-wiki-composer>
+  // Runs when a composer publishes itself (<str-post-composer> or <str-wiki-composer>
   // with auto-publish); apps that publish on nostr-post-submit / nostr-wiki-submit call
-  // runBeforePublish (@nostr-post/plugins/publish, also exported by @nostr-post/web), or
+  // runBeforePublish (@stufftr/plugins/publish, also exported by @stufftr/web), or
   // runPublishHooks, which also returns the form data with each field's linked wiki page
   // (`wikiEntity`, from the hook's `a` tag) to build the post again before signing.
   beforePublish?(
@@ -438,7 +438,7 @@ interface NostrUIPlugin {
   // pages beforePublish hooks linked, as `wikiEntity`); `events` the published events (none for
   // a hooks-only publish format, `kinds: []`). The post is out by then: throwing doesn't undo
   // it, the composer shows the error. Apps publishing on nostr-post-submit / nostr-wiki-submit
-  // call runAfterPublish(manifest, formData, { pubkey, events }) (@nostr-post/plugins/publish).
+  // call runAfterPublish(manifest, formData, { pubkey, events }) (@stufftr/plugins/publish).
   afterPublish?(
     value: unknown,
     field: PostField,
@@ -451,10 +451,10 @@ interface NostrUIPlugin {
   ): Promise<void>;
 
   // Web component tag names (set by /web entrypoint)
-  inputTagName?: string; // e.g. 'np-stars-input'
-  viewTagName?: string; // e.g. 'np-stars-view'
+  inputTagName?: string; // e.g. 'str-stars-input'
+  viewTagName?: string; // e.g. 'str-stars-view'
   // Shown next to the publish button when the composer publishes itself, to show and confirm
-  // what beforePublish will do (e.g. 'np-venue-wiki-publish'). Same contract as the input.
+  // what beforePublish will do (e.g. 'str-venue-wiki-publish'). Same contract as the input.
   publishSummaryTagName?: string;
 
   // Web-only: toolbar action buttons rendered in the target field's toolbar when attachTo is set.
@@ -462,11 +462,11 @@ interface NostrUIPlugin {
   // onClick gets { field, targetField, formData, getFormData, onUpdateField }: read getFormData()
   // when work finishes later (an upload), the user may have typed meanwhile. With a `setting`
   // ({ label, options: [{ value, label, description? }], value, onChange, hint? }) the button
-  // opens a panel (<np-field-action-panel>): a drop zone (<np-drop-zone> of @nostr-post/ui) whose
+  // opens a panel (<str-field-action-panel>): a drop zone (<str-drop-zone> of @stufftr/ui) whose
   // button runs onClick (`runLabel`) and that takes files when `onDropFiles(files, ctx)` is given
-  // (`dropLabel`), and the choice (<np-choice-list>), each option with its description. E.g. the
-  // media plugin's Add media with its photo quality. `icon` names one of @nostr-post/ui's icons
-  // (`image`) or is an emoji. The panel is `@nostr-post/web/field-action-panel` (`.action`: icon,
+  // (`dropLabel`), and the choice (<str-choice-list>), each option with its description. E.g. the
+  // media plugin's Add media with its photo quality. `icon` names one of @stufftr/ui's icons
+  // (`image`) or is an emoji. The panel is `@stufftr/web/field-action-panel` (`.action`: icon,
   // label, runLabel, setting, run, dropLabel, dropFiles); the chat input uses it for its files.
   getFieldActions?(field: PostField): FieldAction[];
 
@@ -477,7 +477,7 @@ interface NostrUIPlugin {
   // keeps `insert` (`nostr:npub1…`); editing the name by hand leaves it as plain text. The list
   // says "Searching…" and "Nothing found", and with the caret at a picked name a note says whom it
   // names (text in ComposerMessages: completionSearching, completionNone, mentionOf). The
-  // finding/replacing is @nostr-post/core/textCompletion (completionAt, applyCompletion,
+  // finding/replacing is @stufftr/core/textCompletion (completionAt, applyCompletion,
   // showMentions, unshowMentions, mentionName).
   textareaCompletion?: {
     trigger: string;
@@ -513,7 +513,7 @@ interface NostrUIPlugin {
 
 | Event              | Detail               | When                                  |
 | ------------------ | -------------------- | ------------------------------------- |
-| `np-value-changed` | `{ value: unknown }` | Every time the user changes the value |
+| `str-value-changed` | `{ value: unknown }` | Every time the user changes the value |
 
 ### View Component Contract
 
@@ -525,11 +525,11 @@ interface NostrUIPlugin {
 ## A post's form data as JSON
 
 A post can be filled in from anything that gives JSON, e.g. an AI with structured outputs.
-`@nostr-post/plugins/formJson` (also in the CDN bundle) builds the JSON Schema of a manifest's
+`@stufftr/plugins/formJson` (also in the CDN bundle) builds the JSON Schema of a manifest's
 form data and parses JSON in that shape into form data for a composer's `prefill`:
 
 ```ts
-import { formJsonSchema, parseFormJson } from '@nostr-post/plugins/formJson';
+import { formJsonSchema, parseFormJson } from '@stufftr/plugins/formJson';
 
 const schema = formJsonSchema(manifest); // fields' labels and descriptions describe the properties
 const text = await askSomeAi(post, schema); // JSON in that shape, maybe wrapped in prose
@@ -541,11 +541,11 @@ if (parsed.success) {
 }
 ```
 
-Both need the fields' plugins registered: import their entries, or with `@nostr-post/web` call
+Both need the fields' plugins registered: import their entries, or with `@stufftr/web` call
 `await ensurePluginsForManifest(manifest)` first (composers load them themselves, but a schema
 built before any composer is shown would leave their fields out). Packages below `web` use
-`loadPluginsFor(manifest)` (`@nostr-post/plugins/registry`): it loads them through the loader
-`@nostr-post/web` sets (`setPluginLoader`), and resolves at once without one; `<nostr-wiki-view>`
+`loadPluginsFor(manifest)` (`@stufftr/plugins/registry`): it loads them through the loader
+`@stufftr/web` sets (`setPluginLoader`), and resolves at once without one; `<str-wiki-view>`
 does, so a page's Markdown text and hashtags show formatted.
 
 Fields get their schema from their plugin's `jsonSchema`; fields without a plugin (`text`,
@@ -577,20 +577,20 @@ user's choice: next to the publish button each one has a checkbox, ticked when i
 unticked for a name alone. A page of its type published meanwhile with one of its links is linked
 instead, and a name another page has gets a qualifier (a handle, a genre); when none is free,
 nothing is published. A found page missing some of the links gets an `update`
-suggestion. In a post's view (`<np-wiki-entity-view>`) each linked page opens in place, and an
+suggestion. In a post's view (`<str-wiki-entity-view>`) each linked page opens in place, and an
 app with a page of its own for them sets where with `setEntityPageHref((entity, manifest) => href)`:
 each row then links there ("Open page", `WikiEntityViewMessages`). Without plugins:
 `formJsonSchema(manifest, { fieldSchema })` and `parseFormJson` (synchronous) in
-`@nostr-post/core/formJson`.
+`@stufftr/core/formJson`.
 
 ## Event actions and entity manifests
 
-Plugins meet the views and the wiki package through `@nostr-post/plugins/entities` instead of
+Plugins meet the views and the wiki package through `@stufftr/plugins/entities` instead of
 depending on them (or on each other):
 
 - `registerEventAction({ tagName, matches })`: a control shown with events made with the manifests
   `matches` accepts, a custom element with `target` (the event's address, e.g. `30818:<pubkey>:<d-tag>`,
-  or its id) and `manifest` properties. `<nostr-post-view>` (in its header), `<nostr-wiki-view>` (next to
+  or its id) and `manifest` properties. `<str-post-view>` (in its header), `<str-wiki-view>` (next to
   the title) and the venue view show them (`eventActionsFor(manifest)`); the list plugin's Save button,
   for manifests with `lists`, is one.
 - `registerEventMenuItem({ id, label, tagName, load?, attributes?, count? })`: an item in posts' and the
@@ -601,18 +601,18 @@ depending on them (or on each other):
   element with an `address` property (`kind:pubkey:d-tag`) that loads and shows the event. A post linking
   such an event (`nostr:naddr…`) shows it in place of the link (`kindViewFor(kind)`); a later
   registration for the same kind wins, so an app can replace a package's. The wiki registers
-  `<nostr-wiki-view>` for 30818, the list plugin `<np-list-view>` for 10003/30003.
+  `<str-wiki-view>` for 30818, the list plugin `<str-list-view>` for 10003/30003.
 - `registerLinkView({ matches, tagName })`: an element for links in a post's text that a plugin shows
   richer than a link, a custom element with a `url` property; `matches(url)` says which
-  (`linkViewFor(url)`, a later registration wins). The embed plugin registers `<np-embed>` for links
+  (`linkViewFor(url)`, a later registration wins). The embed plugin registers `<str-embed>` for links
   with a player (YouTube, Spotify, SoundCloud…), so a comment's YouTube link shows its player.
 - `registerSectionView({ view, tagName })`: how a page section with that `view` shows its items
   (`sections` of a manifest, see [MANIFEST.md](./MANIFEST.md#sections)), a custom element with `items`
   (the section's events, newest first), `section` and `relays` properties (`sectionViewFor(view)`); a
-  later registration with the same name wins. The media plugin registers `<np-media-gallery>` as
-  `gallery`, the calendar `<nostr-calendar-section-agenda>` as `agenda`; `<nostr-post-sections>` shows
+  later registration with the same name wins. The media plugin registers `<str-media-gallery>` as
+  `gallery`, the calendar `<str-calendar-section-agenda>` as `agenda`; `<str-post-sections>` shows
   `list` itself.
-- `entityManifests()`: once `@nostr-post/wiki` is loaded, `resolve(ref)`, an entity manifest from its id,
+- `entityManifests()`: once `@stufftr/wiki` is loaded, `resolve(ref)`, an entity manifest from its id,
   `30078:` address or the manifest itself. The list field uses it for the lists of the venue it saves.
 
 Fields meet through the manifest and the publish hooks: the venue field's `beforePublish` links the
@@ -626,25 +626,25 @@ When a plugin reads a new key, add it there.
 
 | Package                        | ID          | Type     | Description                                                                      |
 | ------------------------------ | ----------- | -------- | -------------------------------------------------------------------------------- |
-| `@nostr-post/plugin-stars`     | `stars`     | `number` | Interactive star rating (configurable max via `metadata.max`)                    |
-| `@nostr-post/plugin-geo`       | `geo`       | `geo`    | Map location picker using Leaflet/OpenStreetMap (NIP-52 geohash), "Use my location" on the map; a place picked from the search comes with its name (`np-value-changed` `detail.label`); `.messages` (`DEFAULT_GEO_MESSAGES`) |
-| `@nostr-post/plugin-date`      | `date`      | `date`   | Date or date and time with time zone; on NIP-52 calendar events (31922/31923) also `end`, `start_tzid`/`end_tzid` and `D` day tags (the events themselves: `@nostr-post/calendar`). Text overridable through `messages` (`DateMessages`, `DEFAULT_DATE_MESSAGES`) |
-| `@nostr-post/plugin-qr`        | `qr`        | `string` | QR codes of payment and share URIs (`lightning:`, `bitcoin:`, `nostr:`, `https:`), made locally (`qrSvg`), with Copy and an Open link |
-| `@nostr-post/plugin-payment`  | `payment`   | `string` | Ways to pay as a registry of methods: Lightning (LNURL-pay, NIP-57 zaps with the receipt checked, WebLN or a QR code), on-chain Bitcoin (QR with an amount); apps add methods with `registerPaymentMethod` |
-| `@nostr-post/plugin-links`    | `links`     | `string`, `object` | Links shown as their JSON rule says: players (YouTube, Spotify, SoundCloud, Vimeo, Bandcamp; a "Play" button first, the provider loads on click), sites' buttons in their colours, QR codes or links; a ⋯ menu per link (QR, copy, share, open); profile links also as `i` tags |
-| `@nostr-post/plugin-profile`   | `profile`   | `profile` | People picker: search profiles (NIP-50) or paste an npub, a role each; `p` tags `["p", pubkey, relay, role]` (NIP-52 participants). Text overridable through `messages` (`ProfileMessages`) |
-| `@nostr-post/plugin-venue`     | `venue`     | `geo`    | OSM venue search + NIP-73 identity tags; wraps `plugin-geo`                      |
-| `@nostr-post/plugin-media`     | `media`     | `string` | Multi-file upload: the user's Blossom servers, then nostr.build (NIP-98); `imeta` tags; paste/drop on textarea via `attachTo`; `<np-media-input>` and the text field's Add media panel choose files the same way (`<np-drop-zone>`, its button named by `accept`: `chooseLabel`) and offer the photo quality as `<np-choice-list>`; `defer` on `<np-media-input>` keeps the files instead (shrunk, `deferFile` in `/browser`: a local URL each, `deferredFile(url)` gives the file back, `releaseDeferred(url)`) for an app that sends them itself, e.g. encrypted in a chat; `keepFiles(files, config, waiting)` keeps files the same way from an app's own picker, paste or drop |
-| `@nostr-post/plugin-markdown`  | `markdown`  | `string` | Markdown editor: `<np-markdown-input>` is the formatting toolbar (`<np-markdown-toolbar>`, `/web/toolbar`) over the visual editor (`<np-markdown-wysiwyg>`, `/web/wysiwyg`: the text as readers see it), with a switch to the Markdown editor (`<np-markdown-live>`, `/web/live`: the signs shown faint); the field's `defaultMode` chooses the first; the view and the main entry's `renderMarkdown(text)` give safe HTML (raw HTML shown as text, no script links), for text from anyone (`{ images: false }` links images instead of loading them). Main entry: `formatMarkdown({ text, start, end }, format)` wraps or unwraps a text box's selection (`MARKDOWN_FORMATS`: bold, italic, strike, code, h1–h3, quote, list, numbered, link, rule), `MARKDOWN_FORMAT_INFO` (each one's icon, shortcut and group) and `DEFAULT_MARKDOWN_TOOLBAR_MESSAGES` for any toolbar, `shortcutFormat(keyEvent)` maps Ctrl/⌘ B, I, E, K, Shift X; `markdownRuns(text)` splits Markdown into runs with their marks (headings by level, list items, images, rules), `markdownText(text)` is the text without its signs (for previews and notifications); `markdownFromHtml(node)` writes Markdown from the visual editor's HTML. `<np-markdown-toolbar>`: `formats` (which, default all), `messages`, fires `markdown-format`; `<np-markdown-wysiwyg>` (the chat's text box): `value`, `placeholder`, `names`, `messages`, `format(format)`, fires `input`; Markdown signs typed at a line's start make blocks (`# `, `- `, `1. `, `> `, `---` and Enter) and pasted Markdown shows formatted; `<np-markdown-live>`: `value`, `placeholder`, `names` (shows a `nostr:npub1…` mention as a name, deleted as one; pasted npubs become mentions), `format(format)`, fires `input` |
-| `@nostr-post/plugin-hashtag`   | `hashtag`   | `string` | Hashtag array input; auto-extracts from target field when `attachTo` is set      |
-| `@nostr-post/plugin-reference` | `reference` | `string` | URL/nostr reference list; auto-extracts from target field when `attachTo` is set |
-| `@nostr-post/plugin-identifier` | `identifier` | `string` | External identifier (NIP-73 `i` tag), e.g. an ISBN, with an optional fixed prefix |
-| `@nostr-post/list` | `list` | `string` | Pick lists (NIP-51 bookmark sets) to save the post's wiki entity (`metadata.saveField`) or the post to, after publishing (`afterPublish`); adds Save to events made with manifests that have `lists` (`registerEventAction`) |
-| `@nostr-post/plugin-wiki-entity` | `wiki-entity-picker` | `ref` | Search, pick and create wiki entities (NIP-54); links the post with an `a` tag. Its text is overridable through the `messages` property (`WikiEntityPickerMessages`, defaults in `DEFAULT_WIKI_ENTITY_PICKER_MESSAGES`) |
+| `@stufftr/plugin-stars`     | `stars`     | `number` | Interactive star rating (configurable max via `metadata.max`)                    |
+| `@stufftr/plugin-geo`       | `geo`       | `geo`    | Map location picker using Leaflet/OpenStreetMap (NIP-52 geohash), "Use my location" on the map; a place picked from the search comes with its name (`str-value-changed` `detail.label`); `.messages` (`DEFAULT_GEO_MESSAGES`) |
+| `@stufftr/plugin-date`      | `date`      | `date`   | Date or date and time with time zone; on NIP-52 calendar events (31922/31923) also `end`, `start_tzid`/`end_tzid` and `D` day tags (the events themselves: `@stufftr/calendar`). Text overridable through `messages` (`DateMessages`, `DEFAULT_DATE_MESSAGES`) |
+| `@stufftr/plugin-qr`        | `qr`        | `string` | QR codes of payment and share URIs (`lightning:`, `bitcoin:`, `nostr:`, `https:`), made locally (`qrSvg`), with Copy and an Open link |
+| `@stufftr/plugin-payment`  | `payment`   | `string` | Ways to pay as a registry of methods: Lightning (LNURL-pay, NIP-57 zaps with the receipt checked, WebLN or a QR code), on-chain Bitcoin (QR with an amount); apps add methods with `registerPaymentMethod` |
+| `@stufftr/plugin-links`    | `links`     | `string`, `object` | Links shown as their JSON rule says: players (YouTube, Spotify, SoundCloud, Vimeo, Bandcamp; a "Play" button first, the provider loads on click), sites' buttons in their colours, QR codes or links; a ⋯ menu per link (QR, copy, share, open); profile links also as `i` tags |
+| `@stufftr/plugin-profile`   | `profile`   | `profile` | People picker: search profiles (NIP-50) or paste an npub, a role each; `p` tags `["p", pubkey, relay, role]` (NIP-52 participants). Text overridable through `messages` (`ProfileMessages`) |
+| `@stufftr/plugin-venue`     | `venue`     | `geo`    | OSM venue search + NIP-73 identity tags; wraps `plugin-geo`                      |
+| `@stufftr/plugin-media`     | `media`     | `string` | Multi-file upload: the user's Blossom servers, then nostr.build (NIP-98); `imeta` tags; paste/drop on textarea via `attachTo`; `<str-media-input>` and the text field's Add media panel choose files the same way (`<str-drop-zone>`, its button named by `accept`: `chooseLabel`) and offer the photo quality as `<str-choice-list>`; `defer` on `<str-media-input>` keeps the files instead (shrunk, `deferFile` in `/browser`: a local URL each, `deferredFile(url)` gives the file back, `releaseDeferred(url)`) for an app that sends them itself, e.g. encrypted in a chat; `keepFiles(files, config, waiting)` keeps files the same way from an app's own picker, paste or drop |
+| `@stufftr/plugin-markdown`  | `markdown`  | `string` | Markdown editor: `<str-markdown-input>` is the formatting toolbar (`<str-markdown-toolbar>`, `/web/toolbar`) over the visual editor (`<str-markdown-wysiwyg>`, `/web/wysiwyg`: the text as readers see it), with a switch to the Markdown editor (`<str-markdown-live>`, `/web/live`: the signs shown faint); the field's `defaultMode` chooses the first; the view and the main entry's `renderMarkdown(text)` give safe HTML (raw HTML shown as text, no script links), for text from anyone (`{ images: false }` links images instead of loading them). Main entry: `formatMarkdown({ text, start, end }, format)` wraps or unwraps a text box's selection (`MARKDOWN_FORMATS`: bold, italic, strike, code, h1–h3, quote, list, numbered, link, rule), `MARKDOWN_FORMAT_INFO` (each one's icon, shortcut and group) and `DEFAULT_MARKDOWN_TOOLBAR_MESSAGES` for any toolbar, `shortcutFormat(keyEvent)` maps Ctrl/⌘ B, I, E, K, Shift X; `markdownRuns(text)` splits Markdown into runs with their marks (headings by level, list items, images, rules), `markdownText(text)` is the text without its signs (for previews and notifications); `markdownFromHtml(node)` writes Markdown from the visual editor's HTML. `<str-markdown-toolbar>`: `formats` (which, default all), `messages`, fires `markdown-format`; `<str-markdown-wysiwyg>` (the chat's text box): `value`, `placeholder`, `names`, `messages`, `format(format)`, fires `input`; Markdown signs typed at a line's start make blocks (`# `, `- `, `1. `, `> `, `---` and Enter) and pasted Markdown shows formatted; `<str-markdown-live>`: `value`, `placeholder`, `names` (shows a `nostr:npub1…` mention as a name, deleted as one; pasted npubs become mentions), `format(format)`, fires `input` |
+| `@stufftr/plugin-hashtag`   | `hashtag`   | `string` | Hashtag array input; auto-extracts from target field when `attachTo` is set      |
+| `@stufftr/plugin-reference` | `reference` | `string` | URL/nostr reference list; auto-extracts from target field when `attachTo` is set |
+| `@stufftr/plugin-identifier` | `identifier` | `string` | External identifier (NIP-73 `i` tag), e.g. an ISBN, with an optional fixed prefix |
+| `@stufftr/list` | `list` | `string` | Pick lists (NIP-51 bookmark sets) to save the post's wiki entity (`metadata.saveField`) or the post to, after publishing (`afterPublish`); adds Save to events made with manifests that have `lists` (`registerEventAction`) |
+| `@stufftr/plugin-wiki-entity` | `wiki-entity-picker` | `ref` | Search, pick and create wiki entities (NIP-54); links the post with an `a` tag. Its text is overridable through the `messages` property (`WikiEntityPickerMessages`, defaults in `DEFAULT_WIKI_ENTITY_PICKER_MESSAGES`) |
 
 ## In chats
 
-[`@nostr-post/chat`](./packages/chat/README.md) uses field plugins in messages: a value (a rating, a
+[`@stufftr/chat`](./packages/chat/README.md) uses field plugins in messages: a value (a rating, a
 place, a date) is entered with the plugin's input and shown with its view. An app adds its own
 message types with `registerMessageView` and actions on messages with `registerMessageAction`.
 

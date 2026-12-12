@@ -5,7 +5,7 @@
 
 const PREFIX = '#chat=';
 
-/** What it needs of <nostr-chat-panel> (or <nostr-chat>): its `conversation`, as an attribute too */
+/** What it needs of <str-chat-panel> (or <str-chat>): its `conversation`, as an attribute too */
 interface ShowsConversation {
   conversation?: string | undefined;
   getAttribute: (name: string) => string | null;

@@ -1,6 +1,6 @@
 /**
  * What the app turned on in this page: the offline cache (`startOfflineCache`) and sync
- * (`startEvolustrSync`) announce themselves here, so <nostr-post-local> shows only those parts
+ * (`startEvolustrSync`) announce themselves here, so <str-post-local> shows only those parts
  * without the app passing them on (#485).
  */
 

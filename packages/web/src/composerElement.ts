@@ -1,6 +1,6 @@
 /**
- * @nostr-post/web - <nostr-post-composer>'s tag in TypeScript's element map, as the other elements
- * have it (`document.querySelector('nostr-post-composer')`, JSX types), and the elements it brings
+ * @stufftr/web - <str-post-composer>'s tag in TypeScript's element map, as the other elements
+ * have it (`document.querySelector('str-post-composer')`, JSX types), and the elements it brings
  * along. Its own module: composer.ts is near the file size limit.
  */
 
@@ -10,6 +10,6 @@ import './activityPanel';
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-composer': NostrPostComposer;
+    'str-post-composer': NostrPostComposer;
   }
 }

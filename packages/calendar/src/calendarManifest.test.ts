@@ -1,7 +1,7 @@
-import { coordinateEvents } from '@nostr-post/core/coordinator';
-import { validateManifest } from '@nostr-post/core/manifest';
-import type { PostField } from '@nostr-post/core/types';
-import { datePlugin } from '@nostr-post/plugin-date';
+import { coordinateEvents } from '@stufftr/core/coordinator';
+import { validateManifest } from '@stufftr/core/manifest';
+import type { PostField } from '@stufftr/core/types';
+import { datePlugin } from '@stufftr/plugin-date';
 import { describe, expect, it } from 'vitest';
 import { CALENDAR_EVENT_MANIFEST } from './calendarManifest';
 

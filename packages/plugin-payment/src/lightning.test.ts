@@ -1,4 +1,4 @@
-import { encodeLnurl, encodeNpub } from '@nostr-post/core/nip19';
+import { encodeLnurl, encodeNpub } from '@stufftr/core/nip19';
 import { describe, expect, it } from 'vitest';
 import { paymentPlugin, presetAmounts } from './core';
 import {

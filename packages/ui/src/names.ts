@@ -1,81 +1,81 @@
 /**
- * @nostr-post/ui - Class and part names
+ * @stufftr/ui - Class and part names
  *
- * The names every UI target shares: the `np-` classes of the primitives (shadow DOM and light
+ * The names every UI target shares: the `str-` classes of the primitives (shadow DOM and light
  * DOM), and the `part` names components expose for `::part()` styling.
  */
 
 /** Classes of the shared primitives (see `primitivesCss`) */
-export const npClass = {
-  app: 'np-app',
-  headline: 'np-headline',
-  title: 'np-title',
-  button: 'np-button',
-  iconButton: 'np-icon-button',
-  icon: 'np-icon',
-  field: 'np-field',
-  label: 'np-label',
-  input: 'np-input',
-  hint: 'np-hint',
-  fieldError: 'np-field-error',
-  checkbox: 'np-checkbox',
-  chip: 'np-chip',
-  badge: 'np-badge',
-  card: 'np-card',
-  cardHeader: 'np-card-header',
-  cardIcon: 'np-card-icon',
-  cardTitle: 'np-card-title',
-  cardSubtitle: 'np-card-subtitle',
-  list: 'np-list',
-  listItem: 'np-list-item',
-  divider: 'np-divider',
-  dialog: 'np-dialog',
-  dialogHeader: 'np-dialog-header',
-  dialogTitle: 'np-dialog-title',
-  dialogBody: 'np-dialog-body',
-  dialogActions: 'np-dialog-actions',
-  menu: 'np-menu',
-  menuItem: 'np-menu-item',
-  segmented: 'np-segmented',
-  segment: 'np-segment',
-  tabs: 'np-tabs',
-  tab: 'np-tab',
-  message: 'np-message',
-  snackbar: 'np-snackbar',
-  empty: 'np-empty',
-  loading: 'np-loading',
-  progress: 'np-progress',
-  avatar: 'np-avatar',
-  toolbar: 'np-toolbar',
-  spacer: 'np-spacer',
+export const strClass = {
+  app: 'str-app',
+  headline: 'str-headline',
+  title: 'str-title',
+  button: 'str-button',
+  iconButton: 'str-icon-button',
+  icon: 'str-icon',
+  field: 'str-field',
+  label: 'str-label',
+  input: 'str-input',
+  hint: 'str-hint',
+  fieldError: 'str-field-error',
+  checkbox: 'str-checkbox',
+  chip: 'str-chip',
+  badge: 'str-badge',
+  card: 'str-card',
+  cardHeader: 'str-card-header',
+  cardIcon: 'str-card-icon',
+  cardTitle: 'str-card-title',
+  cardSubtitle: 'str-card-subtitle',
+  list: 'str-list',
+  listItem: 'str-list-item',
+  divider: 'str-divider',
+  dialog: 'str-dialog',
+  dialogHeader: 'str-dialog-header',
+  dialogTitle: 'str-dialog-title',
+  dialogBody: 'str-dialog-body',
+  dialogActions: 'str-dialog-actions',
+  menu: 'str-menu',
+  menuItem: 'str-menu-item',
+  segmented: 'str-segmented',
+  segment: 'str-segment',
+  tabs: 'str-tabs',
+  tab: 'str-tab',
+  message: 'str-message',
+  snackbar: 'str-snackbar',
+  empty: 'str-empty',
+  loading: 'str-loading',
+  progress: 'str-progress',
+  avatar: 'str-avatar',
+  toolbar: 'str-toolbar',
+  spacer: 'str-spacer',
 } as const;
 
-/** Modifier classes, combined with a primitive class (`np-button np-filled`) */
-export const npModifier = {
-  filled: 'np-filled',
-  tonal: 'np-tonal',
-  outlined: 'np-outlined',
-  text: 'np-text',
-  elevated: 'np-elevated',
-  danger: 'np-danger',
-  small: 'np-small',
-  selected: 'np-selected',
-  active: 'np-active',
-  required: 'np-required',
-  invalid: 'np-invalid',
-  primary: 'np-primary',
-  error: 'np-error',
-  success: 'np-success',
-  warning: 'np-warning',
-  info: 'np-info',
-  tertiary: 'np-tertiary',
+/** Modifier classes, combined with a primitive class (`str-button str-filled`) */
+export const strModifier = {
+  filled: 'str-filled',
+  tonal: 'str-tonal',
+  outlined: 'str-outlined',
+  text: 'str-text',
+  elevated: 'str-elevated',
+  danger: 'str-danger',
+  small: 'str-small',
+  selected: 'str-selected',
+  active: 'str-active',
+  required: 'str-required',
+  invalid: 'str-invalid',
+  primary: 'str-primary',
+  error: 'str-error',
+  success: 'str-success',
+  warning: 'str-warning',
+  info: 'str-info',
+  tertiary: 'str-tertiary',
 } as const;
 
 /**
  * Part names components expose, the same in every component, so one `::part()` rule styles
- * them all: `nostr-post-composer::part(button)`. An element can carry several (`button primary`).
+ * them all: `str-post-composer::part(button)`. An element can carry several (`button primary`).
  */
-export const npPart = {
+export const strPart = {
   /** The component's outer box */
   container: 'container',
   /** A card or item of a list or feed */
@@ -101,10 +101,10 @@ export const npPart = {
   media: 'media',
 } as const;
 
-export type NpPart = (typeof npPart)[keyof typeof npPart];
+export type StrPart = (typeof strPart)[keyof typeof strPart];
 
 /**
  * Every part name, for `exportparts` on a component inside another: the outer component's
- * `::part()` then reaches the inner one (`<nostr-post-view exportparts=${npExportParts}>`).
+ * `::part()` then reaches the inner one (`<str-post-view exportparts=${strExportParts}>`).
  */
-export const npExportParts: string = Object.values(npPart).join(', ');
+export const strExportParts: string = Object.values(strPart).join(', ');

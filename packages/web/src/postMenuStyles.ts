@@ -1,5 +1,5 @@
 /**
- * @nostr-post/web - Styles of <nostr-post-menu> and its dialogs
+ * @stufftr/web - Styles of <str-post-menu> and its dialogs
  */
 
 import { css } from 'lit';
@@ -8,7 +8,7 @@ export const postMenuStyles = css`
   :host {
     position: relative;
     display: inline-block;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
   .menu {
     position: absolute;
@@ -18,6 +18,6 @@ export const postMenuStyles = css`
   }
   .item-dialog::part(dialog),
   .raw-dialog::part(dialog) {
-    width: min(48rem, calc(100vw - 2 * var(--np-space-4)));
+    width: min(48rem, calc(100vw - 2 * var(--str-space-4)));
   }
 `;

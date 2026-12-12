@@ -1,15 +1,15 @@
-/** Styles of <np-lightbox> */
+/** Styles of <str-lightbox> */
 
 import { css } from 'lit';
 
 export const lightboxStyles = css`
   dialog {
-    width: min(64rem, calc(100vw - 2 * var(--np-space-4)));
-    max-height: calc(100dvh - 2 * var(--np-space-4));
-    padding: var(--np-space-3);
+    width: min(64rem, calc(100vw - 2 * var(--str-space-4)));
+    max-height: calc(100dvh - 2 * var(--str-space-4));
+    padding: var(--str-space-3);
   }
   dialog::backdrop {
-    background: var(--np-color-scrim);
+    background: var(--str-color-scrim);
     opacity: 0.8;
   }
   .slide {
@@ -20,10 +20,10 @@ export const lightboxStyles = css`
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: var(--np-space-3);
+    padding: var(--str-space-3);
     box-sizing: border-box;
-    background: var(--np-color-scrim);
-    color: var(--np-color-on-scrim);
+    background: var(--str-color-scrim);
+    color: var(--str-color-on-scrim);
   }
   .stage {
     position: relative;
@@ -35,7 +35,7 @@ export const lightboxStyles = css`
     max-width: 100%;
     max-height: 78dvh;
     margin: 0 auto;
-    border-radius: var(--np-radius-sm);
+    border-radius: var(--str-radius-sm);
   }
   .slide:fullscreen img,
   .slide:fullscreen video {
@@ -45,20 +45,20 @@ export const lightboxStyles = css`
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    background: var(--np-color-scrim);
-    color: var(--np-color-on-scrim);
+    background: var(--str-color-scrim);
+    color: var(--str-color-on-scrim);
     opacity: 0.7;
-    font-size: var(--np-text-xl);
+    font-size: var(--str-text-xl);
   }
   .nav:hover,
   .nav:focus-visible {
     opacity: 1;
   }
   .prev {
-    left: var(--np-space-2);
+    left: var(--str-space-2);
   }
   .next {
-    right: var(--np-space-2);
+    right: var(--str-space-2);
   }
   figcaption {
     display: flex;
@@ -66,14 +66,14 @@ export const lightboxStyles = css`
     align-items: center;
     gap: 0.5rem 1rem;
     margin-top: 0.5rem;
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
   }
   .alt {
     flex-basis: 100%;
   }
   .byline {
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
   }
   .tools {
     display: flex;
@@ -83,9 +83,9 @@ export const lightboxStyles = css`
   }
   .slide:fullscreen .count,
   .slide:fullscreen button {
-    color: var(--np-color-on-scrim);
+    color: var(--str-color-on-scrim);
   }
   a {
-    color: var(--np-color-primary);
+    color: var(--str-color-primary);
   }
 `;

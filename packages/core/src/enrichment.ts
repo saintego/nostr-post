@@ -1,13 +1,13 @@
 /**
- * @nostr-post/core - Form data enrichment pipeline
+ * @stufftr/core - Form data enrichment pipeline
  *
  * Cross-platform utility for running plugin-owned enrichments before event
  * coordination. Works in any environment (browser, Node, React Native)
  * without DOM dependencies.
  *
  * Usage:
- *   import { prepareFormData } from '@nostr-post/core/enrichment';
- *   import { pluginRegistry } from '@nostr-post/plugins/registry';
+ *   import { prepareFormData } from '@stufftr/core/enrichment';
+ *   import { pluginRegistry } from '@stufftr/plugins/registry';
  *
  *   const enriched = prepareFormData(manifest, formData, (id) => pluginRegistry.get(id));
  *   const result  = coordinateEvents(manifest, enriched, {

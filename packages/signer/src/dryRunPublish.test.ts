@@ -1,4 +1,4 @@
-import type { NostrTag } from '@nostr-post/core/types';
+import type { NostrTag } from '@stufftr/core/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearDryRunEntries, getDryRunEntries, logDryRunEvent, setDryRun } from './dryRun';
 import {

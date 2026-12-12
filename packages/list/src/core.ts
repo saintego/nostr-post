@@ -1,12 +1,13 @@
 /**
- * @nostr-post/list - Core
+ * @stufftr/list - Core
  *
  * NIP-51 bookmark lists as pure functions: read list events, add and remove items,
  * create and delete lists. No relays, signer or DOM here (see lists.ts for those).
  */
 
-import { slugify } from '@nostr-post/core/textNormalize';
-import type { ManifestList, NostrPostManifest } from '@nostr-post/core/types';
+import { LEGACY_NAMESPACE, NAMESPACE, NAMESPACES } from '@stufftr/core/nip78';
+import { slugify } from '@stufftr/core/textNormalize';
+import type { ManifestList, NostrPostManifest } from '@stufftr/core/types';
 import {
   BOOKMARK_LISTS,
   BOOKMARK_SET_KIND,
@@ -115,18 +116,32 @@ export const newBookmarksEvent = (pubkey: string, now: number): ListEvent => ({
 });
 
 /**
- * The d-tag of a list the user creates by title: `nostr-post:<slug>` (`nostr-post:liked`), the
+ * The d-tag of a list the user creates by title: `stufftr:<slug>` (`stufftr:liked`), the
  * same for the same title, so creating it again adds to the existing list; a title without
  * letters or digits gets `fallback` (e.g. a random part)
  */
 export const newSetDTag = (title: string, fallback: string): string => {
   const slug = slugify(title, { foldAccents: true, punctuation: 'separate' });
-  return `nostr-post:${slug || fallback}`;
+  return `${NAMESPACE}:${slug || fallback}`;
 };
 
-/** The type in a manifest list's d-tag (`beer` in `nostr-post:beer:liked`), if it has one */
-export const listTypeOf = (list: { dTag: string }): string | undefined =>
-  list.dTag.match(/^nostr-post:([^:]+):./)?.[1];
+/**
+ * The type in a manifest list's d-tag (`beer` in `stufftr:beer:liked`, or in `nostr-post:…` from
+ * before the rename), if it has one
+ */
+export const listTypeOf = (list: { dTag: string }): string | undefined => {
+  const namespace = NAMESPACES.find((n) => list.dTag.startsWith(`${n}:`));
+  return namespace ? list.dTag.slice(namespace.length + 1).match(/^([^:]+):./)?.[1] : undefined;
+};
+
+/**
+ * The d-tag a preset list had before the rename (#648): `nostr-post:` instead of `stufftr:`, so
+ * a user's list from then is still found; undefined for a d-tag in neither namespace
+ */
+export const legacyListDTag = (dTag: string): string | undefined =>
+  dTag.startsWith(`${NAMESPACE}:`)
+    ? `${LEGACY_NAMESPACE}:${dTag.slice(NAMESPACE.length + 1)}`
+    : undefined;
 
 /**
  * The list among `lists` with this title (any case), e.g. to reuse instead of creating
@@ -227,7 +242,7 @@ export interface ListPreset {
 
 /** The d-tags and titles of lists as manifests name them (`lists`), for a list type */
 export const listPresets = (lists: ManifestList[], type: string): ListPreset[] =>
-  lists.map((l) => ({ dTag: l.dTag ?? `nostr-post:${type}:${l.id}`, label: l.label }));
+  lists.map((l) => ({ dTag: l.dTag ?? `${NAMESPACE}:${type}:${l.id}`, label: l.label }));
 
 /** A manifest's lists (`lists`), their d-tags typed by its `listType`, else its id */
 export const manifestListPresets = (manifest: NostrPostManifest | undefined): ListPreset[] =>
@@ -244,7 +259,8 @@ export function listAtAddress(address: string, title?: string): BookmarkList | n
 
 /**
  * `lists` with the type's preset lists first (unpublished ones for those the user hasn't
- * got yet), then the others in their order
+ * got yet), then the others in their order. A user's list from before the rename (its d-tag
+ * `nostr-post:…`, #648) stands for its preset when there is none under the new d-tag.
  */
 export function withPresets(
   lists: BookmarkList[],
@@ -254,7 +270,12 @@ export function withPresets(
 ): BookmarkList[] {
   const presetLists = presets.flatMap((preset) => {
     const address = listAddress(listKind.set, pubkey, preset.dTag);
-    const list = lists.find((l) => l.address === address) ?? listAtAddress(address, preset.label);
+    const legacy = legacyListDTag(preset.dTag);
+    const legacyAddress = legacy && listAddress(listKind.set, pubkey, legacy);
+    const list =
+      lists.find((l) => l.address === address) ??
+      lists.find((l) => l.address === legacyAddress) ??
+      listAtAddress(address, preset.label);
     return list ? [list] : [];
   });
   const presetAddresses = new Set(presetLists.map((l) => l.address));

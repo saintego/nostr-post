@@ -1,16 +1,16 @@
 /**
- * @nostr-post/plugin-profile - <np-profile-input>
+ * @stufftr/plugin-profile - <str-profile-input>
  *
  * People picker: people the user knows and follows first, then found by name (NIP-50 search
- * relays), or a pasted npub/nprofile (<np-people-search>); each picked person can get a role
+ * relays), or a pasted npub/nprofile (<str-people-search>); each picked person can get a role
  * (suggestions from `metadata.roles`).
  * Accepts .value (Person[]) and .field (PostField).
- * Dispatches 'np-value-changed' with { detail: { value: Person[] | undefined } }.
+ * Dispatches 'str-value-changed' with { detail: { value: Person[] | undefined } }.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { fetchProfiles, type NostrProfile } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { fetchProfiles, type NostrProfile } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { fieldRoles, type Person, peopleOf, withoutPerson, withPerson } from '../core';
@@ -21,9 +21,9 @@ import { DEFAULT_PROFILE_MESSAGES, type ProfileMessages } from './profileMessage
 import { renderPersonName } from './profileParts';
 import { profileStyles } from './profileStyles';
 
-@customElement('np-profile-input')
-export class NpProfileInput extends NpElement {
-  static override styles = [...npStyles, profileStyles];
+@customElement('str-profile-input')
+export class StrProfileInput extends StrElement {
+  static override styles = [...strStyles, profileStyles];
 
   @property({ type: Array }) value?: Person[];
   @property({ type: Object }) field?: PostField;
@@ -51,7 +51,7 @@ export class NpProfileInput extends NpElement {
 
   _emit(people: Person[]): void {
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', {
+      new CustomEvent('str-value-changed', {
         detail: { value: people.length > 0 ? people : undefined },
         bubbles: true,
         composed: true,
@@ -80,9 +80,9 @@ export class NpProfileInput extends NpElement {
             <div class="person">
               ${renderPersonName(person.pubkey, profile)}
               <input
-                class="role-input np-input"
+                class="role-input str-input"
                 part="input"
-                list="np-profile-roles"
+                list="str-profile-roles"
                 aria-label=${m.role}
                 placeholder=${m.rolePlaceholder}
                 .value=${person.role ?? ''}
@@ -99,7 +99,7 @@ export class NpProfileInput extends NpElement {
               />
               <button
                 type="button"
-                class="remove np-icon-button"
+                class="remove str-icon-button"
                 part="button"
                 aria-label=${m.remove(name)}
                 @click=${() => this._emit(withoutPerson(this._people, person.pubkey))}
@@ -110,22 +110,22 @@ export class NpProfileInput extends NpElement {
           `;
         })}
       </div>
-      <datalist id="np-profile-roles">
+      <datalist id="str-profile-roles">
         ${roles.map((role) => html`<option value=${role}></option>`)}
       </datalist>
-      <np-people-search
+      <str-people-search
         .exclude=${this._people.map((p) => p.pubkey)}
         .searchRelays=${searchRelays}
         .messages=${this.messages}
         exportparts="input, menu"
-        @np-person-pick=${(e: CustomEvent<PickedPerson>) => this._pick(e.detail)}
-      ></np-people-search>
+        @str-person-pick=${(e: CustomEvent<PickedPerson>) => this._pick(e.detail)}
+      ></str-people-search>
     `;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-profile-input': NpProfileInput;
+    'str-profile-input': StrProfileInput;
   }
 }

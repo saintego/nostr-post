@@ -1,18 +1,18 @@
 /**
- * @nostr-post/web - Base component utilities
+ * @stufftr/web - Base component utilities
  *
- * Shared functionality for all nostr-post Web Components
+ * Shared functionality for all stufftr Web Components
  */
 
-import { NpElement } from '@nostr-post/ui/web';
+import { StrElement } from '@stufftr/ui/web';
 
 // Re-export theme
 export { baseStyles } from './theme';
 
 /**
- * Base class for all nostr-post Web Components
+ * Base class for all stufftr Web Components
  */
-export class NostrPostElement extends NpElement {
+export class NostrPostElement extends StrElement {
   /**
    * Dispatch a custom event with detail
    */

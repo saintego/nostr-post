@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nostr-post Support Page</title>
-  <!-- The design system's primitives (np-button, np-input), at the Pages root next to the bundle -->
+  <title>stufftr Support Page</title>
+  <!-- The design system's primitives (str-button, str-input), at the Pages root next to the bundle -->
   <link rel="stylesheet" href="../../ui.css" />
   <style>
     body {
       margin: 0;
-      padding: var(--np-space-6, 24px) var(--np-space-4, 16px);
-      font-family: var(--np-font-family, system-ui, sans-serif);
-      background: var(--np-color-surface);
-      color: var(--np-color-on-surface);
+      padding: var(--str-space-6, 24px) var(--str-space-4, 16px);
+      font-family: var(--str-font-family, system-ui, sans-serif);
+      background: var(--str-color-surface);
+      color: var(--str-color-on-surface);
     }
 
     main {
@@ -20,36 +20,36 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: var(--np-space-6, 24px);
+      gap: var(--str-space-6, 24px);
     }
 
     h1 {
       margin: 0;
-      font-size: var(--np-text-2xl);
+      font-size: var(--str-text-2xl);
     }
 
     h2 {
-      margin: 0 0 var(--np-space-2, 8px);
-      font-size: var(--np-text-lg);
+      margin: 0 0 var(--str-space-2, 8px);
+      font-size: var(--str-text-lg);
     }
 
     p {
-      margin: 0 0 var(--np-space-3, 12px);
-      color: var(--np-color-on-surface-variant);
+      margin: 0 0 var(--str-space-3, 12px);
+      color: var(--str-color-on-surface-variant);
     }
 
     section {
-      padding: var(--np-space-4, 16px);
-      border-radius: var(--np-radius-lg);
-      background: var(--np-color-surface-container-low);
+      padding: var(--str-space-4, 16px);
+      border-radius: var(--str-radius-lg);
+      background: var(--str-color-surface-container-low);
     }
 
     .row {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--np-space-2, 8px);
+      gap: var(--str-space-2, 8px);
       align-items: center;
-      margin-bottom: var(--np-space-3, 12px);
+      margin-bottom: var(--str-space-3, 12px);
     }
 
     .row input {
@@ -58,7 +58,7 @@
     }
 
     code {
-      font-family: var(--np-font-family-mono);
+      font-family: var(--str-font-family-mono);
     }
 
     [hidden] {
@@ -83,7 +83,7 @@
         one grid of cards. Every link and code has a ⋯ menu (QR, copy, share, open).
       </p>
       <div class="row">
-        <button type="button" class="np-button np-outlined" id="theme">Dark / light</button>
+        <button type="button" class="str-button str-outlined" id="theme">Dark / light</button>
       </div>
     </header>
 
@@ -91,42 +91,42 @@
       <h2>WorldTrip's support page</h2>
       <p>
         The options of <a href="https://www.worldtrip.guide/support">worldtrip.guide/support</a>,
-        shown by <code>&lt;nostr-post-view&gt;</code> from values given here (nothing published).
+        shown by <code>&lt;str-post-view&gt;</code> from values given here (nothing published).
         Without an author, the Lightning address pays with a plain invoice, not a zap.
       </p>
-      <nostr-post-view id="worldtrip" class="inline" hide-menu></nostr-post-view>
+      <str-post-view id="worldtrip" class="inline" hide-menu></str-post-view>
     </section>
 
     <section>
       <h2>Behind a button</h2>
-      <p><code>&lt;np-dialog-button&gt;</code> opens anything in a dialog, here the same page.</p>
-      <np-dialog-button label="♥ Support WorldTrip" heading="Support WorldTrip">
-        <nostr-post-view id="worldtrip-dialog" class="inline" hide-menu></nostr-post-view>
-      </np-dialog-button>
+      <p><code>&lt;str-dialog-button&gt;</code> opens anything in a dialog, here the same page.</p>
+      <str-dialog-button label="♥ Support WorldTrip" heading="Support WorldTrip">
+        <str-post-view id="worldtrip-dialog" class="inline" hide-menu></str-post-view>
+      </str-dialog-button>
     </section>
 
     <section>
       <h2>Anyone's support page</h2>
       <p>
-        Load a person's page by npub (<code>&lt;nostr-post-address&gt;</code>, d-tag
+        Load a person's page by npub (<code>&lt;str-post-address&gt;</code>, d-tag
         <code>nostr-post-support</code>). Signed in, set up or edit your own with
-        <code>&lt;nostr-post-composer&gt;</code> and this manifest.
+        <code>&lt;str-post-composer&gt;</code> and this manifest.
       </p>
       <div class="row">
-        <input class="np-input" id="npub" placeholder="npub1…" aria-label="npub" />
-        <button type="button" class="np-button np-outlined" id="load">Load</button>
-        <button type="button" class="np-button np-filled" id="mine">Sign in: set up or edit mine</button>
+        <input class="str-input" id="npub" placeholder="npub1…" aria-label="npub" />
+        <button type="button" class="str-button str-outlined" id="load">Load</button>
+        <button type="button" class="str-button str-filled" id="mine">Sign in: set up or edit mine</button>
       </div>
-      <nostr-post-address id="by-npub" hidden></nostr-post-address>
-      <nostr-post-composer id="composer" auto-publish hide-header d-tag="nostr-post-support" hidden></nostr-post-composer>
+      <str-post-address id="by-npub" hidden></str-post-address>
+      <str-post-composer id="composer" auto-publish hide-header d-tag="nostr-post-support" hidden></str-post-composer>
     </section>
   </main>
 
   <!-- Sign-in: extension (NIP-07), bunker (NIP-46) or OAuth, through the shard signer bridge -->
   <script src="https://signer.shardsigner.com/nostr-bridge.js" data-permissions="lists" data-layout="floating" data-theme="light"></script>
   <script type="module">
-    // The CDN bundle at the Pages root; use https://saintego.github.io/nostr-post/nostr-post.js elsewhere
-    import { decodeProfile, encodeNpub, getPublicKey } from '../../nostr-post.js';
+    // The CDN bundle at the Pages root; use https://stufftr-org.github.io/kit/stufftr.js elsewhere
+    import { decodeProfile, encodeNpub, getPublicKey } from '../../stufftr.js';
 
     // The support page's manifest: plain data, here inline (it can also be published and used
     // by its address)

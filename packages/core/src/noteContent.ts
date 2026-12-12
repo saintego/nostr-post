@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Note content tokens
+ * @stufftr/core - Note content tokens
  *
  * Splits a kind 1 note's text into the parts other clients render inline:
  * links (images and videos shown in place), #hashtags and NIP-27 `nostr:` references.

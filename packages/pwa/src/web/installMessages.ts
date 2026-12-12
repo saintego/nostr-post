@@ -1,4 +1,4 @@
-/** User-facing text of <nostr-post-install>, with English defaults (apps override any of it) */
+/** User-facing text of <str-post-install>, with English defaults (apps override any of it) */
 
 export interface InstallMessages {
   /** The button that installs the app (or opens the how-to) */

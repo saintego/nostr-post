@@ -1,12 +1,12 @@
 /**
- * @nostr-post/web - <nostr-post-composer> Web Component
+ * @stufftr/web - <str-post-composer> Web Component
  * A universal composer for creating Nostr posts using manifests
  * Supports automatic signing and publishing via NIP-07
  */
 
-import { getActiveKinds, getSelectablePublishFormats } from '@nostr-post/core/manifestMappings';
-import { type NostrPostManifest, STANDARD_KIND1_POST_MANIFEST } from '@nostr-post/core/types';
-import { missingUploadsIn } from '@nostr-post/local';
+import { getActiveKinds, getSelectablePublishFormats } from '@stufftr/core/manifestMappings';
+import { type NostrPostManifest, STANDARD_KIND1_POST_MANIFEST } from '@stufftr/core/types';
+import { missingUploadsIn } from '@stufftr/local';
 import {
   buildInitialFormData,
   type CoordinateOptions,
@@ -21,7 +21,7 @@ import {
   type ValidationResult,
   validateAndCoordinate,
   waitForUploads,
-} from '@nostr-post/posts';
+} from '@stufftr/posts';
 import { html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles, NostrPostElement } from './baseComponent';
@@ -40,7 +40,7 @@ import './composerElement';
 import { ensurePluginsForManifest } from './pluginAutoLoad';
 import { fetchManifestByATag, SIGNING_EVENT, type SignedEvent, type SigningDetail } from './signer';
 
-@customElement('nostr-post-composer')
+@customElement('str-post-composer')
 export class NostrPostComposer extends NostrPostElement {
   static styles = [baseStyles, composerStyle];
 
@@ -446,9 +446,9 @@ export class NostrPostComposer extends NostrPostElement {
     const showReplyPanel = this.showReplyTarget || this.editableReplyTarget;
 
     return html`
-      <div class="composer np-card np-outlined" part="container">
+      <div class="composer str-card str-outlined" part="container">
         ${this.hideHeader ? '' : renderComposerHeader(manifest.metadata, this)}
-        ${this.successMessage ? html`<div class="np-message np-success" role="status">${this.successMessage}</div>` : ''}
+        ${this.successMessage ? html`<div class="str-message str-success" role="status">${this.successMessage}</div>` : ''}
         ${renderHiddenFieldErrors(manifest, this.errors, this.excludeFields, this.prefill)}
         <form novalidate @submit=${this.handleSubmit}>
           ${renderPublishFormatPicker(

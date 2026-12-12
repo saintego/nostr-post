@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local - Capturing a publish
+ * @stufftr/local - Capturing a publish
  *
  * Runs an app's usual publish (e.g. the composer's, with its publish hooks), but every event it
  * would send goes into a list instead of to the relays (signer's `setPublishCapture`). Pages the
@@ -8,11 +8,7 @@
  * only logged.
  */
 
-import {
-  type PublishCaptureOptions,
-  type SignedEntry,
-  setPublishCapture,
-} from '@nostr-post/signer';
+import { type PublishCaptureOptions, type SignedEntry, setPublishCapture } from '@stufftr/signer';
 import { capturedEntries } from './item';
 
 /**

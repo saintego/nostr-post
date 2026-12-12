@@ -1,27 +1,27 @@
 /**
- * <nostr-post-private>: marks a private event (`event`) with its space's name, and lets its author
+ * <str-post-private>: marks a private event (`event`) with its space's name, and lets its author
  * make it public after a confirmation. Shows nothing for public events. Fires `made-public` with
  * the public event. Parts: `badge`, `button`, `dialog`, `header`, `primary`, `error`.
  */
 
-import { knownPublicKey, type SignedEvent } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { knownPublicKey, type SignedEvent } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import '@nostr-post/ui/web/dialog';
+import '@stufftr/ui/web/dialog';
 import { isProtected } from '../private/protected';
 import { makePublic, spaceOf } from '../private/spaces';
 import { DEFAULT_SPACES_MESSAGES, type SpacesMessages } from './spacesMessages';
 
-@customElement('nostr-post-private')
-export class NostrPostPrivate extends NpElement {
+@customElement('str-post-private')
+export class NostrPostPrivate extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: inline-flex;
         align-items: center;
-        gap: var(--np-space-1);
+        gap: var(--str-space-1);
       }
     `,
   ];
@@ -52,27 +52,27 @@ export class NostrPostPrivate extends NpElement {
   }
 
   _renderDialog(event: SignedEvent, m: SpacesMessages) {
-    return html`<np-dialog
+    return html`<str-dialog
       exportparts="dialog, header"
       heading=${m.makePublic}
       open
       @close=${() => (this._open = false)}
     >
-      <p class="np-message" role="status">${this._done ? m.madePublic : m.confirm}</p>
+      <p class="str-message" role="status">${this._done ? m.madePublic : m.confirm}</p>
       ${
         this._error
-          ? html`<p class="np-message np-error" part="error" role="alert">${this._error}</p>`
+          ? html`<p class="str-message str-error" part="error" role="alert">${this._error}</p>`
           : nothing
       }
       ${
         this._done
           ? nothing
-          : html`<div class="np-dialog-actions">
-              <button class="np-button" part="button" @click=${() => (this._open = false)}>
+          : html`<div class="str-dialog-actions">
+              <button class="str-button" part="button" @click=${() => (this._open = false)}>
                 ${m.cancel}
               </button>
               <button
-                class="np-button np-filled"
+                class="str-button str-filled"
                 part="button primary"
                 ?disabled=${this._busy}
                 @click=${() => void this._makePublic(event)}
@@ -81,7 +81,7 @@ export class NostrPostPrivate extends NpElement {
               </button>
             </div>`
       }
-    </np-dialog>`;
+    </str-dialog>`;
   }
 
   override render() {
@@ -89,14 +89,14 @@ export class NostrPostPrivate extends NpElement {
     if (!event || !isProtected(event)) return nothing;
     const m = { ...DEFAULT_SPACES_MESSAGES, ...this.messages };
     const isOwn = knownPublicKey() === event.pubkey;
-    return html`<span class="np-badge np-info" part="badge"
+    return html`<span class="str-badge str-info" part="badge"
         >🔒 ${m.private(spaceOf(event.id)?.name)}</span
       >
       ${
         isOwn
           ? html`<button
               type="button"
-              class="np-button np-text"
+              class="str-button str-text"
               part="button"
               @click=${() => {
                 this._done = false;
@@ -113,6 +113,6 @@ export class NostrPostPrivate extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-private': NostrPostPrivate;
+    'str-post-private': NostrPostPrivate;
   }
 }

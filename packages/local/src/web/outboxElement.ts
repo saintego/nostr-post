@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/web - <nostr-post-outbox>: the queue
+ * @stufftr/local/web - <str-post-outbox>: the queue
  *
  * Each item with its thumbnail, title, state, size to upload, how long it has waited, its
  * time (timed posts), the reason it failed, and its actions: Upload now, Send now, Retry, Cancel
@@ -8,8 +8,8 @@
  * and "Send all now". Default: the browser outbox (`browserOutbox`) and the signer's pubkey.
  */
 
-import { getPublicKey } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { getPublicKey } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { connectionConditions } from '../browser/connection';
@@ -37,16 +37,16 @@ const OLD_SECONDS = 4 * 86400;
 /** Badge tone of each state */
 const STATE_TONE: Record<OutboxState, string> = {
   draft: '',
-  waiting: 'np-warning',
-  uploading: 'np-info',
-  publishing: 'np-info',
-  published: 'np-success',
-  failed: 'np-error',
+  waiting: 'str-warning',
+  uploading: 'str-info',
+  publishing: 'str-info',
+  published: 'str-success',
+  failed: 'str-error',
 };
 
-@customElement('nostr-post-outbox')
-export class NostrPostOutbox extends NpElement {
-  static override styles = [...npStyles, outboxStyles];
+@customElement('str-post-outbox')
+export class NostrPostOutbox extends StrElement {
+  static override styles = [...strStyles, outboxStyles];
 
   /** The outbox; default the browser's */
   @property({ attribute: false }) outbox?: Outbox;
@@ -142,7 +142,7 @@ export class NostrPostOutbox extends NpElement {
     if (changedElsewhere(item, device)) parts.push(m.changedElsewhere);
     const [state, ...rest] = parts;
     return html`<div class="meta">
-      <span class="np-badge ${STATE_TONE[item.state]}" part="badge">${state}</span>
+      <span class="str-badge ${STATE_TONE[item.state]}" part="badge">${state}</span>
       ${rest.join(' · ')}
       ${isLate(item, now) ? html` · <span class="late">${m.late}</span>` : nothing}
     </div>`;
@@ -152,19 +152,19 @@ export class NostrPostOutbox extends NpElement {
     const m = this._m;
     const image = item.uploads.find((u) => u.type.startsWith('image/'));
     const thumb = image ? this._thumbs.get(image.fileKey) : undefined;
-    return html`<li class="np-list-item" part="card">
+    return html`<li class="str-list-item" part="card">
       ${thumb ? html`<img class="thumb" part="media" src=${thumb} alt="" />` : nothing}
       <div class="body">
         <div class="title">${item.title || m.untitled}</div>
         ${this._meta(item, now)}
-        ${item.error ? html`<div class="np-field-error" part="error">${item.error}</div>` : nothing}
-        <div class="actions np-toolbar" part="actions">
+        ${item.error ? html`<div class="str-field-error" part="error">${item.error}</div>` : nothing}
+        <div class="actions str-toolbar" part="actions">
           ${itemActions(item, now)
             .filter((action) => !(this.noEdit && action === 'edit'))
             .map(
               (action) => html`<button
               type="button"
-              class="np-button np-small ${action === 'remove' ? 'np-danger np-text' : ''}"
+              class="str-button str-small ${action === 'remove' ? 'str-danger str-text' : ''}"
               part="button"
               @click=${() => this._act(item, action)}
             >
@@ -183,12 +183,12 @@ export class NostrPostOutbox extends NpElement {
     const old = this._items.some((i) => waitingFor(i, now) > OLD_SECONDS);
     return html`
       <div class="head" part="header">
-        <h3 class="np-title" part="title">${m.heading}</h3>
+        <h3 class="str-title" part="title">${m.heading}</h3>
         ${
           canSend
             ? html`<button
                 type="button"
-                class="np-button np-filled np-small"
+                class="str-button str-filled str-small"
                 part="button primary"
                 @click=${() => this._sendAll()}
               >
@@ -199,16 +199,16 @@ export class NostrPostOutbox extends NpElement {
       </div>
       ${
         this._items.length === 0
-          ? html`<div class="empty np-empty">${m.empty}</div>`
-          : html`<ul class="np-list">${this._items.map((item) => this._row(item, now))}</ul>`
+          ? html`<div class="empty str-empty">${m.empty}</div>`
+          : html`<ul class="str-list">${this._items.map((item) => this._row(item, now))}</ul>`
       }
-      ${old ? html`<p class="np-message np-warning">${m.oldWarning}</p>` : nothing}
+      ${old ? html`<p class="str-message str-warning">${m.oldWarning}</p>` : nothing}
     `;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-outbox': NostrPostOutbox;
+    'str-post-outbox': NostrPostOutbox;
   }
 }

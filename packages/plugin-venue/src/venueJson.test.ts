@@ -1,4 +1,4 @@
-import type { PostField } from '@nostr-post/plugins/types';
+import type { PostField } from '@stufftr/plugins/types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { venuePlugin } from './core';
 

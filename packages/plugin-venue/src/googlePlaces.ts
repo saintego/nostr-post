@@ -1,7 +1,7 @@
 /**
  * Google Maps short links (`maps.app.goo.gl/…`, what the phone apps share) resolved with
  * Google Places API (New) Text Search, using a key the host app provides
- * (`configureVenuePlugin({ getGooglePlacesKey })`); nostr-post never stores or asks for it.
+ * (`configureVenuePlugin({ getGooglePlacesKey })`); stufftr never stores or asks for it.
  * A browser can't open a short link itself, so the place is searched by the name and
  * address the phone's share text has above the link (or a name the author types).
  *
@@ -11,7 +11,7 @@
  * shown for picking. No DOM dependencies.
  */
 
-import type { Result } from '@nostr-post/plugins/types';
+import type { Result } from '@stufftr/plugins/types';
 import type { VenueData } from './core';
 import { googlePlacesKey } from './googleEmbed';
 import type { GoogleMapsLink } from './googleLink';

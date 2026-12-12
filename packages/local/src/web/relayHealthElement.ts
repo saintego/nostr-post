@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/web - <nostr-post-relay-health>: the notice when the user's relays dropped
+ * @stufftr/local/web - <str-post-relay-health>: the notice when the user's relays dropped
  * some of their events (#454)
  *
  * With `.store` (the offline cache, `startOfflineCache().store`) it checks the signed-in user's
@@ -14,8 +14,8 @@
  * page). It never picks or pays for a relay.
  */
 
-import { knownPublicKey, type SignedEvent } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { knownPublicKey, type SignedEvent } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { mayDownload } from '../browser/connection';
@@ -45,9 +45,9 @@ type RowState =
   | { step: 'choose'; plan: ReuploadPlan }
   | { step: 'done'; text: string };
 
-@customElement('nostr-post-relay-health')
-export class NostrPostRelayHealth extends NpElement {
-  static override styles = [...npStyles, relayHealthStyles];
+@customElement('str-post-relay-health')
+export class NostrPostRelayHealth extends StrElement {
+  static override styles = [...strStyles, relayHealthStyles];
 
   /** The offline cache holding the user's events; checks run when due */
   @property({ attribute: false }) store?: CacheStore;
@@ -195,9 +195,9 @@ export class NostrPostRelayHealth extends NpElement {
             >`
           : nothing
       )}
-      <div class="np-toolbar" part="actions">
+      <div class="str-toolbar" part="actions">
         <button
-          class="np-button np-filled np-small"
+          class="str-button str-filled str-small"
           part="button primary"
           @click=${() => this._send(relay, plan)}
         >
@@ -209,21 +209,21 @@ export class NostrPostRelayHealth extends NpElement {
 
   _renderActions(report: RelayReport) {
     const m = this._m;
-    return html`<div class="np-toolbar" part="actions">
+    return html`<div class="str-toolbar" part="actions">
       <button
-        class="np-button np-filled np-small"
+        class="str-button str-filled str-small"
         part="button primary"
         @click=${() => this._sendAgain(report.relay)}
       >
         ${m.sendAgain}
       </button>
-      <button class="np-button np-small" part="button" @click=${() => this._otherRelay(report)}>
+      <button class="str-button str-small" part="button" @click=${() => this._otherRelay(report)}>
         ${m.otherRelay}
       </button>
       ${
         this.relayPage
           ? html`<a
-              class="np-button np-text np-small"
+              class="str-button str-text str-small"
               part="button"
               href=${this.relayPage}
               target="_blank"
@@ -232,10 +232,10 @@ export class NostrPostRelayHealth extends NpElement {
             >`
           : nothing
       }
-      <button class="np-button np-text np-small" part="button" @click=${() => this._dismiss(report)}>
+      <button class="str-button str-text str-small" part="button" @click=${() => this._dismiss(report)}>
         ${m.dismiss}
       </button>
-      <button class="np-button np-text np-small" part="button" @click=${() => this._mute(report)}>
+      <button class="str-button str-text str-small" part="button" @click=${() => this._mute(report)}>
         ${m.mute}
       </button>
     </div>`;
@@ -244,7 +244,7 @@ export class NostrPostRelayHealth extends NpElement {
   _renderRelay(report: RelayReport) {
     const m = this._m;
     const row = this._rows.get(report.relay) ?? { step: 'idle' };
-    return html`<div class="relay np-message np-warning" part="card">
+    return html`<div class="relay str-message str-warning" part="card">
       <span part="title">${m.dropped(report.relay, report.missing.length)}</span>
       ${row.step === 'idle' ? this._renderActions(report) : nothing}
       ${row.step === 'busy' ? html`<span part="hint">${m.sending}</span>` : nothing}
@@ -256,10 +256,10 @@ export class NostrPostRelayHealth extends NpElement {
   _renderStatus(prefs: ReturnType<typeof readPrefs>) {
     const m = this._m;
     const last = prefs.lastCheck ? new Date(prefs.lastCheck * 1000) : undefined;
-    return html`<div class="status np-toolbar" part="header">
+    return html`<div class="status str-toolbar" part="header">
       <span class="note" part="hint">${this._checking ? m.checking : m.lastChecked(last)}</span>
       <button
-        class="np-button np-text np-small"
+        class="str-button str-text str-small"
         part="button"
         ?disabled=${this._checking || !this.store}
         @click=${() => this.check()}
@@ -290,6 +290,6 @@ export class NostrPostRelayHealth extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-relay-health': NostrPostRelayHealth;
+    'str-post-relay-health': NostrPostRelayHealth;
   }
 }

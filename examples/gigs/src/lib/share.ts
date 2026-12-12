@@ -10,9 +10,9 @@ import {
   agendaSummary,
   agendaText,
   agendaWindowFor,
-} from '@nostr-post/calendar';
-import { agendaImage } from '@nostr-post/calendar/web';
-import { fetchEvents } from '@nostr-post/signer';
+} from '@stufftr/calendar';
+import { agendaImage } from '@stufftr/calendar/web';
+import { fetchEvents } from '@stufftr/signer';
 
 /** What the browse page shows */
 export interface ShareOptions {

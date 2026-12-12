@@ -1,13 +1,13 @@
 /**
- * @nostr-post/list - loading the signed-in user's lists
+ * @stufftr/list - loading the signed-in user's lists
  *
  * Step by step, so a UI can show what it waits for: the signer (a remote signer or a
  * permission prompt can take a while), then the relays. The manifest's lists show as soon
- * as the pubkey is known. Framework-free: <np-list-save> and <np-list-input> use it, and so
+ * as the pubkey is known. Framework-free: <str-list-save> and <str-list-input> use it, and so
  * can any other UI.
  */
 
-import { clearPublicKeyCache, getPublicKey, hasNostrSigner } from '@nostr-post/signer';
+import { clearPublicKeyCache, getPublicKey, hasNostrSigner } from '@stufftr/signer';
 import { type ListPreset, withBookmarks, withPresets } from './core';
 import { fetchLists } from './lists';
 import { BOOKMARK_LISTS, type BookmarkList, type ListKind } from './types';

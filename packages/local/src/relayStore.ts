@@ -14,7 +14,7 @@ import {
   publishToRelays,
   type SignedEvent,
   subscribeToRelay,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { type EventStore, fail, ok } from './store';
 
 export interface RelayStoreOptions {

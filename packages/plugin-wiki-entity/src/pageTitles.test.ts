@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@nostr-post/signer', () => ({
+vi.mock('@stufftr/signer', () => ({
   fetchEvents: vi.fn(async () => [
     {
       kind: 30818,
@@ -96,7 +96,7 @@ describe('entityRows with pages created later', () => {
     const pages = [
       later('not-proven-musician', 'https://np.example'),
       later('doom-musician', 'https://doom.example'),
-      later('np-venue', 'https://np.example', 9),
+      later('str-venue', 'https://np.example', 9),
     ];
     const rows = entityRows(value, pages, musician);
     expect(rows.linked).toEqual([

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-reference - Core
+ * @stufftr/plugin-reference - Core
  *
  * Extracts external links (r tags) and nostr identity references (p/q/a tags)
  * from an attached field's value. Designed to attach to another field via
@@ -8,7 +8,7 @@
  * No DOM dependencies — safe for SSR/Node.
  */
 
-import type { NostrUIPlugin, PostField } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField } from '@stufftr/plugins/types';
 import { nip19 } from 'nostr-tools';
 
 export interface ReferencePluginConfig {

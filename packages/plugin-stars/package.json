@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-stars",
+  "name": "@stufftr/plugin-stars",
   "version": "0.1.0",
-  "description": "Star rating plugin for nostr-post",
+  "description": "Star rating plugin for stufftr",
   "type": "module",
   "exports": {
     ".": {
@@ -28,8 +28,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {

@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugins",
+  "name": "@stufftr/plugins",
   "version": "0.2.0",
-  "description": "Plugin type definitions and registry for nostr-post",
+  "description": "Plugin type definitions and registry for stufftr",
   "type": "module",
   "exports": {
     ".": {
@@ -57,7 +57,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*"
+    "@stufftr/core": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

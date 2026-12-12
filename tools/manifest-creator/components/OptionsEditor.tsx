@@ -1,7 +1,7 @@
 'use client';
 
-import { toEnumOption } from '@nostr-post/core/enumOptions';
-import type { EnumOption, FieldOption, PostField } from '@nostr-post/core/types';
+import { toEnumOption } from '@stufftr/core/enumOptions';
+import type { EnumOption, FieldOption, PostField } from '@stufftr/core/types';
 import { styles } from './fieldEditorStyles';
 
 interface OptionsEditorProps {
@@ -56,9 +56,9 @@ const rowStyle = {
   gap: '0.375rem',
   alignItems: 'center',
   padding: '0.375rem',
-  border: '1px solid var(--np-color-outline-variant)',
-  borderRadius: 'var(--np-radius-sm)',
-  background: 'var(--np-color-surface-container-lowest)',
+  border: '1px solid var(--str-color-outline-variant)',
+  borderRadius: 'var(--str-radius-sm)',
+  background: 'var(--str-color-surface-container-lowest)',
 } as const;
 
 /** Where each input sits in an option card; the extra data input takes row 2, column 2 */
@@ -108,7 +108,7 @@ export function OptionsEditor({ field, onChange }: OptionsEditorProps) {
         </div>
         <button
           type="button"
-          className="np-button np-small"
+          className="str-button str-small"
           onClick={() => setOptions([...options, { value: '' }])}
         >
           + Add Option
@@ -149,21 +149,21 @@ export function OptionsEditor({ field, onChange }: OptionsEditorProps) {
           <div style={{ display: 'flex', gap: '0.25rem', gridColumn: 3, gridRow: '1 / span 3' }}>
             <button
               type="button"
-              className="np-button np-small"
+              className="str-button str-small"
               onClick={() => moveOption(index, -1)}
             >
               ↑
             </button>
             <button
               type="button"
-              className="np-button np-small"
+              className="str-button str-small"
               onClick={() => moveOption(index, 1)}
             >
               ↓
             </button>
             <button
               type="button"
-              className="np-button np-text np-small np-danger"
+              className="str-button str-text str-small str-danger"
               onClick={() => removeOption(index)}
             >
               ×

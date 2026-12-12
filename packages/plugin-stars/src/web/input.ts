@@ -1,21 +1,21 @@
 /**
- * @nostr-post/plugin-stars - <np-stars-input>
+ * @stufftr/plugin-stars - <str-stars-input>
  *
  * Interactive star rating input as a Lit web component.
  * Accepts .value (number) and .field (PostField).
- * Dispatches 'np-value-changed' with { detail: { value: number } }.
+ * Dispatches 'str-value-changed' with { detail: { value: number } }.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { StarsPluginConfig } from '../core';
 
-@customElement('np-stars-input')
-export class NpStarsInput extends NpElement {
+@customElement('str-stars-input')
+export class StrStarsInput extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: block;
@@ -29,7 +29,7 @@ export class NpStarsInput extends NpElement {
     }
 
     .star {
-      font-size: var(--np-text-2xl);
+      font-size: var(--str-text-2xl);
       background: transparent;
       border: none;
       cursor: pointer;
@@ -58,26 +58,26 @@ export class NpStarsInput extends NpElement {
     }
 
     .star-bg {
-      color: var(--np-color-outline-variant);
+      color: var(--str-color-outline-variant);
     }
 
     .star-fill {
-      color: var(--np-color-rating);
+      color: var(--str-color-rating);
       overflow: hidden;
       white-space: nowrap;
     }
 
     .value-label {
       margin-left: 0.5rem;
-      font-size: var(--np-text-md);
-      color: var(--np-color-on-surface-variant);
+      font-size: var(--str-text-md);
+      color: var(--str-color-on-surface-variant);
     }
 
     .value-input {
       margin-left: 0.5rem;
       width: 5rem;
       min-height: 2.25em;
-      padding: var(--np-space-1) var(--np-space-2);
+      padding: var(--str-space-1) var(--str-space-2);
     }
   `,
   ];
@@ -114,7 +114,7 @@ export class NpStarsInput extends NpElement {
   private emitValue(next: number) {
     this.value = next;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', {
+      new CustomEvent('str-value-changed', {
         detail: { value: next },
         bubbles: true,
         composed: true,
@@ -169,7 +169,7 @@ export class NpStarsInput extends NpElement {
       <div class="stars-row">
         ${stars}
         <input
-          class="value-input np-input"
+          class="value-input str-input"
           part="input"
           type="number"
           min="${this.min}"
@@ -191,6 +191,6 @@ export class NpStarsInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-stars-input': NpStarsInput;
+    'str-stars-input': StrStarsInput;
   }
 }

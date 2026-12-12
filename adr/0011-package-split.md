@@ -5,7 +5,7 @@
 - **Issues:** #219, #560, #618
 
 ## Context
-`@nostr-post/core` mixes standard Nostr helpers (`nip19`, `nip33`, `nip50`, `nip73`, `blossom`, `imeta`, `geohash`, comments, note content, event updates) with our own manifest code (`manifest`, `manifestInheritance`, `manifestMappings`, `nip78`, `fieldTypeValidation`, `formJson`, `enumOptions`, `postRoles`, `coordinator`). `signer` also holds `manifest.ts` (finding a post's manifest). Apps without manifests (a plain social app, chat, a normal calendar) would use the helpers alone.
+`@stufftr/core` mixes standard Nostr helpers (`nip19`, `nip33`, `nip50`, `nip73`, `blossom`, `imeta`, `geohash`, comments, note content, event updates) with our own manifest code (`manifest`, `manifestInheritance`, `manifestMappings`, `nip78`, `fieldTypeValidation`, `formJson`, `enumOptions`, `postRoles`, `coordinator`). `signer` also holds `manifest.ts` (finding a post's manifest). Apps without manifests (a plain social app, chat, a normal calendar) would use the helpers alone.
 
 ## Decision
 With the rename, when package names change anyway:

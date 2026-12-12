@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-links",
+  "name": "@stufftr/plugin-links",
   "version": "0.1.0",
-  "description": "Links for nostr-post: each link as a player (YouTube, Spotify, SoundCloud, Vimeo, Bandcamp), a branded button, a QR code or a plain link, chosen by JSON rules apps and manifests can extend",
+  "description": "Links for stufftr: each link as a player (YouTube, Spotify, SoundCloud, Vimeo, Bandcamp), a branded button, a QR code or a plain link, chosen by JSON rules apps and manifests can extend",
   "type": "module",
   "exports": {
     ".": {
@@ -33,10 +33,10 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/plugin-qr": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/plugin-qr": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {

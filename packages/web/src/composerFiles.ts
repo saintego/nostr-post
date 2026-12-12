@@ -1,5 +1,5 @@
 /**
- * Files into a composer from outside it: shared from another app (`@nostr-post/pwa`), or the
+ * Files into a composer from outside it: shared from another app (`@stufftr/pwa`), or the
  * page's own drop zone. They go to the composer's first field that takes files (a field input
  * with an `addFiles` method, like the media field's), as if the user dropped them there.
  */

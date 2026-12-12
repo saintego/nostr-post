@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Comments: kind-1 replies to notes (NIP-10), NIP-22 comments on anything else
+ * @stufftr/core - Comments: kind-1 replies to notes (NIP-10), NIP-22 comments on anything else
  *
  * A note (kind 1) gets kind-1 replies with NIP-10 `e` tags (`root`, `reply`). Any other event, e.g.
  * a calendar event, a wiki page or a kind-30078 post, gets NIP-22 comments (kind 1111): uppercase

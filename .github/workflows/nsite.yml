@@ -3,7 +3,7 @@ name: nsite (main)
 # Publishes `main` as named nsites (NIP-5A) on each push, through the reusable nsite-deploy.yml
 # (#503). A named site's address is `<pubkey in base36><d tag>.<gateway>`: the same on every
 # deploy, as long as the key and the d tag stay.
-# - `nostr-post` (#227): the same tree as GitHub Pages (packages, CDN bundle, every example and the
+# - `kit` (#227; `nostr-post` before the rename, #648, whose last deploy stays as it was): the same tree as GitHub Pages (packages, CDN bundle, every example and the
 #   manifest creator);
 # - `gigs` (#102): gigs on its own.
 #
@@ -64,7 +64,7 @@ jobs:
           node-version: 22
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
-      # Served from the site root (no base path, unlike GitHub Pages' /nostr-post)
+      # Served from the site root (no base path, unlike GitHub Pages' /kit)
       - run: pnpm build:pages
       # A site's event lists every file, and relays refuse large events: source maps are left out
       - run: find .pages-local -name '*.map' -delete
@@ -89,7 +89,7 @@ jobs:
     uses: ./.github/workflows/nsite-deploy.yml
     with:
       artifact: site
-      name: nostr-post
+      name: kit
       pubkey: ${{ vars.NSITE_PUBKEY }}
       relays: ${{ vars.NSITE_RELAYS }}
       servers: ${{ vars.NSITE_SERVERS }}

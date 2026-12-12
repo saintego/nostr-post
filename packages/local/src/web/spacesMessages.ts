@@ -1,4 +1,4 @@
-/** User-facing text of <nostr-post-destination> and <nostr-post-private>, with English defaults */
+/** User-facing text of <str-post-destination> and <str-post-private>, with English defaults */
 
 export interface SpacesMessages {
   /** The picker's label and its choice for everyone */

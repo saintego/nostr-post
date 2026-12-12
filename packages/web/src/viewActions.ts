@@ -1,10 +1,10 @@
 /**
- * Plugins' controls for a post (`@nostr-post/plugins/entities` event actions), shown in
- * <nostr-post-view>'s header, e.g. the list plugin's Save for manifests with `lists`
+ * Plugins' controls for a post (`@stufftr/plugins/entities` event actions), shown in
+ * <str-post-view>'s header, e.g. the list plugin's Save for manifests with `lists`
  */
 
-import type { DisplayableEvent, NostrPostManifest } from '@nostr-post/core/types';
-import { eventActionsFor } from '@nostr-post/plugins/entities';
+import type { DisplayableEvent, NostrPostManifest } from '@stufftr/core/types';
+import { eventActionsFor } from '@stufftr/plugins/entities';
 import { nothing } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 

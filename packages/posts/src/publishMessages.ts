@@ -1,6 +1,6 @@
 /**
- * @nostr-post/posts - What publishing says while it runs and when it fails, with English
- * defaults. Apps override any of it (e.g. translations); `<nostr-post-composer>`'s `messages`
+ * @stufftr/posts - What publishing says while it runs and when it fails, with English
+ * defaults. Apps override any of it (e.g. translations); `<str-post-composer>`'s `messages`
  * include these.
  */
 

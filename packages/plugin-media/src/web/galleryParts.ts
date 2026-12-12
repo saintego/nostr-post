@@ -1,7 +1,7 @@
-/** Template parts of <np-media-gallery>: the grid, and a photo or video as a lightbox slide */
+/** Template parts of <str-media-gallery>: the grid, and a photo or video as a lightbox slide */
 
-import { encodeNaddr, encodeNevent, encodeNpub } from '@nostr-post/core/nip19';
-import type { LightboxSlide } from '@nostr-post/ui/web/lightbox';
+import { encodeNaddr, encodeNevent, encodeNpub } from '@stufftr/core/nip19';
+import type { LightboxSlide } from '@stufftr/ui/web/lightbox';
 import { html, type TemplateResult } from 'lit';
 import type { MediaItem } from '../eventMedia';
 import type { MediaGalleryMessages } from './galleryMessages';

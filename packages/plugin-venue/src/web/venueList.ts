@@ -1,11 +1,11 @@
 /**
- * <np-venue-list>: a venue field with `metadata.multiple` (e.g. a brewery's
+ * <str-venue-list>: a venue field with `metadata.multiple` (e.g. a brewery's
  * taprooms). Lists the picked venues, each removable, and adds more through
- * the single-venue input's OSM search. Emits the list as `np-value-changed`.
+ * the single-venue input's OSM search. Emits the list as `str-value-changed`.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
@@ -23,10 +23,10 @@ const venueKey = (v: VenueData): string => {
 const shortName = (v: VenueData): string =>
   v.name?.split(',')[0]?.trim() || v.wikiEntity?.dTag || v.geohash;
 
-@customElement('np-venue-list')
-export class NpVenueList extends NpElement {
+@customElement('str-venue-list')
+export class StrVenueList extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     venueInputStyles,
     css`
       /* One venue per row: its name, and × to remove it at the end */
@@ -37,7 +37,7 @@ export class NpVenueList extends NpElement {
         margin-bottom: 0.375rem;
       }
       .venue-entry .clear-btn {
-        color: var(--np-color-error);
+        color: var(--str-color-error);
       }
     `,
   ];
@@ -48,7 +48,7 @@ export class NpVenueList extends NpElement {
   private _emit(value: VenueData[]): void {
     this.value = value;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', { detail: { value }, bubbles: true, composed: true })
+      new CustomEvent('str-value-changed', { detail: { value }, bubbles: true, composed: true })
     );
   }
 
@@ -75,7 +75,7 @@ export class NpVenueList extends NpElement {
             <span class="venue-name">📍 ${shortName(venue)}</span>
             <button
               type="button"
-              class="clear-btn np-icon-button" part="button"
+              class="clear-btn str-icon-button" part="button"
               aria-label="Remove"
               @click=${() => this._emit(this.value.filter((_, i) => i !== index))}
             >
@@ -84,18 +84,18 @@ export class NpVenueList extends NpElement {
           </div>
         `
       )}
-      <np-venue-input
+      <str-venue-input
         .value=${live(null)}
         .field=${single}
         .searchOnly=${true}
-        @np-value-changed=${(e: CustomEvent) => this._onPicked(e)}
-      ></np-venue-input>
+        @str-value-changed=${(e: CustomEvent) => this._onPicked(e)}
+      ></str-venue-input>
     `;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-venue-list': NpVenueList;
+    'str-venue-list': StrVenueList;
   }
 }

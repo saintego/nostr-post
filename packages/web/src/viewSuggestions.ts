@@ -1,14 +1,14 @@
 /**
- * @nostr-post/web - Suggested changes in <nostr-post-view>
+ * @stufftr/web - Suggested changes in <str-post-view>
  *
  * Update comments of people who aren't the event's editors (`suggestedUpdates`): listed under
  * the event with who suggested what. Each viewer can show the event with a suggestion applied,
  * only for themselves and only on this page; nothing is published.
  */
 
-import { parseUpdateComment } from '@nostr-post/core/eventUpdates';
-import type { DisplayableEvent } from '@nostr-post/core/types';
-import { truncatePubkey } from '@nostr-post/posts';
+import { parseUpdateComment } from '@stufftr/core/eventUpdates';
+import type { DisplayableEvent } from '@stufftr/core/types';
+import { truncatePubkey } from '@stufftr/posts';
 import { html, nothing, type TemplateResult } from 'lit';
 
 export interface SuggestionMessages {
@@ -63,7 +63,7 @@ export const renderSuggestions = (
               id
                 ? html`<button
                     type="button"
-                    class="view-suggestion-toggle np-chip"
+                    class="view-suggestion-toggle str-chip"
                     part="chip"
                     aria-pressed=${isAccepted ? 'true' : 'false'}
                     @click=${() => onToggle(id)}

@@ -1,5 +1,5 @@
 /**
- * User-facing text of <nostr-post-feed>, with English defaults. Apps override any of it
+ * User-facing text of <str-post-feed>, with English defaults. Apps override any of it
  * through the feed's `messages` property (e.g. translations).
  */
 export interface FeedMessages {

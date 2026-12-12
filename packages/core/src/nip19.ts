@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - NIP-19 entities (bech32), without dependencies
+ * @stufftr/core - NIP-19 entities (bech32), without dependencies
  *
  * Encodes and decodes `naddr` addresses, encodes `nevent` and `npub`, and reads the pubkey of
  * `npub` / `nprofile`.

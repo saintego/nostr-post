@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Manifest validation and parsing
+ * @stufftr/core - Manifest validation and parsing
  *
  * Pure functions for validating and working with NostrPostManifest structures.
  * All functions are immutable and side-effect free.

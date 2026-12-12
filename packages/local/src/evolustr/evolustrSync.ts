@@ -8,7 +8,7 @@
 import type { createEvolu, EvoluSchema } from '@evolu/common';
 import type { ConnectResult, Evolustr, SecretCache, Status, UserAction } from '@evolustr/client';
 import type { Nip07, Relays, Signer } from '@evolustr/core';
-import { DEFAULT_RELAYS } from '@nostr-post/signer';
+import { DEFAULT_RELAYS } from '@stufftr/signer';
 import { deviceId, notifyOutboxChanged } from '../browser/device';
 import { indexedDbStorage } from '../browser/indexedDb';
 import { localStorageSettings } from '../browser/localSettings';

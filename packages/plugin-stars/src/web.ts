@@ -1,16 +1,16 @@
 /**
- * @nostr-post/plugin-stars/web
+ * @stufftr/plugin-stars/web
  *
  * Importing this module:
- * 1. Defines <np-stars-input> and <np-stars-view> custom elements
+ * 1. Defines <str-stars-input> and <str-stars-view> custom elements
  * 2. Registers the stars plugin (with tag names) in the shared PluginRegistry
  *
  * Usage:
- *   import '@nostr-post/plugin-stars/web';
+ *   import '@stufftr/plugin-stars/web';
  *   // Now stars plugin is available in composer/view automatically
  */
 
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { starsPlugin } from './core';
 
 // Import web components (side-effect: defines custom elements)
@@ -20,11 +20,11 @@ import './web/view';
 // Register the plugin with its web component tag names
 pluginRegistry.register({
   ...starsPlugin,
-  inputTagName: 'np-stars-input',
-  viewTagName: 'np-stars-view',
+  inputTagName: 'str-stars-input',
+  viewTagName: 'str-stars-view',
 });
 
 // Re-export components for direct usage
-export { NpStarsInput } from './web/input';
-export { NpStarsView } from './web/view';
+export { StrStarsInput } from './web/input';
+export { StrStarsView } from './web/view';
 export { starsPlugin } from './core';

@@ -1,11 +1,11 @@
 /**
  * Uploading files to Blossom servers (BUD-02) without any UI: one signature covers all the files,
  * and a server that already has a file isn't sent it again. Photos in posts go
- * through `@nostr-post/plugin-media`; both send files with `uploadBlossom` (`upload.ts`).
+ * through `@stufftr/plugin-media`; both send files with `uploadBlossom` (`upload.ts`).
  */
 
-import { blossomUploadAuth, normalizeServer } from '@nostr-post/core/blossom';
-import type { NostrTag, Result, UnsignedNostrEvent } from '@nostr-post/core/types';
+import { blossomUploadAuth, normalizeServer } from '@stufftr/core/blossom';
+import type { NostrTag, Result, UnsignedNostrEvent } from '@stufftr/core/types';
 import type { SignedEvent } from './index';
 import { uploadBlossom, withRetries } from './upload';
 

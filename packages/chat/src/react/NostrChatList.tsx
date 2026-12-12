@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import '../web/listElement'; // Register <nostr-chat-list>
+import '../web/listElement'; // Register <str-chat-list>
 import type { Chat } from '../chat';
 import type { ChatFilter } from '../listFilter';
 import type { Conversation } from '../types';
@@ -20,5 +20,5 @@ export interface NostrChatListProps {
 
 export function NostrChatList({ onSelect, className, ...properties }: NostrChatListProps) {
   const ref = useElement<NostrChatListElement>(properties, { 'chat-select': onSelect });
-  return createElement('nostr-chat-list', { ref, class: className });
+  return createElement('str-chat-list', { ref, class: className });
 }

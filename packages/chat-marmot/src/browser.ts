@@ -1,4 +1,4 @@
-/** @nostr-post/chat-marmot/browser - Groups kept in IndexedDB, and used by one tab at a time */
+/** @stufftr/chat-marmot/browser - Groups kept in IndexedDB, and used by one tab at a time */
 
 import type { KeyValueStore, MarmotStorage } from './storage';
 

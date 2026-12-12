@@ -1,7 +1,7 @@
 import type { ChatForm } from '../chatForm';
 import type { SecurityLevel } from '../types';
 
-/** `<nostr-chat>`'s attributes as one object (`config`), e.g. from a manifest or a CMS */
+/** `<str-chat>`'s attributes as one object (`config`), e.g. from a manifest or a CMS */
 export interface ChatConfig {
   transport?: string;
   target?: string;

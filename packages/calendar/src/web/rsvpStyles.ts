@@ -10,7 +10,7 @@ export const rsvpStyles = css`
     border-style: dashed;
   }
 
-  /* Opens leftwards: <np-rsvp> sits at the right of a view's header */
+  /* Opens leftwards: <str-rsvp> sits at the right of a view's header */
   .who {
     position: absolute;
     z-index: 10;
@@ -23,15 +23,15 @@ export const rsvpStyles = css`
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    background: var(--np-color-surface-container);
-    border-radius: var(--np-radius-xs);
-    box-shadow: var(--np-elevation-2);
+    background: var(--str-color-surface-container);
+    border-radius: var(--str-radius-xs);
+    box-shadow: var(--str-elevation-2);
   }
 
   .who-title {
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
     font-weight: 600;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     margin-bottom: 0.25rem;
   }
 
@@ -48,6 +48,6 @@ export const rsvpStyles = css`
   }
 
   .error {
-    margin: var(--np-space-1) 0 0;
+    margin: var(--str-space-1) 0 0;
   }
 `;

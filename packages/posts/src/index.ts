@@ -1,7 +1,7 @@
 /**
- * @nostr-post/posts - Publishing and reading posts without a UI
+ * @stufftr/posts - Publishing and reading posts without a UI
  *
- * What any UI (the web components in @nostr-post/web, React, an app's own) needs to publish
+ * What any UI (the web components in @stufftr/web, React, an app's own) needs to publish
  * posts made with manifests and to read them with their comments, reactions and updates.
  * No Lit, no React, no DOM.
  */
@@ -151,7 +151,7 @@ export {
   sectionTarget,
 } from './sections';
 
-// Posts that wait in an outbox (@nostr-post/local): queued, signed later, drafts
+// Posts that wait in an outbox (@stufftr/local): queued, signed later, drafts
 export {
   type CoordinateOptions,
   type QueuePostResult,

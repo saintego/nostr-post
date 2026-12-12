@@ -1,9 +1,9 @@
 /**
- * @nostr-post/ui - Style overrides registry
+ * @stufftr/ui - Style overrides registry
  *
  * The "go crazy" level of customization: an app adds CSS to a component, or replaces all of
  * its styles, by tag name. Framework-free bookkeeping; `/web` applies the entries to the
- * components' shadow roots (`NpElement`), also to components already on the page.
+ * components' shadow roots (`StrElement`), also to components already on the page.
  */
 
 export type OverrideMode = 'add' | 'replace';

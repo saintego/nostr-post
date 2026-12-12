@@ -1,5 +1,5 @@
-import { type Chat, createChat, textMessage, timeline } from '@nostr-post/chat';
-import type { SignedEvent } from '@nostr-post/signer';
+import { type Chat, createChat, textMessage, timeline } from '@stufftr/chat';
+import type { SignedEvent } from '@stufftr/signer';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { deviceCode, parseDeviceMessage } from './deviceLinks';
 import { type MarmotStorage, memoryStorage } from './storage';

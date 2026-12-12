@@ -4,8 +4,8 @@
  * show is published by the plugins' beforePublish hooks (runBeforePublish).
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { publishSummaries } from '@nostr-post/plugins/publish';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { publishSummaries } from '@stufftr/plugins/publish';
 import type { TemplateResult } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 
@@ -19,6 +19,6 @@ export const renderPublishSummaries = (
     return staticHtml`<${tag}
       .value=${value}
       .field=${field}
-      @np-value-changed=${(e: CustomEvent) => onFieldChange(field.id, e.detail.value)}
+      @str-value-changed=${(e: CustomEvent) => onFieldChange(field.id, e.detail.value)}
     ></${tag}>`;
   });

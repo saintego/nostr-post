@@ -5,8 +5,8 @@
  * that a key of this browser is its own.
  */
 
-import type { Result, SettingsStore } from '@nostr-post/local';
-import type { SignedEvent } from '@nostr-post/signer';
+import type { Result, SettingsStore } from '@stufftr/local';
+import type { SignedEvent } from '@stufftr/signer';
 import { generateSecretKey, getPublicKey, verifyEvent } from 'nostr-tools/pure';
 import type { Chat } from './chat';
 import { isExpired } from './disappearing';
@@ -16,6 +16,7 @@ import { bytes, inParts } from './historyParts';
 import { parseRumor } from './rumor';
 import type { ChatMessage } from './types';
 
+/** Kept from before the rename (#648): older clients check proofs made with it */
 const PROOF = 'nostr-post/chat-history-key';
 
 /** The account's word that a key is its own */

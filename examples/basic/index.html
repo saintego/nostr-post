@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>nostr-post Demo</title>
+    <title>stufftr Demo</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -24,24 +24,24 @@
     <script src="https://signer.shardsigner.com/nostr-bridge.js" data-permissions="posting,uploads,chats,marmot" data-client-id="%VITE_WEB3AUTH_CLIENT_ID%"></script>
 </head>
 <body>
-    <h1>🚀 nostr-post</h1>
+    <h1>🚀 stufftr</h1>
     <p class="subtitle">Sign in with the button in the bottom-right corner, then create a post</p>
     
     <!-- Composer - works out of the box for Kind 1 posts -->
-    <nostr-post-composer id="composer" auto-publish></nostr-post-composer>
+    <str-post-composer id="composer" auto-publish></str-post-composer>
     
     <!-- Feed - automatically fetches and displays events -->
-    <nostr-post-feed id="feed" kinds="[1]" limit="20"></nostr-post-feed>
+    <str-post-feed id="feed" kinds="[1]" limit="20"></str-post-feed>
 
     <!-- Chat - private chats of the signed-in user -->
     <h2>Chats</h2>
-    <nostr-chat-panel layout="stacked" style="height: 500px"></nostr-chat-panel>
+    <str-chat-panel layout="stacked" style="height: 500px"></str-chat-panel>
 
     <script type="module">
         import '../../packages/web/dist/index.js';
-        import '@nostr-post/chat/web';
+        import '@stufftr/chat/web';
         // Marmot (MLS) groups: loads when the chat opens
-        import '@nostr-post/chat-marmot/register';
+        import '@stufftr/chat-marmot/register';
 
         
         const composer = document.getElementById('composer');

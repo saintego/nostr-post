@@ -3,9 +3,9 @@
  * own code. Messages are kept in IndexedDB, settings in localStorage.
  */
 
-import type { Result } from '@nostr-post/local';
-import { addKeptData, indexedDbUsage, localStorageSettings } from '@nostr-post/local/browser';
-import { getPublicKey, onKnownPublicKeyChange } from '@nostr-post/signer';
+import type { Result } from '@stufftr/local';
+import { addKeptData, indexedDbUsage, localStorageSettings } from '@stufftr/local/browser';
+import { getPublicKey, onKnownPublicKeyChange } from '@stufftr/signer';
 import { type Chat, createChat } from '../chat';
 import { nip17Transport } from '../transports/nip17';
 import { nip28Transport } from '../transports/nip28';

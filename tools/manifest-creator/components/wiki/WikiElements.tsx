@@ -1,7 +1,7 @@
 'use client';
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { WikiEvent } from '@nostr-post/wiki';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import type { WikiEvent } from '@stufftr/wiki';
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 import { useEffect, useRef } from 'react';
 
@@ -23,11 +23,11 @@ interface NostrWikiComposerElement extends HTMLElement {
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nostr-wiki-view': DetailedHTMLProps<
+      'str-wiki-view': DetailedHTMLProps<
         HTMLAttributes<NostrWikiViewElement>,
         NostrWikiViewElement
       >;
-      'nostr-wiki-composer': DetailedHTMLProps<
+      'str-wiki-composer': DetailedHTMLProps<
         HTMLAttributes<NostrWikiComposerElement>,
         NostrWikiComposerElement
       >;
@@ -43,7 +43,7 @@ interface WikiViewProps {
   event?: WikiEvent;
 }
 
-/** <nostr-wiki-view> with its properties set from React */
+/** <str-wiki-view> with its properties set from React */
 export function WikiView({ manifest, entityId, event }: WikiViewProps) {
   const ref = useRef<NostrWikiViewElement>(null);
   useEffect(() => {
@@ -53,7 +53,7 @@ export function WikiView({ manifest, entityId, event }: WikiViewProps) {
     el.event = event;
     el.entityId = entityId;
   }, [manifest, entityId, event]);
-  return <nostr-wiki-view ref={ref} />;
+  return <str-wiki-view ref={ref} />;
 }
 
 /** detail of nostr-wiki-submit / nostr-wiki-published */
@@ -78,7 +78,7 @@ interface WikiComposerProps {
   onPublished?: (detail: WikiComposerDetail) => void;
 }
 
-/** <nostr-wiki-composer> with its properties and events wired from React */
+/** <str-wiki-composer> with its properties and events wired from React */
 export function WikiComposer({
   manifest,
   entityId,
@@ -114,5 +114,5 @@ export function WikiComposer({
     };
   }, [onSubmit, onPublished]);
 
-  return <nostr-wiki-composer ref={ref} />;
+  return <str-wiki-composer ref={ref} />;
 }

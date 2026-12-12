@@ -1,5 +1,5 @@
 /**
- * @nostr-post/pwa - Making an app installable (#450): its web app manifest, from the design
+ * @stufftr/pwa - Making an app installable (#450): its web app manifest, from the design
  * tokens; shares from other apps (links, text, images), as one shape whatever brought them; the
  * app shell kept for offline. Framework-free; the service worker's parts are in `/sw`, the page's
  * helpers and elements in `/web`, the build plugin in `/vite`.

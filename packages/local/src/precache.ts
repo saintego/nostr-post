@@ -15,7 +15,7 @@ import {
   type FetchFilter,
   fetchUserRelays,
   type SignedEvent,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { queryRelays } from './relays/quorum';
 import type { EventStore } from './store';
 

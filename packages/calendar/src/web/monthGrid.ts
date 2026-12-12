@@ -1,5 +1,5 @@
 /**
- * The month view of <nostr-calendar-agenda>: a grid of weeks with each day's event titles,
+ * The month view of <str-calendar-agenda>: a grid of weeks with each day's event titles,
  * above the month's list. A day with events jumps to its place in the list.
  */
 

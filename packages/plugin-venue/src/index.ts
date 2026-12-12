@@ -1,8 +1,8 @@
 /**
- * @nostr-post/plugin-venue - Core entrypoint
+ * @stufftr/plugin-venue - Core entrypoint
  *
  * Import this for headless usage (validation, serialization, search).
- * Import '@nostr-post/plugin-venue/web' for the web components.
+ * Import '@stufftr/plugin-venue/web' for the web components.
  */
 export {
   venuePlugin,

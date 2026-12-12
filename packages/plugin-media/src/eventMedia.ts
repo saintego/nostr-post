@@ -8,8 +8,8 @@
  * The same file in several posts counts once (by its hash, else its URL). No DOM dependencies.
  */
 
-import { blossomHash } from '@nostr-post/core/blossom';
-import { readImeta } from '@nostr-post/core/imeta';
+import { blossomHash } from '@stufftr/core/blossom';
+import { readImeta } from '@stufftr/core/imeta';
 
 /** NIP-68 picture */
 export const PICTURE_KIND = 20;

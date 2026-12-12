@@ -9,7 +9,7 @@
 import { copyFile, readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { withSqliteWasmFallback } from '@nostr-post/local/build';
+import { withSqliteWasmFallback } from '@stufftr/local/build';
 import { build } from 'esbuild';
 
 const here = dirname(fileURLToPath(import.meta.url));

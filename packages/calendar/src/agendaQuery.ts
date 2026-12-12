@@ -1,12 +1,12 @@
 /**
- * @nostr-post/calendar - What an agenda asks relays for
+ * @stufftr/calendar - What an agenda asks relays for
  *
  * A date window's events by their `D` day tags, or a calendar's events by address (so also
  * all-day events of clients that write no `D` tags). No DOM dependencies.
  */
 
-import { ALL_DAY_EVENT_KIND, TIMED_EVENT_KIND } from '@nostr-post/plugin-date';
-import type { FetchFilter } from '@nostr-post/signer';
+import { ALL_DAY_EVENT_KIND, TIMED_EVENT_KIND } from '@stufftr/plugin-date';
+import type { FetchFilter } from '@stufftr/signer';
 import { type AgendaWindow, agendaDayTags } from './agenda';
 import { calendarEventFilters } from './calendars';
 

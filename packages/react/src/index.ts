@@ -1,10 +1,10 @@
 /**
- * @nostr-post/react
+ * @stufftr/react
  *
  * React hooks and components for Nostr posts
  *
  * This package provides React-friendly wrappers around the universal
- * web components from @nostr-post/web, ensuring consistent styling
+ * web components from @stufftr/web, ensuring consistent styling
  * and behavior across all frameworks.
  */
 
@@ -42,12 +42,12 @@ export {
   runAfterPublish,
   runBeforePublish,
   runPublishHooks,
-} from '@nostr-post/web';
+} from '@stufftr/web';
 
-// Publishing a submitted post yourself (the logic, from @nostr-post/posts)
-export { type NostrPostSubmitDetail, withTags } from '@nostr-post/posts';
+// Publishing a submitted post yourself (the logic, from @stufftr/posts)
+export { type NostrPostSubmitDetail, withTags } from '@stufftr/posts';
 
-// Signer utilities (re-exported from @nostr-post/signer)
+// Signer utilities (re-exported from @stufftr/signer)
 export {
   signEvent,
   signAndPublish,
@@ -84,6 +84,6 @@ export {
 } from './signer';
 
 // Drafts in the outbox: what a composer needs to edit one (`onEdit` of NostrPostOutbox)
-export { openDraft, setComposerDefaults } from '@nostr-post/web';
-export type { OpenedDraft } from '@nostr-post/posts';
-export type { OutboxItem } from '@nostr-post/local';
+export { openDraft, setComposerDefaults } from '@stufftr/web';
+export type { OpenedDraft } from '@stufftr/posts';
+export type { OutboxItem } from '@stufftr/local';

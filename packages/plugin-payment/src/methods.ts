@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-payment - Payment methods
+ * @stufftr/plugin-payment - Payment methods
  *
  * A registry of ways to pay. Each method recognises its own form of a value (`detect`, also
  * without a scheme: a bare Bitcoin address, a Lightning address), says how it is stored and shown,

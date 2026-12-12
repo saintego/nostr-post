@@ -1,18 +1,18 @@
 /**
- * @nostr-post/plugin-media/web
+ * @stufftr/plugin-media/web
  *
  * Importing this module:
- * 1. Defines <np-media-input> and <np-media-view> custom elements
+ * 1. Defines <str-media-input> and <str-media-view> custom elements
  * 2. Registers the media plugin (with tag names + textarea event handlers) in the shared PluginRegistry
  *
  * Usage:
- *   import '@nostr-post/plugin-media/web';
+ *   import '@stufftr/plugin-media/web';
  *   // Now media plugin is available in composer/view automatically
  */
 
-import { registerOutboxJobs } from '@nostr-post/local/browser';
-import { registerSectionView } from '@nostr-post/plugins/entities';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { registerOutboxJobs } from '@stufftr/local/browser';
+import { registerSectionView } from '@stufftr/plugins/entities';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import {
   isMediaQuality,
   MEDIA_QUALITIES,
@@ -31,7 +31,7 @@ import { uploadPrepared } from './browser/uploadLater';
 registerOutboxJobs({ upload: uploadPrepared });
 
 // A page section's `gallery` view (`sections` of a manifest)
-registerSectionView({ view: 'gallery', tagName: 'np-media-gallery' });
+registerSectionView({ view: 'gallery', tagName: 'str-media-gallery' });
 
 import { rememberQuality } from './browser/compress';
 import { chooseLabel, mediaMessages } from './mediaMessages';
@@ -47,8 +47,8 @@ const isMediaFile = (file: File) => /^(image|video)\//.test(file.type);
 // Register the plugin with its web component tag names + textarea event handlers
 pluginRegistry.register({
   ...mediaPlugin,
-  inputTagName: 'np-media-input',
-  viewTagName: 'np-media-view',
+  inputTagName: 'str-media-input',
+  viewTagName: 'str-media-view',
   handleTextareaPaste: handleMediaPaste,
   handleTextareaDrop: handleMediaDrop,
   getFieldActions: (field) => {
@@ -108,9 +108,9 @@ pluginRegistry.register({
 });
 
 // Re-export components for direct usage
-export { NpMediaInput } from './web/input';
-export { NpMediaView } from './web/view';
-export { type MediaGalleryConfig, NpMediaGallery } from './web/gallery';
+export { StrMediaInput } from './web/input';
+export { StrMediaView } from './web/view';
+export { type MediaGalleryConfig, StrMediaGallery } from './web/gallery';
 export {
   DEFAULT_MEDIA_GALLERY_MESSAGES,
   type MediaGalleryMessages,

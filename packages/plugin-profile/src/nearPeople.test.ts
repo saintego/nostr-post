@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fetchEvents = vi.fn();
 const profiles = new Map<string, { name: string }>();
-vi.mock('@nostr-post/signer', async (original) => ({
-  ...(await original<typeof import('@nostr-post/signer')>()),
+vi.mock('@stufftr/signer', async (original) => ({
+  ...(await original<typeof import('@stufftr/signer')>()),
   fetchEvents: (...args: unknown[]) => fetchEvents(...args),
   fetchProfiles: async (pubkeys: string[]) =>
     new Map(pubkeys.flatMap((p) => (profiles.has(p) ? [[p, profiles.get(p)]] : []))),

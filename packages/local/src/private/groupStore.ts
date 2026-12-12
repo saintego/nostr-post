@@ -1,10 +1,10 @@
 /**
  * An event store shared by a group: wrapped events in rows every member syncs
- * (`@nostr-post/local/evolu`), read and written with the group's keys. The rows' storage is an
+ * (`@stufftr/local/evolu`), read and written with the group's keys. The rows' storage is an
  * interface, so this works without Evolu too.
  */
 
-import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
+import type { FetchFilter, SignedEvent } from '@stufftr/signer';
 import { isEphemeral, isNewerVersion, versionKey } from '../memoryStore';
 import { type EventStore, fail, ok, type Result, selectEvents } from '../store';
 import {

@@ -1,11 +1,11 @@
 /**
- * @nostr-post/plugin-date - Months
+ * @stufftr/plugin-date - Months
  *
  * A month as an agenda window and as a grid of weeks, for a calendar view. Uses the agenda's
  * window and day grouping (`groupEventsByDay`). No DOM dependencies.
  */
 
-import { dateOfDayNumber, dayNumberOfDate, defaultTimeZone } from '@nostr-post/plugin-date';
+import { dateOfDayNumber, dayNumberOfDate, defaultTimeZone } from '@stufftr/plugin-date';
 import { type AgendaWindow, todayIn } from './agenda';
 
 /** What `Intl.Locale` says about weeks (`getWeekInfo()` in newer runtimes, `weekInfo` before) */

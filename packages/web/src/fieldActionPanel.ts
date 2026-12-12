@@ -1,16 +1,16 @@
 /**
- * <np-field-action-panel> - a field action that has a choice (FieldAction `setting`, e.g. the
+ * <str-field-action-panel> - a field action that has a choice (FieldAction `setting`, e.g. the
  * media plugin's photo quality): its icon button opens a panel in the page's top layer with a
  * drop zone whose button runs the action and that takes files (`onDropFiles`), and the choice,
- * each option with what it means (`<np-drop-zone>`, `<np-choice-list>` of `@nostr-post/ui`). The
+ * each option with what it means (`<str-drop-zone>`, `<str-choice-list>` of `@stufftr/ui`). The
  * text field's toolbar keeps only icons. Escape or a click outside closes it.
  */
 
-import { panelPosition } from '@nostr-post/plugins/panelPosition';
-import type { FieldActionSetting } from '@nostr-post/plugins/types';
-import { iconOrText, NpElement, npStyles } from '@nostr-post/ui/web';
-import '@nostr-post/ui/web/choice-list';
-import '@nostr-post/ui/web/drop-zone';
+import { panelPosition } from '@stufftr/plugins/panelPosition';
+import type { FieldActionSetting } from '@stufftr/plugins/types';
+import { iconOrText, StrElement, strStyles } from '@stufftr/ui/web';
+import '@stufftr/ui/web/choice-list';
+import '@stufftr/ui/web/drop-zone';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { fieldActionStyles } from './fieldActionStyles';
@@ -26,9 +26,9 @@ export interface PanelFieldAction {
   dropFiles?: (files: File[]) => void | Promise<void>;
 }
 
-@customElement('np-field-action-panel')
-export class NpFieldActionPanel extends NpElement {
-  static override styles = [...npStyles, fieldActionStyles];
+@customElement('str-field-action-panel')
+export class StrFieldActionPanel extends StrElement {
+  static override styles = [...strStyles, fieldActionStyles];
 
   @property({ attribute: false }) action?: PanelFieldAction;
 
@@ -110,7 +110,7 @@ export class NpFieldActionPanel extends NpElement {
     return html`
       <button
         type="button"
-        class="field-action np-icon-button"
+        class="field-action str-icon-button"
         part="button"
         title=${action.label}
         aria-label=${action.label}
@@ -127,20 +127,20 @@ export class NpFieldActionPanel extends NpElement {
         aria-label=${action.label}
         @toggle=${this._onToggle}
       >
-        <np-drop-zone
+        <str-drop-zone
           pick="none"
           label=${action.runLabel ?? action.label}
           hint=${action.dropFiles ? (action.dropLabel ?? '') : ''}
           @choose=${this._run}
           @files=${(e: CustomEvent<File[]>) => this._dropped(e.detail)}
-        ></np-drop-zone>
-        <np-choice-list
+        ></str-drop-zone>
+        <str-choice-list
           label=${setting.label}
           hint=${setting.hint ?? ''}
           value=${selected}
           .options=${setting.options}
           @change=${(e: CustomEvent<string>) => this._pick(e.detail)}
-        ></np-choice-list>
+        ></str-choice-list>
       </div>
     `;
   }
@@ -148,6 +148,6 @@ export class NpFieldActionPanel extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-field-action-panel': NpFieldActionPanel;
+    'str-field-action-panel': StrFieldActionPanel;
   }
 }

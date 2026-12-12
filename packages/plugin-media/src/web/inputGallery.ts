@@ -1,4 +1,4 @@
-/** The files chosen in <np-media-input>: a preview each, remove, and a photo's description */
+/** The files chosen in <str-media-input>: a preview each, remove, and a photo's description */
 
 import { html, nothing } from 'lit';
 import { previewUrl } from '../browser/uploadLater';
@@ -34,7 +34,7 @@ const preview = (url: string, index: number) => {
 /** The photo's description, kept for its `imeta` tag (`alt`) */
 const altInput = (url: string, { messages: m, onAlt }: InputGallery) =>
   html`<input
-    class="alt-input np-input"
+    class="alt-input str-input"
     part="input"
     type="text"
     .value=${mediaFileOf(url).alt ?? ''}

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local - The outbox: adding, listing, running and removing items
+ * @stufftr/local - The outbox: adding, listing, running and removing items
  *
  * `createOutbox(storage, jobs)` keeps items in `storage` and runs them: uploads their files
  * (the `upload` job, e.g. plugin-media's Blossom upload with the authorization signed at
@@ -7,11 +7,7 @@
  * Listeners hear about every change, e.g. a queue element.
  */
 
-import {
-  publishSignedEvents,
-  type SignedEntry,
-  type SignedPublishResult,
-} from '@nostr-post/signer';
+import { publishSignedEvents, type SignedEntry, type SignedPublishResult } from '@stufftr/signer';
 import {
   isInterrupted,
   nextStep,

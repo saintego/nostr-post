@@ -1,21 +1,21 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { pluginRegistry, setPluginLoader } from '@nostr-post/plugins/registry';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { pluginRegistry, setPluginLoader } from '@stufftr/plugins/registry';
 
 const builtInPluginLoaders: Record<string, () => Promise<unknown>> = {
-  identifier: () => import('@nostr-post/plugin-identifier/web'),
-  stars: () => import('@nostr-post/plugin-stars/web'),
-  geo: () => import('@nostr-post/plugin-geo/web'),
-  date: () => import('@nostr-post/plugin-date/web'),
-  profile: () => import('@nostr-post/plugin-profile/web'),
-  venue: () => import('@nostr-post/plugin-venue/web'),
-  media: () => import('@nostr-post/plugin-media/web'),
-  reference: () => import('@nostr-post/plugin-reference/web'),
-  markdown: () => import('@nostr-post/plugin-markdown/web'),
-  hashtag: () => import('@nostr-post/plugin-hashtag/web'),
-  list: () => import('@nostr-post/list/web'),
-  qr: () => import('@nostr-post/plugin-qr/web'),
-  links: () => import('@nostr-post/plugin-links/web'),
-  payment: () => import('@nostr-post/plugin-payment/web'),
+  identifier: () => import('@stufftr/plugin-identifier/web'),
+  stars: () => import('@stufftr/plugin-stars/web'),
+  geo: () => import('@stufftr/plugin-geo/web'),
+  date: () => import('@stufftr/plugin-date/web'),
+  profile: () => import('@stufftr/plugin-profile/web'),
+  venue: () => import('@stufftr/plugin-venue/web'),
+  media: () => import('@stufftr/plugin-media/web'),
+  reference: () => import('@stufftr/plugin-reference/web'),
+  markdown: () => import('@stufftr/plugin-markdown/web'),
+  hashtag: () => import('@stufftr/plugin-hashtag/web'),
+  list: () => import('@stufftr/list/web'),
+  qr: () => import('@stufftr/plugin-qr/web'),
+  links: () => import('@stufftr/plugin-links/web'),
+  payment: () => import('@stufftr/plugin-payment/web'),
 };
 
 const pendingPluginLoads = new Map<string, Promise<unknown>>();

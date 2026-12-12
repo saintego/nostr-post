@@ -1,25 +1,25 @@
 /**
- * @nostr-post/posts - Editing a post with update comments: its values as form data
+ * @stufftr/posts - Editing a post with update comments: its values as form data
  * (`extractPrefillFromEvent`), the update comment for changed values
  * (`formatPrefillAsUpdateComment`), and the updates applied to it (`appliedUpdates`).
- * Parsing and applying update comments is `@nostr-post/core/eventUpdates`.
+ * Parsing and applying update comments is `@stufftr/core/eventUpdates`.
  */
 
-import { isCommentKind } from '@nostr-post/core/comments';
+import { isCommentKind } from '@stufftr/core/comments';
 import {
   isUpdateComment,
   parseUpdateComment,
   tryParseJsonObject,
-} from '@nostr-post/core/eventUpdates';
-import { getFieldsByKind, isStructuredContentKind } from '@nostr-post/core/manifestMappings';
-import { readPostRoles } from '@nostr-post/core/postRoles';
+} from '@stufftr/core/eventUpdates';
+import { getFieldsByKind, isStructuredContentKind } from '@stufftr/core/manifestMappings';
+import { readPostRoles } from '@stufftr/core/postRoles';
 import type {
   DisplayableEvent,
   NostrPostManifest,
   NostrTarget,
   PostField,
-} from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+} from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 
 /**
  * The field updates of the editors' update comments (`eventEditors`), one per line, in the

@@ -1,5 +1,5 @@
 /**
- * What <nostr-post-relay-health> remembers per user in this browser (localStorage): the last
+ * What <str-post-relay-health> remembers per user in this browser (localStorage): the last
  * check, dismissed notices (until something else goes missing) and relays the user stopped
  * checking. Missing storage (private mode) just means it asks again.
  */

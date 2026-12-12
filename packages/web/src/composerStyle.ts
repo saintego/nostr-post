@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 export const composerStyle = css`
-  /* <np-completing-textarea>: suggestions while typing, e.g. @mentions */
+  /* <str-completing-textarea>: suggestions while typing, e.g. @mentions */
   .completing {
     position: relative;
   }
@@ -15,10 +15,10 @@ export const composerStyle = css`
     margin: 0;
     padding: 0.25rem;
     list-style: none;
-    background: var(--np-color-surface-container-lowest);
-    border: 1px solid var(--np-color-outline-variant);
-    border-radius: var(--np-radius-sm);
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--np-color-shadow) 12%, transparent);
+    background: var(--str-color-surface-container-lowest);
+    border: 1px solid var(--str-color-outline-variant);
+    border-radius: var(--str-radius-sm);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--str-color-shadow) 12%, transparent);
   }
 
   .completions li {
@@ -26,13 +26,13 @@ export const composerStyle = css`
     align-items: center;
     gap: 0.5rem;
     padding: 0.375rem 0.5rem;
-    border-radius: var(--np-radius-sm);
+    border-radius: var(--str-radius-sm);
     cursor: pointer;
-    color: var(--np-color-on-surface);
+    color: var(--str-color-on-surface);
   }
 
   .completions li.active {
-    background: var(--np-color-primary-container);
+    background: var(--str-color-primary-container);
   }
 
   .completions img,
@@ -41,13 +41,13 @@ export const composerStyle = css`
     height: 1.5rem;
     border-radius: 50%;
     object-fit: cover;
-    background: var(--np-color-surface-container-highest);
+    background: var(--str-color-surface-container-highest);
     flex: none;
   }
 
   .completions .detail {
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
   }
 
   /* Long names and details on one line, cut with … */
@@ -66,8 +66,8 @@ export const composerStyle = css`
   /* Searching, nothing found, or whom the mention at the caret names */
   .completions.note {
     padding: 0.375rem 0.75rem;
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
   }
 
   .completions.mention-note {
@@ -82,22 +82,22 @@ export const composerStyle = css`
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: var(--np-space-2);
-    margin-bottom: var(--np-space-4);
+    gap: var(--str-space-2);
+    margin-bottom: var(--str-space-4);
   }
 
   .composer-header > div {
     display: flex;
     flex-direction: column;
-    gap: var(--np-space-1);
+    gap: var(--str-space-1);
   }
 
-  .np-message {
-    margin-top: var(--np-space-2);
+  .str-message {
+    margin-top: var(--str-space-2);
   }
 
   .composer-actions {
-    margin-top: var(--np-space-4);
+    margin-top: var(--str-space-4);
   }
 
   .send-at {
@@ -106,11 +106,11 @@ export const composerStyle = css`
     align-items: center;
     gap: 0.5rem;
     margin-top: 1rem;
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
   }
 
   .reply-target-panel {
-    margin-bottom: var(--np-space-4);
+    margin-bottom: var(--str-space-4);
   }
 
   .reply-target-grid {
@@ -123,13 +123,13 @@ export const composerStyle = css`
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
   }
 
   .reply-target-field input[readonly] {
-    background: var(--np-color-surface-container);
-    color: var(--np-color-on-surface-variant);
+    background: var(--str-color-surface-container);
+    color: var(--str-color-on-surface-variant);
   }
 
   @media (max-width: 640px) {
@@ -146,7 +146,7 @@ export const composerStyle = css`
   }
 
   .hidden-field-errors {
-    margin-bottom: var(--np-space-4);
+    margin-bottom: var(--str-space-4);
   }
 
   .hidden-field-errors-title {
@@ -169,8 +169,8 @@ export const composerStyle = css`
   }
 
   .readonly-value {
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-md);
+    color: var(--str-color-on-surface-variant);
   }
 
   .expandable-field {
@@ -181,13 +181,13 @@ export const composerStyle = css`
   }
 
   .expand-chevron {
-    font-size: var(--np-text-xs);
+    font-size: var(--str-text-xs);
     opacity: 0.7;
   }
 
   .upload-status {
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
     padding: 0.25rem 0;
     animation: pulse 1s infinite alternate;
   }

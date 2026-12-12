@@ -1,6 +1,6 @@
-import { encodeNaddr } from '@nostr-post/core/nip19';
-import { tokenizeNoteContent } from '@nostr-post/core/noteContent';
-import { registerKindView } from '@nostr-post/plugins/entities';
+import { encodeNaddr } from '@stufftr/core/nip19';
+import { tokenizeNoteContent } from '@stufftr/core/noteContent';
+import { registerKindView } from '@stufftr/plugins/entities';
 import { describe, expect, it } from 'vitest';
 import { renderNoteContent } from './viewContent';
 
@@ -30,7 +30,7 @@ describe('linked events in note text', () => {
 
 describe('links in note text', () => {
   it('show a registered link view (a player), other links as links', async () => {
-    const { registerLinkView } = await import('@nostr-post/plugins/entities');
+    const { registerLinkView } = await import('@stufftr/plugins/entities');
     registerLinkView({ matches: (url) => url.includes('youtube.com'), tagName: 'test-player' });
     const content = 'Watch https://www.youtube.com/watch?v=abc and https://example.com/page';
     const rendered = text(renderNoteContent(tokenizeNoteContent(content)));

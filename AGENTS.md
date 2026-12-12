@@ -22,6 +22,15 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
 - Kebab-case source files from before this rule are listed in an issue for renaming; name new
   files next to them in camelCase.
 
+### Names
+
+- Elements, primitive classes and tokens use the `str-` prefix (`<str-post-view>`, `str-button`,
+  `--str-color-primary`; ADR-0017); TypeScript names that carry it too (`StrElement`, `strStyles`).
+- Data written to relays uses the `stufftr` namespace (`NAMESPACE` in `@stufftr/core/nip78`); code
+  that reads it also accepts `nostr-post` from before the rename (`NAMESPACES`, #648). Browser
+  storage names (IndexedDB, `localStorage`, Evolu row ids), DOM event names and values that
+  encryption depends on keep `nostr-post`, so data on devices and relays stays readable.
+
 ### Exports
 
 - No barrel files: don't add `export * from` re-export files inside a package. Expose public
@@ -46,7 +55,7 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
 
 ### Dependencies
 
-- Framework agnostic: `@nostr-post/core` has zero dependencies, and core/plugin logic must not
+- Framework agnostic: `@stufftr/core` has zero dependencies, and core/plugin logic must not
   depend on React, Lit or the DOM. Framework code lives in `web`/`react` and in plugins'
   `web` entry points.
 - A package's main entry (its logic) never imports its `/web` or `/react` entry, Lit, React or
@@ -56,7 +65,7 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
   keep only components, templates and styles. A function that mixes logic with a template is
   split.
 - Logic that needs the browser but not Lit or React (IndexedDB, `localStorage`, canvas, uploads) goes
-  into the package's `/browser` entry, not `/web` (example: `@nostr-post/pwa/browser`), so React apps
+  into the package's `/browser` entry, not `/web` (example: `@stufftr/pwa/browser`), so React apps
   and apps with their own UI use it without loading the elements; `/web` and `/react` build on it. A
   main entry may use a browser API only if it checks for it and also works without it. Code from
   before this rule is listed in #524: move it when you touch it.
@@ -65,7 +74,7 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
 - pnpm workspaces: depend on sibling packages with `workspace:*`.
 - Signer independent: packages work with any signer (a NIP-07 extension, a bunker, any sign-in
   widget). nostr-shard-signer is one of them, never required: don't add code that needs it or
-  checks for its `window.NostrBridge` outside `@nostr-post/signer`'s sign-in providers (#616), and
+  checks for its `window.NostrBridge` outside `@stufftr/signer`'s sign-in providers (#616), and
   don't hard-code its URLs. Code from before this rule is listed in #616.
 - Nostr libraries: **applesauce** is the base (ADR-0015, #618), on nostr-tools for crypto. Import
   it by file subpath (`applesauce-common/helpers/zap`), never by package root: its roots don't
@@ -85,32 +94,32 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
 
 ## Package tiers
 
-- `@nostr-post/ui`: the design system, below everything else: tokens, shared primitives, part names
+- `@stufftr/ui`: the design system, below everything else: tokens, shared primitives, part names
   and style overrides. `web`, `react`, `outbox`, domains and plugins' `/web` entries depend on it; it
   depends on nothing of ours. Main entry framework-free (tokens as data, generated CSS, names);
   `/web` for Lit; later `/react`, `/react-native` or other UI libraries on the same tokens.
-  `@nostr-post/react` wraps the Lit components.
-- `@nostr-post/core`, `signer`, `plugins`, `posts`, `web` (and `react`, `cdn`): the base. `posts` is
+  `@stufftr/react` wraps the Lit components.
+- `@stufftr/core`, `signer`, `plugins`, `posts`, `web` (and `react`, `cdn`): the base. `posts` is
   the UI-free logic of posts (kind 1 and manifest-made events, NIP-78 included): publishing,
   replies, threads, reactions, feeds, update comments; `web` (Lit) and `react` build their
   components on it and keep only components, templates and styles. `web` knows posts, the
   outbox (a post whose files upload later is queued there) and the registries; it never depends on a domain package. One exception: plugin autoload (`pluginAutoLoad.ts`) lazy-loads a field's `/web`
   entry by its `uiPlugin` id, also from a domain package that provides the field (`list`), so a
   manifest's fields work in any app; it never imports a domain's code statically.
-- `@nostr-post/local`: events on the device beside the relays: the outbox, posts published later
+- `@stufftr/local`: events on the device beside the relays: the outbox, posts published later
   (drafts, timed posts, upload later), and private spaces. Depends only on
   `signer`, so it could move out of the repo; the other packages use it through its small API.
-- `@nostr-post/chat`: chats of one account over transports (NIP-17, 28, 29; `chat-marmot` adds Marmot's
+- `@stufftr/chat`: chats of one account over transports (NIP-17, 28, 29; `chat-marmot` adds Marmot's
   MLS groups, so apps without it don't load that code). A domain: it uses `web`'s field plugins in
   messages; `web` never depends on it.
-- `@nostr-post/nsite`: deploys files as a site on Nostr (NIP-5A); knows nothing of what they are.
-- `@nostr-post/embed`: components as snippets and pages. On top of everything: it may depend on `web`
+- `@stufftr/nsite`: deploys files as a site on Nostr (NIP-5A); knows nothing of what they are.
+- `@stufftr/embed`: components as snippets and pages. On top of everything: it may depend on `web`
   and the domains, and nothing but apps and `cdn` depends on it.
-- `@nostr-post/plugin-*`: field plugins, one `uiPlugin` field type each (main entry: the field's logic;
+- `@stufftr/plugin-*`: field plugins, one `uiPlugin` field type each (main entry: the field's logic;
   `/web`: its input and view).
-- `@nostr-post/<domain>` (`wiki`, `calendar`, `list`): a NIP or domain of its own: its kinds, reading
+- `@stufftr/<domain>` (`wiki`, `calendar`, `list`): a NIP or domain of its own: its kinds, reading
   and publishing, event actions, and its own elements. Domains plug into `web` through
-  `@nostr-post/plugins/entities` (`registerKindView`, `registerEventAction`, `registerSectionView`, entity manifests), and may
+  `@stufftr/plugins/entities` (`registerKindView`, `registerEventAction`, `registerSectionView`, entity manifests), and may
   provide fields and depend on field plugins, never the other way round.
 
 ## Packages are the product
@@ -130,37 +139,37 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
 ## Styling
 
 One visual language for every component and the larger apps (manifest creator, gigs), from
-`@nostr-post/ui` (see its README). Material 3 is the reference for new UI (roles, states, spacing),
+`@stufftr/ui` (see its README). Material 3 is the reference for new UI (roles, states, spacing),
 not a dependency.
 
 - **Share, don't restyle**: for a button, field, chip, badge, card, list item, dialog, menu,
-  message and the like, use the primitive (`np-button np-filled`, `np-input`, `np-message np-error`,
-  …). Components extend `NpElement` and put `npStyles` first in `styles`; apps load `ui.css`. A
-  missing variant or a new kind of generic piece is added to `@nostr-post/ui`, not built in a
+  message and the like, use the primitive (`str-button str-filled`, `str-input`, `str-message str-error`,
+  …). Components extend `StrElement` and put `strStyles` first in `styles`; apps load `ui.css`. A
+  missing variant or a new kind of generic piece is added to `@stufftr/ui`, not built in a
   component or app. Keep a component's own class next to the primitive's when code or tests use it
-  (`class="preview-btn np-icon-button"`).
-- **Shared components in `@nostr-post/ui/web`**: a Lit component (or a template part) that two
+  (`class="preview-btn str-icon-button"`).
+- **Shared components in `@stufftr/ui/web`**: a Lit component (or a template part) that two
   places need, or that would repeat markup another component already has (a dialog with a title
   and Close, a lightbox), becomes a generic component in `packages/ui/src/web` with its own
-  `*Messages.ts` and `*Styles.ts` and a subpath export (`@nostr-post/ui/web/dialog`); the places
+  `*Messages.ts` and `*Styles.ts` and a subpath export (`@stufftr/ui/web/dialog`); the places
   use it instead of copying the markup. Domain or Nostr logic stays out of it: the component
   takes plain data (`.slides`, `heading`), the caller maps its events to it.
   - Before adding a component, or markup like a dialog, overlay, menu, picker or lightbox, search
-    `packages/ui/src/web` (`<np-dialog>`, `<np-lightbox>`, …) and the other packages for the same
+    `packages/ui/src/web` (`<str-dialog>`, `<str-lightbox>`, …) and the other packages for the same
     pattern (`<dialog`, `showModal`, `role="dialog"`, `popover`, the same `np-*` structure). Do it
     in the main session while making the change: you know what markup is new.
   - For an occasional repo-wide audit (a large PR, before a release), run the read-only
     `component-sweep` agent (`.claude/agents/componentSweep.md`, Sonnet). It reports candidates;
     deciding and moving stays with the main session.
-- **Tokens only**: colors, font sizes, radii, spacing and shadows come from `--np-*` tokens; no
+- **Tokens only**: colors, font sizes, radii, spacing and shadows come from `--str-*` tokens; no
   hex/rgb values or px font sizes in component or app styles (no colors in React style objects).
   A new token goes into the token data in `packages/ui/src/tokens.ts` and its README.
 - **Dark theme from the tokens**: the `dark` class on an ancestor swaps token values. No
   `:host-context(.dark)` rules. Still check every new or restyled component and app page with
   the `dark` class.
-- **Parts**: expose `part`s on key elements with the shared names (`npPart`: `card`, `header`,
+- **Parts**: expose `part`s on key elements with the shared names (`strPart`: `card`, `header`,
   `button`, `primary`, `input`, …), forward them from nested components
-  (`exportparts=${npExportParts}`), and list them in the package README.
+  (`exportparts=${strExportParts}`), and list them in the package README.
 - Component styles live in their own module (`*Styles.ts`), not inline in the element.
 
 ## User-facing text
@@ -190,7 +199,7 @@ not a dependency.
 
 ## Look ahead with GitHub Issues
 
-Open work is tracked in the repository's [GitHub Issues](https://github.com/saintego/nostr-post/issues):
+Open work is tracked in the repository's [GitHub Issues](https://github.com/stufftr-org/kit/issues):
 one issue per piece of work, labels for the area (`core`, `domains`, `wiki`, `venue-reviews`,
 `tooling`), sub-issues for the parts of a larger item.
 

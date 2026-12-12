@@ -1,15 +1,15 @@
 /**
- * @nostr-post/chat - The chat's model: transports carry messages of conversations.
+ * @stufftr/chat - The chat's model: transports carry messages of conversations.
  *
  * A message is always a Nostr event without a signature of its own (a "rumor"): private
  * transports send it encrypted, public ones sign it. So one timeline, one set of plugins and one
  * list of chats serve every transport.
  */
 
-import type { Result } from '@nostr-post/local';
-import type { SignedEvent } from '@nostr-post/signer';
+import type { Result } from '@stufftr/local';
+import type { SignedEvent } from '@stufftr/signer';
 
-export type { Result } from '@nostr-post/local';
+export type { Result } from '@stufftr/local';
 
 /** The transports of this repo; an app may add its own under another id */
 export type TransportId = 'marmot' | 'nip17' | 'nip28' | 'nip29' | (string & {});

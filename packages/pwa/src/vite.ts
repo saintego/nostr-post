@@ -1,5 +1,5 @@
 /**
- * @nostr-post/pwa/vite - The Vite plugin (#451): writes `manifest.webmanifest` and `sw.js` into
+ * @stufftr/pwa/vite - The Vite plugin (#451): writes `manifest.webmanifest` and `sw.js` into
  * the build, and links the manifest and the theme colors from `index.html`. The service worker
  * keeps the built files for offline (`precachePlan`, named by a hash of their contents, so a new
  * build is a new version); by default it's `startServiceWorker` of `/sw`, or the app's own
@@ -96,7 +96,7 @@ const defaultWorker = (app: string, shareTarget: WebManifestOptions['shareTarget
     shareTarget === undefined || shareTarget === false
       ? 'false'
       : JSON.stringify({ action: (shareTarget as ShareTargetOptions).action });
-  return `import { startServiceWorker } from '@nostr-post/pwa/sw';
+  return `import { startServiceWorker } from '@stufftr/pwa/sw';
 startServiceWorker({ plan: self.__NOSTR_POST_PRECACHE__, app: ${JSON.stringify(app)}, shareTarget: ${share} });`;
 };
 

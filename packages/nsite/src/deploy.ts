@@ -1,6 +1,6 @@
 /** Deploying a site from the browser (or anywhere with fetch), and reusing one already there */
 
-import type { Result } from '@nostr-post/core/types';
+import type { Result } from '@stufftr/core/types';
 import {
   fetchBlossomServers,
   fetchEvents,
@@ -12,7 +12,7 @@ import {
   sha256Hex,
   signEvent,
   uploadBlobs,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import {
   aggregateHash,
   isSiteName,

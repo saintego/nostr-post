@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-wiki-entity - Entities in form JSON
+ * @stufftr/plugin-wiki-entity - Entities in form JSON
  *
  * How a picker field asks for its entities in form JSON (`jsonSchema`): by what tells an entity
  * apart, its name and its links (the entity manifest's fields written as `r` or `i` tags), and its
@@ -8,12 +8,12 @@
  * NIP-73 ids (`i` tags) the links give, to look the entities' pages up (`resolveEntities`).
  */
 
-import { parseFormJson } from '@nostr-post/core/formJson';
-import { getFieldTargets } from '@nostr-post/core/manifestMappings';
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { formJsonSchema } from '@nostr-post/plugins/formJson';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import { nameFieldId } from '@nostr-post/wiki';
+import { parseFormJson } from '@stufftr/core/formJson';
+import { getFieldTargets } from '@stufftr/core/manifestMappings';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { formJsonSchema } from '@stufftr/plugins/formJson';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import { nameFieldId } from '@stufftr/wiki';
 
 /** One entity as form JSON gave it */
 export interface EntityItem {

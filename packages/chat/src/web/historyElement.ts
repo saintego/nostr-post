@@ -1,22 +1,22 @@
 /**
- * <np-chat-history>: where a conversation's messages are kept, and an admin's choice of a shared
+ * <str-chat-history>: where a conversation's messages are kept, and an admin's choice of a shared
  * history. Parts: `button`, `error`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { historyOf } from '../browser/history';
 import type { Chat } from '../chat';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 
-@customElement('np-chat-history')
-export class NpChatHistory extends NpElement {
+@customElement('str-chat-history')
+export class StrChatHistory extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       p {
-        margin: 0 0 var(--np-space-3);
+        margin: 0 0 var(--str-space-3);
       }
     `,
   ];
@@ -59,7 +59,7 @@ export class NpChatHistory extends NpElement {
           ? html`<p>
               <button
                 type="button"
-                class="np-button np-tonal"
+                class="str-button str-tonal"
                 part="button"
                 ?disabled=${this._busy}
                 @click=${() => void this._share(!isOn)}
@@ -67,12 +67,12 @@ export class NpChatHistory extends NpElement {
                 ${isOn ? m.historyStop : m.historyShare}
               </button>
             </p>`
-          : html`<p class="np-hint">${m.historyAdmins}</p>`
+          : html`<p class="str-hint">${m.historyAdmins}</p>`
       }
       <p>${history.isOwn() ? m.historyOwn : m.historyDevice}</p>
       ${
         this._error
-          ? html`<div class="np-message np-error" part="error" role="alert">${this._error}</div>`
+          ? html`<div class="str-message str-error" part="error" role="alert">${this._error}</div>`
           : nothing
       }`;
   }
@@ -80,6 +80,6 @@ export class NpChatHistory extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-history': NpChatHistory;
+    'str-chat-history': StrChatHistory;
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import type { WikiLinkTemplate } from '@nostr-post/wiki';
+import type { WikiLinkTemplate } from '@stufftr/wiki';
 import { styles } from './fieldEditorStyles';
 
 interface WikiLinksEditorProps {
@@ -16,9 +16,9 @@ const cardStyle = {
   gap: '0.375rem',
   alignItems: 'center',
   padding: '0.375rem',
-  border: '1px solid var(--np-color-outline-variant)',
-  borderRadius: 'var(--np-radius-sm)',
-  background: 'var(--np-color-surface-container-lowest)',
+  border: '1px solid var(--str-color-outline-variant)',
+  borderRadius: 'var(--str-radius-sm)',
+  background: 'var(--str-color-surface-container-lowest)',
 } as const;
 
 const inputStyle = { ...styles.input, minWidth: 0 } as const;
@@ -51,7 +51,7 @@ export function WikiLinksEditor({ links, fieldIds, onChange }: WikiLinksEditorPr
         </div>
         <button
           type="button"
-          className="np-button np-small"
+          className="str-button str-small"
           onClick={() => onChange([...links, { label: '', url: '' }])}
         >
           + Add Link
@@ -79,7 +79,7 @@ export function WikiLinksEditor({ links, fieldIds, onChange }: WikiLinksEditorPr
           />
           <button
             type="button"
-            className="np-button np-text np-small np-danger"
+            className="str-button str-text str-small str-danger"
             style={{ gridRow: '1 / span 2', gridColumn: 3 }}
             onClick={() => onChange(links.filter((_, i) => i !== index))}
           >

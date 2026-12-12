@@ -1,5 +1,5 @@
 /**
- * User-facing text of <nostr-post-menu> (a post's "⋯" menu and raw-data panel), with English
+ * User-facing text of <str-post-menu> (a post's "⋯" menu and raw-data panel), with English
  * defaults. Apps override any of it through the menu's `messages` property, or the view's and
  * feed's `menuMessages` (e.g. translations).
  */
@@ -11,7 +11,7 @@ export interface PostMenuMessages {
   copyPointer: (prefix: string) => string;
   copyJson: string;
   rawData: string;
-  /** Shown when the post is in the test-mode log: opens <nostr-dry-run-publish> */
+  /** Shown when the post is in the test-mode log: opens <str-dry-run-publish> */
   publishForReal: string;
   copied: string;
   /** The clipboard refused (e.g. an insecure page) */

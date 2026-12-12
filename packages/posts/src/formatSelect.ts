@@ -1,10 +1,10 @@
 /**
- * @nostr-post/posts - The publish format chosen by the files picked (`select` of a format):
+ * @stufftr/posts - The publish format chosen by the files picked (`select` of a format):
  * photos make a photo post, a video a video post, a portrait video a short video.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 
 /**
  * The format whose `select` fits every file of its field (as the field's plugin describes them,

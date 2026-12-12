@@ -1,14 +1,14 @@
 /** Views of field plugins and manifests in messages; their code loads when a message needs it */
 
-import { coordinateEvents } from '@nostr-post/core/coordinator';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import { fetchManifestByATag } from '@nostr-post/signer';
+import { coordinateEvents } from '@stufftr/core/coordinator';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import { fetchManifestByATag } from '@stufftr/signer';
 import { type FieldValue, fieldForm } from '../fieldMessages';
 import type { TypedContent } from '../messages';
 import type { ChatMessage } from '../types';
 
 export async function loadPlugin(plugin: string): Promise<void> {
-  const { ensurePluginsForManifest } = await import('@nostr-post/web');
+  const { ensurePluginsForManifest } = await import('@stufftr/web');
   await ensurePluginsForManifest(fieldForm(plugin, plugin));
 }
 
@@ -26,7 +26,7 @@ export async function manifestView(
   { data, manifest: address }: TypedContent
 ): Promise<HTMLElement | undefined> {
   if (!address || typeof data !== 'object' || data === null) return undefined;
-  await import('@nostr-post/web');
+  await import('@stufftr/web');
   const manifest = (await fetchManifestByATag(address))?.manifest;
   if (!manifest) return undefined;
   const made = coordinateEvents(manifest, data as Record<string, unknown>);
@@ -34,6 +34,6 @@ export async function manifestView(
   const { id, pubkey, created_at } = message;
   const [event, ...linkedEvents] = made.data.events.map((e) => ({ ...e, id, pubkey, created_at }));
   if (!event) return undefined;
-  const view = document.createElement('nostr-post-view');
+  const view = document.createElement('str-post-view');
   return Object.assign(view, { event, linkedEvents, manifest, hideMenu: true });
 }

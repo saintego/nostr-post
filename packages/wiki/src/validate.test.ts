@@ -1,5 +1,5 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WIKI_KIND } from './nip54';
 import { validateWikiForm } from './validate';

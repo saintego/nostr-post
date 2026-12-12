@@ -1,5 +1,5 @@
 /**
- * @nostr-post/web - <nostr-dry-run-publish>
+ * @stufftr/web - <str-dry-run-publish>
  *
  * Publishes a post from the test-mode log for real, with the logged events it links (e.g. the
  * venue and artist pages a gig created): lists them, says which relays already have in a newer
@@ -9,15 +9,15 @@
  * results (`DryRunPublishResult[]`).
  */
 
-import { eventTitle } from '@nostr-post/posts';
+import { eventTitle } from '@stufftr/posts';
 import {
   type DryRunEntry,
   type DryRunPublishResult,
   dryRunBundle,
   newerOnRelays,
   publishDryRunEntries,
-} from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+} from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import {
@@ -26,9 +26,9 @@ import {
 } from './dryRunPublishMessages';
 import { dryRunPublishStyles } from './dryRunPublishStyles';
 
-@customElement('nostr-dry-run-publish')
-export class NostrDryRunPublish extends NpElement {
-  static override styles = [...npStyles, dryRunPublishStyles];
+@customElement('str-dry-run-publish')
+export class NostrDryRunPublish extends StrElement {
+  static override styles = [...strStyles, dryRunPublishStyles];
 
   /** The logged post's id */
   @property({ attribute: 'event-id' }) eventId = '';
@@ -102,7 +102,7 @@ export class NostrDryRunPublish extends NpElement {
           ? nothing
           : html`<button
               type="button"
-              class="np-button np-filled"
+              class="str-button str-filled"
               part="button primary"
               ?disabled=${this._publishing || !this._newer || toSend === 0}
               @click=${() => void this._publish()}
@@ -116,6 +116,6 @@ export class NostrDryRunPublish extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-dry-run-publish': NostrDryRunPublish;
+    'str-dry-run-publish': NostrDryRunPublish;
   }
 }

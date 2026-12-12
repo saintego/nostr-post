@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-venue - Core
+ * @stufftr/plugin-venue - Core
  *
  * Venue/place plugin that links events to specific locations from
  * OpenStreetMap (Nominatim) and optionally Google Places.
@@ -13,8 +13,8 @@
  * No DOM dependencies — safe for SSR/Node.
  */
 
-import { decodeGeohash, encodeGeohash } from '@nostr-post/plugin-geo';
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import { decodeGeohash, encodeGeohash } from '@stufftr/plugin-geo';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 import { googleCidIdentifier } from './googleLink';
 import { parseVenueJson, venueJsonSchema } from './venueJson';
 import { venuePageOf } from './wikiEntity';
@@ -184,7 +184,7 @@ export const searchNominatim = async (
   }
 
   const resp = await fetch(url.toString(), {
-    headers: { 'User-Agent': 'nostr-post/0.1' },
+    headers: { 'User-Agent': 'stufftr/0.1' },
   });
 
   if (!resp.ok) throw new Error(`Nominatim search failed: ${resp.status}`);
@@ -208,7 +208,7 @@ export const lookupNominatimByOsmId = async (
   url.searchParams.set('extratags', '1');
 
   const resp = await fetch(url.toString(), {
-    headers: { 'User-Agent': 'nostr-post/0.1' },
+    headers: { 'User-Agent': 'stufftr/0.1' },
   });
 
   if (!resp.ok) throw new Error(`Nominatim lookup failed: ${resp.status}`);
@@ -250,7 +250,7 @@ export const reverseNominatim = async (
   url.searchParams.set('format', 'json');
   url.searchParams.set('addressdetails', '1');
   url.searchParams.set('zoom', '18');
-  const resp = await fetch(url.toString(), { headers: { 'User-Agent': 'nostr-post/0.1' } });
+  const resp = await fetch(url.toString(), { headers: { 'User-Agent': 'stufftr/0.1' } });
   return resp.ok ? ((await resp.json()) as NominatimResult) : null;
 };
 
@@ -490,4 +490,4 @@ export const venuePlugin: NostrUIPlugin = {
 };
 
 // Re-export geo utilities for convenience
-export { encodeGeohash, decodeGeohash } from '@nostr-post/plugin-geo';
+export { encodeGeohash, decodeGeohash } from '@stufftr/plugin-geo';

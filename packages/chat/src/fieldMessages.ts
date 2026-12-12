@@ -3,13 +3,14 @@
  * the message, so in a private chat they are encrypted with it; plugins' publish hooks don't run.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import type { FieldType, PostField } from '@nostr-post/plugins/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import type { FieldType, PostField } from '@stufftr/plugins/types';
 import type { ChatField } from './chatForm';
 import { typedContent, typedMessage } from './messages';
 import type { MessageDraft, Rumor } from './types';
 
+/** The message type; kept from before the rename (#648), so older clients show the values */
 export const FIELD_MESSAGE = 'nostr-post/field';
 
 const FIELD_ID = 'value';
@@ -29,7 +30,7 @@ const fieldOf = (plugin: string, label?: string, field?: ChatField): PostField =
 });
 
 /**
- * A form with the plugin's field (`<nostr-post-fields>`), with the chat form's field config when
+ * A form with the plugin's field (`<str-post-fields>`), with the chat form's field config when
  * given; its value is `value`
  */
 export const fieldForm = (plugin: string, label: string, field?: ChatField): NostrPostManifest => ({

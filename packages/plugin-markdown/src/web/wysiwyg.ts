@@ -1,14 +1,14 @@
 /**
- * <np-markdown-wysiwyg>: a text box that shows Markdown as readers see it (headings, bold, lists,
+ * <str-markdown-wysiwyg>: a text box that shows Markdown as readers see it (headings, bold, lists,
  * links, pictures) while it's written; its `value` stays Markdown. `format(format)` formats the
- * selection, from `<np-markdown-toolbar>` or the keys (Ctrl/⌘ B, I, E, K, Shift X). Markdown
+ * selection, from `<str-markdown-toolbar>` or the keys (Ctrl/⌘ B, I, E, K, Shift X). Markdown
  * signs typed at a line's start make its block (`# `, `- `, `1. `, `> `; `---` and Enter a rule),
  * and pasted Markdown is shown formatted. With `names`, mentions (`nostr:npub1…`) show as @Name.
  * Fires `input` (composed) when the value changes; Enter makes a new line unless a listener
  * prevents it (e.g. to send). Part: `input`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { type MarkdownFormat, shortcutFormat } from '../format';
@@ -56,9 +56,9 @@ const asMentions = (text: string): string =>
 const exec = (command: string, value?: string): boolean =>
   document.execCommand(command, false, value);
 
-@customElement('np-markdown-wysiwyg')
-export class NpMarkdownWysiwyg extends NpElement {
-  static override styles = [...npStyles, markdownWysiwygStyles];
+@customElement('str-markdown-wysiwyg')
+export class StrMarkdownWysiwyg extends StrElement {
+  static override styles = [...strStyles, markdownWysiwygStyles];
 
   @property() value = '';
   @property() placeholder = '';
@@ -259,7 +259,7 @@ export class NpMarkdownWysiwyg extends NpElement {
 
   override render() {
     return html`<div
-      class="box np-input ${this._empty ? 'empty' : ''}"
+      class="box str-input ${this._empty ? 'empty' : ''}"
       part="input"
       contenteditable="true"
       role="textbox"
@@ -277,6 +277,6 @@ export class NpMarkdownWysiwyg extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-markdown-wysiwyg': NpMarkdownWysiwyg;
+    'str-markdown-wysiwyg': StrMarkdownWysiwyg;
   }
 }

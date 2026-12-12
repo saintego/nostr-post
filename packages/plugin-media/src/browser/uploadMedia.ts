@@ -5,9 +5,9 @@
  * is known about it is remembered for its `imeta` tag (`rememberMediaFile`).
  */
 
-import { blossomUploadAuth } from '@nostr-post/core/blossom';
-import { dimOf, type MediaFileInfo } from '@nostr-post/core/imeta';
-import { fetchBlossomServers } from '@nostr-post/signer';
+import { blossomUploadAuth } from '@stufftr/core/blossom';
+import { dimOf, type MediaFileInfo } from '@stufftr/core/imeta';
+import { fetchBlossomServers } from '@stufftr/signer';
 import type { MediaPluginConfig } from '../core';
 import { stripJpegMetadata } from '../exif';
 import { sha256Hex } from '../hash';

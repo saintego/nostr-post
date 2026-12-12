@@ -1,8 +1,8 @@
 /**
- * @nostr-post/posts - Relays for the signed-in user's posts
+ * @stufftr/posts - Relays for the signed-in user's posts
  */
 
-import { DEFAULT_RELAYS, getPublicKey, getPublishRelays } from '@nostr-post/signer';
+import { DEFAULT_RELAYS, getPublicKey, getPublishRelays } from '@stufftr/signer';
 
 /**
  * Relays to publish the signed-in user's events to: the signer's write relays, the user's

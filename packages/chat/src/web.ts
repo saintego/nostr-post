@@ -1,6 +1,6 @@
 /**
- * @nostr-post/chat/web - The chat's elements: <nostr-chat> (one conversation),
- * <nostr-chat-list> and <nostr-chat-panel> (both together)
+ * @stufftr/chat/web - The chat's elements: <str-chat> (one conversation),
+ * <str-chat-list> and <str-chat-panel> (both together)
  */
 
 export type { ChatConfig } from './web/chatConfig';

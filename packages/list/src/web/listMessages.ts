@@ -2,7 +2,7 @@ import type { ListTitleNames } from '../listTitles';
 import type { MyListsMessages } from '../myLists';
 
 /**
- * User-facing text of <np-list-save>, <np-list-view> and <np-list-input>. Apps can
+ * User-facing text of <str-list-save>, <str-list-view> and <str-list-input>. Apps can
  * override any of it with the components' `messages` property (e.g. for translations).
  * It includes the words of the framework-free helpers (listTitles, loadMyLists).
  */

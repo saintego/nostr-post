@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-date - <np-rsvp>
+ * @stufftr/plugin-date - <str-rsvp>
  *
  * Going / Maybe / Can't go on a calendar event, with how many people answered each and the
  * signed-in user's own answer marked (`knownPublicKey`; "Loading answers…" until loaded). The
@@ -8,8 +8,8 @@
  * Accepts .target (the event's address) and .relays; reading needs no signer, answering does.
  */
 
-import { knownPublicKey, onKnownPublicKeyChange } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { knownPublicKey, onKnownPublicKeyChange } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import {
@@ -25,9 +25,9 @@ import { DEFAULT_RSVP_MESSAGES, type RsvpMessages } from './rsvpMessages';
 import { rsvpStyles } from './rsvpStyles';
 import { renderRsvpWho } from './rsvpWho';
 
-@customElement('np-rsvp')
-export class NpRsvp extends NpElement {
-  static override styles = [...npStyles, rsvpStyles];
+@customElement('str-rsvp')
+export class StrRsvp extends StrElement {
+  static override styles = [...strStyles, rsvpStyles];
 
   /** The calendar event's address, `kind:pubkey:d` */
   @property() target = '';
@@ -110,7 +110,7 @@ export class NpRsvp extends NpElement {
           (status) => html`
             <button
               type="button"
-              class="np-chip ${status === mine ? 'np-selected' : ''}"
+              class="str-chip ${status === mine ? 'str-selected' : ''}"
               part="chip"
               aria-pressed=${status === mine ? 'true' : 'false'}
               ?disabled=${this._busy || !this._summary}
@@ -124,7 +124,7 @@ export class NpRsvp extends NpElement {
           answers > 0
             ? html`<button
                 type="button"
-                class="who-button np-chip"
+                class="who-button str-chip"
                 part="chip"
                 aria-expanded=${this._whoOpen ? 'true' : 'false'}
                 @click=${() => {
@@ -135,21 +135,21 @@ export class NpRsvp extends NpElement {
               </button>`
             : ''
         }
-        ${this._busy ? html`<span class="np-hint">${m.saving}</span>` : ''}
+        ${this._busy ? html`<span class="str-hint">${m.saving}</span>` : ''}
         ${
           !this._busy && !this._summary
-            ? html`<span class="np-hint" role="status">${m.loading}</span>`
+            ? html`<span class="str-hint" role="status">${m.loading}</span>`
             : ''
         }
       </div>
       ${this._whoOpen ? renderRsvpWho(this._summary, m) : ''}
-      ${this._error ? html`<p class="error np-field-error" part="error" role="alert">${this._error}</p>` : ''}
+      ${this._error ? html`<p class="error str-field-error" part="error" role="alert">${this._error}</p>` : ''}
     `;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-rsvp': NpRsvp;
+    'str-rsvp': StrRsvp;
   }
 }

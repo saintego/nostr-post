@@ -1,18 +1,18 @@
 /**
- * @nostr-post/plugin-date - Finding an event that already exists
+ * @stufftr/plugin-date - Finding an event that already exists
  *
  * Before publishing a new calendar event: the events that take place on one of its days with a
  * similar title, so the user can RSVP to that one instead. Ask relays with `agendaFilter` for
  * the days (and `#g` for the area); this ranks what comes back. No DOM dependencies.
  */
 
-import { textWords } from '@nostr-post/core/textNormalize';
+import { textWords } from '@stufftr/core/textNormalize';
 import {
   type DateValue,
   dateOfDayNumber,
   dayNumberOfDate,
   defaultTimeZone,
-} from '@nostr-post/plugin-date';
+} from '@stufftr/plugin-date';
 import { type CalendarEventLike, eventDates, eventTiming, latestByAddress } from './agenda';
 
 /** What's known of the event being created: its title and date (the date field's value) */

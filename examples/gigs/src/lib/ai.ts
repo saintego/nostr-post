@@ -6,12 +6,12 @@
  * published.
  */
 
-import { findJsonObject } from '@nostr-post/core/formJson';
-import { keepKnownLinks } from '@nostr-post/plugin-links';
-import type { WikiEntityData } from '@nostr-post/plugin-wiki-entity';
-import { formJsonSchema, parseFormJson } from '@nostr-post/plugins/formJson';
-import type { FormJsonSuggestion } from '@nostr-post/plugins/types';
-import { ensurePluginsForManifest } from '@nostr-post/web';
+import { findJsonObject } from '@stufftr/core/formJson';
+import { keepKnownLinks } from '@stufftr/plugin-links';
+import type { WikiEntityData } from '@stufftr/plugin-wiki-entity';
+import { formJsonSchema, parseFormJson } from '@stufftr/plugins/formJson';
+import type { FormJsonSuggestion } from '@stufftr/plugins/types';
+import { ensurePluginsForManifest } from '@stufftr/web';
 import { performersOf } from './links';
 import { GIG_MANIFEST } from './manifests';
 

@@ -1,39 +1,39 @@
 import { css } from 'lit';
 
-/** Styles of <nostr-wiki-view> */
+/** Styles of <str-wiki-view> */
 export const viewStyles = css`
   :host {
     display: block;
-    font-family: var(--np-font-family);
-    font-size: var(--np-text-md);
+    font-family: var(--str-font-family);
+    font-size: var(--str-text-md);
     line-height: 1.5;
   }
 
   * { box-sizing: border-box; }
 
   .wiki-view {
-    border: 1px solid var(--np-color-outline-variant);
-    border-radius: var(--np-radius-md);
-    background: var(--np-color-surface);
+    border: 1px solid var(--str-color-outline-variant);
+    border-radius: var(--str-radius-md);
+    background: var(--str-color-surface);
   }
 
   /* ── Header ── */
   .wiki-header {
     /* Round like the card, which can't clip: the menu opens over its edge */
-    border-radius: var(--np-radius-md) var(--np-radius-md) 0 0;
+    border-radius: var(--str-radius-md) var(--str-radius-md) 0 0;
     padding: 0.875rem 1.25rem;
-    border-bottom: 1px solid var(--np-color-outline-variant);
-    background: var(--np-color-surface-container-low);
+    border-bottom: 1px solid var(--str-color-outline-variant);
+    background: var(--str-color-surface-container-low);
     display: flex;
     align-items: baseline;
     gap: 0.625rem;
     flex-wrap: wrap;
   }
   .wiki-header h2 {
-    font-size: var(--np-text-xl);
+    font-size: var(--str-text-xl);
     font-weight: 500;
     margin: 0;
-    color: var(--np-color-on-surface);
+    color: var(--str-color-on-surface);
     flex: 1;
     flex: 1 1 10rem;
   }
@@ -45,14 +45,14 @@ export const viewStyles = css`
     grid-template-columns: minmax(80px, auto) minmax(0, 1fr);
     margin: 0;
     padding: 0;
-    border-bottom: 1px solid var(--np-color-outline-variant);
+    border-bottom: 1px solid var(--str-color-outline-variant);
   }
   .wiki-field { display: contents; }
 
   .wiki-field dt,
   .wiki-field dd {
     padding: 0.45rem 1rem;
-    border-bottom: 1px solid var(--np-color-outline-variant);
+    border-bottom: 1px solid var(--str-color-outline-variant);
     margin: 0;
   }
   .wiki-field:last-child dt,
@@ -61,18 +61,18 @@ export const viewStyles = css`
   .wiki-field dt[title] { cursor: help; text-decoration: underline dotted; }
 
   .wiki-field dt {
-    font-size: var(--np-text-xs);
+    font-size: var(--str-text-xs);
     font-weight: 600;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    background: var(--np-color-surface-container-low);
+    background: var(--str-color-surface-container-low);
     display: flex;
     align-items: center;
   }
   .wiki-field dd {
-    color: var(--np-color-on-surface);
-    font-size: var(--np-text-md);
+    color: var(--str-color-on-surface);
+    font-size: var(--str-text-md);
     display: flex;
     align-items: center;
     min-width: 0;
@@ -83,9 +83,9 @@ export const viewStyles = css`
   /* ── Prose ── */
   .wiki-prose {
     padding: 0.875rem 1.25rem;
-    color: var(--np-color-on-surface);
+    color: var(--str-color-on-surface);
     line-height: 1.7;
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
     white-space: pre-wrap;
     word-break: break-word;
   }
@@ -93,15 +93,15 @@ export const viewStyles = css`
   .wiki-prose > * { white-space: normal; }
 
   /* ── Sections (reviews, photos…): the same side padding as the text ── */
-  nostr-post-sections { padding: 0 1.25rem 0.75rem; }
+  str-post-sections { padding: 0 1.25rem 0.75rem; }
 
   /* ── Contributors ── */
-  details.wiki-contributors { border-top: 1px solid var(--np-color-outline-variant); }
+  details.wiki-contributors { border-top: 1px solid var(--str-color-outline-variant); }
   details.wiki-contributors summary {
     padding: 0.5rem 1.25rem;
     cursor: pointer;
-    font-size: var(--np-text-sm);
-    color: var(--np-color-primary);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-primary);
     font-weight: 500;
     user-select: none;
   }
@@ -109,24 +109,24 @@ export const viewStyles = css`
     display: flex;
     justify-content: space-between;
     padding: 0.2rem 1.25rem;
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
-    font-family: var(--np-font-family-mono);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-family: var(--str-font-family-mono);
   }
 
   /* ── State messages ── */
   p {
     padding: 1.5rem;
     text-align: center;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     margin: 0;
   }
 
   .wiki-sources {
     padding: 0.4rem 1.25rem;
-    border-top: 1px solid var(--np-color-outline-variant);
-    font-size: var(--np-text-xs);
-    color: var(--np-color-on-surface-variant);
+    border-top: 1px solid var(--str-color-outline-variant);
+    font-size: var(--str-text-xs);
+    color: var(--str-color-on-surface-variant);
   }
   .wiki-sources a { color: inherit; }
   .wiki-links {
@@ -134,25 +134,25 @@ export const viewStyles = css`
     flex-wrap: wrap;
     gap: 0.75rem;
     padding: 0.5rem 1.25rem;
-    border-top: 1px solid var(--np-color-outline-variant);
-    font-size: var(--np-text-sm);
+    border-top: 1px solid var(--str-color-outline-variant);
+    font-size: var(--str-text-sm);
   }
   .wiki-links-label {
     font-weight: 600;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
-  .wiki-links a { color: var(--np-color-primary); }
+  .wiki-links a { color: var(--str-color-primary); }
   details.wiki-all-data {
-    border-top: 1px solid var(--np-color-outline-variant);
+    border-top: 1px solid var(--str-color-outline-variant);
     padding: 0.5rem 1.25rem;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
   details.wiki-all-data summary {
     cursor: pointer;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     font-weight: 500;
   }
-  details.wiki-all-data h4 { margin: 0.6rem 0 0.25rem; font-size: var(--np-text-sm); }
+  details.wiki-all-data h4 { margin: 0.6rem 0 0.25rem; font-size: var(--str-text-sm); }
   details.wiki-all-data dl {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -167,7 +167,7 @@ export const viewStyles = css`
     max-height: 16rem;
     overflow: auto;
     white-space: pre-wrap;
-    background: var(--np-color-surface-container-low);
-    border-radius: var(--np-radius-sm);
+    background: var(--str-color-surface-container-low);
+    border-radius: var(--str-radius-sm);
   }
 `;

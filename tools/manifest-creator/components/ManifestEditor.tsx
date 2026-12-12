@@ -1,7 +1,7 @@
 'use client';
 
-import { getManifestAvailableKinds, getUsedKinds } from '@nostr-post/core/manifestMappings';
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
+import { getManifestAvailableKinds, getUsedKinds } from '@stufftr/core/manifestMappings';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
 import { useRef } from 'react';
 import { EXAMPLE_MANIFESTS } from '../lib/examples';
 import { FieldEditor } from './FieldEditor';
@@ -147,10 +147,10 @@ export function ManifestEditor({ manifest, resolvedManifest, onChange }: Manifes
       <div style={styles.panelHeader}>
         <h2 style={styles.panelTitle}>Manifest Editor</h2>
         <div style={styles.buttonGroup}>
-          <button type="button" className="np-button np-tonal" onClick={exportJSON}>
+          <button type="button" className="str-button str-tonal" onClick={exportJSON}>
             Export JSON
           </button>
-          <button type="button" className="np-button np-tonal" onClick={importJSON}>
+          <button type="button" className="str-button str-tonal" onClick={importJSON}>
             Import JSON
           </button>
         </div>
@@ -161,7 +161,7 @@ export function ManifestEditor({ manifest, resolvedManifest, onChange }: Manifes
         <h3 style={{ ...styles.label, margin: 0, fontSize: '1.1em' }}>Load Example:</h3>
         <div style={styles.buttonGroup}>
           {Object.keys(EXAMPLE_MANIFESTS).map((key) => (
-            <button key={key} type="button" className="np-chip" onClick={() => loadExample(key)}>
+            <button key={key} type="button" className="str-chip" onClick={() => loadExample(key)}>
               {EXAMPLE_MANIFESTS[key].metadata?.name || key}
             </button>
           ))}
@@ -235,7 +235,7 @@ export function ManifestEditor({ manifest, resolvedManifest, onChange }: Manifes
             });
           }}
           placeholder={
-            '30078:<pubkey>:nostr-post:<manifest-id>\n(one parent per line, or bare manifest ID)'
+            '30078:<pubkey>:stufftr:<manifest-id>\n(one parent per line, or bare manifest ID)'
           }
         />
         <p style={{ ...styles.helperText, marginTop: '0.25rem' }}>
@@ -263,8 +263,8 @@ export function ManifestEditor({ manifest, resolvedManifest, onChange }: Manifes
         </label>
         <span
           style={{
-            fontSize: 'var(--np-text-sm)',
-            color: 'var(--np-color-on-surface-variant)',
+            fontSize: 'var(--str-text-sm)',
+            color: 'var(--str-color-on-surface-variant)',
             display: 'block',
             marginTop: '-0.25rem',
           }}
@@ -286,10 +286,10 @@ export function ManifestEditor({ manifest, resolvedManifest, onChange }: Manifes
                 alignItems: 'center',
                 gap: '0.25rem',
                 padding: '0.25rem 0.5rem',
-                background: 'var(--np-color-primary-container)',
-                borderRadius: 'var(--np-radius-sm)',
-                fontSize: 'var(--np-text-md)',
-                color: 'var(--np-color-primary)',
+                background: 'var(--str-color-primary-container)',
+                borderRadius: 'var(--str-radius-sm)',
+                fontSize: 'var(--str-text-md)',
+                color: 'var(--str-color-primary)',
                 fontWeight: 500,
               }}
             >
@@ -342,8 +342,8 @@ export function ManifestEditor({ manifest, resolvedManifest, onChange }: Manifes
       {/* Fields */}
       <div style={styles.section}>
         <div style={styles.panelHeader}>
-          <h3 style={{ ...styles.panelTitle, fontSize: 'var(--np-text-xl)' }}>Fields</h3>
-          <button className="np-button np-filled" type="button" onClick={addField}>
+          <h3 style={{ ...styles.panelTitle, fontSize: 'var(--str-text-xl)' }}>Fields</h3>
+          <button className="str-button str-filled" type="button" onClick={addField}>
             + Add Field
           </button>
         </div>
@@ -368,7 +368,7 @@ export function ManifestEditor({ manifest, resolvedManifest, onChange }: Manifes
             style={{
               cursor: 'pointer',
               fontWeight: 500,
-              color: 'var(--np-color-on-surface)',
+              color: 'var(--str-color-on-surface)',
               marginBottom: '0.5rem',
             }}
           >
@@ -376,12 +376,12 @@ export function ManifestEditor({ manifest, resolvedManifest, onChange }: Manifes
           </summary>
           <pre
             style={{
-              background: 'var(--np-color-inverse-surface)',
-              color: 'var(--np-color-on-surface-variant)',
+              background: 'var(--str-color-inverse-surface)',
+              color: 'var(--str-color-on-surface-variant)',
               padding: '1rem',
-              borderRadius: 'var(--np-radius-sm)',
-              fontFamily: 'var(--np-font-family-mono)',
-              fontSize: 'var(--np-text-md)',
+              borderRadius: 'var(--str-radius-sm)',
+              fontFamily: 'var(--str-font-family-mono)',
+              fontSize: 'var(--str-text-md)',
               overflowX: 'auto',
               maxHeight: '400px',
               overflowY: 'auto',

@@ -6,7 +6,7 @@
  * those events are worth keeping, so an app tells what matters to it (`kinds`).
  */
 
-import type { SignedEvent } from '@nostr-post/signer';
+import type { SignedEvent } from '@stufftr/signer';
 
 /** Why an event is kept */
 export type KeepCategory = 'own' | 'referenced' | 'followed' | 'conversation' | 'seen';

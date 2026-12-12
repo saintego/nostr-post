@@ -1,5 +1,5 @@
-import { encodeNaddr } from '@nostr-post/core/nip19';
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import { encodeNaddr } from '@stufftr/core/nip19';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { describe, expect, it } from 'vitest';
 import { postRoleView } from './viewRoles';
 

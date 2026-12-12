@@ -1,4 +1,4 @@
-// The app's service worker: nostr-post's parts (@nostr-post/pwa). It keeps the app for offline;
+// The app's service worker: stufftr's parts (@stufftr/pwa). It keeps the app for offline;
 // conversations are on the device already. A new version of the page: change 'v5'.
 importScripts('../../pwa-sw.js');
 

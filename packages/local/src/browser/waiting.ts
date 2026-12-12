@@ -1,4 +1,4 @@
-import { knownPublicKey } from '@nostr-post/signer';
+import { knownPublicKey } from '@stufftr/signer';
 import { browserOutbox } from './runner';
 
 /**

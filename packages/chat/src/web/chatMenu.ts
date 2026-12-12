@@ -1,9 +1,9 @@
 /** Packages' items in the conversation's "⋯" menu, the same as posts have (Embed / Share…) */
 
-import '@nostr-post/web/local-menu-item';
-import { encodeNpub } from '@nostr-post/core/nip19';
-import { type EventMenuItem, eventMenuItems } from '@nostr-post/plugins/entities';
-import { isWithin } from '@nostr-post/ui/web';
+import '@stufftr/web/local-menu-item';
+import { encodeNpub } from '@stufftr/core/nip19';
+import { type EventMenuItem, eventMenuItems } from '@stufftr/plugins/entities';
+import { isWithin } from '@stufftr/ui/web';
 import { groupRows, historyOf } from '../browser/history';
 import type { Chat } from '../chat';
 import { isAtLeast } from '../security';
@@ -30,9 +30,15 @@ const chatAttributes = (
     ? { transport, target, ...(relays?.length ? { relays: relays.join(',') } : {}) }
     : { members: encodeNpub(pubkey) ?? pubkey };
 
-const HISTORY = 'np-chat-history';
+const HISTORY = 'str-chat-history';
 /** The chat's own elements: they get the conversation */
-const OWN = [HISTORY, 'np-chat-search', 'np-chat-media', 'np-chat-disappearing', 'np-chat-posts'];
+const OWN = [
+  HISTORY,
+  'str-chat-search',
+  'str-chat-media',
+  'str-chat-disappearing',
+  'str-chat-posts',
+];
 
 /** The items for a conversation shown in `element`; its history where it can have one */
 export const menuItems = (
@@ -46,7 +52,7 @@ export const menuItems = (
         {
           id: 'disappearing',
           label: m.disappearing,
-          tagName: 'np-chat-disappearing',
+          tagName: 'str-chat-disappearing',
           load: () => import('./disappearingElement'),
         },
       ]
@@ -54,13 +60,13 @@ export const menuItems = (
   {
     id: 'search',
     label: m.searchChat,
-    tagName: 'np-chat-search',
+    tagName: 'str-chat-search',
     load: () => import('./searchElement'),
   },
   {
     id: 'media',
     label: m.allMedia,
-    tagName: 'np-chat-media',
+    tagName: 'str-chat-media',
     load: () => import('./mediaElement'),
   },
   // A group's private space: its keys come from the group (Marmot), its rows from the app
@@ -69,7 +75,7 @@ export const menuItems = (
         {
           id: 'posts',
           label: m.posts,
-          tagName: 'np-chat-posts',
+          tagName: 'str-chat-posts',
           load: () => import('./postsElement'),
         },
       ]

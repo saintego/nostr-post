@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-date - Core
+ * @stufftr/plugin-date - Core
  *
  * Date field plugin. On NIP-52 calendar events the precision follows the kind: all-day
  * events (kind 31922) store `YYYY-MM-DD` dates, timed events (kind 31923) unix seconds
@@ -15,7 +15,7 @@ import type {
   PostField,
   Result,
   ValidationError,
-} from '@nostr-post/plugins/types';
+} from '@stufftr/plugins/types';
 import {
   type DatePrecision,
   type DateValue,

@@ -37,9 +37,9 @@ export function SuggestedLinks({
       return next;
     });
   return (
-    <section className="step np-card np-outlined">
+    <section className="step str-card str-outlined">
       <h3>Links to confirm</h3>
-      <p className="np-hint">
+      <p className="str-hint">
         Not in the post: check each one. Ticked ones exist under the performer's name, but may be
         someone else's with the same name: play them. The others couldn't be checked, or their site
         calls them otherwise: open them. Keep ticked only the right ones; unticked links are left
@@ -48,7 +48,7 @@ export function SuggestedLinks({
       {suggestions.map((s) => (
         <div className="performer" key={`${s.name} ${s.link}`}>
           <strong>{s.name}</strong>
-          <np-embed url={s.link} />
+          <str-embed url={s.link} />
           <label>
             <input
               type="checkbox"
@@ -62,20 +62,20 @@ export function SuggestedLinks({
       <div className="row">
         <button
           type="button"
-          className="np-button"
+          className="str-button"
           onClick={() => setTicked(new Set(suggestions.map((s) => s.link)))}
         >
           Tick all
         </button>
         <button
           type="button"
-          className="np-button np-filled"
+          className="str-button str-filled"
           disabled={busy}
           onClick={() => onContinue([...ticked])}
         >
           {busy ? 'Reading…' : 'Continue'}
         </button>
-        <span className="np-hint" role="status">
+        <span className="str-hint" role="status">
           {busy ? status : ''}
         </span>
       </div>

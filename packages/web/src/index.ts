@@ -1,7 +1,7 @@
 /**
- * @nostr-post/web - Web Components entry point
+ * @stufftr/web - Web Components entry point
  *
- * Universal, framework-independent UI for nostr-post.
+ * Universal, framework-independent UI for stufftr.
  */
 
 // Components
@@ -17,7 +17,7 @@ export {
   presetOptions,
 } from './composerPresets';
 export { NostrPostFields } from './fieldsElement';
-export { NpActivity } from './activityPanel';
+export { StrActivity } from './activityPanel';
 export {
   type ActivityMessages,
   DEFAULT_ACTIVITY_MESSAGES,
@@ -27,7 +27,7 @@ export { type ComposerMessages, DEFAULT_COMPOSER_MESSAGES } from './composerMess
 export { NostrPostView } from './view';
 export { DEFAULT_EDIT_MESSAGES, type EditMessages } from './viewEdit';
 export { DEFAULT_SUGGESTION_MESSAGES, type SuggestionMessages } from './viewSuggestions';
-// The composer's outbox in the browser (drafts, queued posts); the logic is @nostr-post/posts'
+// The composer's outbox in the browser (drafts, queued posts); the logic is @stufftr/posts'
 export {
   type ComposerOutboxDefaults,
   composerDefaults,
@@ -46,8 +46,8 @@ export { NostrPostSections } from './sections';
 export { NostrPostAddress } from './addressView';
 export { DEFAULT_SECTIONS_MESSAGES, type SectionsMessages } from './sectionsMessages';
 export { DEFAULT_FEED_MESSAGES, type FeedMessages } from './feedMessages';
-// For feed layouts (`<nostr-post-feed .layout>`, e.g. @nostr-post/calendar's agenda)
-export type { FeedThread } from '@nostr-post/posts';
+// For feed layouts (`<str-post-feed .layout>`, e.g. @stufftr/calendar's agenda)
+export type { FeedThread } from '@stufftr/posts';
 export { feedStyle } from './feedStyle';
 export { type FeedLayout, type FeedThreadContext, renderFeedThread } from './feedThread';
 export { NostrPostElement } from './baseComponent';
@@ -56,15 +56,15 @@ export { NostrPostElement } from './baseComponent';
 export { baseStyles } from './theme';
 
 // Publishing a submitted post yourself: run plugin hooks, add their tags
-export { runAfterPublish, runBeforePublish, runPublishHooks } from '@nostr-post/plugins/publish';
-export { type NostrPostSubmitDetail, withTags } from '@nostr-post/posts';
+export { runAfterPublish, runBeforePublish, runPublishHooks } from '@stufftr/plugins/publish';
+export { type NostrPostSubmitDetail, withTags } from '@stufftr/posts';
 
 // An event's values as form data, e.g. to edit it in your own composer
-export { extractPrefillFromEvent } from '@nostr-post/posts';
+export { extractPrefillFromEvent } from '@stufftr/posts';
 export { ensurePluginsForManifest } from './pluginAutoLoad';
 
 // Standard manifests
-export { STANDARD_KIND1_POST_MANIFEST } from '@nostr-post/core/types';
+export { STANDARD_KIND1_POST_MANIFEST } from '@stufftr/core/types';
 
 // Signer and relay utilities
 export {

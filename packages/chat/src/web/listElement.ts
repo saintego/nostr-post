@@ -1,11 +1,11 @@
 /**
- * <nostr-chat-list>: the user's chats over every transport, in one list. Choosing one fires
+ * <str-chat-list>: the user's chats over every transport, in one list. Choosing one fires
  * `chat-select` with its conversation; `selected` marks the open one. See the README.
  */
 
-import type { PickedPerson } from '@nostr-post/plugin-profile/web/people-search';
-import { fetchProfiles } from '@nostr-post/signer';
-import { npStyles } from '@nostr-post/ui/web';
+import type { PickedPerson } from '@stufftr/plugin-profile/web/people-search';
+import { fetchProfiles } from '@stufftr/signer';
+import { strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
@@ -32,15 +32,15 @@ import './syncNotice';
 
 /** How many messages are unread, or a dot where the user marked the chat */
 const unreadBadge = (count: number, m: ChatMessages) => html`<span
-  class="np-badge np-primary"
+  class="str-badge str-primary"
   part="badge"
   aria-label=${count ? m.unread(count) : m.markedUnread}
   >${count || '•'}</span
 >`;
 
-@customElement('nostr-chat-list')
+@customElement('str-chat-list')
 export class NostrChatList extends ChatElement {
-  static override styles = [...npStyles, listStyles];
+  static override styles = [...strStyles, listStyles];
 
   /** The open conversation's id */
   @property() selected?: string;
@@ -183,7 +183,7 @@ export class NostrChatList extends ChatElement {
       : '';
     return html`<button
       type="button"
-      class="np-list-item ${isOpen ? 'np-active' : ''} ${isUnread ? 'unread' : ''}"
+      class="str-list-item ${isOpen ? 'str-active' : ''} ${isUnread ? 'unread' : ''}"
       part="card"
       aria-current=${isOpen ? 'true' : 'false'}
       @click=${() => this._select(conversation)}
@@ -208,13 +208,13 @@ export class NostrChatList extends ChatElement {
   _dialogs() {
     const { _chat: chat, _m: m, _choice: choice } = this;
     if (choice) {
-      return html`<np-dialog .open=${!this._starting} heading=${m.newChat} @close=${() => this._closed()}>
-        ${this._error ? html`<div class="np-message np-error" role="alert">${this._error}</div>` : nothing}
+      return html`<str-dialog .open=${!this._starting} heading=${m.newChat} @close=${() => this._closed()}>
+        ${this._error ? html`<div class="str-message str-error" role="alert">${this._error}</div>` : nothing}
         ${securityChoice(choice, m, {
           invite: () => void navigator.clipboard.writeText(m.inviteText),
           use: (transport) => void this._startWith(() => this._use(transport, choice.members)),
         })}
-      </np-dialog>`;
+      </str-dialog>`;
     }
     if (!this._new || !chat) return nothing;
     return newChatDialog({
@@ -275,7 +275,7 @@ export class NostrChatList extends ChatElement {
             ? nothing
             : html`<button
                 type="button"
-                class="np-button np-tonal"
+                class="str-button str-tonal"
                 part="button"
                 @click=${() => {
                   this._new = true;
@@ -289,7 +289,7 @@ export class NostrChatList extends ChatElement {
       </div>
       <div class="search">
         <input
-          class="np-input"
+          class="str-input"
           part="input"
           type="search"
           aria-label=${m.search}
@@ -302,11 +302,11 @@ export class NostrChatList extends ChatElement {
       </div>
       ${
         locked > 0
-          ? html`<div class="top np-message np-info">
+          ? html`<div class="top str-message str-info">
               <span class="text">${m.locked(locked)}</span>
               <button
                 type="button"
-                class="np-button np-tonal np-small"
+                class="str-button str-tonal str-small"
                 part="button"
                 @click=${() => void chat.unlock()}
               >
@@ -315,16 +315,16 @@ export class NostrChatList extends ChatElement {
             </div>`
           : nothing
       }
-      <np-chat-sync .pubkey=${chat.pubkey} .messages=${m}></np-chat-sync>
-      <np-chat-offers
-        @chat-sync-show=${() => void this.renderRoot.querySelector('np-chat-sync')?.show()}
+      <str-chat-sync .pubkey=${chat.pubkey} .messages=${m}></str-chat-sync>
+      <str-chat-offers
+        @chat-sync-show=${() => void this.renderRoot.querySelector('str-chat-sync')?.show()}
         .pubkey=${chat.pubkey}
         .hasChats=${this._list.length > 0}
         .messages=${m}
-      ></np-chat-offers>
+      ></str-chat-offers>
       ${
         this._starting
-          ? html`<div class="np-message np-info" role="status">${m.starting}</div>`
+          ? html`<div class="str-message str-info" role="status">${m.starting}</div>`
           : nothing
       }
       ${
@@ -346,7 +346,7 @@ export class NostrChatList extends ChatElement {
         )}
         ${
           shown.length === 0
-            ? html`<div class="np-empty">
+            ? html`<div class="str-empty">
                 ${m.noChats}${this.create === 'none' ? nothing : html`<br />${m.noChatsHint}`}
               </div>`
             : nothing
@@ -358,6 +358,6 @@ export class NostrChatList extends ChatElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-chat-list': NostrChatList;
+    'str-chat-list': NostrChatList;
   }
 }

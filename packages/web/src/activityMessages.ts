@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-activity>, with English defaults. Apps override any of it with
+ * User-facing text of <str-activity>, with English defaults. Apps override any of it with
  * its `messages` property (e.g. translations).
  */
 
@@ -30,7 +30,7 @@ export const DEFAULT_ACTIVITY_MESSAGES: ActivityMessages = {
 
 let appMessages: Partial<ActivityMessages> = {};
 
-/** Override <np-activity>'s text for the whole app, also the relay sends it reports */
+/** Override <str-activity>'s text for the whole app, also the relay sends it reports */
 export function setActivityMessages(messages: Partial<ActivityMessages>): void {
   appMessages = messages;
 }

@@ -14,7 +14,7 @@ export const linksStyles = css`
   .frame {
     width: 100%;
     border: 0;
-    border-radius: var(--np-radius-sm);
+    border-radius: var(--str-radius-sm);
     display: block;
   }
 
@@ -30,21 +30,21 @@ export const linksStyles = css`
     justify-content: center;
     gap: 0.25rem;
     width: 100%;
-    border: 1px dashed var(--np-color-outline-variant);
-    border-radius: var(--np-radius-sm);
-    background: var(--np-color-surface-container-low);
-    color: var(--np-color-on-surface);
+    border: 1px dashed var(--str-color-outline-variant);
+    border-radius: var(--str-radius-sm);
+    background: var(--str-color-surface-container-low);
+    color: var(--str-color-on-surface);
     font: inherit;
     cursor: pointer;
   }
 
   .placeholder .note {
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
   }
 
   .link {
-    color: var(--np-color-primary);
+    color: var(--str-color-primary);
     word-break: break-all;
   }
 
@@ -52,7 +52,7 @@ export const linksStyles = css`
   .source {
     display: block;
     margin-top: 0.25rem;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
 
   .row {
@@ -61,7 +61,7 @@ export const linksStyles = css`
     align-items: center;
   }
 
-  .row .np-input {
+  .row .str-input {
     flex: 1;
   }
 
@@ -71,11 +71,11 @@ export const linksStyles = css`
     gap: 0.25rem;
   }
 
-  /* <np-link>: a link and its ⋯ menu */
+  /* <str-link>: a link and its ⋯ menu */
   .link-line {
     display: flex;
     align-items: flex-start;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     min-width: 0;
   }
 
@@ -93,8 +93,8 @@ export const linksStyles = css`
 
   /* A site's own colours (its rule's data, e.g. Buy Me a Coffee's yellow) */
   .link-button.brand {
-    background: var(--np-brand-background);
-    color: var(--np-brand-color);
+    background: var(--str-brand-background);
+    color: var(--str-brand-color);
     border-color: transparent;
   }
 
@@ -109,10 +109,10 @@ export const linksStyles = css`
   .card-head {
     display: flex;
     align-items: flex-start;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
   }
 
-  .card-head .np-card-header {
+  .card-head .str-card-header {
     flex: 1;
   }
 
@@ -120,7 +120,7 @@ export const linksStyles = css`
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-    gap: var(--np-space-4);
+    gap: var(--str-space-4);
     align-items: start;
   }
 
@@ -135,14 +135,14 @@ export const linksStyles = css`
   .details {
     display: grid;
     grid-template-columns: 4rem minmax(0, 1fr);
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
   }
 
   .details .wide {
     grid-column: 1 / -1;
   }
 
-  np-dialog::part(dialog) {
+  str-dialog::part(dialog) {
     width: min(100vw - 1rem, 100dvh - 7rem, 32rem);
   }
 

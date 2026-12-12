@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-payment - LNURL-pay
+ * @stufftr/plugin-payment - LNURL-pay
  *
  * Who to pay and how to ask for an invoice: a Lightning address (LUD-16), an LNURL (LUD-06) or a
  * Nostr profile (`npub`, `nprofile`) whose `lud16`/`lud06` says; the LNURL-pay parameters of the
@@ -7,8 +7,8 @@
  * request and a verify link (LUD-21). Requests go through a `fetch` the caller can replace.
  */
 
-import { decodeLnurl, decodeProfile, encodeLnurl } from '@nostr-post/core/nip19';
-import type { Result } from '@nostr-post/plugins/types';
+import { decodeLnurl, decodeProfile, encodeLnurl } from '@stufftr/core/nip19';
+import type { Result } from '@stufftr/plugins/types';
 
 /** Who a payment goes to, as written in a field or profile */
 export type LightningTarget =

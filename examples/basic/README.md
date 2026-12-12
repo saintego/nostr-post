@@ -1,6 +1,6 @@
-# nostr-post Basic Example
+# stufftr Basic Example
 
-A simple demo showing how to create Kind 1 Nostr posts using `@nostr-post/web` components with [nostr-shard-signer](https://github.com/saintego/nostr-shard-signer) sign-in.
+A simple demo showing how to create Kind 1 Nostr posts using `@stufftr/web` components with [nostr-shard-signer](https://github.com/saintego/nostr-shard-signer) sign-in.
 
 ## 🚀 Quick Start
 
@@ -25,8 +25,8 @@ The app will be available at `http://localhost:3000`
 This example demonstrates:
 
 - **Authentication** using [nostr-shard-signer](https://github.com/saintego/nostr-shard-signer) (Web3Auth social login, NIP-07 extension or NIP-46 bunker)
-- **Post Creation** with `<nostr-post-composer>` Web Component
-- **Post Viewing** with `<nostr-post-view>` Web Component
+- **Post Creation** with `<str-post-composer>` Web Component
+- **Post Viewing** with `<str-post-view>` Web Component
 - **Search & Filter** functionality
 - **Live Updates** when creating posts
 
@@ -44,16 +44,16 @@ This example demonstrates:
 ### Web Components Used
 
 ```typescript
-import '@nostr-post/web';
+import '@stufftr/web';
 
 // Composer for creating posts
-<nostr-post-composer
+<str-post-composer
   manifest={myManifest}
   pubkey="..."
 />
 
 // Viewer for displaying posts
-<nostr-post-view
+<str-post-view
   event={nostrEvent}
   showTags={true}
   showKind={true}
@@ -72,7 +72,7 @@ import '@nostr-post/web';
     }
   });
 
-  // Installs window.nostr, which the nostr-post components use for signing
+  // Installs window.nostr, which the stufftr components use for signing
   // clientId is optional: it adds Google/Apple/X sign-in. permissions: the signer's groups the
   // app uses, asked together with its first question (posting, uploads, chats, marmot, lists,
   // sync, profile)
@@ -174,11 +174,11 @@ composer.manifest = myManifest;
 The Web Components use CSS variables for theming:
 
 ```css
-nostr-post-composer {
-  --nostr-post-primary: #8b5cf6;
-  --nostr-post-primary-hover: #7c3aed;
-  --nostr-post-bg: white;
-  --nostr-post-border: #e5e7eb;
+str-post-composer {
+  --str-primary: #8b5cf6;
+  --str-primary-hover: #7c3aed;
+  --str-bg: white;
+  --str-border: #e5e7eb;
 }
 ```
 
@@ -215,7 +215,7 @@ Use the Manifest Creator tool to validate your manifests!
 
 ## 📚 Learn More
 
-- [nostr-post Documentation](../../README.md)
+- [stufftr Documentation](../../README.md)
 - [Development Guide](../../DEVELOPMENT_GUIDE.md)
 - [Manifest Examples](../../EXAMPLES.md)
 - [nostr-shard-signer Docs](https://github.com/saintego/nostr-shard-signer)

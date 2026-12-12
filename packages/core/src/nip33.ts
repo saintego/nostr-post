@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - NIP-33 Parameterized Replaceable Events utilities
+ * @stufftr/core - NIP-33 Parameterized Replaceable Events utilities
  *
  * NIP-33 defines kinds 30000-39999 as parameterized replaceable events.
  * The `d` tag differentiates events of the same kind from the same author.

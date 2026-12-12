@@ -1,10 +1,10 @@
 /**
  * Per-chat settings: the read marker, muted, pinned, the draft, and the user's default transport.
- * They live in a `SettingsStore` (`@nostr-post/local`): on the device, or synced between the
+ * They live in a `SettingsStore` (`@stufftr/local`): on the device, or synced between the
  * user's devices with evolustr (`chatSyncPart`).
  */
 
-import type { SettingsStore, SettingValue, SyncPart } from '@nostr-post/local';
+import type { SettingsStore, SettingValue, SyncPart } from '@stufftr/local';
 import type { TransportId } from './types';
 
 export const CHAT_PREFIX = 'chat:';

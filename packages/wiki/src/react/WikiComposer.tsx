@@ -1,7 +1,7 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { useEffect, useRef } from 'react';
-import '@nostr-post/wiki/web';
-import type { WikiResolverFunction } from '@nostr-post/wiki';
+import '@stufftr/wiki/web';
+import type { WikiResolverFunction } from '@stufftr/wiki';
 
 interface NostrWikiComposerElement extends HTMLElement {
   manifest?: NostrPostManifest;
@@ -13,7 +13,7 @@ interface NostrWikiComposerElement extends HTMLElement {
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nostr-wiki-composer': React.DetailedHTMLProps<
+      'str-wiki-composer': React.DetailedHTMLProps<
         React.HTMLAttributes<NostrWikiComposerElement>,
         NostrWikiComposerElement
       > & {
@@ -82,7 +82,7 @@ export function WikiComposer({
   }, [onPublished, onSubmit, onError]);
 
   return (
-    <nostr-wiki-composer
+    <str-wiki-composer
       ref={ref}
       className={className}
       entity-id={entityId}

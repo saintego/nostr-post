@@ -1,5 +1,5 @@
 /**
- * The DOM side of <np-markdown-wysiwyg>: its HTML from Markdown, mention chips, the selection in a
+ * The DOM side of <str-markdown-wysiwyg>: its HTML from Markdown, mention chips, the selection in a
  * shadow root, and the blocks Markdown signs start while typing (`# `, `- `, `1. `, `> `).
  */
 

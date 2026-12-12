@@ -3,9 +3,9 @@
  * the post to it. Used by the venue plugin's beforePublish hook.
  */
 
-import { withExternalIdKinds } from '@nostr-post/core/nip73';
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { fetchEvents, getPublishRelays, publishToRelays, signEvent } from '@nostr-post/signer';
+import { withExternalIdKinds } from '@stufftr/core/nip73';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { fetchEvents, getPublishRelays, publishToRelays, signEvent } from '@stufftr/signer';
 import {
   buildWikiATag,
   checkEntityDTag,
@@ -21,7 +21,7 @@ import {
   WIKI_KIND,
   type WikiEvent,
   wikiEventToManifestData,
-} from '@nostr-post/wiki';
+} from '@stufftr/wiki';
 import type { VenueData } from './core';
 import { fetchOsmElement, type OsmElement } from './osm';
 import {

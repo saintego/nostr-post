@@ -1,10 +1,10 @@
 /**
- * The applied update comments under an event (<nostr-post-view>). The logic is
- * `@nostr-post/posts`' updates and `@nostr-post/core/eventUpdates`.
+ * The applied update comments under an event (<str-post-view>). The logic is
+ * `@stufftr/posts`' updates and `@stufftr/core/eventUpdates`.
  */
 
-import type { DisplayableEvent } from '@nostr-post/core/types';
-import { appliedUpdates } from '@nostr-post/posts';
+import type { DisplayableEvent } from '@stufftr/core/types';
+import { appliedUpdates } from '@stufftr/posts';
 import type { TemplateResult } from 'lit';
 import { html, nothing } from 'lit';
 

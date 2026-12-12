@@ -1,5 +1,5 @@
 /**
- * User-facing text of <nostr-dry-run-publish> (publishing a test-mode post for real), with
+ * User-facing text of <str-dry-run-publish> (publishing a test-mode post for real), with
  * English defaults. Apps override any of it through its `messages` property, e.g. translations.
  */
 export interface DryRunPublishMessages {

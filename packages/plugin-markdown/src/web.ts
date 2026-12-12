@@ -1,17 +1,17 @@
 /**
- * @nostr-post/plugin-markdown/web
+ * @stufftr/plugin-markdown/web
  *
  * Importing this module:
- * 1. Defines <np-markdown-input>, <np-markdown-wysiwyg>, <np-markdown-live>, <np-markdown-toolbar>
- *    and <np-markdown-view>
+ * 1. Defines <str-markdown-input>, <str-markdown-wysiwyg>, <str-markdown-live>, <str-markdown-toolbar>
+ *    and <str-markdown-view>
  * 2. Registers the markdown plugin (with tag names) in the shared PluginRegistry
  *
  * Usage:
- *   import '@nostr-post/plugin-markdown/web';
+ *   import '@stufftr/plugin-markdown/web';
  *   // Now markdown plugin is available in composer/view automatically
  */
 
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { markdownPlugin } from './core';
 
 // Import web components (side-effect: defines custom elements)
@@ -24,20 +24,20 @@ import './web/wysiwyg';
 // Register the plugin with its web component tag names
 pluginRegistry.register({
   ...markdownPlugin,
-  inputTagName: 'np-markdown-input',
-  viewTagName: 'np-markdown-view',
+  inputTagName: 'str-markdown-input',
+  viewTagName: 'str-markdown-view',
 });
 
 // Re-export components for direct usage
-export { NpMarkdownInput } from './web/input';
+export { StrMarkdownInput } from './web/input';
 export {
   DEFAULT_MARKDOWN_INPUT_MESSAGES,
   type MarkdownInputMessages,
 } from './web/inputMessages';
-export { NpMarkdownLive } from './web/live';
-export { NpMarkdownToolbar } from './web/toolbar';
-export { NpMarkdownView } from './web/view';
-export { NpMarkdownWysiwyg } from './web/wysiwyg';
+export { StrMarkdownLive } from './web/live';
+export { StrMarkdownToolbar } from './web/toolbar';
+export { StrMarkdownView } from './web/view';
+export { StrMarkdownWysiwyg } from './web/wysiwyg';
 export {
   DEFAULT_MARKDOWN_WYSIWYG_MESSAGES,
   type MarkdownWysiwygMessages,

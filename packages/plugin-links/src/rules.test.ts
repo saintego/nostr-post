@@ -1,4 +1,4 @@
-import type { PostField } from '@nostr-post/plugins/types';
+import type { PostField } from '@stufftr/plugins/types';
 import { afterEach, describe, expect, it } from 'vitest';
 import { linkEntries, linksPlugin, storedEntry } from './core';
 import { DEFAULT_EMBED_HOSTS, DEFAULT_LINK_RULES } from './defaultRules';

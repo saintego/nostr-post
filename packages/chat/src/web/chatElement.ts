@@ -1,12 +1,12 @@
 /**
- * <nostr-chat>: one conversation: a private chat, a group, or a public channel. What it opens:
+ * <str-chat>: one conversation: a private chat, a group, or a public channel. What it opens:
  * `conversation` (an id from the list), or `target` / `members` with `transport` (default `auto`:
  * the most secure one everyone can use). See the README for its attributes, events and parts.
  */
 
-import type { EventMenuItem } from '@nostr-post/plugins/entities';
-import { fetchProfiles } from '@nostr-post/signer';
-import { npStyles } from '@nostr-post/ui/web';
+import type { EventMenuItem } from '@stufftr/plugins/entities';
+import { fetchProfiles } from '@stufftr/signer';
+import { strStyles } from '@stufftr/ui/web';
 import { html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { MessageAction } from '../actions';
@@ -46,9 +46,9 @@ import type { RowContext } from './messageRow';
 
 const list = (text: string | undefined): string[] => (text ?? '').split(/[\s,]+/).filter(Boolean);
 
-@customElement('nostr-chat')
+@customElement('str-chat')
 export class NostrChat extends ChatElement {
-  static override styles = [...npStyles, chatStyles];
+  static override styles = [...strStyles, chatStyles];
 
   @property() conversation?: string;
   @property() transport: TransportId | 'auto' = 'auto';
@@ -380,12 +380,12 @@ export class NostrChat extends ChatElement {
       conversation.members.length > 0
         ? conversation.members
         : [...new Set(this._chat?.messages(conversation.id).map((e) => e.pubkey))];
-    return html`<np-chat-waiting
+    return html`<str-chat-waiting
         .chat=${this._chat}
         .conversation=${conversation.id}
         .messages=${m}
-      ></np-chat-waiting>
-      <np-chat-input
+      ></str-chat-waiting>
+      <str-chat-input
       exportparts="input, button, primary, hint"
       .text=${this._text}
       .context=${context}
@@ -405,7 +405,7 @@ export class NostrChat extends ChatElement {
           ? void this._send(detail.draft)
           : void sendFromInput(this, detail.text ?? '', detail.files)}
       @chat-cancel=${() => this._cancel()}
-    ></np-chat-input>`;
+    ></str-chat-input>`;
   }
 
   _dialogs() {
@@ -436,11 +436,11 @@ export class NostrChat extends ChatElement {
         use: (transport) => void this._switchTo(transport, opened.members),
       });
     }
-    if (this._opening) return html`<div class="np-loading">${m.loading}</div>`;
+    if (this._opening) return html`<div class="str-loading">${m.loading}</div>`;
     const guest = this._chat && isGuest(this._chat);
     // A guest can't open private chats
     if (guest && (this.members || opened.type === 'error')) return this._signIn();
-    return html`<div class="np-empty">
+    return html`<div class="str-empty">
       ${opened.type === 'error' ? m.failed(opened.error.message) : m.nothingOpen}
     </div>`;
   }
@@ -449,7 +449,7 @@ export class NostrChat extends ChatElement {
     const { _chat: chat, _open: conversation, _transport: transport, _m: m } = this;
     if (!chat) return this._signIn();
     const notice = this._notice
-      ? html`<div class="notice np-message" role="status">${this._notice}</div>`
+      ? html`<div class="notice str-message" role="status">${this._notice}</div>`
       : nothing;
     if (!conversation || !transport)
       return html`<slot name="back"></slot>${this._without()}${notice}`;
@@ -485,6 +485,6 @@ export class NostrChat extends ChatElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-chat': NostrChat;
+    'str-chat': NostrChat;
   }
 }

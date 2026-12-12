@@ -1,29 +1,29 @@
 /**
- * @nostr-post/plugin-media - <np-media-view>
+ * @stufftr/plugin-media - <str-media-view>
  *
  * Read-only media gallery. Renders images inline, videos with controls,
  * and falls back to a link for unrecognized URLs. One photo shows large (e.g. an event's
- * image); a photo opens in <np-lightbox>, with the field's other photos and videos.
+ * image); a photo opens in <str-lightbox>, with the field's other photos and videos.
  *
  * Accepts .value (string | string[]), .field (PostField) and .author (the post's pubkey). An
  * image from a Blossom server that fails to load is tried on the author's other servers (their
  * kind 10063 list) and the field's `blossomServers`, by its hash.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { isImageUrl, isVideoUrl, type MediaPluginConfig, toArray } from '../core';
 import { mediaFileOf } from '../mediaFiles';
-import '@nostr-post/ui/web/lightbox';
-import type { LightboxSlide, NpLightbox } from '@nostr-post/ui/web/lightbox';
+import '@stufftr/ui/web/lightbox';
+import type { LightboxSlide, StrLightbox } from '@stufftr/ui/web/lightbox';
 import { otherServersOf } from '../browser/otherServers';
 import { viewStyles } from './viewStyles';
 
-@customElement('np-media-view')
-export class NpMediaView extends NpElement {
-  static override styles = [...npStyles, viewStyles];
+@customElement('str-media-view')
+export class StrMediaView extends StrElement {
+  static override styles = [...strStyles, viewStyles];
 
   @property({ type: Array })
   value: string | string[] = [];
@@ -39,7 +39,7 @@ export class NpMediaView extends NpElement {
   @state() _shown = new Map<string, string>();
   /** Other servers' URLs still to try, by original URL */
   _alternatives = new Map<string, string[]>();
-  @query('np-lightbox') _lightbox?: NpLightbox;
+  @query('str-lightbox') _lightbox?: StrLightbox;
 
   /** The photos and videos, for the lightbox */
   get _slides(): LightboxSlide[] {
@@ -76,7 +76,7 @@ export class NpMediaView extends NpElement {
     return html`<div class="gallery ${urls.length === 1 ? 'single' : ''}">
         ${urls.map((url) => this.renderItem(url))}
       </div>
-      <np-lightbox exportparts="dialog, button" .slides=${this._slides}></np-lightbox>`;
+      <str-lightbox exportparts="dialog, button" .slides=${this._slides}></str-lightbox>`;
   }
 
   private renderItem(url: string) {
@@ -113,6 +113,6 @@ export class NpMediaView extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-media-view': NpMediaView;
+    'str-media-view': StrMediaView;
   }
 }

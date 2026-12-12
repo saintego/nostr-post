@@ -1,7 +1,7 @@
 /** Test helpers: a key as a chat signer, and relays in memory */
 
-import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
-import { matchesFilter } from '@nostr-post/signer';
+import type { FetchFilter, SignedEvent } from '@stufftr/signer';
+import { matchesFilter } from '@stufftr/signer';
 import * as nip44 from 'nostr-tools/nip44';
 import { finalizeEvent, generateSecretKey, getPublicKey } from 'nostr-tools/pure';
 import type { ChatSigner } from './types';

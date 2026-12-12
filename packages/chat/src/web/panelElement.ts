@@ -1,11 +1,11 @@
 /**
- * <nostr-chat-panel>: the chat list and the open conversation: side by side (`layout="split"`),
+ * <str-chat-panel>: the chat list and the open conversation: side by side (`layout="split"`),
  * one at a time (`stacked`), or by the width it has (`auto`). See the README.
  */
 
-import { onKnownPublicKeyChange } from '@nostr-post/signer';
-import { npExportParts } from '@nostr-post/ui';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { onKnownPublicKeyChange } from '@stufftr/signer';
+import { strExportParts } from '@stufftr/ui';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { Chat } from '../chat';
@@ -17,9 +17,9 @@ import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { panelStyles } from './chatStyles';
 import './listElement';
 
-@customElement('nostr-chat-panel')
-export class NostrChatPanel extends NpElement {
-  static override styles = [...npStyles, panelStyles];
+@customElement('str-chat-panel')
+export class NostrChatPanel extends StrElement {
+  static override styles = [...strStyles, panelStyles];
 
   @property({ attribute: false }) chat?: Chat;
   @property({ attribute: false }) messages?: Partial<ChatMessages>;
@@ -67,8 +67,8 @@ export class NostrChatPanel extends NpElement {
     const m = { ...DEFAULT_CHAT_MESSAGES, ...this.messages };
     const { conversation } = this;
     return html`<div class="panel ${this.layout} ${conversation ? 'open' : ''}" part="container">
-      <nostr-chat-list
-        exportparts=${npExportParts}
+      <str-chat-list
+        exportparts=${strExportParts}
         .chat=${this.chat}
         .messages=${this.messages}
         .selected=${conversation}
@@ -78,9 +78,9 @@ export class NostrChatPanel extends NpElement {
       >
         <slot name="start" slot="start"></slot>
         <slot name="end" slot="end"></slot>
-      </nostr-chat-list>
-      <nostr-chat
-        exportparts=${npExportParts}
+      </str-chat-list>
+      <str-chat
+        exportparts=${strExportParts}
         .chat=${this.chat}
         .messages=${this.messages}
         .conversation=${conversation}
@@ -97,7 +97,7 @@ export class NostrChatPanel extends NpElement {
         <button
           slot="back"
           type="button"
-          class="np-icon-button back"
+          class="str-icon-button back"
           part="button"
           aria-label=${m.back}
           title=${m.back}
@@ -105,13 +105,13 @@ export class NostrChatPanel extends NpElement {
         >
           ←
         </button>
-      </nostr-chat>
+      </str-chat>
     </div>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-chat-panel': NostrChatPanel;
+    'str-chat-panel': NostrChatPanel;
   }
 }

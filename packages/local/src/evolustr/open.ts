@@ -22,7 +22,7 @@ import {
   type Signer,
   webauthnPasskeys,
 } from '@evolustr/core';
-import { knownPublicKey } from '@nostr-post/signer';
+import { knownPublicKey } from '@stufftr/signer';
 import { type ConnectStep, stepTracker, trackedCapable, trackedSigner } from './connectSteps';
 import { evoluItemStore, evoluSettingsStore, type SyncEvolu } from './evoluStores';
 import { type LocalSyncSchema, localSyncSchema } from './schema';

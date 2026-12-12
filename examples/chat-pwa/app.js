@@ -1,5 +1,5 @@
-// The chat as an app (plain JavaScript, nostr-post's split modules from this site's root; elsewhere
-// https://saintego.github.io/nostr-post/split/…). The chat is <nostr-chat-panel>; this file adds
+// The chat as an app (plain JavaScript, stufftr's split modules from this site's root; elsewhere
+// https://stufftr-org.github.io/kit/split/…). The chat is <str-chat-panel>; this file adds
 // several accounts, notifications for all of them, and the settings.
 import {
   accountChat,
@@ -232,7 +232,7 @@ const ATTRIBUTES = [
 ];
 const showHtml = () => {
   const set = ATTRIBUTES.map((name) => [name, options.elements[name].value]).filter(([, v]) => v);
-  $('html').textContent = `<nostr-chat-panel ${set.map(([n, v]) => `${n}="${v}"`).join(' ')}>`;
+  $('html').textContent = `<str-chat-panel ${set.map(([n, v]) => `${n}="${v}"`).join(' ')}>`;
 };
 options.addEventListener('change', ({ target }) => {
   if (target.name === 'scheme') {

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/web - <nostr-post-view> Web Component
+ * @stufftr/web - <str-post-view> Web Component
  *
  * A universal viewer for displaying Nostr events.
  * Supports multi-event posts: a primary event (e.g. kind 1) with linked
@@ -10,24 +10,24 @@ import {
   applyUpdateCommentsToEvent,
   eventEditors,
   suggestedUpdates,
-} from '@nostr-post/core/eventUpdates';
+} from '@stufftr/core/eventUpdates';
 import {
   mentionedPubkeys,
   mentionRelayHints,
   tokenizeNoteContent,
-} from '@nostr-post/core/noteContent';
+} from '@stufftr/core/noteContent';
 import {
   type DisplayableEvent,
   type NostrPostManifest,
   STANDARD_KIND1_POST_MANIFEST,
-} from '@nostr-post/core/types';
-import { authorDisplayName, fetchLinkedEvents, truncatePubkey } from '@nostr-post/posts';
-import type { NostrProfile } from '@nostr-post/signer';
+} from '@stufftr/core/types';
+import { authorDisplayName, fetchLinkedEvents, truncatePubkey } from '@stufftr/posts';
+import type { NostrProfile } from '@stufftr/signer';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles, NostrPostElement } from './baseComponent';
 import { ensurePluginsForManifest } from './pluginAutoLoad';
-import '@nostr-post/local/web/spaces';
+import '@stufftr/local/web/spaces';
 import { renderPostMenu } from './postMenu';
 import type { PostMenuMessages } from './postMenuMessages';
 import {
@@ -69,21 +69,21 @@ import { renderTagPlugins } from './viewTagPlugins';
 import { renderUpdateComments } from './viewUpdates';
 
 /** Event type that can be either unsigned or signed — re-exported from core for convenience */
-export type { DisplayableEvent } from '@nostr-post/core/types';
+export type { DisplayableEvent } from '@stufftr/core/types';
 
 /**
  * View Web Component for displaying Nostr events
  *
  * @example
  * ```html
- * <nostr-post-view></nostr-post-view>
+ * <str-post-view></str-post-view>
  * <script>
- *   const view = document.querySelector('nostr-post-view');
+ *   const view = document.querySelector('str-post-view');
  *   view.event = myNostrEvent;
  * </script>
  * ```
  */
-@customElement('nostr-post-view')
+@customElement('str-post-view')
 export class NostrPostView extends NostrPostElement {
   static styles = [baseStyles, viewStyle];
 
@@ -369,14 +369,14 @@ export class NostrPostView extends NostrPostElement {
     const tokens = tokenizeNoteContent(content, tags);
 
     return html`
-      <div class="view np-card np-outlined" part="card">
+      <div class="view str-card str-outlined" part="card">
         <div class="view-header" part="header">
-          ${this.showKind ? html`<span class="np-badge np-primary" part="badge">Kind ${kind}</span>` : ''}
+          ${this.showKind ? html`<span class="str-badge str-primary" part="badge">Kind ${kind}</span>` : ''}
           ${
             this._authorProfile?.picture
               ? html`
                 <img
-                  class="view-avatar np-avatar"
+                  class="view-avatar str-avatar"
                   part="avatar"
                   src=${this._authorProfile.picture}
                   alt="Author avatar"
@@ -395,7 +395,7 @@ export class NostrPostView extends NostrPostElement {
           <span class="view-timestamp"
             >${this.formatTimestamp(created_at)}</span
           >
-          <nostr-post-private .event=${event}></nostr-post-private>
+          <str-post-private .event=${event}></str-post-private>
           ${renderEventActions(event, this.effectiveManifest)}
           ${this.hideMenu ? '' : renderPostMenu(event, this.menuMessages)}
         </div>
@@ -448,6 +448,6 @@ export class NostrPostView extends NostrPostElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-view': NostrPostView;
+    'str-post-view': NostrPostView;
   }
 }

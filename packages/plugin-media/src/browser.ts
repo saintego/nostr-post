@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-media/browser - Photos in the browser, without UI (no Lit, no elements):
+ * @stufftr/plugin-media/browser - Photos in the browser, without UI (no Lit, no elements):
  * shrinking them, uploading (Blossom, then NIP-96 / nostr.build) now or later, and pasting or
  * dropping them into a text field, or keeping them for an app that sends them itself (`deferFile`). For any UI: the `/web` input, React, an app's own.
  */

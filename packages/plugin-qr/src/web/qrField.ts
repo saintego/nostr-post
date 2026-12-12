@@ -1,12 +1,12 @@
 /**
- * <np-qr-view> and <np-qr-input>: the `qr` field. The view shows each text of the value as a QR
- * code (<np-qr>); the input edits the texts, one box each ("Add" for more with
+ * <str-qr-view> and <str-qr-input>: the `qr` field. The view shows each text of the value as a QR
+ * code (<str-qr>); the input edits the texts, one box each ("Add" for more with
  * `metadata.multiple`), with the code of a filled one under it.
  * Both accept .value (a text or a list) and .field.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { qrTexts } from '../core';
@@ -14,9 +14,9 @@ import './qr';
 import { DEFAULT_QR_MESSAGES, type QrMessages } from './qrMessages';
 import { qrStyles } from './qrStyles';
 
-@customElement('np-qr-view')
-export class NpQrView extends NpElement {
-  static override styles = [...npStyles, qrStyles];
+@customElement('str-qr-view')
+export class StrQrView extends StrElement {
+  static override styles = [...strStyles, qrStyles];
 
   @property({ attribute: false }) value?: string | string[];
   @property({ attribute: false }) field?: PostField;
@@ -26,14 +26,14 @@ export class NpQrView extends NpElement {
     const texts = qrTexts(this.value);
     if (texts.length === 0) return nothing;
     return html`<div class="qrs">
-      ${texts.map((text) => html`<np-qr .text=${text} .messages=${this.messages}></np-qr>`)}
+      ${texts.map((text) => html`<str-qr .text=${text} .messages=${this.messages}></str-qr>`)}
     </div>`;
   }
 }
 
-@customElement('np-qr-input')
-export class NpQrInput extends NpElement {
-  static override styles = [...npStyles, qrStyles];
+@customElement('str-qr-input')
+export class StrQrInput extends StrElement {
+  static override styles = [...strStyles, qrStyles];
 
   @property({ attribute: false }) value?: string | string[];
   @property({ attribute: false }) field?: PostField;
@@ -63,7 +63,7 @@ export class NpQrInput extends NpElement {
     const kept = rows.map((r) => r.trim()).filter(Boolean);
     const value = kept.length === 0 ? undefined : this._multiple ? kept : kept[0];
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', { detail: { value }, bubbles: true, composed: true })
+      new CustomEvent('str-value-changed', { detail: { value }, bubbles: true, composed: true })
     );
   }
 
@@ -81,7 +81,7 @@ export class NpQrInput extends NpElement {
         (row, index) => html`<div>
           <div class="qr-row">
             <input
-              class="np-input"
+              class="str-input"
               part="input"
               .value=${row}
               placeholder=${m.placeholder}
@@ -91,7 +91,7 @@ export class NpQrInput extends NpElement {
               rows.length > 1
                 ? html`<button
                     type="button"
-                    class="np-button np-small"
+                    class="str-button str-small"
                     part="button"
                     @click=${() => this._emit(rows.filter((_, i) => i !== index))}
                   >
@@ -100,14 +100,14 @@ export class NpQrInput extends NpElement {
                 : nothing
             }
           </div>
-          ${row.trim() ? html`<np-qr .text=${row.trim()} .messages=${this.messages}></np-qr>` : nothing}
+          ${row.trim() ? html`<str-qr .text=${row.trim()} .messages=${this.messages}></str-qr>` : nothing}
         </div>`
       )}
       ${
         this._multiple && rows.every((row) => row.trim())
           ? html`<button
               type="button"
-              class="np-button np-small"
+              class="str-button str-small"
               part="button"
               @click=${() => {
                 this._blank += 1;
@@ -123,7 +123,7 @@ export class NpQrInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-qr-view': NpQrView;
-    'np-qr-input': NpQrInput;
+    'str-qr-view': StrQrView;
+    'str-qr-input': StrQrInput;
   }
 }

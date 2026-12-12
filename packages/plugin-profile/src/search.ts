@@ -1,12 +1,12 @@
 /**
- * @nostr-post/plugin-profile - finding people
+ * @stufftr/plugin-profile - finding people
  *
  * By name, through relays that support NIP-50 search of profiles (kind 0). Few relays do, so
  * they're configurable. No DOM dependencies.
  */
 
-import { encodeNpub } from '@nostr-post/core/nip19';
-import { fetchEvents, type NostrProfile, newestProfiles } from '@nostr-post/signer';
+import { encodeNpub } from '@stufftr/core/nip19';
+import { fetchEvents, type NostrProfile, newestProfiles } from '@stufftr/signer';
 
 /** Relays searched by default (NIP-50 on kind 0) */
 export const DEFAULT_SEARCH_RELAYS = ['wss://relay.nostr.band', 'wss://search.nos.today'];

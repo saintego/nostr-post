@@ -1,6 +1,6 @@
 # NostrPost Next.js Demo
 
-This is a demo application showing how to use `@nostr-post/react` components in a Next.js app with the App Router.
+This is a demo application showing how to use `@stufftr/react` components in a Next.js app with the App Router.
 
 ## Features
 

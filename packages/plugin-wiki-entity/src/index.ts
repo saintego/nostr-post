@@ -1,8 +1,8 @@
 /**
- * @nostr-post/plugin-wiki-entity
+ * @stufftr/plugin-wiki-entity
  *
  * Headless entry — registers the wiki-entity-picker plugin logic.
- * For the Lit web component, import '@nostr-post/plugin-wiki-entity/web'.
+ * For the Lit web component, import '@stufftr/plugin-wiki-entity/web'.
  */
 
 export {

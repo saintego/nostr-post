@@ -1,9 +1,9 @@
 /**
- * @nostr-post/plugins/activity - work that runs in the background
+ * @stufftr/plugins/activity - work that runs in the background
  *
  * Plugins and components report what they're doing (an upload, events still being sent to
- * relays) so a UI can show it without blocking the page, e.g. `<np-activity>` from
- * `@nostr-post/web`. Framework-free: a list of activities and listeners.
+ * relays) so a UI can show it without blocking the page, e.g. `<str-activity>` from
+ * `@stufftr/web`. Framework-free: a list of activities and listeners.
  */
 
 export type ActivityState = 'running' | 'done' | 'failed';
@@ -21,10 +21,10 @@ export interface Activity {
   readonly blocksPublish?: boolean;
   /** Leaving the page would lose it (events not yet on every relay): UIs warn */
   readonly warnOnLeave?: boolean;
-  /** Not listed by <np-activity>: the component that started it shows it itself */
+  /** Not listed by <str-activity>: the component that started it shows it itself */
   readonly hidden?: boolean;
   /**
-   * Stops it, offered while it runs (e.g. ✕ in <np-activity>). Its owner aborts and dismisses
+   * Stops it, offered while it runs (e.g. ✕ in <str-activity>). Its owner aborts and dismisses
    * it; a dismissed publish blocker no longer holds publishing
    */
   readonly cancel?: () => void;

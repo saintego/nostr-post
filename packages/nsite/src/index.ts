@@ -1,5 +1,5 @@
 /**
- * @nostr-post/nsite - Static sites on Nostr (NIP-5A): the site events, deploying files from the
+ * @stufftr/nsite - Static sites on Nostr (NIP-5A): the site events, deploying files from the
  * browser and reusing a deployment that's already there. Knows nothing of what the files are.
  */
 

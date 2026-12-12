@@ -1,22 +1,22 @@
 /**
- * @nostr-post/calendar - <nostr-calendar-agenda>
+ * @stufftr/calendar - <str-calendar-agenda>
  *
  * NIP-52 calendar events of a date window under day headings, sorted by when they start, or a
  * month as a grid above its list (`view="month"`). Previous / Today / Next move the window.
  * The events come by their `D` day tags (narrowed by `authors` and `tagFilters`, e.g. an area
  * `#g` and a genre `#t`), or with `calendar` the events of one calendar by address.
  *
- * It is a <nostr-post-feed> with the agenda as its layout, so events keep their comments,
+ * It is a <str-post-feed> with the agenda as its layout, so events keep their comments,
  * reactions and actions (RSVP, Add to calendar, .ics). Fires `nostr-calendar-agenda-change`
  * ({ from, days, view }) when the window moves.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { FetchFilter } from '@nostr-post/signer';
-import { baseStyles, type FeedLayout, feedStyle } from '@nostr-post/web';
-import '@nostr-post/web';
-import { npExportParts } from '@nostr-post/ui';
-import { NpElement } from '@nostr-post/ui/web';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import type { FetchFilter } from '@stufftr/signer';
+import { baseStyles, type FeedLayout, feedStyle } from '@stufftr/web';
+import '@stufftr/web';
+import { strExportParts } from '@stufftr/ui';
+import { StrElement } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type AgendaWindow, formatWindowRange, shiftWindow } from '../agenda';
@@ -41,8 +41,8 @@ const QUERY_PROPERTIES = [
   'tagFilters',
 ];
 
-@customElement('nostr-calendar-agenda')
-export class NostrCalendarAgenda extends NpElement {
+@customElement('str-calendar-agenda')
+export class NostrCalendarAgenda extends StrElement {
   static override styles = [baseStyles, feedStyle, agendaStyles];
 
   /** First day, `YYYY-MM-DD` (in month view: a day of the month). Default: today */
@@ -142,8 +142,8 @@ export class NostrCalendarAgenda extends NpElement {
 
   _layout: FeedLayout = (threads, ctx, { loading }) => {
     if (!loading) this._shownWindow = this._window;
-    return html`<nostr-calendar-days
-  exportparts=${npExportParts}
+    return html`<str-calendar-days
+  exportparts=${strExportParts}
       .threads=${threads}
       .ctx=${ctx}
       .window=${this._shownWindow ?? this._window}
@@ -151,7 +151,7 @@ export class NostrCalendarAgenda extends NpElement {
       .loading=${loading}
       .messages=${this._m}
       .eventHref=${this.eventHref}
-    ></nostr-calendar-days>`;
+    ></str-calendar-days>`;
   };
 
   override render() {
@@ -159,10 +159,10 @@ export class NostrCalendarAgenda extends NpElement {
     const window = this._window;
     const filters = this._filters;
     return html`
-      <nav class="agenda-nav np-toolbar" part="actions" aria-label=${m.navigation}>
-        <button type="button" class="np-button np-small" part="button" @click=${() => this._move(this._shifted(-1))}>‹ ${m.previous}</button>
-        <button type="button" class="np-button np-small" part="button" @click=${() => this._move(undefined)}>${m.today}</button>
-        <button type="button" class="np-button np-small" part="button" @click=${() => this._move(this._shifted(1))}>${m.next} ›</button>
+      <nav class="agenda-nav str-toolbar" part="actions" aria-label=${m.navigation}>
+        <button type="button" class="str-button str-small" part="button" @click=${() => this._move(this._shifted(-1))}>‹ ${m.previous}</button>
+        <button type="button" class="str-button str-small" part="button" @click=${() => this._move(undefined)}>${m.today}</button>
+        <button type="button" class="str-button str-small" part="button" @click=${() => this._move(this._shifted(1))}>${m.next} ›</button>
         <span class="agenda-range"
           >${this.view === 'month' ? formatMonth(monthOf(window.from, window.tzid)) : formatWindowRange(window)}</span
         >
@@ -172,9 +172,9 @@ export class NostrCalendarAgenda extends NpElement {
         !filters
           ? nothing
           : filters.length === 0
-            ? html`<div class="empty np-empty">${m.empty}</div>`
-            : html`<nostr-post-feed
-  exportparts=${npExportParts}
+            ? html`<div class="empty str-empty">${m.empty}</div>`
+            : html`<str-post-feed
+  exportparts=${strExportParts}
                 .filters=${filters}
                 .relays=${this.relays}
                 .manifest=${this.manifest}
@@ -183,7 +183,7 @@ export class NostrCalendarAgenda extends NpElement {
                 .editable=${this.editable}
                 .commentsEnabled=${this.commentsEnabled}
                 .reactionsEnabled=${this.reactionsEnabled}
-              ></nostr-post-feed>`
+              ></str-post-feed>`
       }
     `;
   }
@@ -191,6 +191,6 @@ export class NostrCalendarAgenda extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-calendar-agenda': NostrCalendarAgenda;
+    'str-calendar-agenda': NostrCalendarAgenda;
   }
 }

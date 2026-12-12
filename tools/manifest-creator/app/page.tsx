@@ -1,7 +1,7 @@
 'use client';
 
-import { resolveManifest } from '@nostr-post/core/manifest';
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import { resolveManifest } from '@stufftr/core/manifest';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { useEffect, useRef, useState } from 'react';
 import { ColorSchemeSwitch } from '../components/ColorSchemeSwitch';
 import { EmbedPanel } from '../components/EmbedPanel';
@@ -17,13 +17,13 @@ import '../lib/localParts';
 
 const styles = {
   title: {
-    fontSize: 'var(--np-text-2xl)',
+    fontSize: 'var(--str-text-2xl)',
     fontWeight: 700,
-    color: 'var(--np-color-primary)',
+    color: 'var(--str-color-primary)',
     margin: '0 0 0.5rem 0',
   },
   subtitle: {
-    color: 'var(--np-color-on-surface-variant)',
+    color: 'var(--str-color-on-surface-variant)',
     margin: 0,
   },
   headerRow: {
@@ -48,8 +48,8 @@ async function fetchParentManifests(
 ): Promise<NostrPostManifest[]> {
   // Example manifests are parents by their id (e.g. the BJCP style list); others come from relays
   await registerEntityManifests();
-  const { getEntityManifest } = await import('@nostr-post/wiki');
-  const { fetchManifestByATag } = await import('@nostr-post/signer');
+  const { getEntityManifest } = await import('@stufftr/wiki');
+  const { fetchManifestByATag } = await import('@stufftr/signer');
   if (signal.aborted) return [];
   const results = await Promise.all(
     refs.map(async (ref) => getEntityManifest(ref) ?? (await fetchManifestByATag(ref))?.manifest)
@@ -140,7 +140,7 @@ export default function Home() {
         <div style={styles.headerRow}>
           <div>
             <h1 style={styles.title}>🎨 Manifest Creator</h1>
-            <p style={styles.subtitle}>Visual tool for creating and testing nostr-post manifests</p>
+            <p style={styles.subtitle}>Visual tool for creating and testing stufftr manifests</p>
           </div>
           <div className="header-actions">
             <TestModeToggle />

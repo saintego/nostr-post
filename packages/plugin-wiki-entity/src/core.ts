@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-wiki-entity - Core
+ * @stufftr/plugin-wiki-entity - Core
  *
  * Plugin definition for the wiki-entity-picker field type.
  * Used in review manifests to select an entity and emit its `a` + `i` tags.
@@ -7,15 +7,15 @@
  * No DOM dependencies — safe for SSR/Node.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 import {
   type EntityTypeAffixes,
   extractExternalIds,
   getEntityManifest,
   normalizeDTag,
   type WikiEvent,
-} from '@nostr-post/wiki';
+} from '@stufftr/wiki';
 import { entityItems, entityJsonSchema } from './entityJson';
 
 /**
@@ -58,7 +58,7 @@ export interface WikiEntityData {
 export interface WikiEntityPickerConfig {
   /**
    * The manifest that defines the entity type being picked: a published
-   * manifest's address (`30078:<pubkey>:nostr-post:<id>`, fetched from relays),
+   * manifest's address (`30078:<pubkey>:stufftr:<id>`, fetched from relays),
    * an id registered with registerEntityManifest, or the manifest itself.
    * Scopes search to that type and enables "+ Create".
    */
@@ -113,8 +113,8 @@ export const pickedEntities = (value: unknown): WikiEntityData[] =>
     (v): v is WikiEntityData => !!v && typeof v === 'object' && !Array.isArray(v)
   );
 
-// The registry lives in @nostr-post/wiki so other plugins (e.g. venue) share it
-export { getEntityManifest, registerEntityManifest } from '@nostr-post/wiki';
+// The registry lives in @stufftr/wiki so other plugins (e.g. venue) share it
+export { getEntityManifest, registerEntityManifest } from '@stufftr/wiki';
 
 /**
  * Form data that puts `name` into the entity's name field: the first
@@ -133,8 +133,8 @@ export function entityNameField(manifest: NostrPostManifest): string | undefined
   return fromTemplate ?? manifest.fields.find((f) => f.required && f.type === 'string')?.id;
 }
 
-// Entity type affixes live in @nostr-post/wiki so other plugins (e.g. venue) share them
-export { type EntityTypeAffixes, entityTypeAffixes } from '@nostr-post/wiki';
+// Entity type affixes live in @stufftr/wiki so other plugins (e.g. venue) share them
+export { type EntityTypeAffixes, entityTypeAffixes } from '@stufftr/wiki';
 
 /** Whether `dTag` belongs to the entity type (and has a name between the affixes). */
 export function matchesEntityType(dTag: string, { prefix, suffix }: EntityTypeAffixes): boolean {

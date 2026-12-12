@@ -1,4 +1,4 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { html, nothing } from 'lit';
 import { renderComposerMenu } from './composerOutbox';
 
@@ -12,8 +12,8 @@ export const renderComposerHeader = (
   return html`
     <div class="composer-header" part="header">
       <div>
-        ${name ? html`<h2 class="np-title" part="title">${name}</h2>` : nothing}
-        ${description ? html`<p class="np-hint">${description}</p>` : nothing}
+        ${name ? html`<h2 class="str-title" part="title">${name}</h2>` : nothing}
+        ${description ? html`<p class="str-hint">${description}</p>` : nothing}
       </div>
       ${renderComposerMenu(composer)}
     </div>

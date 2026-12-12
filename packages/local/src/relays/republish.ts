@@ -8,7 +8,7 @@
  * issues #146, #157), without the signer's own kinds (vaults, counter, link pointers).
  */
 
-import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
+import type { FetchFilter, SignedEvent } from '@stufftr/signer';
 import { isNewerVersion, versionKey } from '../memoryStore';
 
 /** What an event is, for the republish rule */

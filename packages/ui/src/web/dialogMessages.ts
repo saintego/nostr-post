@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-dialog>, with English defaults. Apps override any of it with its
+ * User-facing text of <str-dialog>, with English defaults. Apps override any of it with its
  * `messages` property (e.g. translations).
  */
 export interface DialogMessages {

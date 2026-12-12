@@ -1,10 +1,10 @@
 # Share into a post (PWA example)
 
-A plain-HTML installable app (no build) on `@nostr-post/pwa` from the CDN: share a link, text or a
+A plain-HTML installable app (no build) on `@stufftr/pwa` from the CDN: share a link, text or a
 photo from another app and it opens here as a new post (the text in the post, photos in its media
 field).
 
-- **Post presets** (`app.js`, `@nostr-post/posts` and `/web`): "Post as" picks one: a post type (a
+- **Post presets** (`app.js`, `@stufftr/posts` and `/web`): "Post as" picks one: a post type (a
   manifest's address, id or JSON, never published) with the values filled in first, entered in
   that post type's own form, and the composer's options (fixed and hidden fields, relays, "Upload
   later"…), a form generated from the composer's attributes (`composerOptionsManifest`), so a new
@@ -13,9 +13,9 @@ field).
   also when something is shared (`applyPreset`). Test mode is app-wide, in the header (on until
   turned off).
 - **Sync**: presets and drafts sync between the user's devices from the start once signed in
-  (`split/sync.js`, `<nostr-post-sync>` under "Sync between your devices"); the user can turn either
+  (`split/sync.js`, `<str-post-sync>` under "Sync between your devices"); the user can turn either
   off. Without it they stay on this device.
-- **Shares** (`@nostr-post/pwa`): the shared text and link go into the preset's fields (those its
+- **Shares** (`@stufftr/pwa`): the shared text and link go into the preset's fields (those its
   manifest marks `share`, else the post text), photos into its media field (`addFilesToComposer`);
   the form starts again with them (`composer.restart`). Photos upload at once, signed with the user's key: shared
   before signing in, they wait, the sign-in opens (`requestSignIn`, `onSignInNeeded`), and they
@@ -26,9 +26,9 @@ field).
   app at once; changing the version (`'v4'`) drops the old copies.
 - `manifest.webmanifest`: hand-written here; `buildWebManifest` from the package makes one.
 
-It loads nostr-post from its site's root (`../../`), as GitHub Pages and the PR previews serve it,
+It loads stufftr from its site's root (`../../`), as GitHub Pages and the PR previews serve it,
 so a preview tests that PR's build. A copy on another site uses
-`https://saintego.github.io/nostr-post/` instead (in `index.html`, `app.js` and `sw.js`).
+`https://stufftr-org.github.io/kit/` instead (in `index.html`, `app.js` and `sw.js`).
 
 ## Run it
 

@@ -4,7 +4,7 @@ const author = 'b'.repeat(64);
 const other = 'c'.repeat(64);
 const calendar = `31924:${author}:nostr-post:prague-tech`;
 
-vi.mock('@nostr-post/signer', () => ({
+vi.mock('@stufftr/signer', () => ({
   DEFAULT_RELAYS: ['wss://default'],
   fetchEvents: vi.fn(async () => [
     {

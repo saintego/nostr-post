@@ -1,7 +1,7 @@
 /** The same file on other Blossom servers, for an image that fails to load */
 
-import { blossomFallbacks } from '@nostr-post/core/blossom';
-import { fetchBlossomServers } from '@nostr-post/signer';
+import { blossomFallbacks } from '@stufftr/core/blossom';
+import { fetchBlossomServers } from '@stufftr/signer';
 
 /**
  * Other servers' URLs for a Blossom URL (by its hash): the author's servers (their kind 10063

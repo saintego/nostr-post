@@ -1,12 +1,12 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { describe, expect, it, vi } from 'vitest';
 
 const fetchEvents = vi.fn();
-vi.mock('@nostr-post/signer', () => ({
+vi.mock('@stufftr/signer', () => ({
   fetchEvents: (...args: unknown[]) => fetchEvents(...args),
 }));
 
-const { pluginRegistry } = await import('@nostr-post/plugins/registry');
+const { pluginRegistry } = await import('@stufftr/plugins/registry');
 const { wikiEntityPickerPlugin } = await import('./core');
 const { entityItems, entityJsonSchema } = await import('./entityJson');
 const { resolveEntities } = await import('./resolveEntities');

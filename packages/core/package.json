@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/core",
+  "name": "@stufftr/core",
   "version": "0.1.0",
-  "description": "Headless logic layer for nostr-post: manifest parsing, validation, and multi-event splitting",
+  "description": "Headless logic layer for stufftr: manifest parsing, validation, and multi-event splitting",
   "type": "module",
   "main": "./dist/types.js",
   "types": "./dist/types.d.ts",

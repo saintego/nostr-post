@@ -8,7 +8,7 @@ export const lightningStyles = css`
   .ln {
     display: flex;
     flex-direction: column;
-    gap: var(--np-space-3);
+    gap: var(--str-space-3);
     min-width: 0;
   }
 
@@ -20,7 +20,7 @@ export const lightningStyles = css`
   .amounts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     align-items: center;
   }
 
@@ -36,13 +36,13 @@ export const lightningStyles = css`
   .ln-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     align-items: center;
   }
 
   .zap-choice {
     display: flex;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     align-items: center;
   }
 
@@ -50,7 +50,7 @@ export const lightningStyles = css`
   .lns {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-    gap: var(--np-space-4);
+    gap: var(--str-space-4);
     align-items: start;
   }
 
@@ -65,12 +65,12 @@ export const lightningStyles = css`
   .ln-rows {
     display: flex;
     flex-direction: column;
-    gap: var(--np-space-3);
+    gap: var(--str-space-3);
   }
 
   .ln-row {
     display: flex;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     align-items: center;
   }
 

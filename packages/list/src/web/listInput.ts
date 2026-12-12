@@ -1,5 +1,5 @@
 /**
- * @nostr-post/list - <np-list-input>, the list field's input
+ * @stufftr/list - <str-list-input>, the list field's input
  *
  * The signed-in user's lists to tick, with the lists to save to first (`lists` of the
  * entity manifest of `metadata.saveField`, or of the post's manifest), and new lists by
@@ -7,8 +7,8 @@
  * out. Value: list addresses, and `new:<title>` for lists to create.
  */
 
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type ListPreset, listWithTitle } from '../core';
@@ -20,9 +20,9 @@ import { DEFAULT_LIST_MESSAGES, type ListMessages } from './listMessages';
 import { renderLoadState } from './loadState';
 import { listStyles } from './styles';
 
-@customElement('np-list-input')
-export class NpListInput extends NpElement {
-  static override styles = [...npStyles, listStyles];
+@customElement('str-list-input')
+export class StrListInput extends StrElement {
+  static override styles = [...strStyles, listStyles];
 
   @property({ attribute: false }) value: unknown = null;
   @property({ attribute: false }) field: PostField | null = null;
@@ -89,7 +89,7 @@ export class NpListInput extends NpElement {
   _emit(choices: ListChoice[]): void {
     this.value = choices.length > 0 ? choices.map(choiceValue) : null;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', {
+      new CustomEvent('str-value-changed', {
         detail: { value: this.value },
         bubbles: true,
         composed: true,
@@ -134,7 +134,7 @@ export class NpListInput extends NpElement {
             @change=${(e: Event) => this._toggle(list, (e.target as HTMLInputElement).checked)}
           />
           <span>${titles.get(list.address)}</span>
-          <span class="count np-badge" part="badge">${m.itemCount(list.items.length)}</span>
+          <span class="count str-badge" part="badge">${m.itemCount(list.items.length)}</span>
         </label>`
       )}
       ${newOnes.map(
@@ -148,9 +148,9 @@ export class NpListInput extends NpElement {
         </label>`
       )}
       ${renderLoadState(this._my, m, () => void this._load())}
-      <form class="new-list np-toolbar" @submit=${this._addNew}>
+      <form class="new-list str-toolbar" @submit=${this._addNew}>
         <input
-          class="np-input"
+          class="str-input"
           part="input"
           .value=${this._newTitle}
           placeholder=${m.newListPlaceholder}
@@ -159,15 +159,15 @@ export class NpListInput extends NpElement {
             this._newTitle = (e.target as HTMLInputElement).value;
           }}
         />
-        <button type="submit" class="np-button np-small" part="button" ?disabled=${!this._newTitle.trim()}>${m.addNewList}</button>
+        <button type="submit" class="str-button str-small" part="button" ?disabled=${!this._newTitle.trim()}>${m.addNewList}</button>
       </form>
-      <div class="np-hint">${m.fieldHint}</div>
+      <div class="str-hint">${m.fieldHint}</div>
     `;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-list-input': NpListInput;
+    'str-list-input': StrListInput;
   }
 }

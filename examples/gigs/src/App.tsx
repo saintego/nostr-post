@@ -3,14 +3,14 @@
  * shows. Test mode signs events but publishes nothing (the signer's dry run).
  */
 
-import '@nostr-post/local/web/relay-health';
-import '@nostr-post/pwa/web';
-import { ensureOutboxRunner } from '@nostr-post/local/browser';
-import { setEntityPageHref } from '@nostr-post/plugin-wiki-entity';
-import { setDryRun } from '@nostr-post/signer';
-import { type ColorScheme, colorSchemes, parseColorScheme } from '@nostr-post/ui';
-import { followColorScheme } from '@nostr-post/ui/web';
-import { setComposerDefaults } from '@nostr-post/web';
+import '@stufftr/local/web/relay-health';
+import '@stufftr/pwa/web';
+import { ensureOutboxRunner } from '@stufftr/local/browser';
+import { setEntityPageHref } from '@stufftr/plugin-wiki-entity';
+import { setDryRun } from '@stufftr/signer';
+import { type ColorScheme, colorSchemes, parseColorScheme } from '@stufftr/ui';
+import { followColorScheme } from '@stufftr/ui/web';
+import { setComposerDefaults } from '@stufftr/web';
 import { useEffect, useState } from 'react';
 import { ARTIST_MANIFEST } from './lib/manifests';
 import { offlineCache } from './lib/offlineCache';
@@ -112,7 +112,7 @@ export function App() {
           <a href="#/outbox">Outbox</a>
           <a href="#/artist-new">Add an artist</a>
         </nav>
-        <label className="np-checkbox">
+        <label className="str-checkbox">
           <input
             type="checkbox"
             checked={testMode}
@@ -120,13 +120,13 @@ export function App() {
           />
           Test mode
         </label>
-        <nostr-post-install />
-        <fieldset className="np-segmented" aria-label="Theme">
+        <str-post-install />
+        <fieldset className="str-segmented" aria-label="Theme">
           {colorSchemes.map((s) => (
             <button
               key={s}
               type="button"
-              className="np-segment"
+              className="str-segment"
               aria-pressed={scheme === s}
               onClick={() => setScheme(s)}
             >
@@ -141,10 +141,10 @@ export function App() {
           nothing is sent to relays. Turn it off to publish.
         </div>
       )}
-      <nostr-post-offline />
-      <nostr-post-update />
+      <str-post-offline />
+      <str-post-update />
       {/* Relays that dropped the user's events: checked once a day on wifi */}
-      <nostr-post-relay-health store={offlineCache.store} referenced />
+      <str-post-relay-health store={offlineCache.store} referenced />
       <main>
         {/* A new page for each link: pages keep no state across links */}
         <Page key={hash.split('?')[0]} hash={hash} />

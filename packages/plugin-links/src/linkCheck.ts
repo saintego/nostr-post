@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-links - Checking that a link exists, and whose it is
+ * @stufftr/plugin-links - Checking that a link exists, and whose it is
  *
  * Spotify, SoundCloud and YouTube (videos) answer oEmbed requests from any site (CORS): a link
  * that doesn't exist gets 404, one that does gets its names (an artist's or channel's name, a

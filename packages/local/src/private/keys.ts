@@ -30,7 +30,7 @@ export interface GenerationKeys {
   ownerSecret: Uint8Array<ArrayBuffer>;
 }
 
-/** Hands out a space's keys. Marmot groups do (`groupKeys` of `@nostr-post/chat`). */
+/** Hands out a space's keys. Marmot groups do (`groupKeys` of `@stufftr/chat`). */
 export interface SpaceKeyProvider {
   ring: () => KeyRing;
   /** Whether this member may start a generation */
@@ -42,6 +42,7 @@ export interface SpaceKeyProvider {
   subscribe: (listener: () => void) => () => void;
 }
 
+/** Kept from before the rename (#648): keys derived from it decrypt data already written */
 const LABEL = 'nostr-post/private/v1';
 
 const toBytes = (hex: string): Uint8Array<ArrayBuffer> =>

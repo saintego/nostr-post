@@ -1,4 +1,4 @@
-/** Styles of <nostr-post-install> (tokens only) */
+/** Styles of <str-post-install> (tokens only) */
 
 import { css } from 'lit';
 
@@ -11,11 +11,11 @@ export const installStyles = css`
   }
   ol {
     margin: 0;
-    padding-inline-start: var(--np-space-5);
+    padding-inline-start: var(--str-space-5);
     display: flex;
     flex-direction: column;
-    gap: var(--np-space-2);
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface);
+    gap: var(--str-space-2);
+    font-size: var(--str-text-md);
+    color: var(--str-color-on-surface);
   }
 `;

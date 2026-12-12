@@ -1,13 +1,13 @@
 /**
- * <nostr-post-offline>: says the device is offline, and how many of the user's posts wait in the
- * outbox to go out when it's back (`@nostr-post/local`). Hidden while online. `.outbox`: another
+ * <str-post-offline>: says the device is offline, and how many of the user's posts wait in the
+ * outbox to go out when it's back (`@stufftr/local`). Hidden while online. `.outbox`: another
  * outbox than the browser's. Parts: `container`.
  */
 
-import type { Outbox, OutboxItem } from '@nostr-post/local';
-import { browserOutbox, OUTBOX_CHANGED_EVENT } from '@nostr-post/local/browser';
-import { getPublicKey } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { Outbox, OutboxItem } from '@stufftr/local';
+import { browserOutbox, OUTBOX_CHANGED_EVENT } from '@stufftr/local/browser';
+import { getPublicKey } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { DEFAULT_OFFLINE_MESSAGES, type OfflineMessages } from './offlineMessages';
@@ -16,9 +16,9 @@ import { offlineStyles } from './offlineStyles';
 /** Waiting to go out (not a draft, not yet published) */
 const waits = (item: OutboxItem) => item.state !== 'draft' && item.state !== 'published';
 
-@customElement('nostr-post-offline')
-export class NostrPostOffline extends NpElement {
-  static override styles = [...npStyles, offlineStyles];
+@customElement('str-post-offline')
+export class NostrPostOffline extends StrElement {
+  static override styles = [...strStyles, offlineStyles];
 
   @property({ attribute: false }) messages: Partial<OfflineMessages> = {};
   @property({ attribute: false }) outbox?: Outbox;
@@ -58,7 +58,7 @@ export class NostrPostOffline extends NpElement {
 
   override render() {
     if (this._online) return nothing;
-    return html`<div class="np-message np-warning" part="container" role="status">
+    return html`<div class="str-message str-warning" part="container" role="status">
       ${{ ...DEFAULT_OFFLINE_MESSAGES, ...this.messages }.offline(this._waiting)}
     </div>`;
   }
@@ -66,6 +66,6 @@ export class NostrPostOffline extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-offline': NostrPostOffline;
+    'str-post-offline': NostrPostOffline;
   }
 }

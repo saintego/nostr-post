@@ -1,4 +1,4 @@
-/** User-facing text of <nostr-post-offline>, with English defaults (apps override any of it) */
+/** User-facing text of <str-post-offline>, with English defaults (apps override any of it) */
 
 export interface OfflineMessages {
   /** Offline; `waiting`: the user's posts in the outbox that go out when back online */

@@ -1,9 +1,9 @@
 /**
- * What <nostr-chat> sends from its input: the text (a reply, an edit, mentions) with the files
+ * What <str-chat> sends from its input: the text (a reply, an edit, mentions) with the files
  * waiting with it, and the form it gets from `input` (inline JSON or a manifest's address).
  */
 
-import { fetchManifestByATag } from '@nostr-post/signer';
+import { fetchManifestByATag } from '@stufftr/signer';
 import { sendWithFiles } from '../browser/sendFile';
 import { sendFileLater, shouldWait } from '../browser/waitingFiles';
 import { type ChatForm, chatFormOf, parseChatForm } from '../chatForm';

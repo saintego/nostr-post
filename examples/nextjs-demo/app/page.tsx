@@ -1,13 +1,13 @@
 'use client';
 
-import '@nostr-post/chat-marmot/register';
-import { NostrChatPanel } from '@nostr-post/chat/react';
+import '@stufftr/chat-marmot/register';
+import { NostrChatPanel } from '@stufftr/chat/react';
 import {
   NostrPostComposer,
   NostrPostFeed,
   type NostrPostFeedRef,
   useNostrAuth,
-} from '@nostr-post/react';
+} from '@stufftr/react';
 import { useEffect, useRef, useState } from 'react';
 
 const styles = {

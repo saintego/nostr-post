@@ -3,9 +3,9 @@
  * example, AGENTS.md "Packages are the product"); everything else comes from the packages.
  */
 
-import { CALENDAR_EVENT_MANIFEST } from '@nostr-post/calendar';
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import type { WikiManifest } from '@nostr-post/wiki';
+import { CALENDAR_EVENT_MANIFEST } from '@stufftr/calendar';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import type { WikiManifest } from '@stufftr/wiki';
 
 /** An artist's wiki page (NIP-54): name, genres and media links shown as players */
 export const ARTIST_MANIFEST: WikiManifest = {

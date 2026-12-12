@@ -14,7 +14,7 @@ export interface VenuePluginSettings {
   /**
    * The user's Google Places API key, asked only when it's needed: when a Google Maps short link
    * is pasted (a user gesture, so the app may prompt its signer or the user). Undefined: none.
-   * It's used for that search only, never stored, published or logged by nostr-post
+   * It's used for that search only, never stored, published or logged by stufftr
    */
   getGooglePlacesKey?: () => Promise<string | undefined>;
   /**

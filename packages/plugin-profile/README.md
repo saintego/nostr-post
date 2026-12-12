@@ -1,6 +1,6 @@
-# @nostr-post/plugin-profile
+# @stufftr/plugin-profile
 
-People field for nostr-post: pick people the user knows and follows, find others by name, or paste
+People field for stufftr: pick people the user knows and follows, find others by name, or paste
 an `npub`, each with an optional role. Written as `p` tags, `["p", <pubkey>, <relay>, <role>]`, as NIP-52 lists an
 event's participants (hosts, speakers). Without roles, plain mentions.
 
@@ -14,7 +14,7 @@ import {
   personTag,
   searchProfiles,
   type Person,
-} from '@nostr-post/plugin-profile';
+} from '@stufftr/plugin-profile';
 
 const person = personFromText('npub1…'); // { pubkey } or undefined
 const found = await searchProfiles('alice'); // [{ pubkey, profile }]
@@ -39,7 +39,7 @@ A field's value is a list of `Person`: `{ pubkey, role?, relay? }` (hex pubkey).
 | `matchRank(query, pubkey, profile?)`, `rankPeople(query, pubkeys, profiles)`, `mergePeople(...lists)` | How well a person matches; matching people best first; lists as one, each person once |
 
 `sources` (`PeopleSources`): `known` (pubkeys listed first), `self` (whose follows; default the
-signed-in user if the app knows them, `knownPublicKey()` of `@nostr-post/signer`), `relays` (for the
+signed-in user if the app knows them, `knownPublicKey()` of `@stufftr/signer`), `relays` (for the
 follow list and profiles), `searchRelays`, `limit`, `waitMs`.
 
 Few relays search profiles (NIP-50), so `DEFAULT_SEARCH_RELAYS` (`wss://relay.nostr.band`,
@@ -66,25 +66,25 @@ Manifest keys are in [MANIFEST.md](../../MANIFEST.md#plugin-metadata).
 ## `/web`
 
 ```ts
-import '@nostr-post/plugin-profile/web';
+import '@stufftr/plugin-profile/web';
 ```
 
-Defines `<np-profile-input>`, `<np-profile-view>` and `<np-people-search>` and registers the
+Defines `<str-profile-input>`, `<str-profile-view>` and `<str-people-search>` and registers the
 plugin with them. The composer loads it by itself for manifests with `uiPlugin: 'profile'`.
 
-- `<np-profile-input>`: `.value`, `.field`. The picked people with a role input each (suggestions
-  from `metadata.roles`), and a `<np-people-search>` to add more. Dispatches `np-value-changed`.
-- `<np-people-search>`: a field for finding one person, also on its own
-  (`import '@nostr-post/plugin-profile/web/people-search'`, without registering the plugin). On
+- `<str-profile-input>`: `.value`, `.field`. The picked people with a role input each (suggestions
+  from `metadata.roles`), and a `<str-people-search>` to add more. Dispatches `str-value-changed`.
+- `<str-people-search>`: a field for finding one person, also on its own
+  (`import '@stufftr/plugin-profile/web/people-search'`, without registering the plugin). On
   focus it lists the people the user knows (`.known`, then the follows of `self`, default the
   signed-in user); typing narrows them and adds people found by name (`.searchRelays`); a pasted
   `npub`, `nprofile` or hex key is that person. Each row shows the name on one line, what tells
   them apart (`personDetail`), and "Known" (`knownLabel`) or "Following". Search results show as
   each relay answers. ↑/↓ choose, Enter picks, Esc closes. `.exclude`: pubkeys not offered (those
   already picked); `placeholder`; `selfLabel`: offer the user too, first, under this name (e.g.
-  "Note to self"). Dispatches `np-person-pick` with
+  "Note to self"). Dispatches `str-person-pick` with
   `{ pubkey, profile? }` (`PickedPerson`), then clears itself. Parts: `input`, `menu`.
-- `<np-profile-view>`: avatars, names and roles.
+- `<str-profile-view>`: avatars, names and roles.
 
 Both take `messages` (`Partial<ProfileMessages>`, defaults in `DEFAULT_PROFILE_MESSAGES`) for
 translations.

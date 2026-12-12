@@ -9,10 +9,10 @@
  * `wiki-entity-created` with `{ dTag, pubkey, displayName }`.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 
 export interface EntityCreator {
-  /** The form's custom element, e.g. `np-venue-entity-create` */
+  /** The form's custom element, e.g. `str-venue-entity-create` */
   tagName: string;
   /** Whether it can create entities of this manifest's type */
   matches: (manifest: NostrPostManifest) => boolean;

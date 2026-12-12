@@ -4,7 +4,7 @@
  * last use (the storage budget).
  */
 
-import type { FetchFilter } from '@nostr-post/signer';
+import type { FetchFilter } from '@stufftr/signer';
 import {
   addUsage,
   type CacheBackend,

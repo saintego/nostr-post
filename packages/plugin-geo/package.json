@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-geo",
+  "name": "@stufftr/plugin-geo",
   "version": "0.1.0",
-  "description": "Geographic location plugin for nostr-post (Leaflet/OSM map selector)",
+  "description": "Geographic location plugin for stufftr (Leaflet/OSM map selector)",
   "type": "module",
   "exports": {
     ".": {
@@ -32,9 +32,9 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "leaflet": "^1.9.4",
     "lit": "^3.3.3"
   },

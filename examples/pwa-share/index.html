@@ -8,8 +8,8 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcff">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131318">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <!-- nostr-post from this site's root (GitHub Pages, PR previews); elsewhere use
-       https://saintego.github.io/nostr-post/ -->
+  <!-- stufftr from this site's root (GitHub Pages, PR previews); elsewhere use
+       https://stufftr-org.github.io/kit/ -->
   <link rel="stylesheet" href="../../ui.css">
   <!-- nostr-shard-signer sign-in: Nostr-only (extension, NIP-46 bunker) as is. Add
        data-client-id="<Web3Auth client ID>" for Google/Apple/X sign-in; register it for this
@@ -19,79 +19,79 @@
     body {
       max-width: 44rem;
       margin: 0 auto;
-      padding: var(--np-space-4);
+      padding: var(--str-space-4);
       display: flex;
       flex-direction: column;
-      gap: var(--np-space-4);
+      gap: var(--str-space-4);
     }
-    header { display: flex; align-items: center; gap: var(--np-space-3); flex-wrap: wrap; }
-    .preset-form { display: flex; flex-direction: column; gap: var(--np-space-3); }
+    header { display: flex; align-items: center; gap: var(--str-space-3); flex-wrap: wrap; }
+    .preset-form { display: flex; flex-direction: column; gap: var(--str-space-3); }
   </style>
 </head>
-<body class="np-app">
-  <!-- An installable app (@nostr-post/pwa from the CDN): share a link, text or a photo from
+<body class="str-app">
+  <!-- An installable app (@stufftr/pwa from the CDN): share a link, text or a photo from
        another app and it opens here as a new post. sw.js is two lines: the CDN's parts. -->
   <header>
-    <h1 class="np-headline">Share into a post</h1>
-    <span class="np-spacer"></span>
+    <h1 class="str-headline">Share into a post</h1>
+    <span class="str-spacer"></span>
     <!-- App-wide: sign but don't send (on until turned off) -->
-    <label class="np-checkbox"><input id="test-mode" type="checkbox" /> Test mode</label>
-    <nostr-post-install variant="filled"></nostr-post-install>
+    <label class="str-checkbox"><input id="test-mode" type="checkbox" /> Test mode</label>
+    <str-post-install variant="filled"></str-post-install>
   </header>
-  <nostr-post-offline></nostr-post-offline>
-  <p class="np-hint">
+  <str-post-offline></str-post-offline>
+  <p class="str-hint">
     Install the app, then share a link, text or a photo from another app: it opens here as a new
     post, the way the preset you used last says (a post type, hashtags, links). Android (Chrome) lists the installed app in the share sheet; iPhone and iPad don't let
     web apps receive shares, so copy and paste there.
   </p>
 
-  <section class="np-card np-outlined" aria-label="Post presets">
-    <label class="np-field">
-      <span class="np-label">Post as</span>
-      <select id="preset" class="np-input"></select>
+  <section class="str-card str-outlined" aria-label="Post presets">
+    <label class="str-field">
+      <span class="str-label">Post as</span>
+      <select id="preset" class="str-input"></select>
     </label>
-    <div class="np-toolbar">
-      <button id="new" type="button" class="np-button np-tonal np-small">New preset</button>
-      <button id="edit" type="button" class="np-button np-small">Edit</button>
-      <button id="duplicate" type="button" class="np-button np-small">Duplicate</button>
-      <button id="delete" type="button" class="np-button np-text np-danger np-small">Delete</button>
+    <div class="str-toolbar">
+      <button id="new" type="button" class="str-button str-tonal str-small">New preset</button>
+      <button id="edit" type="button" class="str-button str-small">Edit</button>
+      <button id="duplicate" type="button" class="str-button str-small">Duplicate</button>
+      <button id="delete" type="button" class="str-button str-text str-danger str-small">Delete</button>
     </div>
   </section>
 
-  <nostr-post-composer id="composer" auto-publish></nostr-post-composer>
-  <div class="np-toolbar">
-    <button id="save-as" type="button" class="np-button np-text">Save as preset</button>
+  <str-post-composer id="composer" auto-publish></str-post-composer>
+  <div class="str-toolbar">
+    <button id="save-as" type="button" class="str-button str-text">Save as preset</button>
   </div>
 
-  <details class="np-card np-outlined">
+  <details class="str-card str-outlined">
     <summary>Sync between your devices</summary>
-    <nostr-post-sync id="sync"></nostr-post-sync>
+    <str-post-sync id="sync"></str-post-sync>
   </details>
 
   <!-- A preset: a post type, the values filled in first (its own form) and the composer's options
        (a form generated from the composer's attributes) -->
-  <np-dialog id="preset-dialog" heading="Post preset">
+  <str-dialog id="preset-dialog" heading="Post preset">
     <form id="preset-form" class="preset-form" method="dialog">
-      <label class="np-field">
-        <span class="np-label np-required">Name</span>
-        <input id="p-name" class="np-input" required />
+      <label class="str-field">
+        <span class="str-label str-required">Name</span>
+        <input id="p-name" class="str-input" required />
       </label>
-      <label class="np-field">
-        <span class="np-label">Post type</span>
-        <textarea id="p-manifest" class="np-input" rows="2" placeholder="A manifest's address (30078:…), its id, or its JSON; empty: a plain note"></textarea>
+      <label class="str-field">
+        <span class="str-label">Post type</span>
+        <textarea id="p-manifest" class="str-input" rows="2" placeholder="A manifest's address (30078:…), its id, or its JSON; empty: a plain note"></textarea>
       </label>
-      <h3 class="np-title">Filled in first</h3>
-      <nostr-post-fields id="p-values"></nostr-post-fields>
-      <h3 class="np-title">Options</h3>
-      <nostr-post-fields id="p-options"></nostr-post-fields>
-      <p id="p-error" class="np-message np-error" hidden></p>
-      <div class="np-toolbar">
-        <button type="submit" class="np-button np-filled">Save preset</button>
+      <h3 class="str-title">Filled in first</h3>
+      <str-post-fields id="p-values"></str-post-fields>
+      <h3 class="str-title">Options</h3>
+      <str-post-fields id="p-options"></str-post-fields>
+      <p id="p-error" class="str-message str-error" hidden></p>
+      <div class="str-toolbar">
+        <button type="submit" class="str-button str-filled">Save preset</button>
       </div>
     </form>
-  </np-dialog>
+  </str-dialog>
 
-  <nostr-post-update></nostr-post-update>
+  <str-post-update></str-post-update>
   <script type="module" src="app.js"></script>
 </body>
 </html>

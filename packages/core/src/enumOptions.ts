@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Enum options
+ * @stufftr/core - Enum options
  *
  * Helpers over an `enum` field's options, which are plain strings or
  * `EnumOption` objects with a label, description and group.

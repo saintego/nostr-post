@@ -5,10 +5,10 @@ import {
   createChat,
   textMessage,
   timeline,
-} from '@nostr-post/chat';
-import { memorySettings } from '@nostr-post/local';
-import { memoryRows } from '@nostr-post/local/private';
-import type { SignedEvent } from '@nostr-post/signer';
+} from '@stufftr/chat';
+import { memorySettings } from '@stufftr/local';
+import { memoryRows } from '@stufftr/local/private';
+import type { SignedEvent } from '@stufftr/signer';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { type MarmotStorage, memoryStorage } from './storage';
 import { type TestAccount, testAccount, unwrap } from './testAccount';

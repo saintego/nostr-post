@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-date - <np-date-view>
+ * @stufftr/plugin-date - <str-date-view>
  *
  * Read-only date display in the viewer's locale. A timed value reads in its own zone (an
  * event's `start_tzid`, the venue's time), labelled with it, and in the viewer's zone below
@@ -7,18 +7,18 @@
  * (`dateDisplay`). Accepts .value (DateValue), .field (PostField) and .messages.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { dateDisplay } from '../dateDisplay';
 import { type DateValue, isDateValue } from '../dateValue';
 import { type DateMessages, DEFAULT_DATE_MESSAGES } from './dateMessages';
 
-@customElement('np-date-view')
-export class NpDateView extends NpElement {
+@customElement('str-date-view')
+export class StrDateView extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: block;
@@ -30,8 +30,8 @@ export class NpDateView extends NpElement {
 
     .tz,
     .viewer {
-      font-size: var(--np-text-sm);
-      color: var(--np-color-on-surface-variant);
+      font-size: var(--str-text-sm);
+      color: var(--str-color-on-surface-variant);
     }
 
     .tz {
@@ -61,6 +61,6 @@ export class NpDateView extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-date-view': NpDateView;
+    'str-date-view': StrDateView;
   }
 }

@@ -3,7 +3,7 @@ import { loadMyLists, type MyListsState, NOT_LOADED, SIGNER_TIMEOUT_MS } from '.
 
 let answer: (pubkey: string) => void = () => {};
 
-vi.mock('@nostr-post/signer', () => ({
+vi.mock('@stufftr/signer', () => ({
   hasNostrSigner: () => true,
   getPublicKey: () => new Promise<string>((resolve) => (answer = resolve)),
   clearPublicKeyCache: vi.fn(),

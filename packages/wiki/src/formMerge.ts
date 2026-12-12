@@ -1,5 +1,5 @@
 /**
- * @nostr-post/wiki - Adding values to a page's form data
+ * @stufftr/wiki - Adding values to a page's form data
  *
  * E.g. links a post has that the page of its musician doesn't: a list field gets the new items
  * after its own (no repeats), an empty field gets the value, a filled one keeps its own. No DOM

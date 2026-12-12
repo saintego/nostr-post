@@ -1,5 +1,5 @@
 /**
- * <np-dialog>: a modal dialog with a title (`heading`), a Close button and its content (the
+ * <str-dialog>: a modal dialog with a title (`heading`), a Close button and its content (the
  * element's children). Open it with the `open` property (or attribute), `showModal()` or by
  * rendering it with `open`; it closes on Close, Escape, `close()`, and with `backdrop-close` on
  * a click outside it (a press that began inside, e.g. selecting text, doesn't count). It fires
@@ -9,8 +9,8 @@
 import { html } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { DEFAULT_DIALOG_MESSAGES, type DialogMessages } from './dialogMessages';
-import { NpElement } from './npElement';
-import { npStyles } from './styles';
+import { StrElement } from './strElement';
+import { strStyles } from './styles';
 
 export { DEFAULT_DIALOG_MESSAGES, type DialogMessages } from './dialogMessages';
 
@@ -20,9 +20,9 @@ const outside = (el: Element, x: number, y: number): boolean => {
   return x < r.left || x > r.right || y < r.top || y > r.bottom;
 };
 
-@customElement('np-dialog')
-export class NpDialog extends NpElement {
-  static override styles = [...npStyles];
+@customElement('str-dialog')
+export class StrDialog extends StrElement {
+  static override styles = [...strStyles];
 
   @property() heading = '';
   @property({ type: Boolean, reflect: true }) open = false;
@@ -73,26 +73,26 @@ export class NpDialog extends NpElement {
 
   override render() {
     return html`<dialog
-      class="np-dialog"
+      class="str-dialog"
       part="dialog"
       aria-label=${this.heading}
       @close=${() => this._onClose()}
       @pointerdown=${(e: PointerEvent) => this._onPointerDown(e)}
       @click=${(e: MouseEvent) => this._onClick(e)}
     >
-      <div class="np-dialog-header" part="header">
-        <h2 class="np-dialog-title">${this.heading}</h2>
-        <button type="button" class="np-button np-text" part="button" @click=${() => this.close()}>
+      <div class="str-dialog-header" part="header">
+        <h2 class="str-dialog-title">${this.heading}</h2>
+        <button type="button" class="str-button str-text" part="button" @click=${() => this.close()}>
           ${this._m.close}
         </button>
       </div>
-      <div class="np-dialog-body"><slot></slot></div>
+      <div class="str-dialog-body"><slot></slot></div>
     </dialog>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-dialog': NpDialog;
+    'str-dialog': StrDialog;
   }
 }

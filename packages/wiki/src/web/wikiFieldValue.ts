@@ -1,11 +1,11 @@
 /**
- * @nostr-post/wiki - A field's value on a wiki page: shown as on posts, by its plugin's view
+ * @stufftr/wiki - A field's value on a wiki page: shown as on posts, by its plugin's view
  * (e.g. links as players, a venue with its map), else as text
  */
 
-import { fieldOptionLabel } from '@nostr-post/core/enumOptions';
-import type { PostField } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { fieldOptionLabel } from '@stufftr/core/enumOptions';
+import type { PostField } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { templateText } from '../identity';
 
@@ -21,7 +21,7 @@ export const displayValue = (f: PostField, value: unknown): string => {
 
 /**
  * The value as its plugin shows it: the plugin's `renderView`, else its view element
- * (`viewTagName`, as `<nostr-post-view>` uses), else its `formatValue`, else as text
+ * (`viewTagName`, as `<str-post-view>` uses), else its `formatValue`, else as text
  */
 export const renderFieldValue = (f: PostField, value: unknown): unknown => {
   const plugin = pluginRegistry.get(f.uiPlugin);

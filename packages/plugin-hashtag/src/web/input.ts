@@ -1,23 +1,23 @@
 /**
- * @nostr-post/plugin-hashtag - <np-hashtag-input>
+ * @stufftr/plugin-hashtag - <str-hashtag-input>
  *
  * Chip-style hashtag editor with inline text input, remove buttons,
  * batch entry (comma/space separated), and optional suggestions.
  *
  * Accepts .value (string[]) and .field (PostField).
- * Dispatches 'np-value-changed' with { detail: { value: string[] } }.
+ * Dispatches 'str-value-changed' with { detail: { value: string[] } }.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type HashtagPluginConfig, normalizeTag } from '../core';
 import { hashtagInputStyles } from './inputStyles';
 
-@customElement('np-hashtag-input')
-export class NpHashtagInput extends NpElement {
-  static override styles = [...npStyles, hashtagInputStyles];
+@customElement('str-hashtag-input')
+export class StrHashtagInput extends StrElement {
+  static override styles = [...strStyles, hashtagInputStyles];
 
   @property({ type: Object })
   value: string[] | string = [];
@@ -56,7 +56,7 @@ export class NpHashtagInput extends NpElement {
   private emitValue(tags: string[]) {
     this.value = tags;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', {
+      new CustomEvent('str-value-changed', {
         detail: { value: tags },
         bubbles: true,
         composed: true,
@@ -110,7 +110,7 @@ export class NpHashtagInput extends NpElement {
         <div class="chip-box" @click=${this.focusInput}>
           ${tags.map(
             (tag) => html`
-              <span class="chip np-chip" part="chip">
+              <span class="chip str-chip" part="chip">
                 #${tag}
                 <button
                   type="button"
@@ -149,7 +149,7 @@ export class NpHashtagInput extends NpElement {
                   (s) => html`
                     <button
                       type="button"
-                      class="np-chip" part="chip"
+                      class="str-chip" part="chip"
                       @click=${() => this.addTags(s)}
                     >
                       #${s}
@@ -161,7 +161,7 @@ export class NpHashtagInput extends NpElement {
             : nothing
         }
 
-        <div class="np-hint" part="hint">
+        <div class="str-hint" part="hint">
           Press Enter or comma to add. #hashtags in your post content are
           auto-included.
         </div>
@@ -172,6 +172,6 @@ export class NpHashtagInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-hashtag-input': NpHashtagInput;
+    'str-hashtag-input': StrHashtagInput;
   }
 }

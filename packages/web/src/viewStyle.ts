@@ -1,5 +1,5 @@
 /**
- * @nostr-post/web - Styles for <nostr-post-view>
+ * @stufftr/web - Styles for <str-post-view>
  */
 
 import { css } from 'lit';
@@ -11,9 +11,9 @@ export const viewStyle = css`
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--np-space-2) var(--np-space-3);
-    margin-bottom: var(--np-space-2);
-    font-size: var(--np-text-sm);
+    gap: var(--str-space-2) var(--str-space-3);
+    margin-bottom: var(--str-space-2);
+    font-size: var(--str-text-sm);
   }
 
   .view-action {
@@ -27,7 +27,7 @@ export const viewStyle = css`
 
   .view-author {
     font-weight: 600;
-    color: var(--np-color-on-surface);
+    color: var(--str-color-on-surface);
     max-width: 220px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -35,14 +35,14 @@ export const viewStyle = css`
   }
 
   .view-pubkey {
-    font-family: var(--np-font-family-mono);
-    color: var(--np-color-on-surface-variant);
+    font-family: var(--str-font-family-mono);
+    color: var(--str-color-on-surface-variant);
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .view-timestamp {
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     margin-left: auto;
     white-space: nowrap;
   }
@@ -51,7 +51,7 @@ export const viewStyle = css`
     white-space: normal;
     word-break: break-word;
     line-height: 1.6;
-    color: var(--np-color-on-surface);
+    color: var(--str-color-on-surface);
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
@@ -61,29 +61,29 @@ export const viewStyle = css`
     margin: 0;
   }
 
-  .view-content np-hashtag-view,
-  .view-content np-media-view,
-  .linked-field np-hashtag-view,
-  .linked-field np-media-view {
+  .view-content str-hashtag-view,
+  .view-content str-media-view,
+  .linked-field str-hashtag-view,
+  .linked-field str-media-view {
     align-self: start;
   }
 
   .view-source {
-    margin-top: var(--np-space-2);
-    font-size: var(--np-text-sm);
+    margin-top: var(--str-space-2);
+    font-size: var(--str-text-sm);
   }
   .view-source a {
     color: inherit;
   }
   .view-manifest-note {
     margin-top: 0.5rem;
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
   }
 
   .note-link,
   .note-hashtag {
-    color: var(--np-color-primary);
+    color: var(--str-color-primary);
     text-decoration: none;
     word-break: break-all;
   }
@@ -111,29 +111,29 @@ export const viewStyle = css`
     display: block;
     max-width: 100%;
     max-height: 28rem;
-    border-radius: var(--np-radius-sm);
+    border-radius: var(--str-radius-sm);
   }
 
   .note-code {
-    background: var(--np-color-surface-container);
+    background: var(--str-color-surface-container);
     padding: 2px 4px;
-    border-radius: var(--np-radius-xs);
-    font-family: var(--np-font-family-mono);
+    border-radius: var(--str-radius-xs);
+    font-family: var(--str-font-family-mono);
   }
 
   .note-heading {
     margin: 1rem 0 0.5rem 0;
-    font-size: var(--np-text-xl);
+    font-size: var(--str-text-xl);
   }
 
   .view-tags {
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px solid var(--np-color-outline-variant);
+    border-top: 1px solid var(--str-color-outline-variant);
   }
 
   .tag {
-    margin: var(--np-space-1) var(--np-space-1) var(--np-space-1) 0;
+    margin: var(--str-space-1) var(--str-space-1) var(--str-space-1) 0;
   }
 
   .tag-name {
@@ -143,24 +143,24 @@ export const viewStyle = css`
 
   .view-id {
     margin-top: 0.35rem;
-    font-size: var(--np-text-xs);
-    font-family: var(--np-font-family-mono);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-xs);
+    font-family: var(--str-font-family-mono);
+    color: var(--str-color-on-surface-variant);
     word-break: break-all;
   }
 
   .linked-data {
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px solid var(--np-color-outline-variant);
+    border-top: 1px solid var(--str-color-outline-variant);
   }
 
   .linked-data-label {
-    font-size: var(--np-text-xs);
+    font-size: var(--str-text-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     margin-bottom: 0.5rem;
   }
 
@@ -168,13 +168,13 @@ export const viewStyle = css`
   .view-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-    gap: var(--np-space-4);
+    gap: var(--str-space-4);
     align-items: start;
-    margin: var(--np-space-3) 0;
+    margin: var(--str-space-3) 0;
   }
 
   .linked-text {
-    margin-bottom: var(--np-space-3);
+    margin-bottom: var(--str-space-3);
   }
 
   .linked-field {
@@ -182,7 +182,7 @@ export const viewStyle = css`
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.25rem;
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
   }
 
   .linked-field-label[title] {
@@ -192,24 +192,24 @@ export const viewStyle = css`
 
   .linked-field-label {
     font-weight: 500;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     min-width: 100px;
   }
 
   .view-edit-button {
-    margin-top: var(--np-space-2);
+    margin-top: var(--str-space-2);
   }
 
   .view-updates {
     margin-top: 0.5rem;
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
   }
 
   .view-updates-summary {
     cursor: pointer;
     user-select: none;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
 
   .view-updates-list {
@@ -223,33 +223,33 @@ export const viewStyle = css`
   }
 
   .view-suggestion-author {
-    font-family: var(--np-font-family-mono);
+    font-family: var(--str-font-family-mono);
   }
   .view-suggestion-line {
     margin-right: 0.5rem;
   }
   .view-suggestion-toggle {
-    margin-left: var(--np-space-1);
+    margin-left: var(--str-space-1);
   }
 
   .view-inline-composer {
     margin-top: 1rem;
     padding-top: 0.75rem;
-    border-top: 1px solid var(--np-color-outline-variant);
+    border-top: 1px solid var(--str-color-outline-variant);
   }
   .view-edit-hint {
     margin: 0 0 0.5rem;
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-md);
+    color: var(--str-color-on-surface-variant);
   }
 
   details.view-raw {
     margin-top: 0.75rem;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
   details.view-raw summary {
     cursor: pointer;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     font-weight: 500;
   }
   details.view-raw dl {
@@ -260,43 +260,43 @@ export const viewStyle = css`
     word-break: break-all;
   }
   details.view-raw dd { margin: 0; }
-  details.view-raw h4 { margin: 0.6rem 0 0.25rem; font-size: var(--np-text-sm); }
+  details.view-raw h4 { margin: 0.6rem 0 0.25rem; font-size: var(--str-text-sm); }
   details.view-raw pre {
     margin: 0;
     padding: 0.5rem;
     max-height: 16rem;
     overflow: auto;
     white-space: pre-wrap;
-    border-radius: var(--np-radius-sm);
-    background: var(--np-color-surface-container-low);
+    border-radius: var(--str-radius-sm);
+    background: var(--str-color-surface-container-low);
   }
 
   /* A referenced entity in a role (e.g. "Tasted at"), its wiki page opens on demand */
   .post-role {
     margin-top: 0.5rem;
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
   }
   .post-role-label {
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     margin-bottom: 0.25rem;
   }
   .post-role summary {
     cursor: pointer;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
 
   /* Tag fields with a built-in input: a title tag as heading, others as label: value */
   .tag-title {
-    font-size: var(--np-text-lg);
+    font-size: var(--str-text-lg);
     font-weight: 600;
     margin: 0.25rem 0;
   }
   .tag-row {
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
     margin: 0.25rem 0;
   }
   .tag-label {
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
 
 `;

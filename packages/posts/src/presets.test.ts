@@ -1,4 +1,4 @@
-import { memorySettings } from '@nostr-post/local';
+import { memorySettings } from '@stufftr/local';
 import { describe, expect, it } from 'vitest';
 import {
   duplicatePreset,

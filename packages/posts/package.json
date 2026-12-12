@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/posts",
+  "name": "@stufftr/posts",
   "version": "0.1.0",
-  "description": "Publishing and reading nostr-post posts without a UI: bundles, replies, threads, reactions, feeds, update comments",
+  "description": "Publishing and reading stufftr posts without a UI: bundles, replies, threads, reactions, feeds, update comments",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -30,10 +30,10 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/local": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/signer": "workspace:*"
+    "@stufftr/core": "workspace:*",
+    "@stufftr/local": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/signer": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

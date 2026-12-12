@@ -1,14 +1,14 @@
-# @nostr-post/local
+# @stufftr/local
 
-Events that live on the device beside the relays ([#460](https://github.com/saintego/nostr-post/issues/460)):
+Events that live on the device beside the relays ([#460](https://github.com/stufftr-org/kit/issues/460)):
 **event stores** (where events are read from and published to) and the **outbox**: posts that
-aren't published at once, in one queue ([#268](https://github.com/saintego/nostr-post/issues/268)):
+aren't published at once, in one queue ([#268](https://github.com/stufftr-org/kit/issues/268)):
 
 - **Drafts:** a post the user is still working on, unsigned and editable.
 - **Timed posts:** signed now, sent at a set time.
 - **Upload later:** photos uploaded on wifi or on request, and the post published after.
 
-It depends only on `@nostr-post/signer` (and nostr-tools, loaded only to check signatures of
+It depends only on `@stufftr/signer` (and nostr-tools, loaded only to check signatures of
 events it caches). The main entry has no browser dependencies: it works
 against a storage interface; `/web` keeps it in the browser and shows the queue.
 
@@ -36,10 +36,10 @@ Stores:
 
 Using them:
 
-- `readThrough(store, { keep? })`: every read in nostr-post (`fetchEvents`: feeds, views,
+- `readThrough(store, { keep? })`: every read in stufftr (`fetchEvents`: feeds, views,
   domains) also asks the store, which answers offline when no relay does, and the store keeps
   what relays return and what the user publishes (`keep(event, from)` chooses; `from` is the relay
-  or `publish`). Returns the function that stops it. Built on `@nostr-post/signer`'s
+  or `publish`). Returns the function that stops it. Built on `@stufftr/signer`'s
   `addReadSource`; `sourcesFoundIn(id)` there says which stores an event came from.
 - `publishTo(store)`: the outbox's `publish` job sending to a store instead of the relays:
   `createOutbox(storage, { publish: publishTo(store) })`.
@@ -49,7 +49,7 @@ Using them:
 ## Offline cache
 
 `cacheStore(backend, { plan, verify?, now? })`: the event store that keeps events on the device
-([#453](https://github.com/saintego/nostr-post/issues/453)). With `readThrough(store)` every read
+([#453](https://github.com/stufftr-org/kit/issues/453)). With `readThrough(store)` every read
 answers from it too, offline alone, and it keeps **what the user reads anyway**: no extra download.
 Of those events it keeps only what its **keep plan** names, and only events whose signature
 checks (nostr-tools' `verifyEvent`, loaded on first use; `publish` fails with `Invalid signature`
@@ -90,7 +90,7 @@ otherwise). Loading events ahead costs a download, so it's the app's choice (`pr
 ## Relay helpers
 
 Pure functions for reading and writing several relays carefully
-([#469](https://github.com/saintego/nostr-post/issues/469)), ported from
+([#469](https://github.com/stufftr-org/kit/issues/469)), ported from
 [nostr-shard-signer](https://github.com/saintego/nostr-shard-signer) (`bunker/src/lib`) so both
 projects share one copy.
 
@@ -116,7 +116,7 @@ projects share one copy.
 ## Storage budget
 
 How much each category of the offline cache may take
-([#455](https://github.com/saintego/nostr-post/issues/455)). Over budget, the least recently read
+([#455](https://github.com/stufftr-org/kit/issues/455)). Over budget, the least recently read
 events go first. Own and referenced events go only once at least `MIN_COPIES` (2) relays are known
 to hold them (`isEvictable`): this device may have the only copy. Drafts and the outbox live in
 their own storage and aren't touched.
@@ -134,10 +134,10 @@ their own storage and aren't touched.
 ## Relay health
 
 Which of the user's events their relays dropped, and sending the signed copies again (no key
-needed) ([#454](https://github.com/saintego/nostr-post/issues/454)). The relays are compared with
+needed) ([#454](https://github.com/stufftr-org/kit/issues/454)). The relays are compared with
 each other and with the offline cache: an event one relay (or the cache) has and another lacks is
 missing there, so it works on a new device too. It reports and re-sends on request; when it runs
-is the app's choice (`<nostr-post-relay-health>`: once a day on wifi, and "Check now"). It never
+is the app's choice (`<str-post-relay-health>`: once a day on wifi, and "Check now"). It never
 picks or pays for a relay.
 
 - `runRelayHealth(store, pubkey, { relays?, since?, sample?, referenced?, minAgeSeconds? })`:
@@ -167,7 +167,7 @@ picks or pays for a relay.
 ## Sync between the user's devices
 
 Drafts and settings can follow the user to their other devices
-([#466](https://github.com/saintego/nostr-post/issues/466)). The app decides what syncs and what
+([#466](https://github.com/stufftr-org/kit/issues/466)). The app decides what syncs and what
 stays on the device; files never sync. The synced side is any store (`/evolustr`: an Evolu
 database through evolustr).
 
@@ -206,10 +206,10 @@ dependencies, installed by apps that sync). They load only when the user turns s
   outbox is first used.
   - `autoStart`: sync from the start, without the user turning it on (once signed in, the signer
     is asked to open the synced data, or the first time anywhere to create it); default off until
-    the user turns it on (`turnOn()`, `<nostr-post-sync>`). The user's choice, on or off, is
+    the user turns it on (`turnOn()`, `<str-post-sync>`). The user's choice, on or off, is
     remembered on the device and wins over `autoStart`; once unlocked, later starts don't prompt
     (the database secret is cached there). Sync follows who is signed in (`watchSignIn`): the key
-    the app reports (`setKnownPublicKey` of `@nostr-post/signer`), else the nostr-shard-signer
+    the app reports (`setKnownPublicKey` of `@stufftr/signer`), else the nostr-shard-signer
     widget's own state (`NostrBridge`: its `window.nostr` exists before anyone signs in, so it
     alone doesn't count), else any `window.nostr` (an extension); nostr-login's `nlAuth` is heard
     too. It starts once someone is signed in, pauses when they sign out (`signedOut`: the session
@@ -226,7 +226,7 @@ dependencies, installed by apps that sync). They load only when the user turns s
     their label and whether they sync; `setSynced(name, false)` keeps one on this device
     (remembered), `true` syncs it again.
   - `appSchema`: the app's own Evolu tables, so an app that keeps its data in evolustr has one
-    database with the sync tables (`localSyncSchema`: `npOutboxItem`, `npSetting`).
+    database with the sync tables (`localSyncSchema`: `strOutboxItem`, `strSetting`).
   - The signer is the user's NIP-07 one by default; `signer`, `relays`, `cache` and `evolu`
     (Evolu's config, e.g. `transports`) are for other signers (NIP-46) and tests.
 
@@ -236,7 +236,7 @@ dependencies, installed by apps that sync). They load only when the user turns s
   evolu() }`. `state()` is `off`, `signedOut` (on, waiting for a sign-in), `connecting` (`step`: what it waits on, a request to the signer (`publicKey`,
   `signerInfo`, `signerKey`, `signature`, `encryption`, `passkey`: each may wait for the user to
   approve it there) or evolustr's step (`lookingUpVault`, `creatingVault`, `publishingVault`,
-  `openingDatabase`), type `ConnectStep`, shown by `<nostr-post-sync>`; `slow`: still connecting
+  `openingDatabase`), type `ConnectStep`, shown by `<str-post-sync>`; `slow`: still connecting
   after 20 s, the signer may be waiting for the user; `otherTab`: waiting while sync runs in another tab of the
   app that doesn't share its worker, from the CDN; it takes over when that closes), `ready` (with evolustr's `status`), `needsUserAction`
   (`confirmWeak`, `signerUnlock`, `passkey`, `recoveryPhrase`, `setupStrong`), `vaultChanged` (its
@@ -254,13 +254,13 @@ dependencies, installed by apps that sync). They load only when the user turns s
 
 ### `/build`: SQLite's wasm with a fallback
 
-`sqliteWasmFallback({ fallback? })` (`@nostr-post/local/build`, a build plugin): the database
+`sqliteWasmFallback({ fallback? })` (`@stufftr/local/build`, a build plugin): the database
 worker loads SQLite's wasm from the site as usual, and where that fails (an nsite whose Blossom
 servers refuse `.wasm` files: the gateway answers 502, #504) the main CDN's copy
 (`DEFAULT_SQLITE_WASM_FALLBACK`), used only if its SHA-256 is the one this build ships. Vite:
 `worker: { format: 'es', plugins: () => [sqliteWasmFallback()] }` (the worker is built on its
 own); esbuild: `withSqliteWasmFallback(code, path)` in an `onLoad` (the CDN's split build).
-For Next: `turbopack: { rules: { 'Sqlite.js': { loaders: [require.resolve('@nostr-post/local/build/loader')] } } }`.
+For Next: `turbopack: { rules: { 'Sqlite.js': { loaders: [require.resolve('@stufftr/local/build/loader')] } } }`.
 
 ## `/idb`
 
@@ -285,8 +285,8 @@ For Next: `turbopack: { rules: { 'Sqlite.js': { loaders: [require.resolve('@nost
 
 ## Private spaces
 
-Posts only a group can read, beside the public ones ([#460](https://github.com/saintego/nostr-post/issues/460)).
-`@nostr-post/local/private` has no UI. `groupSpace` of [`@nostr-post/chat`](../chat/README.md#private-posts-of-a-group)
+Posts only a group can read, beside the public ones ([#460](https://github.com/stufftr-org/kit/issues/460)).
+`@stufftr/local/private` has no UI. `groupSpace` of [`@stufftr/chat`](../chat/README.md#private-posts-of-a-group)
 opens a Marmot group's space in one call.
 
 - `addSpace({ id, name, store, readonly? })` makes a store a place to publish to and read from;
@@ -315,9 +315,9 @@ encrypted changes. Needs `@evolu/common` and `@evolu/web`.
 
 ### `/web/spaces`
 
-- `<nostr-post-destination>`: "Publish to", everyone or a space. In every composer that publishes
+- `<str-post-destination>`: "Publish to", everyone or a space. In every composer that publishes
   itself, once the page has a space. Fires `destination-change`.
-- `<nostr-post-private .event>`: marks a private post with its space; its author can make it public.
+- `<str-post-private .event>`: marks a private post with its space; its author can make it public.
   In every post's header.
 - Text: `SpacesMessages`, `DEFAULT_SPACES_MESSAGES`.
 
@@ -352,7 +352,7 @@ pages the venue hub creates and plugins' events are signed now too, and nothing 
 later:
 
 ```ts
-import { captureEvents, createOutbox, memoryStorage, signedItem } from '@nostr-post/local';
+import { captureEvents, createOutbox, memoryStorage, signedItem } from '@stufftr/local';
 
 const outbox = createOutbox(memoryStorage());
 const { events } = await captureEvents(() => publishMyPost());
@@ -416,7 +416,7 @@ The outbox and the device in the browser, without UI (no Lit), for React or an a
 - `runningParts()`, `onRunningPartsChange(listener)`: the offline cache and sync running in this page.
   `startOfflineCache` and `startEvolustrSync` announce themselves there.
 - `addKeptData({ id, label, usage })`: data an app keeps here besides the cache and the outbox (e.g.
-  the chats), which `<nostr-post-storage>` lists with its size; it returns how to take it off.
+  the chats), which `<str-post-storage>` lists with its size; it returns how to take it off.
   `keptData()`, `onKeptDataChange(listener)`. `indexedDbUsage(prefixes, counted?)`: the records and
   about the size of the IndexedDB databases whose name starts with one of `prefixes` (with
   `counted`, only those object stores' records are counted).
@@ -424,7 +424,7 @@ The outbox and the device in the browser, without UI (no Lit), for React or an a
 
 ## `/web`
 
-- `<nostr-post-outbox>`: the queue. Each item with its thumbnail, title, state, size to upload,
+- `<str-post-outbox>`: the queue. Each item with its thumbnail, title, state, size to upload,
   how long it has waited, a timed post's time (and "late" when the app was closed then), the
   reason it failed, and its actions; "Send all now". Edit fires `outbox-edit` with the item.
   Synced items say "photos on another device" and "changed on another device". It reloads on
@@ -434,13 +434,13 @@ The outbox and the device in the browser, without UI (no Lit), for React or an a
 
 ## `/web/local`
 
-- `<nostr-post-local>`: everything kept on this device: the queue and storage, and sync and relay
+- `<str-post-local>`: everything kept on this device: the queue and storage, and sync and relay
   health if the app started them. Posts' and the composer's "⋯" menu opens it as "On this device",
   with how many posts wait (`no-local` leaves it out). `no-edit` hides drafts' Edit, where no composer opens them. Text: `DEFAULT_LOCAL_MESSAGES`.
 
 ## `/web/sync`
 
-- `<nostr-post-sync>` (`@nostr-post/local/web/sync`): syncing drafts and settings between the
+- `<str-post-sync>` (`@stufftr/local/web/sync`): syncing drafts and settings between the
   user's devices. Give it `.sync` from `startEvolustrSync()`. It shows where sync is and asks what
   evolustr needs: "Turn sync on", the first-time confirmation on a device, Unlock (signer, passkey,
   or the recovery phrase it asks for), the choices when the vault on the relays changed (restore
@@ -456,7 +456,7 @@ The outbox and the device in the browser, without UI (no Lit), for React or an a
 Each element on its own subpath, so an app loads only what it shows. Both build only on the main
 entry: an app can make its own UI from the same functions.
 
-- `<nostr-post-relay-health>` (`@nostr-post/local/web/relay-health`): the notice when relays
+- `<str-post-relay-health>` (`@stufftr/local/web/relay-health`): the notice when relays
   dropped some of the user's events. With `.store` (the offline cache, `startOfflineCache().store`)
   it checks when a check is due (once a day, `every` seconds) and `mayDownload()` allows it, or
   when the user asks (`check()`, or "Check now" with `show-status`, which also shows the last
@@ -469,7 +469,7 @@ entry: an app can make its own UI from the same functions.
   `every`, `show-status`, `referenced` (also check what the user's events point to), `messages`
   (`DEFAULT_RELAY_HEALTH_MESSAGES`). Parts: `container`, `header`, `card`, `title`, `hint`,
   `content`, `label`, `actions`, `button`, `primary`.
-- `<nostr-post-storage>` (`@nostr-post/local/web/storage`): the storage manager. Space used and
+- `<str-post-storage>` (`@stufftr/local/web/storage`): the storage manager. Space used and
   available (`storageEstimate()`: `navigator.storage`), whether the browser keeps the data, with
   "Keep data on this device" (`requestPersistentStorage`) and the browsers' eviction rules
   (Safari) when it doesn't; each category of the offline cache with its size and limit (editable
@@ -492,7 +492,7 @@ the home screen. The queue warns when items have waited for days.
 
 Off unless a page wants it: the composer's `upload-later` offers it in media fields (a field's
 `uploadLater: false` refuses it), like `drafts` and `schedule`; `setComposerDefaults` of
-`@nostr-post/web` turns them on for every composer of the page, also the "Add" dialogs packages
+`@stufftr/web` turns them on for every composer of the page, also the "Add" dialogs packages
 open. A page without them never
 queues anything, and shows no outbox. A field prepares a file now and defers it (`deferUpload(upload, file)`): plugin-media shrinks
 and hashes the photo, signs its Blossom authorization (kind 24242, for 7 days) and knows its final
@@ -506,10 +506,10 @@ e.g. for a preview.
 ## Drafts
 
 The composer's `drafts` attribute adds "Save draft": `saveDraftItem(outbox, { pubkey, manifest,
-formData, dTag?, draftId? })` (`@nostr-post/posts`; `@nostr-post/web`'s `saveDraft` with the
+formData, dTag?, draftId? })` (`@stufftr/posts`; `@stufftr/web`'s `saveDraft` with the
 browser outbox) stores a `draft` item with the form data, unsigned, and
 the manifest (or a published manifest's address), with its photos to upload later (their files
-kept with it). `<nostr-post-outbox>` fires `outbox-edit` for a draft; `openDraft(item)` (`@nostr-post/web`; `draftForComposer(outbox, item)` in posts) gives what
+kept with it). `<str-post-outbox>` fires `outbox-edit` for a draft; `openDraft(item)` (`@stufftr/web`; `draftForComposer(outbox, item)` in posts) gives what
 a composer needs (`manifest` or `manifestRef`, `prefill`, `dTag`, `draftId`) and defers its photos
 again, so publishing it queues them:
 
@@ -530,7 +530,7 @@ device where they were added: `openDraft` lists them in `missingFiles` and notes
 ## Timed posts
 
 The composer's `schedule` attribute adds "Publish at" (a date and time; empty for now). The post
-is signed now and queued with `sendAt` (`queuePost(outbox, formData, pubkey, publish, { sendAt })` in `@nostr-post/posts`):
+is signed now and queued with `sendAt` (`queuePost(outbox, formData, pubkey, publish, { sendAt })` in `@stufftr/posts`):
 many relays refuse events dated in the future, so it keeps the signing date. The runner sends it
 at its time while the app is open; when the app was closed then, it's sent when it opens and the
 queue marks it late (`isLate`). "Send now" sends it before its time. Signing at the time itself
@@ -543,8 +543,8 @@ signed before the upload. plugin-media then gives the photo a placeholder URL
 (`pending:<sha256>.<ext>`) and signs nothing; the composer queues the form unsigned: a
 `signLater` item whose `draft` holds the form, the manifest, the composer's options
 (`publish`) and relays. When it runs, the outbox uploads the files (the upload job returns each
-URL, kept as `uploadedUrl`), then the `sign` job (`signQueuedPost` of `@nostr-post/posts`, registered by
-`@nostr-post/web` with its plugin autoload) puts the URLs in the form (`withUploadedUrls`), builds the post as the
+URL, kept as `uploadedUrl`), then the `sign` job (`signQueuedPost` of `@stufftr/posts`, registered by
+`@stufftr/web` with its plugin autoload) puts the URLs in the form (`withUploadedUrls`), builds the post as the
 composer would, plugins' publish hooks included, and signs it: the signer is asked then, and
 must be the item's author. Then the events are sent. If signing fails, the uploaded files stay
 uploaded and a retry signs again.

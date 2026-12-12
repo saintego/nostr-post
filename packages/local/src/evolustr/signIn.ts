@@ -5,7 +5,7 @@
  * sign-in.
  */
 
-import { knownPublicKey, onKnownPublicKeyChange } from '@nostr-post/signer';
+import { knownPublicKey, onKnownPublicKeyChange } from '@stufftr/signer';
 
 export interface SignedIn {
   signedIn: boolean;

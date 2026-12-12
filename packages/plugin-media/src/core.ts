@@ -1,12 +1,12 @@
 /**
- * @nostr-post/plugin-media - Core
+ * @stufftr/plugin-media - Core
  *
  * Media (image/video) plugin supporting single URL or array of URLs.
  * When mapped to tags, each URL becomes a separate tag (e.g. ["r", url]).
  * No DOM dependencies — safe for SSR/Node.
  */
 
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 import {
   describeMediaFiles,
   imetaUrls,
@@ -117,13 +117,13 @@ export const acceptsType = (
 export const isCompressibleImage = (type: string): boolean =>
   /^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(type);
 
-// Shared with every other upload (`@nostr-post/signer`)
+// Shared with every other upload (`@stufftr/signer`)
 export {
   isRetryableUpload,
   UPLOAD_RETRY_DELAYS_MS,
   UPLOAD_STALL_MS,
   type UploadFailureKind,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 
 /** Size that fits `maxSide`, keeping the aspect ratio; never larger than the original */
 export const scaledSize = (

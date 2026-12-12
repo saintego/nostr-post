@@ -1,5 +1,5 @@
 /**
- * @nostr-post/chat/browser - The chat in a browser, without UI: the page's signer, and the chats
+ * @stufftr/chat/browser - The chat in a browser, without UI: the page's signer, and the chats
  * kept in IndexedDB.
  */
 

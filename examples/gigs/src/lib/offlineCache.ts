@@ -4,7 +4,7 @@
  * works offline; nothing else is downloaded ahead.
  */
 
-import { startOfflineCache } from '@nostr-post/local/idb';
+import { startOfflineCache } from '@stufftr/local/idb';
 
 /** Gigs (date and time events) and answers to them (RSVPs) */
 const GIG_KINDS = [31922, 31923, 31925];

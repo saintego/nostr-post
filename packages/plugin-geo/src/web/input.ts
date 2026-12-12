@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-geo - <np-geo-input>
+ * @stufftr/plugin-geo - <str-geo-input>
  *
  * Interactive map-based location picker using Leaflet (OpenStreetMap).
  * Features:
@@ -9,12 +9,12 @@
  *   - "Use my location" button on the map (Geolocation API)
  *
  * Accepts .value (geohash string | null) and .field (PostField).
- * Dispatches 'np-value-changed' with { detail: { value: geohash_string, label? } }: `label` is the
+ * Dispatches 'str-value-changed' with { detail: { value: geohash_string, label? } }: `label` is the
  * name of a place picked from the search.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import L from 'leaflet';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
@@ -38,9 +38,9 @@ interface NominatimResult {
   name?: string;
 }
 
-@customElement('np-geo-input')
-export class NpGeoInput extends NpElement {
-  static override styles = [...npStyles, geoInputStyles];
+@customElement('str-geo-input')
+export class StrGeoInput extends StrElement {
+  static override styles = [...strStyles, geoInputStyles];
 
   /** Geohash string (external value) */
   @property({ type: String })
@@ -180,7 +180,7 @@ export class NpGeoInput extends NpElement {
     const geohash = encodeGeohash(roundedLat, roundedLon, this.precision);
     this.value = geohash;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', {
+      new CustomEvent('str-value-changed', {
         detail: { value: geohash, ...(label ? { label } : {}) },
         bubbles: true,
         composed: true,
@@ -204,7 +204,7 @@ export class NpGeoInput extends NpElement {
         {
           headers: {
             'Accept-Language': 'en',
-            'User-Agent': 'nostr-post-plugin-geo/0.1',
+            'User-Agent': 'stufftr-plugin-geo/0.1',
           },
         }
       );
@@ -263,7 +263,7 @@ export class NpGeoInput extends NpElement {
             ? nothing
             : html`<div class="search-row">
                 <input
-                  class="search-input np-input" part="input"
+                  class="search-input str-input" part="input"
                   type="text"
                   placeholder=${m.searchPlaceholder}
                   .value=${this.searchQuery}
@@ -278,7 +278,7 @@ export class NpGeoInput extends NpElement {
                   }}
                 />
                 <button
-                  class="np-button np-filled" part="button primary"
+                  class="str-button str-filled" part="button primary"
                   type="button"
                   @click=${this.handleSearch}
                   ?disabled=${this.searching}
@@ -314,7 +314,7 @@ export class NpGeoInput extends NpElement {
         <div class="map-wrapper">
           <div class="map-inner"></div>
           <button
-            class="locate np-button np-filled np-small"
+            class="locate str-button str-filled str-small"
             part="button"
             type="button"
             title=${m.locate}
@@ -323,14 +323,14 @@ export class NpGeoInput extends NpElement {
             📍 ${m.locate}
           </button>
         </div>
-        ${this.locateError ? html`<div class="np-message np-error" role="alert">${this.locateError}</div>` : nothing}
+        ${this.locateError ? html`<div class="str-message str-error" role="alert">${this.locateError}</div>` : nothing}
 
         <!-- Coordinate inputs -->
         <div class="coords-row">
           <div class="coord-field">
-            <label class="np-label" part="label">${m.latitude}</label>
+            <label class="str-label" part="label">${m.latitude}</label>
             <input
-              class="coord-input np-input" part="input"
+              class="coord-input str-input" part="input"
               type="number"
               step="0.00001"
               min="-90"
@@ -346,9 +346,9 @@ export class NpGeoInput extends NpElement {
             />
           </div>
           <div class="coord-field">
-            <label class="np-label" part="label">${m.longitude}</label>
+            <label class="str-label" part="label">${m.longitude}</label>
             <input
-              class="coord-input np-input" part="input"
+              class="coord-input str-input" part="input"
               type="number"
               step="0.00001"
               min="-180"
@@ -367,7 +367,7 @@ export class NpGeoInput extends NpElement {
 
         ${this.value ? html`<div class="geohash-display">${m.geohash(this.value)}</div>` : nothing}
 
-        <div class="np-hint" part="hint">${m.hint}</div>
+        <div class="str-hint" part="hint">${m.hint}</div>
       </div>
     `;
   }
@@ -375,6 +375,6 @@ export class NpGeoInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-geo-input': NpGeoInput;
+    'str-geo-input': StrGeoInput;
   }
 }

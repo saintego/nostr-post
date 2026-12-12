@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-wiki-entity - A picked entity's chip in <wiki-entity-picker>
+ * @stufftr/plugin-wiki-entity - A picked entity's chip in <wiki-entity-picker>
  *
  * A picked entity shows its name and slug; an unlinked one (no page yet, e.g. a performer read
  * from a post) shows its name with "Create page", which opens the create dialog with its name
@@ -36,12 +36,12 @@ export const renderPickedChip = (
     ${
       entity.unlinked
         ? html`<span class="selected-slug">${m.noPage}</span>
-            <button type="button" class="chip-create np-button np-text np-small" part="button" @click=${onCreate}>${m.createPage}</button>`
+            <button type="button" class="chip-create str-button str-text str-small" part="button" @click=${onCreate}>${m.createPage}</button>`
         : html`<span class="selected-slug"
               >${entity.match ? m.foundBy(entity.match.by) : entity.dTag}</span
             >${preview(entity.dTag)}`
     }
-    <button type="button" class="clear-btn np-icon-button" part="button" @click=${onRemove} aria-label=${m.remove}>×</button>
+    <button type="button" class="clear-btn str-icon-button" part="button" @click=${onRemove} aria-label=${m.remove}>×</button>
   </div>
 `;
 
@@ -57,8 +57,8 @@ export const renderMatchActions = (
   { messages: m, onConfirm, onReject }: MatchActions
 ): TemplateResult | typeof nothing =>
   entity && isUnconfirmed(entity)
-    ? html`<div class="match-actions np-toolbar" part="actions">
-        <button type="button" class="match-confirm np-button np-filled np-small" part="button primary" @click=${onConfirm}>${m.itsThem}</button>
-        <button type="button" class="match-reject np-button np-small" part="button" @click=${onReject}>${m.notThem}</button>
+    ? html`<div class="match-actions str-toolbar" part="actions">
+        <button type="button" class="match-confirm str-button str-filled str-small" part="button primary" @click=${onConfirm}>${m.itsThem}</button>
+        <button type="button" class="match-reject str-button str-small" part="button" @click=${onReject}>${m.notThem}</button>
       </div>`
     : nothing;

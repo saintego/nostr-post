@@ -12,7 +12,7 @@ export const qrStyles = css`
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     width: 100%;
     min-width: 0;
   }
@@ -23,24 +23,24 @@ export const qrStyles = css`
     padding: 0;
     border: 0;
     line-height: 0;
-    border-radius: var(--np-radius-sm);
+    border-radius: var(--str-radius-sm);
     overflow: hidden;
     background: none;
     cursor: zoom-in;
   }
 
   .qr-image:focus-visible {
-    outline: 2px solid var(--np-color-primary);
+    outline: 2px solid var(--str-color-primary);
     outline-offset: 2px;
   }
 
-  np-dialog::part(dialog) {
+  str-dialog::part(dialog) {
     width: min(100vw - 1rem, 100dvh - 7rem);
   }
 
   .qr-large {
     line-height: 0;
-    border-radius: var(--np-radius-sm);
+    border-radius: var(--str-radius-sm);
     overflow: hidden;
   }
 
@@ -51,7 +51,7 @@ export const qrStyles = css`
 
   .qr-large-text {
     display: block;
-    margin: var(--np-space-3) 0 0;
+    margin: var(--str-space-3) 0 0;
   }
 
   .qr-image svg {
@@ -61,9 +61,9 @@ export const qrStyles = css`
 
   .qr-text {
     max-width: 100%;
-    font-family: var(--np-font-family-mono);
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-family: var(--str-font-family-mono);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
     overflow-wrap: anywhere;
     text-align: center;
   }
@@ -71,19 +71,19 @@ export const qrStyles = css`
   .qr-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     justify-content: center;
   }
 
   .qrs {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-4);
+    gap: var(--str-space-4);
   }
 
   .qr-row {
     display: flex;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     align-items: center;
   }
 

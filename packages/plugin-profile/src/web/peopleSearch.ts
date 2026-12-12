@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-profile - <np-people-search>
+ * @stufftr/plugin-profile - <str-people-search>
  *
  * A field for finding one person: on focus it lists those the user knows (`known`, then their
  * follows); typing narrows them and adds people found by name (`nearPeople`, `searchProfiles`);
@@ -7,12 +7,12 @@
  * others of the same name (NIP-05 or zap address, the start of the npub) and whether the user
  * knows or follows them. With `selfLabel`, the user is offered too, first (e.g. "Note to self").
  * ↑/↓ choose, Enter picks, Esc closes.
- * Dispatches 'np-person-pick' with { detail: { pubkey, profile? } }, then clears itself.
- * Used by <np-profile-input> and chats' "New chat".
+ * Dispatches 'str-person-pick' with { detail: { pubkey, profile? } }, then clears itself.
+ * Used by <str-profile-input> and chats' "New chat".
  */
 
-import type { NostrProfile } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { NostrProfile } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
@@ -27,15 +27,15 @@ import { profileStyles } from './profileStyles';
 const SEARCH_DELAY_MS = 350;
 const SHOWN = 12;
 
-/** What 'np-person-pick' carries */
+/** What 'str-person-pick' carries */
 export interface PickedPerson {
   pubkey: string;
   profile?: NostrProfile;
 }
 
-@customElement('np-people-search')
-export class NpPeopleSearch extends NpElement {
-  static override styles = [...npStyles, profileStyles];
+@customElement('str-people-search')
+export class StrPeopleSearch extends StrElement {
+  static override styles = [...strStyles, profileStyles];
 
   /** Pubkeys listed first, most relevant first (e.g. those the user chats with) */
   @property({ attribute: false }) known: readonly string[] = [];
@@ -90,7 +90,7 @@ export class NpPeopleSearch extends NpElement {
 
   _pick(person: PickedPerson): void {
     this.dispatchEvent(
-      new CustomEvent<PickedPerson>('np-person-pick', {
+      new CustomEvent<PickedPerson>('str-person-pick', {
         detail: person,
         bubbles: true,
         composed: true,
@@ -188,7 +188,7 @@ export class NpPeopleSearch extends NpElement {
           : '';
     return html`<button
       type="button"
-      class="result np-menu-item ${i === this._active ? 'np-active' : ''}"
+      class="result str-menu-item ${i === this._active ? 'str-active' : ''}"
       role="option"
       id=${`person-${i}`}
       aria-selected=${i === this._active ? 'true' : 'false'}
@@ -211,13 +211,13 @@ export class NpPeopleSearch extends NpElement {
     if (!this._open) return nothing;
     if (items.length === 0) {
       if (this._error)
-        return html`<div class="results np-menu" part="menu">${this._note(this._error)}</div>`;
+        return html`<div class="results str-menu" part="menu">${this._note(this._error)}</div>`;
       if (this._searching)
-        return html`<div class="results np-menu" part="menu">${this._note(m.searching)}</div>`;
+        return html`<div class="results str-menu" part="menu">${this._note(m.searching)}</div>`;
       if (this._query.trim().length < 2) return nothing;
-      return html`<div class="results np-menu" part="menu">${this._note(m.noResults)}</div>`;
+      return html`<div class="results str-menu" part="menu">${this._note(m.noResults)}</div>`;
     }
-    return html`<div class="results np-menu" part="menu" role="listbox" id="people">
+    return html`<div class="results str-menu" part="menu" role="listbox" id="people">
       ${items.map((person, i) => this._row(person, i))}
       ${this._searching ? this._note(m.searching) : nothing}
       ${this._error ? this._note(this._error) : nothing}
@@ -228,7 +228,7 @@ export class NpPeopleSearch extends NpElement {
     const label = this.placeholder ?? this._m.searchPlaceholder;
     return html`<div class="search">
       <input
-        class="np-input"
+        class="str-input"
         part="input"
         type="search"
         role="combobox"
@@ -254,6 +254,6 @@ export class NpPeopleSearch extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-people-search': NpPeopleSearch;
+    'str-people-search': StrPeopleSearch;
   }
 }

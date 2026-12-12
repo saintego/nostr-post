@@ -1,6 +1,6 @@
 'use client';
 
-import type { NostrPostManifest, PublishFormat } from '@nostr-post/core/types';
+import type { NostrPostManifest, PublishFormat } from '@stufftr/core/types';
 import { formatKindLabel } from './kindLabels';
 import { styles } from './manifestEditorStyles';
 import { useListKeys } from './useListKeys';
@@ -76,14 +76,14 @@ export function PublishFormatsEditor({
           <p
             style={{
               margin: 0,
-              fontSize: 'var(--np-text-sm)',
-              color: 'var(--np-color-on-surface-variant)',
+              fontSize: 'var(--str-text-sm)',
+              color: 'var(--str-color-on-surface-variant)',
             }}
           >
             Optional event-selection choices shown in the composer UI.
           </p>
         </div>
-        <button type="button" className="np-button np-tonal" onClick={addPublishFormat}>
+        <button type="button" className="str-button str-tonal" onClick={addPublishFormat}>
           + Add Format
         </button>
       </div>
@@ -101,10 +101,10 @@ export function PublishFormatsEditor({
             <div
               key={formatKeys.keys[index]}
               style={{
-                border: '1px solid var(--np-color-outline-variant)',
-                borderRadius: 'var(--np-radius-sm)',
+                border: '1px solid var(--str-color-outline-variant)',
+                borderRadius: 'var(--str-radius-sm)',
                 padding: '0.75rem',
-                background: 'var(--np-color-surface-container-low)',
+                background: 'var(--str-color-surface-container-low)',
               }}
             >
               <div
@@ -255,7 +255,7 @@ export function PublishFormatsEditor({
               <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'flex-end' }}>
                 <button
                   type="button"
-                  className="np-button np-small np-danger"
+                  className="str-button str-small str-danger"
                   onClick={() => deletePublishFormat(index)}
                 >
                   Delete Format
@@ -269,10 +269,10 @@ export function PublishFormatsEditor({
           style={{
             marginTop: '0.75rem',
             padding: '0.75rem',
-            borderRadius: 'var(--np-radius-sm)',
-            background: 'var(--np-color-primary-container)',
-            color: 'var(--np-color-primary)',
-            fontSize: 'var(--np-text-md)',
+            borderRadius: 'var(--str-radius-sm)',
+            background: 'var(--str-color-primary-container)',
+            color: 'var(--str-color-primary)',
+            fontSize: 'var(--str-text-md)',
           }}
         >
           No publish formats yet. Add one to let users choose between Kind 1, NIP-78, or hybrid

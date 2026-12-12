@@ -1,5 +1,5 @@
 /**
- * <np-choice-list>: one of a few options, each with what it means (radio buttons with a
+ * <str-choice-list>: one of a few options, each with what it means (radio buttons with a
  * description), under a `label`, with a `hint` below. Plain data: `options` ({ value, label,
  * description? }) and `value`; fires `change` (detail: the value picked).
  */
@@ -7,8 +7,8 @@
 import { html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { choiceListStyles } from './dropZoneStyles';
-import { NpElement } from './npElement';
-import { npStyles } from './styles';
+import { StrElement } from './strElement';
+import { strStyles } from './styles';
 
 export interface ChoiceOption {
   value: string;
@@ -19,9 +19,9 @@ export interface ChoiceOption {
 // Each list's radio buttons are a group of their own
 let lists = 0;
 
-@customElement('np-choice-list')
-export class NpChoiceList extends NpElement {
-  static override styles = [...npStyles, choiceListStyles];
+@customElement('str-choice-list')
+export class StrChoiceList extends StrElement {
+  static override styles = [...strStyles, choiceListStyles];
 
   @property() label = '';
   @property() hint = '';
@@ -29,7 +29,7 @@ export class NpChoiceList extends NpElement {
   @property({ attribute: false }) options: readonly ChoiceOption[] = [];
   @property({ type: Boolean }) disabled = false;
 
-  _name = `np-choice-${++lists}`;
+  _name = `str-choice-${++lists}`;
 
   _pick(value: string): void {
     this.value = value;
@@ -59,6 +59,6 @@ export class NpChoiceList extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-choice-list': NpChoiceList;
+    'str-choice-list': StrChoiceList;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-wiki-entity - Creating the pages of unlinked entities when a post is published
+ * @stufftr/plugin-wiki-entity - Creating the pages of unlinked entities when a post is published
  *
  * The picker's `beforePublish` hook: an unlinked entity (e.g. a performer an AI read from a post)
  * gets its page created from its `prefill` (name and links), and the post links it (`a` tag),
@@ -12,15 +12,15 @@
  * none is free, nothing is published, so another entity's page is never overwritten.
  */
 
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import type { PostField } from '@nostr-post/plugins/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import type { PostField } from '@stufftr/plugins/types';
 import {
   fetchEvents,
   getPublicKey,
   getPublishRelays,
   publishToRelays,
   signEvent,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import {
   buildWikiATag,
   checkEntitySlug,
@@ -36,7 +36,7 @@ import {
   resolveEntityManifest,
   WIKI_KIND,
   type WikiEvent,
-} from '@nostr-post/wiki';
+} from '@stufftr/wiki';
 import {
   entityPrefill,
   matchesEntityType,

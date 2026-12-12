@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/web/storage - the storage manager <nostr-post-storage>, on its own so apps
+ * @stufftr/local/web/storage - the storage manager <str-post-storage>, on its own so apps
  * that don't show it don't load it
  */
 

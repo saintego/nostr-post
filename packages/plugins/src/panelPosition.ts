@@ -1,5 +1,5 @@
 /**
- * Where a button's panel goes (<np-list-save>'s, the composer's field action panels): in the
+ * Where a button's panel goes (<str-list-save>'s, the composer's field action panels): in the
  * page's top layer (a popover), so a card or a scrolling column around the button doesn't cut it
  * off. Pure: rectangles in, position out.
  */

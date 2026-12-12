@@ -1,16 +1,16 @@
-/** Styles of <nostr-post-embed> (from the --np-* tokens, light and dark) */
+/** Styles of <str-post-embed> (from the --str-* tokens, light and dark) */
 
 import { css } from 'lit';
 
 export const embedStyles = css`
   :host {
     display: block;
-    color: var(--np-color-on-surface);
+    color: var(--str-color-on-surface);
   }
   .body,
   .group {
     display: grid;
-    gap: var(--np-space-3);
+    gap: var(--str-space-3);
   }
   .group {
     border: none;
@@ -19,16 +19,16 @@ export const embedStyles = css`
   }
   pre {
     margin: 0;
-    padding: var(--np-space-3);
+    padding: var(--str-space-3);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    font-family: var(--np-font-family-mono);
-    font-size: var(--np-text-sm);
-    background: var(--np-color-surface-container-low);
-    border-radius: var(--np-radius-xs);
+    font-family: var(--str-font-family-mono);
+    font-size: var(--str-text-sm);
+    background: var(--str-color-surface-container-low);
+    border-radius: var(--str-radius-xs);
   }
   .url {
     overflow-wrap: anywhere;
-    color: var(--np-color-primary);
+    color: var(--str-color-primary);
   }
 `;

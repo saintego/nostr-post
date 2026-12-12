@@ -1,11 +1,11 @@
 /**
- * @nostr-post/list - reading and publishing lists
+ * @stufftr/list - reading and publishing lists
  *
  * Reads lists from the user's relays and publishes changes through the signer
  * (`signAndPublish`), so test mode (dry run) and the user's relays apply.
  */
 
-import type { NostrTag, Result } from '@nostr-post/core/types';
+import type { NostrTag, Result } from '@stufftr/core/types';
 import {
   DEFAULT_RELAYS,
   type FetchFilter,
@@ -14,7 +14,7 @@ import {
   getPublicKey,
   getPublishRelays,
   signAndPublish,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import {
   currentLists,
   deletionEvent,

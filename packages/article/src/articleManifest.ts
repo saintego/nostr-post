@@ -1,12 +1,12 @@
 /**
- * @nostr-post/article - NIP-23 article manifest (kind 30023)
+ * @stufftr/article - NIP-23 article manifest (kind 30023)
  *
  * A long-form article as other long-form clients read it: `title`, `summary`, `image`,
  * `published_at` (the first publishing, kept by edits), `t` topics and the Markdown text as the
  * content. The d-tag is generated once and kept, so edits replace the article.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 
 /** NIP-23 long-form content */
 export const ARTICLE_KIND = 30023;

@@ -1,6 +1,6 @@
 /**
- * @nostr-post/pwa/web - The installable app's elements (#456): <nostr-post-install>,
- * <nostr-post-update> and <nostr-post-offline> (`@nostr-post/ui` primitives, parts, messages).
+ * @stufftr/pwa/web - The installable app's elements (#456): <str-post-install>,
+ * <str-post-update> and <str-post-offline> (`@stufftr/ui` primitives, parts, messages).
  * They build on `/browser` (registering the service worker, installing, shares), which an app
  * with its own UI uses without them.
  */

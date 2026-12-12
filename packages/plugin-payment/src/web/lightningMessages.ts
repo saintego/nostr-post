@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-lightning> and the `lightning` field, with English defaults. Apps
+ * User-facing text of <str-lightning> and the `lightning` field, with English defaults. Apps
  * override any of it with the `messages` property (e.g. translations).
  */
 export interface LightningMessages {

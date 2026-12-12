@@ -1,6 +1,6 @@
 /**
  * The service worker from the page: registering it, and the update flow. A new version waits
- * until the user chooses "Reload" (`<nostr-post-update>`), then takes over and the page reloads.
+ * until the user chooses "Reload" (`<str-post-update>`), then takes over and the page reloads.
  */
 
 import { PWA_MESSAGE } from '../precache';

@@ -9,7 +9,7 @@ const nextConfig = {
   // Sync's database loads SQLite's wasm from the main CDN where this site's copy doesn't load
   // (an nsite whose servers refuse .wasm files, #504)
   turbopack: {
-    rules: { 'Sqlite.js': { loaders: [require.resolve('@nostr-post/local/build/loader')] } },
+    rules: { 'Sqlite.js': { loaders: [require.resolve('@stufftr/local/build/loader')] } },
   },
   images: {
     unoptimized: true,

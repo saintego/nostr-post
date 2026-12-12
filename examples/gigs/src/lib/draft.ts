@@ -1,11 +1,11 @@
 /** A gig draft before publishing: as an event to preview, and gigs that may be the same one */
 
-import { agendaFilter, fromSource, importedFilter, similarEvents } from '@nostr-post/calendar';
-import { coordinateEvents } from '@nostr-post/core/coordinator';
-import type { PostField } from '@nostr-post/core/types';
-import type { DateValue } from '@nostr-post/plugin-date';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import { fetchEvents, type SignedEvent } from '@nostr-post/signer';
+import { agendaFilter, fromSource, importedFilter, similarEvents } from '@stufftr/calendar';
+import { coordinateEvents } from '@stufftr/core/coordinator';
+import type { PostField } from '@stufftr/core/types';
+import type { DateValue } from '@stufftr/plugin-date';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import { fetchEvents, type SignedEvent } from '@stufftr/signer';
 import { GIG_MANIFEST } from './manifests';
 
 /** What the draft would publish, as an event to preview (unsigned, not sent anywhere) */

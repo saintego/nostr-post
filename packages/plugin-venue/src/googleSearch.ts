@@ -7,7 +7,7 @@
  * centres the search and the map.
  */
 
-import { decodeGeohash, encodeGeohash } from '@nostr-post/plugin-geo';
+import { decodeGeohash, encodeGeohash } from '@stufftr/plugin-geo';
 import {
   type NominatimResult,
   nominatimAddress,

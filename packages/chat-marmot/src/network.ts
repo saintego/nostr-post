@@ -1,8 +1,8 @@
-/** marmot-ts' view of the relays, on nostr-post's shared connections */
+/** marmot-ts' view of the relays, on stufftr's shared connections */
 
 import type { NostrNetworkInterface } from '@internet-privacy/marmot-ts';
-import { followRelays, type Inbox, sendTo } from '@nostr-post/chat';
-import { type FetchFilter, fetchEvents, type SignedEvent } from '@nostr-post/signer';
+import { followRelays, type Inbox, sendTo } from '@stufftr/chat';
+import { type FetchFilter, fetchEvents, type SignedEvent } from '@stufftr/signer';
 
 type Filters = Parameters<NostrNetworkInterface['request']>[1];
 type MarmotEvent = Awaited<ReturnType<NostrNetworkInterface['request']>>[number];

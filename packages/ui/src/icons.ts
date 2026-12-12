@@ -1,10 +1,10 @@
 /**
- * @nostr-post/ui - Icons as data: SVG paths of Material Symbols (Outlined, weight 400; Apache 2.0) on
+ * @stufftr/ui - Icons as data: SVG paths of Material Symbols (Outlined, weight 400; Apache 2.0) on
  * their 960×960 grid, drawn in `currentColor`. `iconSvg` makes the markup for any UI; `/web`
  * has `icon()` for Lit. Written by `pnpm icons` (scripts/icons.mjs): add icons there.
  */
 
-export const npIcons = {
+export const strIcons = {
   add: 'M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z',
   send: 'M120-160v-640l760 320-760 320Zm60-93 544-227-544-230v168l242 62-242 60v167Zm0 0v-457 457Z',
   close:
@@ -43,11 +43,11 @@ export const npIcons = {
     'M540-420q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM220-280q-24.75 0-42.37-17.63Q160-315.25 160-340v-400q0-24.75 17.63-42.38Q195.25-800 220-800h640q24.75 0 42.38 17.62Q920-764.75 920-740v400q0 24.75-17.62 42.37Q884.75-280 860-280H220Zm100-60h440q0-42 29-71t71-29v-200q-42 0-71-29t-29-71H320q0 42-29 71t-71 29v200q42 0 71 29t29 71Zm480 180H100q-24.75 0-42.37-17.63Q40-195.25 40-220v-460h60v460h700v60ZM220-340v-400 400Z',
 } as const;
 
-export type NpIconName = keyof typeof npIcons;
+export type StrIconName = keyof typeof strIcons;
 
 /** The icons' viewBox (Material Symbols' grid) */
 export const NP_ICON_VIEW_BOX = '0 -960 960 960';
 
 /** An icon's SVG markup: decorative (`aria-hidden`); the button around it carries the name */
-export const iconSvg = (name: NpIconName): string =>
-  `<svg class="np-icon" viewBox="${NP_ICON_VIEW_BOX}" aria-hidden="true" focusable="false"><path d="${npIcons[name]}"/></svg>`;
+export const iconSvg = (name: StrIconName): string =>
+  `<svg class="str-icon" viewBox="${NP_ICON_VIEW_BOX}" aria-hidden="true" focusable="false"><path d="${strIcons[name]}"/></svg>`;

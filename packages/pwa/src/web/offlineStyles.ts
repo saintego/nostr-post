@@ -1,4 +1,4 @@
-/** Styles of <nostr-post-offline> (tokens only) */
+/** Styles of <str-post-offline> (tokens only) */
 
 import { css } from 'lit';
 

@@ -1,27 +1,27 @@
 /**
- * <np-dialog-button>: a button (`label`) that opens its children in a dialog (<np-dialog> with
+ * <str-dialog-button>: a button (`label`) that opens its children in a dialog (<str-dialog> with
  * `heading`), e.g. a support page behind "♥ Support" in a footer, or a page's details. The
  * children are in the page from the start (hidden while closed); `open` opens it from code. Fires
- * `np-open` when it opens and `close` when it closes. `variant`: the button's look (`tonal`
+ * `str-open` when it opens and `close` when it closes. `variant`: the button's look (`tonal`
  * default, `filled`, `outlined`, `text`). Parts: `button`, `dialog`, `header`.
  */
 
 import { css, html } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import './dialog';
-import type { NpDialog } from './dialog';
-import { NpElement } from './npElement';
-import { npStyles } from './styles';
+import type { StrDialog } from './dialog';
+import { StrElement } from './strElement';
+import { strStyles } from './styles';
 
-@customElement('np-dialog-button')
-export class NpDialogButton extends NpElement {
+@customElement('str-dialog-button')
+export class StrDialogButton extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: inline-block;
       }
-      np-dialog::part(dialog) {
+      str-dialog::part(dialog) {
         width: min(44rem, 100vw - 2rem);
       }
     `,
@@ -31,12 +31,12 @@ export class NpDialogButton extends NpElement {
   @property() heading = '';
   @property() variant: 'tonal' | 'filled' | 'outlined' | 'text' = 'tonal';
 
-  @query('np-dialog') _dialog?: NpDialog;
+  @query('str-dialog') _dialog?: StrDialog;
 
   /** Opens the dialog */
   open(): void {
     this._dialog?.showModal();
-    this.dispatchEvent(new Event('np-open'));
+    this.dispatchEvent(new Event('str-open'));
   }
 
   close(): void {
@@ -46,25 +46,25 @@ export class NpDialogButton extends NpElement {
   override render() {
     return html`<button
         type="button"
-        class="np-button np-${this.variant}"
+        class="str-button str-${this.variant}"
         part="button"
         @click=${() => this.open()}
       >
         ${this.label}
       </button>
-      <np-dialog
+      <str-dialog
         heading=${this.heading || this.label}
         backdrop-close
         exportparts="dialog, header"
         @close=${() => this.dispatchEvent(new Event('close'))}
       >
         <slot></slot>
-      </np-dialog>`;
+      </str-dialog>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-dialog-button': NpDialogButton;
+    'str-dialog-button': StrDialogButton;
   }
 }

@@ -1,11 +1,11 @@
 /**
- * @nostr-post/web - Shared theme
+ * @stufftr/web - Shared theme
  *
- * The visual language comes from @nostr-post/ui (tokens and primitives); these are the
- * rules @nostr-post/web's components share on top of it.
+ * The visual language comes from @stufftr/ui (tokens and primitives); these are the
+ * rules @stufftr/web's components share on top of it.
  */
 
-import { npStyles } from '@nostr-post/ui/web';
+import { strStyles } from '@stufftr/ui/web';
 import { type CSSResultGroup, css } from 'lit';
 
 const webBase = css`
@@ -13,45 +13,45 @@ const webBase = css`
     display: block;
   }
 
-  /* Messages: the same look as np-message */
+  /* Messages: the same look as str-message */
   .error,
   .success {
-    margin: var(--np-space-2) 0;
-    padding: var(--np-space-3) var(--np-space-4);
+    margin: var(--str-space-2) 0;
+    padding: var(--str-space-3) var(--str-space-4);
     border: 1px solid;
-    border-radius: var(--np-radius-sm);
-    font-size: var(--np-text-md);
+    border-radius: var(--str-radius-sm);
+    font-size: var(--str-text-md);
   }
 
   .error {
-    background: var(--np-color-error-container);
-    border-color: color-mix(in srgb, var(--np-color-error) 35%, transparent);
-    color: var(--np-color-on-error-container);
+    background: var(--str-color-error-container);
+    border-color: color-mix(in srgb, var(--str-color-error) 35%, transparent);
+    color: var(--str-color-on-error-container);
   }
 
   .success {
-    background: var(--np-color-success-container);
-    border-color: color-mix(in srgb, var(--np-color-success) 35%, transparent);
-    color: var(--np-color-on-success-container);
+    background: var(--str-color-success-container);
+    border-color: color-mix(in srgb, var(--str-color-success) 35%, transparent);
+    color: var(--str-color-on-success-container);
   }
 
   .loading {
-    padding: var(--np-space-8) var(--np-space-4);
-    color: var(--np-color-on-surface-variant);
+    padding: var(--str-space-8) var(--str-space-4);
+    color: var(--str-color-on-surface-variant);
     text-align: center;
   }
 
-  /* Form fields: the same look as np-field / np-input */
+  /* Form fields: the same look as str-field / str-input */
   .field {
     display: flex;
     flex-direction: column;
-    gap: var(--np-space-1);
-    margin-bottom: var(--np-space-4);
+    gap: var(--str-space-1);
+    margin-bottom: var(--str-space-4);
   }
 
   .field label {
-    color: var(--np-color-on-surface);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface);
+    font-size: var(--str-text-sm);
     font-weight: 500;
   }
 
@@ -59,23 +59,23 @@ const webBase = css`
   .field textarea {
     width: 100%;
     min-height: 2.75em;
-    padding: var(--np-space-2) var(--np-space-3);
-    border: 1px solid var(--np-color-outline);
-    border-radius: var(--np-radius-xs);
-    background: var(--np-color-surface-container-lowest);
-    color: var(--np-color-on-surface);
+    padding: var(--str-space-2) var(--str-space-3);
+    border: 1px solid var(--str-color-outline);
+    border-radius: var(--str-radius-xs);
+    background: var(--str-color-surface-container-lowest);
+    color: var(--str-color-on-surface);
     font: inherit;
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
     transition:
-      border-color var(--np-motion-duration) var(--np-motion-easing),
-      box-shadow var(--np-motion-duration) var(--np-motion-easing);
+      border-color var(--str-motion-duration) var(--str-motion-easing),
+      box-shadow var(--str-motion-duration) var(--str-motion-easing);
   }
 
   .field input:focus,
   .field textarea:focus {
     outline: none;
-    border-color: var(--np-color-primary);
-    box-shadow: inset 0 0 0 1px var(--np-color-primary);
+    border-color: var(--str-color-primary);
+    box-shadow: inset 0 0 0 1px var(--str-color-primary);
   }
 
   /* A yes/no field: its box at the start, its own size */
@@ -84,7 +84,7 @@ const webBase = css`
     width: 1.25em;
     height: 1.25em;
     margin: 0;
-    accent-color: var(--np-color-primary);
+    accent-color: var(--str-color-primary);
   }
 
   .field textarea {
@@ -93,61 +93,61 @@ const webBase = css`
   }
 
   .field-error {
-    color: var(--np-color-error);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-error);
+    font-size: var(--str-text-sm);
   }
 
-  /* Buttons without a primitive class: the look of np-button (outlined), .primary filled */
-  button:not([class*='np-']) {
+  /* Buttons without a primitive class: the look of str-button (outlined), .primary filled */
+  button:not([class*='str-']) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     min-height: 2.5em;
-    padding: 0 var(--np-space-4);
-    border: 1px solid var(--np-color-outline-variant);
-    border-radius: var(--np-radius-full);
+    padding: 0 var(--str-space-4);
+    border: 1px solid var(--str-color-outline-variant);
+    border-radius: var(--str-radius-full);
     background: transparent;
-    color: var(--np-color-primary);
+    color: var(--str-color-primary);
     font: inherit;
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
     font-weight: 500;
     cursor: pointer;
     transition:
-      background-color var(--np-motion-duration) var(--np-motion-easing),
-      box-shadow var(--np-motion-duration) var(--np-motion-easing);
+      background-color var(--str-motion-duration) var(--str-motion-easing),
+      box-shadow var(--str-motion-duration) var(--str-motion-easing);
   }
 
-  button:not([class*='np-']):hover:not(:disabled) {
+  button:not([class*='str-']):hover:not(:disabled) {
     background: color-mix(in srgb, currentColor 8%, transparent);
   }
 
-  button:not([class*='np-']):focus-visible {
+  button:not([class*='str-']):focus-visible {
     outline: none;
-    box-shadow: var(--np-focus-ring);
+    box-shadow: var(--str-focus-ring);
   }
 
-  button:not([class*='np-']):disabled {
+  button:not([class*='str-']):disabled {
     opacity: 0.45;
     cursor: not-allowed;
   }
 
-  button:not([class*='np-']).primary {
-    background: var(--np-color-primary);
-    border-color: var(--np-color-primary);
-    color: var(--np-color-on-primary);
+  button:not([class*='str-']).primary {
+    background: var(--str-color-primary);
+    border-color: var(--str-color-primary);
+    color: var(--str-color-on-primary);
   }
 
-  button:not([class*='np-']).primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--np-color-on-primary) 10%, var(--np-color-primary));
-    box-shadow: var(--np-elevation-1);
+  button:not([class*='str-']).primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--str-color-on-primary) 10%, var(--str-color-primary));
+    box-shadow: var(--str-elevation-1);
   }
 
   .required::after {
     content: ' *';
-    color: var(--np-color-error);
+    color: var(--str-color-error);
   }
 `;
 
-/** Shared styles of @nostr-post/web's components: the ui primitives, then the web rules */
-export const baseStyles: CSSResultGroup = [...npStyles, webBase];
+/** Shared styles of @stufftr/web's components: the ui primitives, then the web rules */
+export const baseStyles: CSSResultGroup = [...strStyles, webBase];

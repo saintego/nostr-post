@@ -1,9 +1,9 @@
 /** Sending and reading files: encrypted before they leave the device in private chats */
 
-import { blobUrl, blossomFallbacks } from '@nostr-post/core/blossom';
-import { fail, ok, type Result } from '@nostr-post/local';
-import { mediaDim, withoutMetadata } from '@nostr-post/plugin-media/browser';
-import { fetchBlossomServers, uploadBlobs } from '@nostr-post/signer';
+import { blobUrl, blossomFallbacks } from '@stufftr/core/blossom';
+import { fail, ok, type Result } from '@stufftr/local';
+import { mediaDim, withoutMetadata } from '@stufftr/plugin-media/browser';
+import { fetchBlossomServers, uploadBlobs } from '@stufftr/signer';
 import type { Chat } from '../chat';
 import { withFiles } from '../fileDrafts';
 import type { Attachment, ChatMessage, MessageDraft } from '../types';

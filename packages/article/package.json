@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/article",
+  "name": "@stufftr/article",
   "version": "0.1.0",
-  "description": "NIP-23 long-form articles for nostr-post: article manifest (kind 30023), relay filters and the article view",
+  "description": "NIP-23 long-form articles for stufftr: article manifest (kind 30023), relay filters and the article view",
   "type": "module",
   "exports": {
     ".": {
@@ -35,14 +35,14 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
-    "@nostr-post/web": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/ui": "workspace:*",
+    "@stufftr/web": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@nostr-post/plugin-date": "workspace:*",
+    "@stufftr/plugin-date": "workspace:*",
     "typescript": "^7.0.2"
   }
 }

@@ -3,7 +3,7 @@
  * (`relayStore`); an offline cache and, later, private stores implement the same interface, so
  * views, composers and the outbox work with any of them (#459).
  *
- * Every read in nostr-post goes through `fetchEvents` (`@nostr-post/signer`). `readThrough`
+ * Every read in stufftr goes through `fetchEvents` (`@stufftr/signer`). `readThrough`
  * makes a store one of its read sources, so feeds, views and domains read from it beside the
  * relays without changes of their own.
  */
@@ -15,9 +15,9 @@ import {
   type SignedEntry,
   type SignedEvent,
   type SignedPublishResult,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 
-/** An expected failure is a value, not a throw (same shape as `@nostr-post/core`'s) */
+/** An expected failure is a value, not a throw (same shape as `@stufftr/core`'s) */
 export type Result<T, E = Error> = { success: true; data: T } | { success: false; error: E };
 
 export const ok = <T>(data: T): Result<T, never> => ({ success: true, data });

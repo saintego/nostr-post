@@ -1,14 +1,14 @@
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
 import type { Mock } from 'vitest';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@nostr-post/signer', () => ({
+vi.mock('@stufftr/signer', () => ({
   fetchManifestByATag: vi.fn(),
   fetchEvents: vi.fn(),
   fetchEventsFromRelay: vi.fn(),
 }));
 
-import { fetchManifestByATag } from '@nostr-post/signer';
+import { fetchManifestByATag } from '@stufftr/signer';
 import { getEntityManifest, registerEntityManifest, resolveEntityManifest } from './registry';
 
 const manifest = (id: string): NostrPostManifest => ({ id, version: '1.0.0', fields: [] });

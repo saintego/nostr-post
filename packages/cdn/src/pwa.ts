@@ -1,11 +1,11 @@
 /**
- * @nostr-post/cdn - pwa: making a page an installable app (@nostr-post/pwa): <nostr-post-install>,
- * <nostr-post-update>, <nostr-post-offline>, registering the service worker, shares from other
+ * @stufftr/cdn - pwa: making a page an installable app (@stufftr/pwa): <str-post-install>,
+ * <str-post-update>, <str-post-offline>, registering the service worker, shares from other
  * apps, the web app manifest. The service worker itself is `pwa-sw.js` (a classic script for
  * `importScripts`).
  */
 
-import '@nostr-post/pwa/web';
+import '@stufftr/pwa/web';
 
 export {
   buildWebManifest,
@@ -17,7 +17,7 @@ export {
   shareTargetEntry,
   themeColorMeta,
   type WebManifestOptions,
-} from '@nostr-post/pwa';
+} from '@stufftr/pwa';
 export {
   installState,
   isStandalone,
@@ -28,9 +28,9 @@ export {
   SHARE_EVENT,
   shareIntoPage,
   takeSharedPayload,
-} from '@nostr-post/pwa/browser';
+} from '@stufftr/pwa/browser';
 export {
   DEFAULT_INSTALL_MESSAGES,
   DEFAULT_OFFLINE_MESSAGES,
   DEFAULT_UPDATE_MESSAGES,
-} from '@nostr-post/pwa/web';
+} from '@stufftr/pwa/web';

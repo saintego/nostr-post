@@ -1,8 +1,8 @@
 /**
- * @nostr-post/plugin-media - Core entrypoint
+ * @stufftr/plugin-media - Core entrypoint
  *
  * Import this for headless usage (validation, serialization).
- * Import '@nostr-post/plugin-media/web' for Lit web components.
+ * Import '@stufftr/plugin-media/web' for Lit web components.
  */
 export {
   mediaPlugin,

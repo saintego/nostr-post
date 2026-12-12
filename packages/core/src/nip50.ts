@@ -1,12 +1,12 @@
 /**
- * @nostr-post/core - NIP-50 Search utilities
+ * @stufftr/core - NIP-50 Search utilities
  *
  * NIP-50 defines a `search` field in REQ filters that relay-side full-text
  * search implementations honour. Not all relays support it, so this utility
  * always runs a parallel exact-tag fallback query and merges the results.
  *
  * The function is transport-agnostic: pass any `fetchFn` compatible with
- * `@nostr-post/signer`'s `fetchEvents` (or a test stub).
+ * `@stufftr/signer`'s `fetchEvents` (or a test stub).
  */
 
 /** Minimal opaque filter type — consumers cast to their concrete filter type. */
@@ -14,12 +14,12 @@ export type NostrFilter = Record<string, unknown>;
 
 /**
  * A function that fetches Nostr events from a set of relays.
- * Compatible with `fetchEvents` from `@nostr-post/signer`.
+ * Compatible with `fetchEvents` from `@stufftr/signer`.
  */
 export type FetchFn<T> = (filter: NostrFilter, relays: string[]) => Promise<T[]>;
 
 export interface Nip50SearchOptions<T> {
-  /** Transport function — pass `fetchEvents` from `@nostr-post/signer`. */
+  /** Transport function — pass `fetchEvents` from `@stufftr/signer`. */
   fetchFn: FetchFn<T>;
   /** The raw user query string, used as the NIP-50 `search` value. */
   query: string;

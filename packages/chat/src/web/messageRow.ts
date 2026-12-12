@@ -1,6 +1,6 @@
 /** A message in the conversation: its bubble, reactions and menu */
 
-import '@nostr-post/ui/web/menu-button';
+import '@stufftr/ui/web/menu-button';
 import { html, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { type MessageAction, messageActionsFor } from '../actions';
@@ -40,7 +40,7 @@ export interface RowContext extends BodyContext {
 const item = (label: string, run: () => void, danger = false) =>
   html`<button
     type="button"
-    class="np-menu-item ${danger ? 'np-danger' : ''}"
+    class="str-menu-item ${danger ? 'str-danger' : ''}"
     role="menuitem"
     @click=${run}
   >
@@ -52,7 +52,7 @@ const menu = (entry: TimelineEntry, context: RowContext) => {
   const { message, text } = entry;
   const own = message.pubkey === chat.pubkey;
   const isText = !typedContent(message) && chat.attachments(message).length === 0;
-  return html`<np-menu-button label=${m.messageMenu}>
+  return html`<str-menu-button label=${m.messageMenu}>
     ${
       canWrite
         ? html`<div class="quick">
@@ -60,7 +60,7 @@ const menu = (entry: TimelineEntry, context: RowContext) => {
                 (emoji) =>
                   html`<button
                     type="button"
-                    class="np-icon-button"
+                    class="str-icon-button"
                     aria-label=${m.react(emoji)}
                     @click=${() => on.react(message, emoji)}
                   >
@@ -78,7 +78,7 @@ const menu = (entry: TimelineEntry, context: RowContext) => {
     ${canWrite && own && isText && level !== 'public' ? item(m.edit, () => on.edit(entry)) : nothing}
     ${canWrite && !own && context.conversation.transport === 'nip28' ? [item(m.hide, () => on.send(hide(message))), item(m.hidePerson(nameOf(message.pubkey)), () => on.send(mute(message.pubkey)))] : nothing}
     ${canWrite && own ? item(m.delete, () => on.remove(message), true) : nothing}
-  </np-menu-button>`;
+  </str-menu-button>`;
 };
 
 const quote = (message: ChatMessage, context: RowContext) => {
@@ -112,7 +112,7 @@ const status = ({ message, edited }: TimelineEntry, context: RowContext) => {
         : message.state === 'failed'
           ? html`<button
               type="button"
-              class="np-button np-danger np-small"
+              class="str-button str-danger str-small"
               @click=${() => on.retry(message)}
             >
               ${m.notSent} · ${m.retry}
@@ -133,7 +133,7 @@ const reactions = ({ message, reactions: all }: TimelineEntry, context: RowConte
           ({ emoji, image, pubkeys }) =>
             html`<button
               type="button"
-              class="np-chip"
+              class="str-chip"
               part="chip"
               title=${pubkeys.map(nameOf).join(', ')}
               aria-pressed=${pubkeys.includes(context.chat.pubkey)}

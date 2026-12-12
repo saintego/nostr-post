@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-wiki-entity - An edited event's links, back to their entities
+ * @stufftr/plugin-wiki-entity - An edited event's links, back to their entities
  *
  * An event keeps its picked entities' links as `i` tags, which can't be told apart by entity, so
  * `resolveFromTags` puts them all on one nameless unlinked value. With the picked pages loaded,
@@ -8,8 +8,8 @@
  * stay on the nameless value.
  */
 
-import { fetchEvents } from '@nostr-post/signer';
-import { DEFAULT_WIKI_RELAYS, WIKI_KIND, type WikiEvent } from '@nostr-post/wiki';
+import { fetchEvents } from '@stufftr/signer';
+import { DEFAULT_WIKI_RELAYS, WIKI_KIND, type WikiEvent } from '@stufftr/wiki';
 import { entityDataOf, type WikiEntityData } from './core';
 
 /** The nameless unlinked value that only keeps an event's links */

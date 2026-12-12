@@ -6,7 +6,7 @@ import { checkReleases, RELEASES_DIR, releasedVersions } from '../packages/ui/sc
 const root = process.cwd();
 const deployDir = join(root, '.pages-local');
 // The site's path on its host: '' for a site at the root (PR previews, `pnpm preview:pages`),
-// '/nostr-post' for GitHub Pages (saintego.github.io/nostr-post/). Only the Next.js apps need it;
+// '/kit' for GitHub Pages (stufftr-org.github.io/kit/). Only the Next.js apps need it;
 // the other apps and pages use relative paths.
 const basePath = (process.env.PAGES_BASE_PATH ?? '').replace(/\/$/, '');
 
@@ -36,10 +36,10 @@ console.log('Building workspace packages...');
 run('pnpm', ['build']);
 
 console.log('Building CDN bundle...');
-run('pnpm', ['--filter', '@nostr-post/cdn', 'build']);
+run('pnpm', ['--filter', '@stufftr/cdn', 'build']);
 
 console.log('Building example apps for static hosting...');
-run('pnpm', ['--filter', '@nostr-post/example', 'build']);
+run('pnpm', ['--filter', '@stufftr/example', 'build']);
 run('pnpm', ['--filter', 'react-demo', 'build']);
 run('pnpm', ['--filter', 'gigs', 'build']);
 run('pnpm', ['--filter', 'nextjs-demo', 'build'], {
@@ -59,7 +59,7 @@ mkdirSync(join(deployDir, 'examples'), { recursive: true });
 
 copyDir(join(root, 'packages/cdn/dist'), deployDir);
 cpSync(join(root, 'packages/cdn/index.html'), join(deployDir, 'index.html'));
-// The design system's stylesheets (np-button, np-input…; the tokens alone), the latest, for the
+// The design system's stylesheets (str-button, str-input…; the tokens alone), the latest, for the
 // plain HTML examples and other pages
 cpSync(join(root, 'packages/ui/dist/ui.css'), join(deployDir, 'ui.css'));
 cpSync(join(root, 'packages/ui/dist/tokens.css'), join(deployDir, 'tokens.css'));

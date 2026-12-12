@@ -1,14 +1,14 @@
 /**
- * @nostr-post/plugin-wiki-entity - A page filled in in the picker's create dialog, published with
+ * @stufftr/plugin-wiki-entity - A page filled in in the picker's create dialog, published with
  * the post: the dialog doesn't publish it, the picked value becomes an unlinked entity with the
  * form as its `prefill` and `createPage`, and the post's publish creates the page and links it
  * (`createEntityPage`), as the venue hub does for venues. One signature per page, with the post.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { entityNameField, type WikiEntityData } from './core';
 
-/** What the create dialog's `<nostr-wiki-composer>` submits (`nostr-wiki-submit`) */
+/** What the create dialog's `<str-wiki-composer>` submits (`nostr-wiki-submit`) */
 export interface PageForm {
   event: { tags: string[][] };
   formData: Record<string, unknown>;

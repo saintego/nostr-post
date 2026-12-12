@@ -1,5 +1,5 @@
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { normalizeExternalUrl, type ReferenceValue } from '../core';
@@ -17,10 +17,10 @@ const decodeValue = (value: unknown): ReferenceValue => {
   return { ...EMPTY };
 };
 
-@customElement('np-reference-input')
-export class NpReferenceInput extends NpElement {
+@customElement('str-reference-input')
+export class StrReferenceInput extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: block;
@@ -38,7 +38,7 @@ export class NpReferenceInput extends NpElement {
       align-items: center;
     }
 
-    .row .np-input {
+    .row .str-input {
       flex: 1;
     }
 
@@ -51,12 +51,12 @@ export class NpReferenceInput extends NpElement {
     .item {
       flex-direction: row;
       align-items: center;
-      padding: var(--np-space-1) var(--np-space-1) var(--np-space-1) var(--np-space-3);
+      padding: var(--str-space-1) var(--str-space-1) var(--str-space-1) var(--str-space-3);
     }
 
     .item a {
       flex: 1;
-      color: var(--np-color-primary);
+      color: var(--str-color-primary);
       text-decoration: none;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -85,7 +85,7 @@ export class NpReferenceInput extends NpElement {
   private emitValue(next: ReferenceValue) {
     this.value = JSON.stringify(next);
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', {
+      new CustomEvent('str-value-changed', {
         detail: { value: this.value },
         bubbles: true,
         composed: true,
@@ -127,7 +127,7 @@ export class NpReferenceInput extends NpElement {
       <div class="container">
         <div class="row">
           <input
-            class="np-input" part="input"
+            class="str-input" part="input"
             type="url"
             .value=${this.draftUrl}
             placeholder="https://example.com"
@@ -141,19 +141,19 @@ export class NpReferenceInput extends NpElement {
               }
             }}
           />
-          <button type="button" class="np-button" part="button" @click=${this.addUrl} title="Add URL">
+          <button type="button" class="str-button" part="button" @click=${this.addUrl} title="Add URL">
             Add URL
           </button>
         </div>
-        <div class="np-hint" part="hint">Add external links manually. URLs found in the attached field are also extracted automatically.</div>
+        <div class="str-hint" part="hint">Add external links manually. URLs found in the attached field are also extracted automatically.</div>
         <div class="list">
           ${refs.urls.map(
             (url) => html`
-              <div class="item np-card np-outlined" part="card">
+              <div class="item str-card str-outlined" part="card">
                 <a href=${url} target="_blank" rel="noopener">${url}</a>
                 <button
                   type="button"
-                  class="np-icon-button np-danger" part="button"
+                  class="str-icon-button str-danger" part="button"
                   title="Remove URL"
                   @click=${() => this.removeUrl(url)}
                 >×</button>

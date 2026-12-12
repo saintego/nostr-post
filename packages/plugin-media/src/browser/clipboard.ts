@@ -1,5 +1,5 @@
 /**
- * Photos and videos from the clipboard: a paste (Ctrl+V / ⌘V) anywhere in <np-media-input>,
+ * Photos and videos from the clipboard: a paste (Ctrl+V / ⌘V) anywhere in <str-media-input>,
  * e.g. into its URL input
  */
 

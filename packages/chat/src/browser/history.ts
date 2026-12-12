@@ -1,14 +1,14 @@
 /** The history of every chat on the page: call `startChatHistory` once, at app start */
 
-import type { SettingsStore } from '@nostr-post/local';
-import { fail, type Result } from '@nostr-post/local';
-import { localStorageSettings } from '@nostr-post/local/browser';
-import { knownPublicKey } from '@nostr-post/signer';
+import type { SettingsStore } from '@stufftr/local';
+import { fail, type Result } from '@stufftr/local';
+import { localStorageSettings } from '@stufftr/local/browser';
+import { knownPublicKey } from '@stufftr/signer';
 import type { Chat } from '../chat';
 import { type ChatHistory, chatHistory } from '../history';
 import type { OpenRows } from '../historyLog';
 
-/** What it needs of `startEvolustrSync` (`@nostr-post/local/evolustr`) */
+/** What it needs of `startEvolustrSync` (`@stufftr/local/evolustr`) */
 export interface HistorySync {
   state: () => { state: string; action?: string };
   /** After `needsUserAction`: asks the signer or a passkey */
@@ -21,7 +21,7 @@ export interface HistorySync {
 }
 
 export interface ChatHistoryOptions {
-  /** Opens encrypted rows: `spaceRows` of `@nostr-post/local/evolu`, loaded on first use */
+  /** Opens encrypted rows: `spaceRows` of `@stufftr/local/evolu`, loaded on first use */
   open: () => Promise<(...keys: Parameters<OpenRows>) => Awaited<ReturnType<OpenRows>>>;
   /** The user's own sync; one of its parts is `chatHistoryPart()` */
   sync?: HistorySync;

@@ -1,9 +1,9 @@
 /**
- * <np-chat-search>: finds messages of a conversation by their text. Choosing one fires `chat-jump`
+ * <str-chat-search>: finds messages of a conversation by their text. Choosing one fires `chat-jump`
  * with its id. Parts: `card`, `input`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { Chat } from '../chat';
@@ -12,9 +12,9 @@ import { searchTimeline, timeline } from '../timeline';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { clock, dayName } from './parts';
 
-@customElement('np-chat-search')
-export class NpChatSearch extends NpElement {
-  static override styles = [...npStyles];
+@customElement('str-chat-search')
+export class StrChatSearch extends StrElement {
+  static override styles = [...strStyles];
 
   @property({ attribute: false }) chat?: Chat;
   @property() conversation = '';
@@ -27,7 +27,7 @@ export class NpChatSearch extends NpElement {
     if (!chat) return nothing;
     const found = searchTimeline(timeline(chat.messages(this.conversation), chat.pubkey), query);
     return html`<input
-        class="np-input"
+        class="str-input"
         part="input"
         type="search"
         autofocus
@@ -41,24 +41,24 @@ export class NpChatSearch extends NpElement {
         ({ message, text }) =>
           html`<button
             type="button"
-            class="np-list-item"
+            class="str-list-item"
             part="card"
             @click=${() => this.dispatchEvent(new CustomEvent('chat-jump', { detail: message.id }))}
           >
             <span
-              ><span class="np-hint"
+              ><span class="str-hint"
                 >${nameOf(message.pubkey)} · ${dayName(message.created_at, m)}
                 ${clock(message.created_at)}</span
               ><br />${text.slice(0, 200)}</span
             >
           </button>`
       )}
-      ${query.trim() && found.length === 0 ? html`<div class="np-empty">${m.nothingFound}</div>` : nothing}`;
+      ${query.trim() && found.length === 0 ? html`<div class="str-empty">${m.nothingFound}</div>` : nothing}`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-search': NpChatSearch;
+    'str-chat-search': StrChatSearch;
   }
 }

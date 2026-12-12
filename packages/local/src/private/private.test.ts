@@ -1,4 +1,4 @@
-import type { SignedEvent } from '@nostr-post/signer';
+import type { SignedEvent } from '@stufftr/signer';
 import { finalizeEvent, generateSecretKey } from 'nostr-tools/pure';
 import { describe, expect, it, vi } from 'vitest';
 import { fail, ok } from '../store';

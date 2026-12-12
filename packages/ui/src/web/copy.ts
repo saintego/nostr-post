@@ -1,14 +1,14 @@
 /**
- * <np-copy>: a button that copies `text` to the clipboard and says so ("Copied", or "Couldn't
+ * <str-copy>: a button that copies `text` to the clipboard and says so ("Copied", or "Couldn't
  * copy" when the browser refuses) for a moment. `label` replaces its text (default "Copy").
- * Fires `np-copied` with `{ ok }`. Part: `button`.
+ * Fires `str-copied` with `{ ok }`. Part: `button`.
  */
 
 import { html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type CopyMessages, DEFAULT_COPY_MESSAGES } from './copyMessages';
-import { NpElement } from './npElement';
-import { npStyles } from './styles';
+import { StrElement } from './strElement';
+import { strStyles } from './styles';
 
 export { type CopyMessages, DEFAULT_COPY_MESSAGES } from './copyMessages';
 
@@ -24,9 +24,9 @@ export const copyText = async (text: string): Promise<boolean> => {
     .catch(() => false);
 };
 
-@customElement('np-copy')
-export class NpCopy extends NpElement {
-  static override styles = [...npStyles];
+@customElement('str-copy')
+export class StrCopy extends StrElement {
+  static override styles = [...strStyles];
 
   @property() text = '';
   /** The button's text instead of "Copy" */
@@ -44,7 +44,7 @@ export class NpCopy extends NpElement {
     const ok = await copyText(this.text);
     this._result = ok;
     this.dispatchEvent(
-      new CustomEvent('np-copied', { detail: { ok }, bubbles: true, composed: true })
+      new CustomEvent('str-copied', { detail: { ok }, bubbles: true, composed: true })
     );
     clearTimeout(this._timer);
     this._timer = setTimeout(() => {
@@ -63,7 +63,7 @@ export class NpCopy extends NpElement {
       this._result === undefined ? (this.label ?? m.copy) : this._result ? m.copied : m.failed;
     return html`<button
       type="button"
-      class="np-button np-small"
+      class="str-button str-small"
       part="button"
       aria-live="polite"
       ?disabled=${!this.text}
@@ -76,6 +76,6 @@ export class NpCopy extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-copy': NpCopy;
+    'str-copy': StrCopy;
   }
 }

@@ -1,7 +1,7 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { useEffect, useRef } from 'react';
-import '@nostr-post/wiki/web';
-import type { WikiResolverFunction } from '@nostr-post/wiki';
+import '@stufftr/wiki/web';
+import type { WikiResolverFunction } from '@stufftr/wiki';
 
 interface NostrWikiViewElement extends HTMLElement {
   manifest?: NostrPostManifest;
@@ -12,7 +12,7 @@ interface NostrWikiViewElement extends HTMLElement {
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nostr-wiki-view': React.DetailedHTMLProps<
+      'str-wiki-view': React.DetailedHTMLProps<
         React.HTMLAttributes<NostrWikiViewElement>,
         NostrWikiViewElement
       > & {
@@ -55,7 +55,7 @@ export function WikiView({
   }, [manifest, resolver, relays]);
 
   return (
-    <nostr-wiki-view
+    <str-wiki-view
       ref={ref}
       className={className}
       entity-id={entityId}

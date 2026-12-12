@@ -7,7 +7,7 @@ export const feedStyle = css`
   }
 
   .event-actions {
-    margin: var(--np-space-3) 0 var(--np-space-2);
+    margin: var(--str-space-3) 0 var(--str-space-2);
   }
 
   .reaction-summary,
@@ -25,7 +25,7 @@ export const feedStyle = css`
 
   .reaction-authors {
     margin-left: 0.15rem;
-    font-size: var(--np-text-xs);
+    font-size: var(--str-text-xs);
     opacity: 0.9;
     max-width: 280px;
     overflow: hidden;
@@ -36,13 +36,13 @@ export const feedStyle = css`
   .reply-list {
     margin-top: 0.75rem;
     padding-top: 0.75rem;
-    border-top: 1px solid var(--np-color-outline-variant);
+    border-top: 1px solid var(--str-color-outline-variant);
   }
 
   .reply-header {
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
     font-weight: 600;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
@@ -52,7 +52,7 @@ export const feedStyle = css`
   }
 
   .status {
-    margin-bottom: var(--np-space-4);
+    margin-bottom: var(--str-space-4);
   }
 
 `;

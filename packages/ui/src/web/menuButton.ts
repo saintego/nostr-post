@@ -1,5 +1,5 @@
 /**
- * <np-menu-button>: a "⋯" button that opens a menu of its children (`np-menu-item` buttons or
+ * <str-menu-button>: a "⋯" button that opens a menu of its children (`str-menu-item` buttons or
  * links, styled by the page or component they belong to). The menu opens under the button
  * (above it in the lower half of the window), placed against the window (fixed), so a card or a
  * scrolling box around it doesn't cut it off;
@@ -10,8 +10,8 @@
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { DEFAULT_MENU_BUTTON_MESSAGES, type MenuButtonMessages } from './menuButtonMessages';
-import { NpElement } from './npElement';
-import { npStyles } from './styles';
+import { StrElement } from './strElement';
+import { strStyles } from './styles';
 
 export { DEFAULT_MENU_BUTTON_MESSAGES, type MenuButtonMessages } from './menuButtonMessages';
 
@@ -31,16 +31,16 @@ export const menuPlace = (
   return `${vertical}; ${horizontal}; max-height: ${room - 12}px; overflow-y: auto`;
 };
 
-@customElement('np-menu-button')
-export class NpMenuButton extends NpElement {
+@customElement('str-menu-button')
+export class StrMenuButton extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         position: relative;
         display: inline-block;
       }
-      .np-menu {
+      .str-menu {
         position: fixed;
         z-index: 1000;
       }
@@ -104,7 +104,7 @@ export class NpMenuButton extends NpElement {
     const label = this.label ?? { ...DEFAULT_MENU_BUTTON_MESSAGES, ...this.messages }.more;
     return html`<button
         type="button"
-        class="np-icon-button"
+        class="str-icon-button"
         part="button"
         aria-label=${label}
         title=${label}
@@ -117,7 +117,7 @@ export class NpMenuButton extends NpElement {
       ${
         this._open
           ? html`<div
-              class="np-menu"
+              class="str-menu"
               part="menu"
               role="menu"
               style=${this._place}
@@ -134,6 +134,6 @@ export class NpMenuButton extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-menu-button': NpMenuButton;
+    'str-menu-button': StrMenuButton;
   }
 }

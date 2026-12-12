@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@nostr-post/signer', () => import('./testRelay.testHelpers').then((m) => m.signerMock));
+vi.mock('@stufftr/signer', () => import('./testRelay.testHelpers').then((m) => m.signerMock));
 
 import { itemFor } from './core';
 import { addToList, createList, deleteList, fetchMyLists, removeFromList } from './lists';
@@ -42,7 +42,7 @@ describe('lists on relays', () => {
   it('creates a set with the item, and deleting it hides it from the lists', async () => {
     const created = await createList({ title: 'Want to go', items: [venue] });
     if (!created.success) throw created.error;
-    expect(created.data.dTag).toBe('nostr-post:want-to-go');
+    expect(created.data.dTag).toBe('stufftr:want-to-go');
     expect((await fetchMyLists()).map((l) => l.title)).toEqual([undefined, 'Want to go']);
 
     const deleted = await deleteList(created.data);
@@ -88,7 +88,7 @@ describe('lists on relays', () => {
     if (!created.success) throw created.error;
     expect(created.data).toMatchObject({
       kind: 31924,
-      address: '31924:me:nostr-post:prague-tech',
+      address: '31924:me:stufftr:prague-tech',
       items: [event],
     });
     expect((await fetchMyLists(options)).map((l) => l.title)).toEqual(['Prague tech']);

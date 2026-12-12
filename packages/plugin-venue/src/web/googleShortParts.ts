@@ -1,5 +1,5 @@
 /**
- * Template parts of <np-venue-input> for a pasted Google Maps short link: the place's name when
+ * Template parts of <str-venue-input> for a pasted Google Maps short link: the place's name when
  * the link came without its share text, and Google's matches to pick from (shown only for
  * picking; only the picked place's id is kept)
  */
@@ -22,13 +22,13 @@ export const renderShortLinkName = (m: VenueInputMessages, onFind: (name: string
     }}
   >
     <input
-      class="search-input np-input"
+      class="search-input str-input"
       part="input"
       name="name"
       placeholder=${m.googleShortNamePlaceholder}
       aria-label=${m.googleShortNamePlaceholder}
     />
-    <button class="np-button" part="button" type="submit">${m.googleShortFind}</button>
+    <button class="str-button" part="button" type="submit">${m.googleShortFind}</button>
   </form>`;
 };
 

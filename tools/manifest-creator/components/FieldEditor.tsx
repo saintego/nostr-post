@@ -1,7 +1,7 @@
 'use client';
 
-import { getFieldTargets, isStructuredContentKind } from '@nostr-post/core/manifestMappings';
-import type { NostrTarget, PostField } from '@nostr-post/core/types';
+import { getFieldTargets, isStructuredContentKind } from '@stufftr/core/manifestMappings';
+import type { NostrTarget, PostField } from '@stufftr/core/types';
 import { AdditionalMappings } from './AdditionalMappings';
 import { EntityManifestInput, WIKI_MANIFEST_KEYS } from './EntityManifestInput';
 import { styles } from './fieldEditorStyles';
@@ -162,7 +162,11 @@ export function FieldEditor({ field, kinds, fieldIds = [], onChange, onDelete }:
     <div style={styles.fieldItem}>
       <div style={styles.fieldHeader}>
         <span style={styles.fieldTitle}>{label}</span>
-        <button type="button" className="np-button np-text np-small np-danger" onClick={onDelete}>
+        <button
+          type="button"
+          className="str-button str-text str-small str-danger"
+          onClick={onDelete}
+        >
           Delete
         </button>
       </div>

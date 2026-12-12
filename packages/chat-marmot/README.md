@@ -1,19 +1,19 @@
-# @nostr-post/chat-marmot
+# @stufftr/chat-marmot
 
-The Marmot transport of [`@nostr-post/chat`](../chat/README.md): private chats and groups with MLS
+The Marmot transport of [`@stufftr/chat`](../chat/README.md): private chats and groups with MLS
 encryption over Nostr relays, built on [marmot-ts](https://github.com/marmot-protocol/marmot-ts).
 
 **Experimental.** marmot-ts is alpha software: a new version may not read older groups.
 
 ```ts
-import '@nostr-post/chat-marmot/register'; // the page's chats use it; loads with the first chat
+import '@stufftr/chat-marmot/register'; // the page's chats use it; loads with the first chat
 ```
 
 Or add it to a chat of your own:
 
 ```ts
-import { marmotTransport } from '@nostr-post/chat-marmot';
-import { indexedDbMarmotStorage, oneTab } from '@nostr-post/chat-marmot/browser';
+import { marmotTransport } from '@stufftr/chat-marmot';
+import { indexedDbMarmotStorage, oneTab } from '@stufftr/chat-marmot/browser';
 
 marmotTransport({ storage: indexedDbMarmotStorage, exclusive: oneTab });
 ```

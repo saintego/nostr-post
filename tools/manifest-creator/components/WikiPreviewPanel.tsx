@@ -1,8 +1,8 @@
 'use client';
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { entityPrefill } from '@nostr-post/plugin-wiki-entity';
-import type { WikiEvent } from '@nostr-post/wiki';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { entityPrefill } from '@stufftr/plugin-wiki-entity';
+import type { WikiEvent } from '@stufftr/wiki';
 import { useCallback, useEffect, useState } from 'react';
 import { registerEntityManifests } from '../lib/entityManifests';
 import { EntityBrowser } from './wiki/EntityBrowser';
@@ -42,7 +42,7 @@ export function WikiPreviewPanel({ manifest, manifestRef }: WikiPreviewPanelProp
 
   // Load wiki web components client-side
   useEffect(() => {
-    Promise.all([import('@nostr-post/wiki/web'), import('@nostr-post/plugin-wiki-entity/web')])
+    Promise.all([import('@stufftr/wiki/web'), import('@stufftr/plugin-wiki-entity/web')])
       .then(() => setComponentsLoaded(true))
       .catch(() => setComponentsError(true));
   }, []);
@@ -92,13 +92,13 @@ export function WikiPreviewPanel({ manifest, manifestRef }: WikiPreviewPanelProp
       {componentsError && (
         <div
           style={{
-            color: 'var(--np-color-error)',
+            color: 'var(--str-color-error)',
             padding: '0.75rem 1.25rem',
-            fontSize: 'var(--np-text-md)',
+            fontSize: 'var(--str-text-md)',
           }}
         >
-          Failed to load wiki components. Check that <code>@nostr-post/wiki</code> and{' '}
-          <code>@nostr-post/plugin-wiki-entity</code> are installed.
+          Failed to load wiki components. Check that <code>@stufftr/wiki</code> and{' '}
+          <code>@stufftr/plugin-wiki-entity</code> are installed.
         </div>
       )}
 

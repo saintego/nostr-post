@@ -1,19 +1,14 @@
 /**
  * A page's sections (`sections` of its manifest, `PostSection`): which posts referencing the
  * event each lists (kinds, manifests, tags, the event's `i` links, d-tag suffix), loaded and
- * matched here, framework-free; `<nostr-post-sections>` (`@nostr-post/web`) shows them. Also
+ * matched here, framework-free; `<str-post-sections>` (`@stufftr/web`) shows them. Also
  * a post's short text and a section's stats.
  */
 
-import { eventUsesManifest } from '@nostr-post/core/nip78';
-import { parsePostRoles } from '@nostr-post/core/postRoles';
-import type { PostSection } from '@nostr-post/core/types';
-import {
-  DEFAULT_RELAYS,
-  type FetchFilter,
-  fetchEvents,
-  type SignedEvent,
-} from '@nostr-post/signer';
+import { eventUsesManifest } from '@stufftr/core/nip78';
+import { parsePostRoles } from '@stufftr/core/postRoles';
+import type { PostSection } from '@stufftr/core/types';
+import { DEFAULT_RELAYS, type FetchFilter, fetchEvents, type SignedEvent } from '@stufftr/signer';
 import { referenceFilters, targetFilters } from './references';
 import { addressOf } from './threads';
 

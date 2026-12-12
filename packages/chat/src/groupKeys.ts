@@ -1,10 +1,10 @@
 /**
- * A group's keys for a private space (`@nostr-post/local/private`), handed out in the group chat:
+ * A group's keys for a private space (`@stufftr/local/private`), handed out in the group chat:
  * an admin makes a secret from the group's own (Marmot's exporter) and sends it as a message only
  * the members can read. Someone who joined later asks for the keys; an admin's app answers.
  */
 
-import { fail, ok, type Result } from '@nostr-post/local';
+import { fail, ok, type Result } from '@stufftr/local';
 import {
   deriveKey,
   type GenerationSecret,
@@ -12,11 +12,12 @@ import {
   type KeyRing,
   mergeRings,
   type SpaceKeyProvider,
-} from '@nostr-post/local/private';
+} from '@stufftr/local/private';
 import type { Chat } from './chat';
 import { APP_DATA_KIND, typedContent, typedMessage } from './messages';
 import type { ChatMessage } from './types';
 
+// Message types and label kept from before the rename (#648): older clients share keys with them
 const KEYS = 'nostr-post/space-keys';
 const REQUEST = 'nostr-post/space-keys-request';
 const MAX_AHEAD = 100;

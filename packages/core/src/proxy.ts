@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Where an event comes from (NIP-48 proxy tags)
+ * @stufftr/core - Where an event comes from (NIP-48 proxy tags)
  *
  * `["proxy", <id>, <protocol>]` says an event originated elsewhere and names the source object:
  * an ActivityPub object's URL (e.g. a Gancio event), an AT URI, an RSS feed URL with the item's

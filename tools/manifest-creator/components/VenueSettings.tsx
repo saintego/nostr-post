@@ -1,6 +1,6 @@
 'use client';
 
-import type { PostField } from '@nostr-post/core/types';
+import type { PostField } from '@stufftr/core/types';
 import { styles } from './fieldEditorStyles';
 
 interface VenueSettingsProps {

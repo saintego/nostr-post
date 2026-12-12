@@ -7,8 +7,8 @@
  * strips it, so it never ends up in a field's text.
  */
 
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { serializeForTable } from './infoboxTable';
 import { isRoleField } from './roleRefs';
 import type { WikiManifest } from './types';

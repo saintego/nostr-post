@@ -1,4 +1,4 @@
-import { encodeGeohash } from '@nostr-post/core/geohash';
+import { encodeGeohash } from '@stufftr/core/geohash';
 import { describe, expect, it } from 'vitest';
 import { guessTimeZone, guessTimeZoneOfTags, zonePlaceOfTags } from './zoneGuess';
 

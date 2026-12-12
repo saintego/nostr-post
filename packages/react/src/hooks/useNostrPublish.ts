@@ -1,15 +1,15 @@
 /**
- * @nostr-post/react - useNostrPublish hook
+ * @stufftr/react - useNostrPublish hook
  *
  * Handles signing and publishing Nostr events
  */
 
-import { coordinateEvents } from '@nostr-post/core/coordinator';
+import { coordinateEvents } from '@stufftr/core/coordinator';
 import {
   type FormData,
   type NostrPostManifest,
   STANDARD_KIND1_POST_MANIFEST,
-} from '@nostr-post/core/types';
+} from '@stufftr/core/types';
 import { useCallback, useState } from 'react';
 import { getPublicKey, type SignedEvent, signAndPublish } from '../signer';
 

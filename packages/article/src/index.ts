@@ -1,8 +1,8 @@
 /**
- * @nostr-post/article - main entry (no DOM)
+ * @stufftr/article - main entry (no DOM)
  *
  * NIP-23 long-form articles: the article manifest (kind 30023), relay filters and list cards.
- * `@nostr-post/article/web` adds the article view.
+ * `@stufftr/article/web` adds the article view.
  */
 
 export { ARTICLE_KIND, ARTICLE_MANIFEST } from './articleManifest';

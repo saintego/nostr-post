@@ -1,6 +1,6 @@
 /** The page's signer (NIP-07 `window.nostr`) as a chat signer */
 
-import { getPublicKey, type SignedEvent, signEvent } from '@nostr-post/signer';
+import { getPublicKey, type SignedEvent, signEvent } from '@stufftr/signer';
 import type { ChatSigner } from '../types';
 
 interface Nip44Provider {

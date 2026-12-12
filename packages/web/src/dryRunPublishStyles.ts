@@ -1,5 +1,5 @@
 /**
- * @nostr-post/web - Styles of <nostr-dry-run-publish>
+ * @stufftr/web - Styles of <str-dry-run-publish>
  */
 
 import { css } from 'lit';
@@ -7,16 +7,16 @@ import { css } from 'lit';
 export const dryRunPublishStyles = css`
   :host {
     display: block;
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface);
+    font-size: var(--str-text-md);
+    color: var(--str-color-on-surface);
   }
   h3 {
     margin: 0 0 0.5rem;
-    font-size: var(--np-text-lg);
+    font-size: var(--str-text-lg);
   }
   p {
     margin: 0 0 0.75rem;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
   ul {
     margin: 0 0 0.75rem;
@@ -27,12 +27,12 @@ export const dryRunPublishStyles = css`
   }
   .kind,
   .note {
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
   .ok {
-    color: var(--np-color-success);
+    color: var(--str-color-success);
   }
   .error {
-    color: var(--np-color-error);
+    color: var(--str-color-error);
   }
 `;

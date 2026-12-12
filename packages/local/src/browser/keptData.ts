@@ -1,6 +1,6 @@
 /**
  * Data an app keeps on this device besides the offline cache and the outbox, e.g. chats: the app
- * adds it here (`addKeptData`), and <nostr-post-storage> lists it with its size (#604). It's
+ * adds it here (`addKeptData`), and <str-post-storage> lists it with its size (#604). It's
  * never freed from there: the app removes it (e.g. signing out of an account).
  */
 

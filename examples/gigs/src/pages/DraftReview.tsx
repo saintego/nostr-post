@@ -1,4 +1,4 @@
-import { isDryRun } from '@nostr-post/signer';
+import { isDryRun } from '@stufftr/signer';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type GigDraft, unlinkedNames } from '../lib/ai';
 import { addressOf, type Duplicate, findDuplicates, previewEvent } from '../lib/draft';
@@ -11,15 +11,15 @@ function PerformerLinks({ draft }: { draft: GigDraft }) {
   if (!withLinks.length) return null;
   return (
     <>
-      <p className="np-hint">Performers' links:</p>
+      <p className="str-hint">Performers' links:</p>
       {withLinks.map((p) => (
         <div className="performer" key={p.name}>
           <strong>{p.name}</strong>
           {p.links.map((link) => (
             <div key={link}>
-              <np-embed url={link} />
+              <str-embed url={link} />
               {draft.fromPoster.includes(link) && (
-                <span className="np-message np-warning">
+                <span className="str-message str-warning">
                   Read from the poster, not in the text: check it
                 </span>
               )}
@@ -39,7 +39,7 @@ function PerformerHints({ draft }: { draft: GigDraft }) {
   const updates = (draft.suggestions.performers ?? []).filter((s) => s.action === 'update');
   const withoutPage = unlinkedNames(draft.formData);
   return (
-    <p className="np-hint">
+    <p className="str-hint">
       {updates.length > 0 && 'New links for '}
       {updates.map((s, i) => {
         const dTag = s.address?.split(':').slice(2).join(':') ?? '';
@@ -81,7 +81,7 @@ function Duplicates({ draft }: { draft: GigDraft }) {
   if (!duplicates.length) return null;
   const samePage = duplicates.some((d) => d.samePage);
   return (
-    <div className="np-message np-warning">
+    <div className="str-message str-warning">
       {samePage ? 'Already on Nostr from the same page: ' : 'Maybe already on Nostr: '}
       {duplicates.map(({ event }, i) => {
         const address = addressOf(event) ?? '';
@@ -109,11 +109,11 @@ function Preview({ draft }: { draft: GigDraft }) {
   }, [draft]);
   return (
     <>
-      <p className="np-hint">How it will look:</p>
+      <p className="str-hint">How it will look:</p>
       {preview.event ? (
-        <nostr-post-view manifest={GIG_MANIFEST} event={preview.event} />
+        <str-post-view manifest={GIG_MANIFEST} event={preview.event} />
       ) : (
-        <p className="np-hint">Preview: {preview.error}</p>
+        <p className="str-hint">Preview: {preview.error}</p>
       )}
     </>
   );
@@ -146,13 +146,13 @@ export function DraftReview({
     setPublished(event && addressOf(event));
   };
   return (
-    <section className="step np-card np-outlined" ref={section}>
+    <section className="step str-card str-outlined" ref={section}>
       {draft && (
         <>
           <h3>3. Check it</h3>
           <Duplicates draft={draft} />
           {draft.venueNotFound && (
-            <div className="np-message np-warning">
+            <div className="str-message str-warning">
               OpenStreetMap doesn't know <strong>{draft.venueNotFound}</strong>, nor its address: in
               Location, paste its Google Maps link, or search a street nearby.
             </div>
@@ -163,7 +163,7 @@ export function DraftReview({
         </>
       )}
       <h3>{draft ? '4. Correct and publish' : 'Fill in the gig'}</h3>
-      <nostr-post-composer
+      <str-post-composer
         manifest={GIG_MANIFEST}
         defaultFormatId={draft?.formatId}
         prefill={draft?.formData ?? saved?.prefill ?? EMPTY_FORM}
@@ -175,7 +175,7 @@ export function DraftReview({
         onnostr-post-published={onPublished}
       />
       {published && (
-        <p className="np-hint">
+        <p className="str-hint">
           Published{isDryRun() ? ' (test mode: not sent to relays)' : ''}:{' '}
           <a href={eventLink(published)}>open the gig</a>
         </p>

@@ -1,23 +1,23 @@
 /**
- * <np-media-gallery>: the photos and videos of posts, e.g. a page's section with the `gallery`
- * view (`sections` of a manifest, shown by `<nostr-post-sections>`), which gives it `.items`.
+ * <str-media-gallery>: the photos and videos of posts, e.g. a page's section with the `gallery`
+ * view (`sections` of a manifest, shown by `<str-post-sections>`), which gives it `.items`.
  * On its own, `.targets` (addresses or event ids) loads the targets and every post referencing
- * them (`fetchReferences`, `@nostr-post/posts`), or `.events` gives posts. A grid, newest first;
- * a photo or video opens large (`<np-lightbox>`: previous and next through all of them)
+ * them (`fetchReferences`, `@stufftr/posts`), or `.events` gives posts. A grid, newest first;
+ * a photo or video opens large (`<str-lightbox>`: previous and next through all of them)
  * with its description, author, date and a link to its post.
  */
 
-import type { PostSection } from '@nostr-post/core/types';
-import { fetchReferences } from '@nostr-post/posts';
-import { DEFAULT_RELAYS, fetchProfiles } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostSection } from '@stufftr/core/types';
+import { fetchReferences } from '@stufftr/posts';
+import { DEFAULT_RELAYS, fetchProfiles } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { type MediaItem, type MediaSource, mediaOfEvents } from '../eventMedia';
 import { DEFAULT_MEDIA_GALLERY_MESSAGES, type MediaGalleryMessages } from './galleryMessages';
 import { lightboxSlide, renderGrid } from './galleryParts';
-import '@nostr-post/ui/web/lightbox';
-import type { NpLightbox } from '@nostr-post/ui/web/lightbox';
+import '@stufftr/ui/web/lightbox';
+import type { StrLightbox } from '@stufftr/ui/web/lightbox';
 import { galleryStyles } from './galleryStyles';
 
 /** What a gallery shows on its own: heading, kinds, how many at first */
@@ -30,11 +30,11 @@ export interface MediaGalleryConfig {
   limit?: number;
 }
 
-@customElement('np-media-gallery')
-export class NpMediaGallery extends NpElement {
-  static override styles = [...npStyles, galleryStyles];
+@customElement('str-media-gallery')
+export class StrMediaGallery extends StrElement {
+  static override styles = [...strStyles, galleryStyles];
 
-  /** A section's posts (the `gallery` view of `<nostr-post-sections>`): no loading, no heading */
+  /** A section's posts (the `gallery` view of `<str-post-sections>`): no loading, no heading */
   @property({ attribute: false }) items?: MediaSource[];
   /** The section it shows, as a section view (its `limit`) */
   @property({ attribute: false }) section?: PostSection;
@@ -52,7 +52,7 @@ export class NpMediaGallery extends NpElement {
   @state() _items?: MediaItem[];
   @state() _shown = 12;
   @state() _names: ReadonlyMap<string, string> = new Map();
-  @query('np-lightbox') _lightbox?: NpLightbox;
+  @query('str-lightbox') _lightbox?: StrLightbox;
   _loads = 0;
 
   get _m(): MediaGalleryMessages {
@@ -113,27 +113,27 @@ export class NpMediaGallery extends NpElement {
     const items = this._items;
     return html`
       ${this.items ? nothing : html`<h3>${this.config.label ?? m.heading}</h3>`}
-      ${items === undefined ? html`<div class="np-hint">${m.loading}</div>` : nothing}
-      ${items?.length === 0 ? html`<div class="np-hint">${m.empty}</div>` : nothing}
+      ${items === undefined ? html`<div class="str-hint">${m.loading}</div>` : nothing}
+      ${items?.length === 0 ? html`<div class="str-hint">${m.empty}</div>` : nothing}
       ${items?.length ? renderGrid(items.slice(0, this._shown), this._names, m, (i) => this._openItem(i)) : nothing}
       ${
         items && items.length > this._shown
-          ? html`<button type="button" class="more np-button np-text np-small" part="button" @click=${() => {
+          ? html`<button type="button" class="more str-button str-text str-small" part="button" @click=${() => {
               this._shown *= 2;
             }}>${m.showMore}</button>`
           : nothing
       }
-      <np-lightbox
+      <str-lightbox
         exportparts="dialog, button"
         .slides=${(items ?? []).map((item) => lightboxSlide(item, this._names, m))}
         .messages=${{ close: m.close }}
-      ></np-lightbox>
+      ></str-lightbox>
     `;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-media-gallery': NpMediaGallery;
+    'str-media-gallery': StrMediaGallery;
   }
 }

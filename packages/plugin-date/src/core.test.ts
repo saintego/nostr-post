@@ -1,4 +1,4 @@
-import type { PostField } from '@nostr-post/plugins/types';
+import type { PostField } from '@stufftr/plugins/types';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_DAY_EVENT_KIND,

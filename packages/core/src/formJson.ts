@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - A manifest's form data as JSON Schema
+ * @stufftr/core - A manifest's form data as JSON Schema
  *
  * Describes what a composer's form data looks like, so a post can be filled in from text by
  * something that answers in JSON, e.g. an AI with structured outputs: the schema comes from the

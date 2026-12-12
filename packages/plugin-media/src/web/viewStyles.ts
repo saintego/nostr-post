@@ -1,4 +1,4 @@
-/** Styles of <np-media-view> */
+/** Styles of <str-media-view> */
 
 import { css } from 'lit';
 
@@ -13,10 +13,10 @@ export const viewStyles = css`
       gap: 0.4rem;
     }
     .media-view {
-      border-radius: var(--np-radius-sm);
+      border-radius: var(--str-radius-sm);
       overflow: hidden;
-      background: var(--np-color-surface-container-low);
-      border: 1px solid var(--np-color-outline-variant);
+      background: var(--str-color-surface-container-low);
+      border: 1px solid var(--str-color-outline-variant);
       max-width: min(220px, 100%);
     }
     /* One photo (e.g. an event's image): shown large */
@@ -40,35 +40,35 @@ export const viewStyles = css`
       width: 100%;
       max-height: 180px;
       object-fit: contain;
-      border-radius: var(--np-radius-sm);
+      border-radius: var(--str-radius-sm);
     }
     video {
       display: block;
       width: 100%;
       max-height: 180px;
-      border-radius: var(--np-radius-sm);
+      border-radius: var(--str-radius-sm);
     }
     .media-link {
       display: flex;
       align-items: center;
       gap: 0.5rem;
       padding: 0.75rem;
-      color: var(--np-color-primary);
+      color: var(--str-color-primary);
       text-decoration: none;
-      font-size: var(--np-text-md);
+      font-size: var(--str-text-md);
       word-break: break-all;
-      border: 1px solid var(--np-color-outline-variant);
-      border-radius: var(--np-radius-sm);
+      border: 1px solid var(--str-color-outline-variant);
+      border-radius: var(--str-radius-sm);
     }
     .media-link:hover {
       text-decoration: underline;
     }
     .media-icon {
-      font-size: var(--np-text-xl);
+      font-size: var(--str-text-xl);
       flex-shrink: 0;
     }
     .empty {
-      font-size: var(--np-text-md);
-      color: var(--np-color-on-surface-variant);
+      font-size: var(--str-text-md);
+      color: var(--str-color-on-surface-variant);
     }
   `;

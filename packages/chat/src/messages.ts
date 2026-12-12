@@ -109,9 +109,20 @@ export interface TypedContent {
   resharedFrom?: { id: string; pubkey: string; created_at: number };
 }
 
-const TYPE_TAG = 'nostr-post-type';
-const DATA_TAG = 'nostr-post-data';
-const RESHARED_TAG = 'nostr-post-reshared';
+const TYPE_TAG = 'stufftr-type';
+const DATA_TAG = 'stufftr-data';
+const RESHARED_TAG = 'stufftr-reshared';
+
+/** The tag names before the rename (#648): still read, so messages from older clients show */
+const LEGACY_TAGS: Record<string, string> = {
+  [TYPE_TAG]: 'nostr-post-type',
+  [DATA_TAG]: 'nostr-post-data',
+  [RESHARED_TAG]: 'nostr-post-reshared',
+};
+
+/** The tag `name`, or its name from before the rename */
+const typedTag = (tags: readonly string[][], name: string): string[] | undefined =>
+  tags.find((t) => t[0] === name) ?? tags.find((t) => t[0] === LEGACY_TAGS[name]);
 
 /** A typed message; clients that don't know the type show `text` */
 export const typedMessage = (content: TypedContent, text: string): MessageDraft => ({
@@ -135,10 +146,10 @@ export const typedMessage = (content: TypedContent, text: string): MessageDraft 
 
 /** A message's structured data, if it's a typed message with readable data */
 export function typedContent(message: Pick<Rumor, 'tags'>): TypedContent | undefined {
-  const type = tagValue(message.tags, TYPE_TAG);
-  const json = tagValue(message.tags, DATA_TAG);
+  const type = typedTag(message.tags, TYPE_TAG)?.[1];
+  const json = typedTag(message.tags, DATA_TAG)?.[1];
   if (!type || json === undefined) return undefined;
-  const from = message.tags.find((t) => t[0] === RESHARED_TAG);
+  const from = typedTag(message.tags, RESHARED_TAG);
   const manifest = message.tags.find((t) => t[0] === 'a' && t[1]?.startsWith('30078:'))?.[1];
   try {
     return {

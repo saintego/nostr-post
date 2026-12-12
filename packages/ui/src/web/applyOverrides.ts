@@ -1,5 +1,5 @@
 /**
- * @nostr-post/ui/web - Apply style overrides to a shadow root
+ * @stufftr/ui/web - Apply style overrides to a shadow root
  *
  * With constructable stylesheets the component's own sheets (adopted by Lit) are kept aside
  * and the root gets `own + added` or, for `replace`, only `added`. Without them (older
@@ -55,7 +55,7 @@ export const applyOverrides = (state: RootStyles, overrides: ResolvedOverrides):
   for (const el of own) el.disabled = overrides.replace;
   const added = overrides.css.map((text) => {
     const style = root.ownerDocument.createElement('style');
-    style.dataset.npOverride = '';
+    style.dataset.strOverride = '';
     style.textContent = text;
     root.appendChild(style);
     return style;

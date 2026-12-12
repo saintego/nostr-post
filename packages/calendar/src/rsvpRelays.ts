@@ -1,11 +1,11 @@
 /**
- * @nostr-post/plugin-date - reading and publishing RSVPs
+ * @stufftr/plugin-date - reading and publishing RSVPs
  *
  * Through the signer (`fetchEvents`, `signAndPublish`), so test mode (dry run) and the
  * user's relays apply. No DOM dependencies.
  */
 
-import type { Result } from '@nostr-post/core/types';
+import type { Result } from '@stufftr/core/types';
 import {
   DEFAULT_RELAYS,
   fetchEvents,
@@ -13,7 +13,7 @@ import {
   getPublishRelays,
   type SignedEvent,
   signAndPublish,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { type RsvpStatus, rsvpEvent, rsvpFilter, rsvpsByFilter } from './rsvp';
 
 export interface RsvpRelayOptions {

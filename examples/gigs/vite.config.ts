@@ -1,5 +1,5 @@
-import { sqliteWasmFallback } from '@nostr-post/local/build';
-import { nostrPostPwa } from '@nostr-post/pwa/vite';
+import { sqliteWasmFallback } from '@stufftr/local/build';
+import { nostrPostPwa } from '@stufftr/pwa/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 

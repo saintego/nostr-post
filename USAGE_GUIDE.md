@@ -1,10 +1,10 @@
-# nostr-post Usage Guide
+# stufftr Usage Guide
 
-Complete guide for using nostr-post packages in your projects.
+Complete guide for using stufftr packages in your projects.
 
 ## Overview
 
-nostr-post provides a manifest-driven architecture for creating and viewing complex Nostr content. This guide covers installation, setup, and usage for each package.
+stufftr provides a manifest-driven architecture for creating and viewing complex Nostr content. This guide covers installation, setup, and usage for each package.
 
 ---
 
@@ -12,30 +12,30 @@ nostr-post provides a manifest-driven architecture for creating and viewing comp
 
 | Package                 | Use Case             | Best For                            |
 | ----------------------- | -------------------- | ----------------------------------- |
-| **@nostr-post/core**    | Headless logic       | Server-side, custom implementations |
-| **@nostr-post/signer**  | Signing & publishing | Browser-based signing with NIP-07   |
-| **@nostr-post/plugins** | Plugin system        | Creating custom UI plugins          |
-| **@nostr-post/posts**   | Posts without a UI   | Your own UI: publish, threads, feeds ([README](./packages/posts/README.md)) |
-| **@nostr-post/web**     | Web Components       | Any web project, framework-agnostic |
-| **@nostr-post/react**   | React components     | React, Next.js applications         |
+| **@stufftr/core**    | Headless logic       | Server-side, custom implementations |
+| **@stufftr/signer**  | Signing & publishing | Browser-based signing with NIP-07   |
+| **@stufftr/plugins** | Plugin system        | Creating custom UI plugins          |
+| **@stufftr/posts**   | Posts without a UI   | Your own UI: publish, threads, feeds ([README](./packages/posts/README.md)) |
+| **@stufftr/web**     | Web Components       | Any web project, framework-agnostic |
+| **@stufftr/react**   | React components     | React, Next.js applications         |
 
 ---
 
-## @nostr-post/core
+## @stufftr/core
 
 Pure TypeScript logic for manifest validation and event coordination. Zero dependencies.
 
 ### Installation
 
 ```bash
-npm install @nostr-post/core
+npm install @stufftr/core
 ```
 
 ### Basic Usage
 
 ```typescript
-import { coordinateEvents, validateManifest } from "@nostr-post/core";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { coordinateEvents, validateManifest } from "@stufftr/core";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 // 1. Define your manifest
 const manifest: NostrPostManifest = {
@@ -145,7 +145,7 @@ PostField[]
 ### Advanced: Working with NIP-78
 
 ```typescript
-import { setNip78Value, getNip78Value } from "@nostr-post/core/nip78";
+import { setNip78Value, getNip78Value } from "@stufftr/core/nip78";
 
 const data = {};
 setNip78Value(data, "venue.name", "Mario's");
@@ -159,20 +159,20 @@ const name = getNip78Value(data, "venue.name"); // "Mario's"
 
 ---
 
-## @nostr-post/signer
+## @stufftr/signer
 
 NIP-07 browser extension integration for signing and publishing events.
 
 ### Installation
 
 ```bash
-npm install @nostr-post/signer
+npm install @stufftr/signer
 ```
 
 ### Basic Usage
 
 ```typescript
-import { NostrSigner } from "@nostr-post/signer";
+import { NostrSigner } from "@stufftr/signer";
 
 const signer = new NostrSigner();
 
@@ -229,14 +229,14 @@ Publish a signed event to relays.
 
 ---
 
-## @nostr-post/web
+## @stufftr/web
 
 Framework-independent Web Components built with Lit.
 
 ### Installation
 
 ```bash
-npm install @nostr-post/web
+npm install @stufftr/web
 ```
 
 ### Basic Usage
@@ -246,31 +246,31 @@ npm install @nostr-post/web
 <html>
   <head>
     <script type="module">
-      import "@nostr-post/web";
+      import "@stufftr/web";
     </script>
   </head>
   <body>
     <!-- Composer for creating posts -->
-    <nostr-post-composer></nostr-post-composer>
+    <str-post-composer></str-post-composer>
 
     <!-- View single event -->
-    <nostr-post-view></nostr-post-view>
+    <str-post-view></str-post-view>
 
     <!-- Feed of events -->
-    <nostr-post-feed kinds="[1]" limit="20"></nostr-post-feed>
+    <str-post-feed kinds="[1]" limit="20"></str-post-feed>
   </body>
 </html>
 ```
 
 ### Components
 
-#### `<nostr-post-composer>`
+#### `<str-post-composer>`
 
 Create and publish Nostr posts.
 
 **Attributes:**
 
-- `manifest-ref` - Address of a published manifest (`30078:<pubkey>:nostr-post:<id>`), fetched from relays
+- `manifest-ref` - Address of a published manifest (`30078:<pubkey>:stufftr:<id>`), fetched from relays
 - `auto-publish` - Sign and publish the post itself (boolean). Without it the composer only emits `nostr-post-submit`
 - `pubkey` - Author's public key (with `auto-publish` it's read from the signer when not set)
 - `d-tag` - d-tag for an addressable post (to update an existing one)
@@ -279,8 +279,8 @@ Create and publish Nostr posts.
 - `default-format-id`, `hide-publish-format-selector` - Publish format choice
 - `hide-header` - Leave out the manifest's name and description above the form (e.g. a reply box)
 - `reply-to-event-id`, `reply-to-pubkey`, `root-event-id`, `root-pubkey`, `root-address` (an addressable root: the reply is a NIP-22 comment, kind 1111), `show-reply-target`, `editable-reply-target` - Replies
-- `drafts` - Offer "Save draft": the form goes to the outbox (`@nostr-post/local`), unsigned, with its photos to upload later
-- `setComposerDefaults({ drafts?, schedule?, uploadLater? })` (`@nostr-post/web`) turns these on for every composer the page creates, also those packages open themselves (a section's "Add" dialog); a composer's own attributes still decide for it
+- `drafts` - Offer "Save draft": the form goes to the outbox (`@stufftr/local`), unsigned, with its photos to upload later
+- `setComposerDefaults({ drafts?, schedule?, uploadLater? })` (`@stufftr/web`) turns these on for every composer the page creates, also those packages open themselves (a section's "Add" dialog); a composer's own attributes still decide for it
 - `upload-later` - Offer "Upload later, on wifi" in media fields: the post waits in the outbox until its photos are up
 - `schedule` - Offer "Publish at": the post is signed now and waits in the outbox until then (sent while the app is open, else when it opens; `ensureOutboxRunner()` at app start)
 - `draft-id` - The draft being edited (`openDraft(item)` gives it with `manifest`/`manifestRef`, `prefill` and `dTag`): saving replaces it, publishing removes it
@@ -309,7 +309,7 @@ Create and publish Nostr posts.
 **Plugin publish hooks:** with `auto-publish`, plugins can publish related events before the post and
 link them (e.g. the venue plugin creates the venue's wiki page and adds its `a` tag), and show what
 they'll do next to the publish button. An app that publishes `nostr-post-submit` itself runs the hooks
-with `runBeforePublish` and adds their tags with `withTags` (both from `@nostr-post/web`):
+with `runBeforePublish` and adds their tags with `withTags` (both from `@stufftr/web`):
 
 ```js
 composer.addEventListener("nostr-post-submit", async (e) => {
@@ -322,10 +322,10 @@ composer.addEventListener("nostr-post-submit", async (e) => {
 **Example:**
 
 ```html
-<nostr-post-composer id="composer"></nostr-post-composer>
+<str-post-composer id="composer"></str-post-composer>
 
 <script type="module">
-  import '@nostr-post/web';
+  import '@stufftr/web';
 
   const composer = document.getElementById('composer');
 
@@ -345,7 +345,7 @@ composer.addEventListener("nostr-post-submit", async (e) => {
 </script>
 ```
 
-#### `<nostr-post-view>`
+#### `<str-post-view>`
 
 Display a single Nostr event with automatic field rendering based on manifest.
 
@@ -358,7 +358,7 @@ Display a single Nostr event with automatic field rendering based on manifest.
 - `hide-menu` - Without the "⋯" menu in the header. The menu copies the author's npub, the post's
   naddr (addressable) or nevent (with the relays it was found on) and its JSON, and opens a raw-data
   panel: author, kind, d tag, every tag, the naddr/nevent, the relays, the JSON and the signature
-  (`<nostr-post-menu>`, its data from `rawEventData` in `@nostr-post/posts`). `menuMessages`
+  (`<str-post-menu>`, its data from `rawEventData` in `@stufftr/posts`). `menuMessages`
   (property) overrides its text (`DEFAULT_POST_MENU_MESSAGES`)
 
 **Properties:**
@@ -395,7 +395,7 @@ element.addEventListener("nostr-post-edit-request", (e) => {
 });
 ```
 
-To edit in your own composer, `extractPrefillFromEvent(event, manifest)` (from `@nostr-post/web` and
+To edit in your own composer, `extractPrefillFromEvent(event, manifest)` (from `@stufftr/web` and
 the CDN bundle) gives the event's values as form data: set it as the composer's `prefill`, with the
 event's `dTag` for an addressable event.
 
@@ -411,7 +411,7 @@ viewer.interactionEvents = updateCommentReplies; // kind-1 events from same pubk
 **Example:**
 
 ```html
-<nostr-post-view id="viewer" editable show-tags="true"></nostr-post-view>
+<str-post-view id="viewer" editable show-tags="true"></str-post-view>
 
 <script>
   const viewer = document.getElementById("viewer");
@@ -456,7 +456,7 @@ viewer.interactionEvents = updateCommentReplies; // kind-1 events from same pubk
 If the event includes a manifest reference (NIP-78 `a` tag), the view component automatically fetches and applies the manifest:
 
 ```html
-<nostr-post-view id="viewer"></nostr-post-view>
+<str-post-view id="viewer"></str-post-view>
 
 <script>
   // Event includes ["a", "30078:author:review-v1"] tag
@@ -465,10 +465,10 @@ If the event includes a manifest reference (NIP-78 `a` tag), the view component 
 </script>
 ```
 
-#### `<nostr-post-feed>`
+#### `<str-post-feed>`
 
 Display a feed of Nostr events. Filters go straight into the relay `REQ` (see
-[Filtering in the CDN docs](./packages/cdn/README.md#filtering-nostr-post-feed)).
+[Filtering in the CDN docs](./packages/cdn/README.md#filtering-str-post-feed)).
 
 **Attributes:**
 
@@ -481,7 +481,7 @@ Display a feed of Nostr events. Filters go straight into the relay `REQ` (see
 - `comments-enabled`, `reactions-enabled` - Comments (kind-1 replies to notes, NIP-22 comments on other kinds) and reactions (NIP-25, with `k` and, on addressable events, `a`)
 - `exclude-fields` - JSON array of field IDs to hide
 - `editable` - Edit button on the author's addressable posts
-- `hide-menu` - Posts without their "⋯" menu (see `<nostr-post-view>`); `menuMessages` overrides its text
+- `hide-menu` - Posts without their "⋯" menu (see `<str-post-view>`); `menuMessages` overrides its text
 
 **Properties:**
 
@@ -498,10 +498,10 @@ Display a feed of Nostr events. Filters go straight into the relay `REQ` (see
 
 ```html
 <!-- Feed from specific authors (read from their own relays) -->
-<nostr-post-feed authors='["pubkey1", "pubkey2"]' kinds="[1]" limit="20"></nostr-post-feed>
+<str-post-feed authors='["pubkey1", "pubkey2"]' kinds="[1]" limit="20"></str-post-feed>
 
 <!-- Feed with a hashtag filter -->
-<nostr-post-feed kinds="[1]" filter-tags="#t:nostr" limit="10"></nostr-post-feed>
+<str-post-feed kinds="[1]" filter-tags="#t:nostr" limit="10"></str-post-feed>
 ```
 
 #### A support page (a manifest, no special component)
@@ -513,9 +513,9 @@ theirs (e.g. kind 30078 with a fixed d-tag) made with a manifest whose fields ar
 - `links`: tip pages as their own buttons.
 
 `viewLayout: 'cards'` shows the ways to pay as one grid of cards; a payment view zaps the event's
-author. Show it with `<nostr-post-address address="30078:<pubkey>:<d-tag>" .manifest>`, and create
-or edit it with `<nostr-post-composer .manifest d-tag="<d-tag>" auto-publish>`.
-`<np-dialog-button label="♥ Support">` (`@nostr-post/ui`) puts it behind a button.
+author. Show it with `<str-post-address address="30078:<pubkey>:<d-tag>" .manifest>`, and create
+or edit it with `<str-post-composer .manifest d-tag="<d-tag>" auto-publish>`.
+`<str-dialog-button label="♥ Support">` (`@stufftr/ui`) puts it behind a button.
 `examples/support` has the whole page, with a `support-v1` manifest.
 
 ### Advanced Composer Features
@@ -571,17 +571,17 @@ Override visibility at the component level via HTML attributes or JavaScript:
 
 ```html
 <!-- Using HTML attributes -->
-<nostr-post-composer
+<str-post-composer
   manifest="..."
   exclude-fields='["rating", "tags"]'
   readonly-fields='["author"]'
-></nostr-post-composer>
+></str-post-composer>
 ```
 
 **Web Components (JavaScript properties):**
 
 ```html
-<nostr-post-composer id="composer" manifest="..."></nostr-post-composer>
+<str-post-composer id="composer" manifest="..."></str-post-composer>
 
 <script>
   const composer = document.getElementById("composer");
@@ -604,7 +604,7 @@ Override visibility at the component level via HTML attributes or JavaScript:
 **React Component:**
 
 ```tsx
-import { NostrPostComposer } from "@nostr-post/react";
+import { NostrPostComposer } from "@stufftr/react";
 
 export function ReviewForm() {
   const [osmData, setOsmData] = useState({ geohash: "u09tvw", osmId: "123" });
@@ -712,7 +712,7 @@ const manifest: NostrPostManifest = {
 
 #### OSM Venue Auto-Resolution
 
-The venue plugin (`@nostr-post/plugin-venue`) automatically validates and resolves OpenStreetMap data when prefilling venue fields.
+The venue plugin (`@stufftr/plugin-venue`) automatically validates and resolves OpenStreetMap data when prefilling venue fields.
 
 **How it works:**
 
@@ -725,8 +725,8 @@ The venue plugin (`@nostr-post/plugin-venue`) automatically validates and resolv
 
 ```html
 <!-- Web Component -->
-<nostr-post-composer id="composer" manifest="venue-manifest">
-</nostr-post-composer>
+<str-post-composer id="composer" manifest="venue-manifest">
+</str-post-composer>
 
 <script>
   const composer = document.getElementById("composer");
@@ -744,7 +744,7 @@ The venue plugin (`@nostr-post/plugin-venue`) automatically validates and resolv
 
 ```tsx
 // React Component
-import { NostrPostComposer } from "@nostr-post/react";
+import { NostrPostComposer } from "@stufftr/react";
 
 export function VenueReview({ osmId, osmType }) {
   return (
@@ -765,7 +765,7 @@ If the OSM ID is invalid or the API request fails, the component displays an err
 
 ```typescript
 // Get reference to the venue input component
-const venueInput = document.querySelector("np-venue-input");
+const venueInput = document.querySelector("str-venue-input");
 
 // Ensure data is complete before form submission
 try {
@@ -778,19 +778,19 @@ try {
 
 ### Theming
 
-The components share one visual language from `@nostr-post/ui` (Material 3 style tokens and
+The components share one visual language from `@stufftr/ui` (Material 3 style tokens and
 primitives). A page restyles them on three levels; see `packages/ui/README.md` for every token.
 
 1. **Tokens**: CSS custom properties, inherited into every component:
 
 ```css
 :root {
-  --np-color-primary: #0b57d0;
-  --np-font-size: 15px;
-  --np-radius: 12px;
+  --str-color-primary: #0b57d0;
+  --str-font-size: 15px;
+  --str-radius: 12px;
 }
 .dark {
-  --np-color-primary: #a8c7fa; /* the dark theme's value */
+  --str-color-primary: #a8c7fa; /* the dark theme's value */
 }
 ```
 
@@ -798,38 +798,38 @@ primitives). A page restyles them on three levels; see `packages/ui/README.md` f
    `input`, `chip`, …):
 
 ```css
-nostr-post-view::part(card) {
-  border-left: 4px solid var(--np-color-primary);
+str-post-view::part(card) {
+  border-left: 4px solid var(--str-color-primary);
 }
 ```
 
 3. **Full override**: add CSS to a component, or replace all its styles:
 
 ```js
-import { registerStyles, unstyled } from '@nostr-post/ui';
-registerStyles('nostr-post-composer', '.np-button { text-transform: uppercase; }');
+import { registerStyles, unstyled } from '@stufftr/ui';
+registerStyles('str-post-composer', '.str-button { text-transform: uppercase; }');
 registerStyles('*', myStyles, { mode: 'replace' }); // every component
 ```
 
 Dark mode is applied when an ancestor has the class `dark` (`followColorScheme` of
-`@nostr-post/ui/web` sets it from a light / dark / system choice):
+`@stufftr/ui/web` sets it from a light / dark / system choice):
 
 ```html
 <div class="dark">
-  <nostr-post-composer></nostr-post-composer>
+  <str-post-composer></str-post-composer>
 </div>
 ```
 
 ---
 
-## @nostr-post/react
+## @stufftr/react
 
 React hooks and components for React and Next.js applications.
 
 ### Installation
 
 ```bash
-npm install @nostr-post/react
+npm install @stufftr/react
 ```
 
 ### Hooks
@@ -853,7 +853,7 @@ Handle Nostr authentication with NIP-07 extension.
 **Example:**
 
 ```tsx
-import { useNostrAuth } from "@nostr-post/react";
+import { useNostrAuth } from "@stufftr/react";
 
 function App() {
   const { pubkey, login, logout, isLoading } = useNostrAuth();
@@ -907,7 +907,7 @@ Publish events with automatic relay coordination.
 **Example:**
 
 ```tsx
-import { useNostrPublish } from "@nostr-post/react";
+import { useNostrPublish } from "@stufftr/react";
 
 function CustomPublisher() {
   const { publish, isPublishing } = useNostrPublish({
@@ -955,7 +955,7 @@ Fetch events from relays with filtering.
 **Example:**
 
 ```tsx
-import { useNostrEvents } from "@nostr-post/react";
+import { useNostrEvents } from "@stufftr/react";
 
 function UserFeed({ pubkey }: { pubkey: string }) {
   const { events, isLoading, refetch } = useNostrEvents({
@@ -982,7 +982,7 @@ function UserFeed({ pubkey }: { pubkey: string }) {
 
 #### `<NostrPostOutbox>`
 
-React wrapper for `<nostr-post-outbox>` (`@nostr-post/local/web`): posts not published yet
+React wrapper for `<str-post-outbox>` (`@stufftr/local/web`): posts not published yet
 (drafts, timed posts, photos to upload later), kept in this browser. Props: `outbox?`, `pubkey?`
 (default the signer's), `messages?`, `onEdit?(item)` (a draft to edit: `openDraft(item)` gives
 the composer's `manifest`/`manifestRef`, `prefill`, `dTag` and `draftId`), `dark?`.
@@ -1003,7 +1003,7 @@ React wrapper for the composer component.
   prefill?: Record<string, unknown>; // Pre-fill field values
   manifestRef?: { kind: number, dTag: string }; // NIP-78 manifest linking
   relays?: string[];                 // Relay URLs for signing
-  dark?: boolean;                    // Enable dark mode (colors: the --np-* tokens, see Theming)
+  dark?: boolean;                    // Enable dark mode (colors: the --str-* tokens, see Theming)
   drafts?: boolean;                  // "Save draft" (the outbox)
   draftId?: string;                  // The draft being edited (openDraft)
   schedule?: boolean;                // "Publish at" (a timed post in the outbox)
@@ -1021,7 +1021,7 @@ React wrapper for the composer component.
 **Example:**
 
 ```tsx
-import { NostrPostComposer } from "@nostr-post/react";
+import { NostrPostComposer } from "@stufftr/react";
 
 function App({ pubkey }: { pubkey: string }) {
   return (
@@ -1071,7 +1071,7 @@ Display a single Nostr event.
 **Example:**
 
 ```tsx
-import { NostrPostView } from "@nostr-post/react";
+import { NostrPostView } from "@stufftr/react";
 
 function EventDisplay({ event }: { event: NostrEvent }) {
   return (
@@ -1118,7 +1118,7 @@ Display a feed of events.
 **Inline Editing in React:**
 
 ```tsx
-import { NostrPostFeed } from "@nostr-post/react";
+import { NostrPostFeed } from "@stufftr/react";
 
 function EditableFeed({ pubkey }: { pubkey: string }) {
   const handleEdit = (event, dTag) => {
@@ -1142,7 +1142,7 @@ function EditableFeed({ pubkey }: { pubkey: string }) {
 **Example:**
 
 ```tsx
-import { NostrPostFeed } from "@nostr-post/react";
+import { NostrPostFeed } from "@stufftr/react";
 
 function UserFeed({ pubkey }: { pubkey: string }) {
   return (
@@ -1165,8 +1165,8 @@ import {
   NostrPostComposer,
   NostrPostFeed,
   useNostrAuth,
-} from "@nostr-post/react";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+} from "@stufftr/react";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 const manifest: NostrPostManifest = {
   id: "blog-v1",
@@ -1234,7 +1234,7 @@ For Next.js 13+ with App Router:
 // app/page.tsx
 "use client";
 
-import { NostrPostComposer, useNostrAuth } from "@nostr-post/react";
+import { NostrPostComposer, useNostrAuth } from "@stufftr/react";
 
 export default function Home() {
   const { pubkey, login } = useNostrAuth();
@@ -1253,20 +1253,20 @@ export default function Home() {
 
 ---
 
-## @nostr-post/plugins
+## @stufftr/plugins
 
 Plugin system for creating custom UI plugins.
 
 ### Installation
 
 ```bash
-npm install @nostr-post/plugins
+npm install @stufftr/plugins
 ```
 
 ### Using Existing Plugins
 
 ```typescript
-import { getPlugin } from "@nostr-post/plugins/registry";
+import { getPlugin } from "@stufftr/plugins/registry";
 
 const starsPlugin = getPlugin("stars");
 const markdownPlugin = getPlugin("markdown");
@@ -1410,7 +1410,7 @@ Upload and manage image and video files with array support.
 - Upload to the user's Blossom servers (kind 10063), then nostr.build (NIP-98)
 - `imeta` tags (NIP-92) with `imeta: true`, or mapped to the `imeta` tag (NIP-68 pictures)
 - Location and other metadata removed from JPEG photos (`keepMetadata: true` keeps them)
-- "Upload later, on wifi" (only in a composer with `upload-later`; a field's `uploadLater: false` refuses it): photos wait in the outbox (`@nostr-post/local`) with the post, and
+- "Upload later, on wifi" (only in a composer with `upload-later`; a field's `uploadLater: false` refuses it): photos wait in the outbox (`@stufftr/local`) with the post, and
   upload on wifi or when the user asks; the post is published after. With a Blossom server the
   post is signed now; otherwise it's signed when the photos upload (the signer is asked then)
 - Image gallery with lightbox
@@ -1535,8 +1535,8 @@ extraTagsFn?: (
 ```typescript
 // In plugin-venue core.ts
 export const venue = {
-  inputTagName: "np-venue-input",
-  viewTagName: "np-venue-view",
+  inputTagName: "str-venue-input",
+  viewTagName: "str-venue-view",
   extraTagsFn: (fieldId, value, manifest, { pubkey }) => {
     const venueName = value.name;
     const geohash = value.geohash;
@@ -1572,8 +1572,8 @@ resolveFromTagsFn?: (
 ```typescript
 // In plugin-venue core.ts
 export const venue = {
-  inputTagName: "np-venue-input",
-  viewTagName: "np-venue-view",
+  inputTagName: "str-venue-input",
+  viewTagName: "str-venue-view",
   resolveFromTagsFn: (fieldId, tags) => {
     const gTag = tags.find((t) => t[0] === "g")?.[1];
     const iTag = tags.find((t) => t[0] === "i")?.[1];
@@ -1608,7 +1608,7 @@ export const venue = {
 Store and retrieve manifests:
 
 ```typescript
-import { manifestToEvent, eventToManifest } from "@nostr-post/core";
+import { manifestToEvent, eventToManifest } from "@stufftr/core";
 
 // Create manifest event (Kind 30078)
 const manifestEvent = manifestToEvent(manifest, {
@@ -1624,6 +1624,11 @@ const event = await fetchManifestFromRelay();
 const recoveredManifest = eventToManifest(event);
 ```
 
+New manifests get the d-tag `stufftr:<id>`; `eventToManifest`, `parseManifestDTag` and
+`manifestLabelOf` also read manifests and labels from before the rename (`nostr-post:<id>`). To look
+a manifest up on relays, ask for both in one filter: `{ kinds: [30078], '#d': manifestDTags(id) }`
+(from `@stufftr/core/nip78`, with `NAMESPACE`, `LEGACY_NAMESPACE` and `NAMESPACES`).
+
 ---
 
 ## Common Patterns
@@ -1632,7 +1637,7 @@ const recoveredManifest = eventToManifest(event);
 
 ```tsx
 import { useState, useEffect } from "react";
-import { NostrPostComposer } from "@nostr-post/react";
+import { NostrPostComposer } from "@stufftr/react";
 
 function DraftComposer({ pubkey }: { pubkey: string }) {
   const [draft, setDraft] = useState({});
@@ -1669,8 +1674,8 @@ function DraftComposer({ pubkey }: { pubkey: string }) {
 ### Pattern 2: Multi-Kind Coordination with Manifest Linking
 
 ```tsx
-import { NostrPostComposer } from "@nostr-post/react";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { NostrPostComposer } from "@stufftr/react";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 const articleManifest: NostrPostManifest = {
   id: "article-v1",
@@ -1722,8 +1727,8 @@ export function ArticlePublisher({ pubkey }: { pubkey: string }) {
 ### Pattern 3: Field Visibility & Read-Only Fields
 
 ```tsx
-import { NostrPostComposer, NostrPostView } from "@nostr-post/react";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { NostrPostComposer, NostrPostView } from "@stufftr/react";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 const manifest: NostrPostManifest = {
   id: "review-v1",
@@ -1783,8 +1788,8 @@ export function ReviewPublisher({ pubkey }: { pubkey: string }) {
 ### Pattern 4: Complex Form with Arrays
 
 ```tsx
-import { NostrPostComposer } from "@nostr-post/react";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { NostrPostComposer } from "@stufftr/react";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 const eventManifest: NostrPostManifest = {
   id: "event-v1",
@@ -1838,8 +1843,8 @@ export function EventPublisher({ pubkey }: { pubkey: string }) {
 ### Pattern 5: Custom Validation Before Publishing
 
 ```typescript
-import { coordinateEvents, validateManifest } from "@nostr-post/core";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { coordinateEvents, validateManifest } from "@stufftr/core";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 async function publishWithValidation(
   manifest: NostrPostManifest,
@@ -1889,7 +1894,7 @@ async function publishWithValidation(
 2. **Use TypeScript** for better type safety and autocomplete
 
    ```typescript
-   import type { NostrPostManifest, PostField } from "@nostr-post/core/types";
+   import type { NostrPostManifest, PostField } from "@stufftr/core/types";
    ```
 
 3. **Define default values in manifests** rather than component props
@@ -1984,7 +1989,7 @@ Make sure users have a Nostr extension installed and properly configured.
 **Solution:**
 
 ```tsx
-import { useNostrAuth } from '@nostr-post/react';
+import { useNostrAuth } from '@stufftr/react';
 
 function AppWithFallback() {
   const { pubkey, error } = useNostrAuth();
@@ -2013,7 +2018,7 @@ Check your manifest structure for required fields and valid types.
 **Solution:**
 
 ```typescript
-import { validateManifest } from "@nostr-post/core";
+import { validateManifest } from "@stufftr/core";
 
 const validation = validateManifest(manifest);
 if (!validation.success) {
@@ -2035,7 +2040,7 @@ Check relay connectivity, event publishing, and filter matching.
 **Debugging Steps:**
 
 ```typescript
-import { useNostrEvents } from "@nostr-post/react";
+import { useNostrEvents } from "@stufftr/react";
 
 const { events, isLoading } = useNostrEvents({
   kinds: [1],
@@ -2068,7 +2073,7 @@ The NIP-98 authentication header might be missing or invalid.
 // 3. Verify file size limits (~50MB typical)
 
 // For custom uploads, manually implement NIP-98:
-import { signEvent } from "@nostr-post/signer";
+import { signEvent } from "@stufftr/signer";
 
 const httpEvent = {
   kind: 27235,
@@ -2147,7 +2152,7 @@ The dark mode selector requires specific CSS setup.
 <NostrPostComposer dark={true} />
 
 // Option 3: Add CSS
-document.querySelector('nostr-post-composer')?.classList.add('dark');
+document.querySelector('str-post-composer')?.classList.add('dark');
 
 // Ensure CSS supports :host-context(.dark)
 css`
@@ -2166,15 +2171,15 @@ Ensure plugin is imported and registered.
 
 ```typescript
 // ✅ Correct - import registers plugin
-import "@nostr-post/plugin-geo"; // Side effect registration
-import { NostrPostComposer } from "@nostr-post/react";
+import "@stufftr/plugin-geo"; // Side effect registration
+import { NostrPostComposer } from "@stufftr/react";
 
 // ❌ Wrong - plugin not registered
-import { NostrPostComposer } from "@nostr-post/react";
-// Missing: import '@nostr-post/plugin-geo';
+import { NostrPostComposer } from "@stufftr/react";
+// Missing: import '@stufftr/plugin-geo';
 
 // Verify plugin is registered:
-import { getPlugin } from "@nostr-post/plugins/registry";
+import { getPlugin } from "@stufftr/plugins/registry";
 console.log(getPlugin("geo")); // Should not be null
 ```
 
@@ -2189,6 +2194,6 @@ console.log(getPlugin("geo")); // Should not be null
 
 ## Support
 
-- 🐛 [Report Issues](https://github.com/saintego/nostr-post/issues)
-- 💬 [Discussions](https://github.com/saintego/nostr-post/discussions)
+- 🐛 [Report Issues](https://github.com/stufftr-org/kit/issues)
+- 💬 [Discussions](https://github.com/stufftr-org/kit/discussions)
 - 📚 [Main README](./README.md)

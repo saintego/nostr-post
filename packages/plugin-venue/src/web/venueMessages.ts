@@ -52,7 +52,7 @@ export const DEFAULT_VENUE_WIKI_MESSAGES: VenueWikiMessages = {
   googleShortLooking: 'Looking it up on Google…',
 };
 
-/** User-facing text of <np-venue-view> (overridable via its `messages` property) */
+/** User-facing text of <str-venue-view> (overridable via its `messages` property) */
 export interface VenueViewMessages {
   viewOnOsm: string;
   googleMaps: string;
@@ -75,7 +75,7 @@ export const DEFAULT_VENUE_VIEW_MESSAGES: VenueViewMessages = {
   googleCard: 'On Google Maps',
 };
 
-/** User-facing text of <np-venue-input> (overridable via its `messages` property) */
+/** User-facing text of <str-venue-input> (overridable via its `messages` property) */
 export interface VenueInputMessages {
   /** Search box placeholder for the levels the field offers */
   searchPlaceholder: (levels: VenueLevel[]) => string;
@@ -131,7 +131,7 @@ export const DEFAULT_VENUE_INPUT_MESSAGES: VenueInputMessages = {
   clearVenue: 'Clear venue info',
 };
 
-/** User-facing text of <np-venue-entity-create> (overridable via its `messages` property) */
+/** User-facing text of <str-venue-entity-create> (overridable via its `messages` property) */
 export interface VenueCreateMessages {
   intro: string;
   searchPlaceholder: string;

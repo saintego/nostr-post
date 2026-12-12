@@ -1,15 +1,15 @@
 /**
- * <np-payment-view> and <np-payment-input>: the `payment` field. The view
- * shows each value as a card of its method: Lightning as <np-lightning> (its LNURL QR, invoices,
- * zaps), static methods (on-chain Bitcoin) as <np-payment-qr>, with the field's preset amounts
+ * <str-payment-view> and <str-payment-input>: the `payment` field. The view
+ * shows each value as a card of its method: Lightning as <str-lightning> (its LNURL QR, invoices,
+ * zaps), static methods (on-chain Bitcoin) as <str-payment-qr>, with the field's preset amounts
  * (`metadata.amounts`). A page showing the field passes whose it is (`.author`, hex; also
  * `.recipient`) and what is zapped (`.address`), so a Lightning address on it can be zapped. The
  * cards are a grid; with `grid-items` they become items of the parent's grid. The input edits the
  * values, one box each ("Add" with `metadata.multiple`), saying what it recognised.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { paymentTexts, presetAmounts } from '../core';
@@ -19,9 +19,9 @@ import { lightningStyles } from './lightningStyles';
 import { DEFAULT_PAYMENT_MESSAGES, type PaymentMessages } from './paymentMessages';
 import './paymentQr';
 
-@customElement('np-payment-view')
-export class NpPaymentView extends NpElement {
-  static override styles = [...npStyles, lightningStyles];
+@customElement('str-payment-view')
+export class StrPaymentView extends StrElement {
+  static override styles = [...strStyles, lightningStyles];
 
   @property({ attribute: false }) value?: string | string[];
   @property({ attribute: false }) field?: PostField;
@@ -45,7 +45,7 @@ export class NpPaymentView extends NpElement {
         const detected = detectPayment(value);
         if (!detected) return nothing;
         if (detected.method.dynamic) {
-          return html`<np-lightning
+          return html`<str-lightning
             .target=${detected.value}
             .recipient=${this.recipient ?? this.author}
             .address=${this.address}
@@ -53,22 +53,22 @@ export class NpPaymentView extends NpElement {
             .privateContext=${this.privateContext}
             .messages=${this.messages}
             exportparts="card, button, input"
-          ></np-lightning>`;
+          ></str-lightning>`;
         }
-        return html`<np-payment-qr
+        return html`<str-payment-qr
           .value=${detected.value}
           .amounts=${amounts}
           .messages=${this.messages}
           exportparts="card, button, input"
-        ></np-payment-qr>`;
+        ></str-payment-qr>`;
       })}
     </div>`;
   }
 }
 
-@customElement('np-payment-input')
-export class NpPaymentInput extends NpElement {
-  static override styles = [...npStyles, lightningStyles];
+@customElement('str-payment-input')
+export class StrPaymentInput extends StrElement {
+  static override styles = [...strStyles, lightningStyles];
 
   @property({ attribute: false }) value?: string | string[];
   @property({ attribute: false }) field?: PostField;
@@ -102,7 +102,7 @@ export class NpPaymentInput extends NpElement {
       .map((r) => detectPayment(r)?.value ?? r);
     const value = kept.length === 0 ? undefined : this._multiple ? kept : kept[0];
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', { detail: { value }, bubbles: true, composed: true })
+      new CustomEvent('str-value-changed', { detail: { value }, bubbles: true, composed: true })
     );
   }
 
@@ -111,9 +111,9 @@ export class NpPaymentInput extends NpElement {
     if (!row.trim()) return nothing;
     const detected = detectPayment(row);
     if (!detected)
-      return html`<span class="np-field-error" part="error">${m.invalidPayment}</span>`;
+      return html`<span class="str-field-error" part="error">${m.invalidPayment}</span>`;
     const name = m.methods[detected.method.id]?.name ?? detected.method.name;
-    return html`<span class="np-hint">${m.detected(detected.method.icon, name)} ✓</span>`;
+    return html`<span class="str-hint">${m.detected(detected.method.icon, name)} ✓</span>`;
   }
 
   override render() {
@@ -125,7 +125,7 @@ export class NpPaymentInput extends NpElement {
         return html`<div>
           <div class="ln-row">
             <input
-              class="np-input ${invalid ? 'np-invalid' : ''}"
+              class="str-input ${invalid ? 'str-invalid' : ''}"
               part="input"
               .value=${row}
               placeholder=${m.placeholder}
@@ -140,7 +140,7 @@ export class NpPaymentInput extends NpElement {
               rows.length > 1
                 ? html`<button
                     type="button"
-                    class="np-button np-small"
+                    class="str-button str-small"
                     part="button"
                     @click=${() => this._emit(rows.filter((_, i) => i !== index))}
                   >
@@ -157,7 +157,7 @@ export class NpPaymentInput extends NpElement {
           ? html`<div>
               <button
                 type="button"
-                class="np-button np-small"
+                class="str-button str-small"
                 part="button"
                 @click=${() => {
                   this._blank += 1;
@@ -174,7 +174,7 @@ export class NpPaymentInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-payment-view': NpPaymentView;
-    'np-payment-input': NpPaymentInput;
+    'str-payment-view': StrPaymentView;
+    'str-payment-input': StrPaymentInput;
   }
 }

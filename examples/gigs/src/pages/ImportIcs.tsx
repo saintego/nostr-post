@@ -1,6 +1,6 @@
-import { fromSource, importedFilter } from '@nostr-post/calendar';
-import { draftFormatId, type IcsDraft, icsToDrafts } from '@nostr-post/calendar/ics';
-import { fetchEvents, knownPublicKey, type SignedEvent } from '@nostr-post/signer';
+import { fromSource, importedFilter } from '@stufftr/calendar';
+import { draftFormatId, type IcsDraft, icsToDrafts } from '@stufftr/calendar/ics';
+import { fetchEvents, knownPublicKey, type SignedEvent } from '@stufftr/signer';
 import { useEffect, useRef, useState } from 'react';
 import { addressOf } from '../lib/draft';
 import { GIG_MANIFEST } from '../lib/manifests';
@@ -31,7 +31,7 @@ async function importedElsewhere(drafts: IcsDraft[]): Promise<Map<string, Signed
 function AlreadyThere({ events }: { events: SignedEvent[] | undefined }) {
   if (!events?.length) return null;
   return (
-    <span className="np-hint">
+    <span className="str-hint">
       {' '}
       · already on Nostr:{' '}
       {events.map((event, i) => {
@@ -51,10 +51,10 @@ function AlreadyThere({ events }: { events: SignedEvent[] | undefined }) {
 
 /** One draft in the composer, to check and publish */
 function DraftComposer({ draft }: { draft: IcsDraft }) {
-  const ref = useRef<HTMLElementTagNameMap['nostr-post-composer']>(null);
+  const ref = useRef<HTMLElementTagNameMap['str-post-composer']>(null);
   useEffect(() => ref.current?.scrollIntoView({ behavior: 'smooth' }), []);
   return (
-    <nostr-post-composer
+    <str-post-composer
       ref={ref}
       manifest={GIG_MANIFEST}
       defaultFormatId={draftFormatId(draft)}
@@ -81,7 +81,7 @@ export function ImportIcs() {
   return (
     <>
       <h2>Import from a calendar (.ics)</h2>
-      <p className="np-hint">
+      <p className="str-hint">
         E.g. Facebook's export of your events. Each event is checked by you before it's published;
         importing the same file again updates the events instead of adding copies. Events someone
         already imported from the same page are linked, to RSVP there instead.
@@ -101,7 +101,7 @@ export function ImportIcs() {
               {d.private ? (
                 <em>(private: not offered)</em>
               ) : (
-                <button type="button" className="np-button" onClick={() => setReviewing(d)}>
+                <button type="button" className="str-button" onClick={() => setReviewing(d)}>
                   Review
                 </button>
               )}

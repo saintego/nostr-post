@@ -1,5 +1,5 @@
 /**
- * Styles of <np-hashtag-input> (colors from the --np-* tokens, light and dark)
+ * Styles of <str-hashtag-input> (colors from the --str-* tokens, light and dark)
  */
 
 import { css } from 'lit';
@@ -14,28 +14,28 @@ export const hashtagInputStyles = css`
     gap: 0.5rem;
   }
 
-  /* Looks like np-input, with chips inside */
+  /* Looks like str-input, with chips inside */
   .chip-box {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     align-items: center;
     min-height: 2.75em;
-    padding: var(--np-space-1) var(--np-space-2);
-    border: 1px solid var(--np-color-outline);
-    border-radius: var(--np-radius-xs);
-    background: var(--np-color-surface-container-lowest);
+    padding: var(--str-space-1) var(--str-space-2);
+    border: 1px solid var(--str-color-outline);
+    border-radius: var(--str-radius-xs);
+    background: var(--str-color-surface-container-lowest);
     cursor: text;
   }
   .chip-box:focus-within {
-    border-color: var(--np-color-primary);
-    box-shadow: inset 0 0 0 1px var(--np-color-primary);
+    border-color: var(--str-color-primary);
+    box-shadow: inset 0 0 0 1px var(--str-color-primary);
   }
 
   .chip {
     border-color: transparent;
-    background: var(--np-color-tertiary-container);
-    color: var(--np-color-on-tertiary-container);
+    background: var(--str-color-tertiary-container);
+    color: var(--str-color-on-tertiary-container);
   }
   .chip .remove {
     background: none;
@@ -43,7 +43,7 @@ export const hashtagInputStyles = css`
     cursor: pointer;
     color: inherit;
     padding: 0 2px;
-    font-size: var(--np-text-lg);
+    font-size: var(--str-text-lg);
     line-height: 1;
   }
 

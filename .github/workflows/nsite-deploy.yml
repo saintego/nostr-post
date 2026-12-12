@@ -8,7 +8,7 @@ name: nsite deploy (reusable)
 #     build:   # build the site, then: actions/upload-artifact with `name: site`
 #     deploy:
 #       needs: build
-#       uses: saintego/nostr-post/.github/workflows/nsite-deploy.yml@<commit sha>
+#       uses: stufftr-org/kit/.github/workflows/nsite-deploy.yml@<commit sha>
 #       with: { artifact: site, name: docs, pubkey: npub1… }
 #       secrets: { sec: ${{ secrets.NSITE_SEC }} }
 #

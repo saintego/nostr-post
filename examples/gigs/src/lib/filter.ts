@@ -3,7 +3,7 @@
  * can be shared, and remembered for the next visit; and the cities picked before.
  */
 
-import type { NominatimResult } from '@nostr-post/plugin-venue';
+import type { NominatimResult } from '@stufftr/plugin-venue';
 import { store } from './store';
 
 /** The views: the agenda's view and number of days */

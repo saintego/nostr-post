@@ -1,29 +1,29 @@
 /**
- * @nostr-post/calendar - <nostr-calendar-event>
+ * @stufftr/calendar - <str-calendar-event>
  *
  * One calendar event by its address (`.address`, `31922|31923:<pubkey>:<d-tag>`): web's
- * <nostr-post-address> with the calendar manifest, which loads the newest version and shows it
+ * <str-post-address> with the calendar manifest, which loads the newest version and shows it
  * (title, date, place, participants, RSVP, Add to calendar, .ics). The calendar's kind view: a post linking an event
  * (`nostr:naddr…`) shows it like this. With `thread`, an event's own page: its comments,
- * reactions and update comments too (a <nostr-post-feed> of the one event), and the
- * manifest's `sections` (`<nostr-post-sections>`), e.g. the photos and videos of the event and
+ * reactions and update comments too (a <str-post-feed> of the one event), and the
+ * manifest's `sections` (`<str-post-sections>`), e.g. the photos and videos of the event and
  * of everything referencing it, comments included.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import '@nostr-post/plugin-media/web';
-import { npExportParts } from '@nostr-post/ui';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import '@nostr-post/web';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import '@stufftr/plugin-media/web';
+import { strExportParts } from '@stufftr/ui';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import '@stufftr/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { CALENDAR_EVENT_MANIFEST } from '../calendarManifest';
 import { isCalendarEventAddress } from '../rsvp';
 
-@customElement('nostr-calendar-event')
-export class NostrCalendarEvent extends NpElement {
+@customElement('str-calendar-event')
+export class NostrCalendarEvent extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: block;
@@ -47,20 +47,20 @@ export class NostrCalendarEvent extends NpElement {
 
   override render() {
     if (!isCalendarEventAddress(this.address)) return nothing;
-    return html`<nostr-post-address
-      exportparts=${npExportParts}
+    return html`<str-post-address
+      exportparts=${strExportParts}
       .address=${this.address}
       .relays=${this.relays}
       .manifest=${this.manifest}
       .thread=${this.thread}
       .editable=${this.editable}
       .hideSections=${this.hideSections}
-    ></nostr-post-address>`;
+    ></str-post-address>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-calendar-event': NostrCalendarEvent;
+    'str-calendar-event': NostrCalendarEvent;
   }
 }

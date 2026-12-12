@@ -1,5 +1,5 @@
 /**
- * Template parts of <np-date-input>: the time zone picker and the messages under the inputs.
+ * Template parts of <str-date-input>: the time zone picker and the messages under the inputs.
  */
 
 import { html, type TemplateResult } from 'lit';
@@ -16,17 +16,17 @@ export const renderTimeZoneInput = (
   <label>
     ${label}
     <input
-      class="tz np-input"
+      class="tz str-input"
       part="input"
       type="text"
-      list="np-date-time-zones"
+      list="str-date-time-zones"
       autocomplete="off"
       aria-invalid=${invalid ? 'true' : 'false'}
       .value=${tzid ?? defaultTimeZone()}
       @focus=${(e: Event) => (e.target as HTMLInputElement).select()}
       @change=${(e: Event) => onChange((e.target as HTMLInputElement).value.trim())}
     />
-    <datalist id="np-date-time-zones">
+    <datalist id="str-date-time-zones">
       ${timeZones().map((zone) => html`<option value=${zone}></option>`)}
     </datalist>
   </label>
@@ -47,6 +47,6 @@ export const renderDateProblems = (
     problems.unknownZone !== undefined ? m.unknownTimeZone(problems.unknownZone) : undefined,
   ];
   return texts.flatMap((text) =>
-    text ? [html`<p class="error np-field-error" role="alert">${text}</p>`] : []
+    text ? [html`<p class="error str-field-error" role="alert">${text}</p>`] : []
   );
 };

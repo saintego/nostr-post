@@ -1,4 +1,4 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { describe, expect, it } from 'vitest';
 import { formJsonSchema, parseFormJson } from './formJson';
 import type { NostrUIPlugin } from './types';

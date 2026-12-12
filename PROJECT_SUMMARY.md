@@ -1,4 +1,4 @@
-# Project Summary - nostr-post Monorepo
+# Project Summary - stufftr Monorepo
 
 **Date:** February 27, 2026  
 **Status:** All Core Packages Complete ✅  
@@ -21,11 +21,11 @@ All phases of development complete:
 
 | Package                 | Purpose                                             | Status      |
 | ----------------------- | --------------------------------------------------- | ----------- |
-| **@nostr-post/core**    | Event coordination, manifest validation (zero deps) | ✅ Complete |
-| **@nostr-post/signer**  | NIP-07 signing, relay communication                 | ✅ Complete |
-| **@nostr-post/plugins** | Plugin registry + interface with hooks              | ✅ Complete |
-| **@nostr-post/web**     | Lit web components (composer, view, feed)           | ✅ Complete |
-| **@nostr-post/react**   | React hooks + wrapper components                    | ✅ Complete |
+| **@stufftr/core**    | Event coordination, manifest validation (zero deps) | ✅ Complete |
+| **@stufftr/signer**  | NIP-07 signing, relay communication                 | ✅ Complete |
+| **@stufftr/plugins** | Plugin registry + interface with hooks              | ✅ Complete |
+| **@stufftr/web**     | Lit web components (composer, view, feed)           | ✅ Complete |
+| **@stufftr/react**   | React hooks + wrapper components                    | ✅ Complete |
 
 ### Plugin Packages (6) - All Complete ✅
 
@@ -68,23 +68,23 @@ All phases of development complete:
             (React, Vue, Next.js)
                       │
      ┌────────────────▼─────────────────┐
-     │ @nostr-post/react + Plugins      │
+     │ @stufftr/react + Plugins      │
      │ (Hooks + Components)             │
      └────────────────┬─────────────────┘
                       │
      ┌────────────────▼─────────────────┐
-     │ @nostr-post/web                  │
+     │ @stufftr/web                  │
      │ (Lit Web Components)             │
      │ composer, view, feed             │
      └────────────────┬─────────────────┘
                       │
      ┌────────────────▼──────────────────┐
-     │ @nostr-post/signer               │
-     │ @nostr-post/plugins (registry)   │
+     │ @stufftr/signer               │
+     │ @stufftr/plugins (registry)   │
      └────────────────┬──────────────────┘
                       │
      ┌────────────────▼──────────────────┐
-     │ @nostr-post/core                 │
+     │ @stufftr/core                 │
      │ (Zero Dependencies)              │
      │ validation, coordination, NIP-78 │
      └──────────────────────────────────┘
@@ -139,37 +139,37 @@ All phases of development complete:
 ## Architecture
 
 ```
-@nostr-post/core (Headless - COMPLETE ✅)
+@stufftr/core (Headless - COMPLETE ✅)
     ↓
-@nostr-post/plugins (Complete ✅)
+@stufftr/plugins (Complete ✅)
     ↓
-@nostr-post/web (Complete ✅)
+@stufftr/web (Complete ✅)
     ↓
-@nostr-post/react (Complete ✅)
+@stufftr/react (Complete ✅)
 ```
 
 ### What Each Package Does
 
-1. **@nostr-post/core** ✅
+1. **@stufftr/core** ✅
    - Pure TypeScript logic
    - Zero UI dependencies
    - Manifest parsing and validation
    - Multi-event coordination
    - Splits data across Nostr kinds (1, 30078, 30023, etc.)
 
-2. **@nostr-post/plugins** ✅
+2. **@stufftr/plugins** ✅
    - Framework-agnostic plugin definitions
    - Stars, media, markdown, geo plugins
    - Plugin registry system
    - Integrated with web components
 
-3. **@nostr-post/web** ✅
+3. **@stufftr/web** ✅
    - Lit-based Web Components
-   - `<nostr-post-composer>`, `<nostr-post-view>`, `<nostr-post-feed>`
+   - `<str-post-composer>`, `<str-post-view>`, `<str-post-feed>`
    - Works in any framework (vanilla JS, React, Vue, Svelte, etc.)
    - Automatic plugin loading and rendering
 
-4. **@nostr-post/react** ✅
+4. **@stufftr/react** ✅
    - React wrappers around web components
    - TypeScript hooks: useNostrAuth, useNostrEvents, useNostrPublish
    - Components: NostrPostComposer, NostrPostView, NostrPostFeed
@@ -260,9 +260,9 @@ The package.json exports are configured:
 Usage:
 
 ```typescript
-import type { NostrPostManifest } from "@nostr-post/core/types";
-import { validateManifest } from "@nostr-post/core/manifest";
-import { coordinateEvents } from "@nostr-post/core/coordinator";
+import type { NostrPostManifest } from "@stufftr/core/types";
+import { validateManifest } from "@stufftr/core/manifest";
+import { coordinateEvents } from "@stufftr/core/coordinator";
 ```
 
 ## Next Steps
@@ -271,10 +271,10 @@ import { coordinateEvents } from "@nostr-post/core/coordinator";
 
 All 4 packages are implemented and working:
 
-- ✅ @nostr-post/core - Manifest system and event coordination
-- ✅ @nostr-post/plugins - 4 core plugins with registry
-- ✅ @nostr-post/web - Web components with plugin integration
-- ✅ @nostr-post/react - React wrappers with hooks
+- ✅ @stufftr/core - Manifest system and event coordination
+- ✅ @stufftr/plugins - 4 core plugins with registry
+- ✅ @stufftr/web - Web components with plugin integration
+- ✅ @stufftr/react - React wrappers with hooks
 - ✅ Examples - basic, react-demo, nextjs-demo all functional
 - ✅ Tools - manifest-creator visual editor
 
@@ -289,7 +289,7 @@ All 4 packages are implemented and working:
 
 2. **Testing & Stability**
 
-- Add unit tests for @nostr-post/core validation functions
+- Add unit tests for @stufftr/core validation functions
 - Test EventCoordinator edge cases
 - Integration tests for manifest → events flow
 - E2E tests for web components and new scenario manifests
@@ -323,7 +323,7 @@ pnpm clean
 ## File Structure
 
 ```
-nostr-post/
+kit/
 ├── packages/
 │   └── core/                       ✅ Complete
 │       ├── dist/                   # Compiled output

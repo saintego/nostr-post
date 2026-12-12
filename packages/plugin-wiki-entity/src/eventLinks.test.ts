@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const fetchEvents = vi.fn();
-vi.mock('@nostr-post/signer', () => ({
+vi.mock('@stufftr/signer', () => ({
   fetchEvents: (...args: unknown[]) => fetchEvents(...args),
 }));
 

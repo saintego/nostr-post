@@ -1,5 +1,5 @@
 /**
- * <np-qr>: text as a QR code, with the text under it (long ones, like Lightning invoices,
+ * <str-qr>: text as a QR code, with the text under it (long ones, like Lightning invoices,
  * shortened in the middle; `caption` shows and copies other text, e.g. the address of a
  * `bitcoin:` URI), Copy, and a link that opens it: "Open in wallet" for `lightning:`, `bitcoin:`
  * and `nostr:` URIs, "Open link" for `https:` links. A tap on the code opens it full screen, for
@@ -7,10 +7,10 @@
  * Parts: `image`, `text`, `button`, `link`.
  */
 
-import '@nostr-post/ui/web/copy';
-import '@nostr-post/ui/web/dialog';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import type { NpDialog } from '@nostr-post/ui/web/dialog';
+import '@stufftr/ui/web/copy';
+import '@stufftr/ui/web/dialog';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import type { StrDialog } from '@stufftr/ui/web/dialog';
 import { html, nothing } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
@@ -31,9 +31,9 @@ export const shortText = (text: string): string =>
  */
 export const qrWidthRem = (modules: number): number => Math.max(12, modules * 0.25);
 
-@customElement('np-qr')
-export class NpQr extends NpElement {
-  static override styles = [...npStyles, qrStyles];
+@customElement('str-qr')
+export class StrQr extends StrElement {
+  static override styles = [...strStyles, qrStyles];
 
   @property() text = '';
   /** Shown under the code and copied instead of the text, e.g. an address without `bitcoin:` */
@@ -44,7 +44,7 @@ export class NpQr extends NpElement {
   @property({ type: Boolean, attribute: 'show-link' }) showLink = true;
   @property({ attribute: false }) messages: Partial<QrMessages> = {};
 
-  @query('np-dialog') _dialog?: NpDialog;
+  @query('str-dialog') _dialog?: StrDialog;
 
   get _m(): QrMessages {
     return { ...DEFAULT_QR_MESSAGES, ...this.messages };
@@ -55,18 +55,18 @@ export class NpQr extends NpElement {
     if (!this.showLink || !scheme) return nothing;
     const m = this._m;
     return scheme === 'https:'
-      ? html`<a class="np-button np-small" part="link" href=${text} target="_blank" rel="noopener noreferrer"
+      ? html`<a class="str-button str-small" part="link" href=${text} target="_blank" rel="noopener noreferrer"
           >${m.openLink}</a
         >`
-      : html`<a class="np-button np-small np-filled" part="link" href=${text}>${m.openInApp}</a>`;
+      : html`<a class="str-button str-small str-filled" part="link" href=${text}>${m.openInApp}</a>`;
   }
 
   /** The code large on white, for scanning with another phone */
   _fullScreen(svg: string, shown: string) {
-    return html`<np-dialog heading=${this._m.qrCode} backdrop-close>
+    return html`<str-dialog heading=${this._m.qrCode} backdrop-close>
       <div class="qr-large">${unsafeHTML(svg)}</div>
       <p class="qr-text qr-large-text">${shown}</p>
-    </np-dialog>`;
+    </str-dialog>`;
   }
 
   override render() {
@@ -74,7 +74,7 @@ export class NpQr extends NpElement {
     if (!text) return nothing;
     const m = this._m;
     const svg = qrSvg(text, { label: m.qrCode });
-    if (!svg.success) return html`<p class="np-message np-error">${m.tooLong}</p>`;
+    if (!svg.success) return html`<p class="str-message str-error">${m.tooLong}</p>`;
     const matrix = qrMatrix(text);
     const width = matrix.success ? qrWidthRem(matrix.data.size) : 12;
     const shown = this.caption?.trim() || text;
@@ -92,7 +92,7 @@ export class NpQr extends NpElement {
       </button>
       ${this.showText ? html`<span class="qr-text" part="text" title=${shown}>${shortText(shown)}</span>` : nothing}
       <div class="qr-actions">
-        <np-copy .text=${shown} exportparts="button"></np-copy>
+        <str-copy .text=${shown} exportparts="button"></str-copy>
         ${this._link(text)}
       </div>
       ${this._fullScreen(svg.data, shown)}
@@ -102,6 +102,6 @@ export class NpQr extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-qr': NpQr;
+    'str-qr': StrQr;
   }
 }

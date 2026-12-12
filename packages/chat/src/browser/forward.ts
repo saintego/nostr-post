@@ -1,6 +1,6 @@
 /** Forwarding a message to another chat, and saving its files */
 
-import { ok, type Result } from '@nostr-post/local';
+import { ok, type Result } from '@stufftr/local';
 import type { Chat } from '../chat';
 import { textMessage, typedContent, typedMessage } from '../messages';
 import type { ChatMessage } from '../types';

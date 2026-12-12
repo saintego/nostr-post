@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nostr-post Wiki Demo</title>
+  <title>stufftr Wiki Demo</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -67,7 +67,7 @@
     button:hover { background: #6d28d9; }
     button.tag:hover { background: #ddd6fe; }
 
-    nostr-wiki-view, nostr-wiki-composer {
+    str-wiki-view, str-wiki-composer {
       display: block;
       margin-top: 1rem;
     }
@@ -138,7 +138,7 @@
 </head>
 <body>
   <div style="max-width:1100px;margin:0 auto">
-    <h1>nostr-post wiki</h1>
+    <h1>stufftr wiki</h1>
     <p class="subtitle">NIP-54 collaborative entity pages — kind:30818</p>
   </div>
 
@@ -168,7 +168,7 @@
         <button type="button" class="tag" onclick="setAndLoad('nostr')">nostr</button>
       </div>
 
-      <nostr-wiki-view id="wiki-view"></nostr-wiki-view>
+      <str-wiki-view id="wiki-view"></str-wiki-view>
     </div>
 
     <!-- Compose panel -->
@@ -181,7 +181,7 @@
       <input type="text" id="compose-entity-id" placeholder="e.g. pliny-the-elder" />
       <button type="button" onclick="loadComposer()">Load composer</button>
 
-      <nostr-wiki-composer id="wiki-composer"></nostr-wiki-composer>
+      <str-wiki-composer id="wiki-composer"></str-wiki-composer>
     </div>
 
     <!-- Unsigned event preview -->
@@ -202,7 +202,7 @@
       <h2>📦 Use via CDN (no build step)</h2>
       <pre>&lt;!-- 1. Load the bundle --&gt;
 &lt;script type="module"
-  src="https://saintego.github.io/nostr-post/nostr-post.js"&gt;
+  src="https://stufftr-org.github.io/kit/stufftr.js"&gt;
 &lt;/script&gt;
 
 &lt;!-- 2. Define your entity manifest --&gt;
@@ -224,8 +224,8 @@ const BEER_MANIFEST = {
 &lt;/script&gt;
 
 &lt;!-- 3. Drop in the elements --&gt;
-&lt;nostr-wiki-view   id="view"   entity-id="pliny-the-elder"&gt;&lt;/nostr-wiki-view&gt;
-&lt;nostr-wiki-composer id="composer" auto-publish&gt;&lt;/nostr-wiki-composer&gt;
+&lt;str-wiki-view   id="view"   entity-id="pliny-the-elder"&gt;&lt;/str-wiki-view&gt;
+&lt;str-wiki-composer id="composer" auto-publish&gt;&lt;/str-wiki-composer&gt;
 
 &lt;script type="module"&gt;
   // Wire the manifest (can't use HTML attributes for objects)
@@ -237,9 +237,9 @@ const BEER_MANIFEST = {
 
   <!-- Wiki bundle (loaded from local build for demo; swap for CDN URL in prod) -->
   <script type="module">
-    // The CDN bundle is at the Pages root — resolves to /nostr-post.js on GitHub Pages
-    // and to .pages-local/nostr-post.js when running `pnpm preview:pages` locally.
-    import '../../nostr-post.js';
+    // The CDN bundle is at the Pages root — resolves to /stufftr.js on GitHub Pages
+    // and to .pages-local/stufftr.js when running `pnpm preview:pages` locally.
+    import '../../stufftr.js';
 
     // ── Beer entity manifest ─────────────────────────────────────────────────
     const BEER_MANIFEST = {

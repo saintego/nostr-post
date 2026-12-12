@@ -5,11 +5,11 @@
  * fixed and hidden fields, relays, "Upload later"… Posts link the post type itself: the preset is
  * never a manifest of its own. Kept in a `SettingsStore`, one setting per preset, so they stay on
  * the device or sync between the user's devices like any setting (`presetSyncPart`; the last
- * write wins per preset). `@nostr-post/web` applies them (`applyPreset`) and makes the form of a
+ * write wins per preset). `@stufftr/web` applies them (`applyPreset`) and makes the form of a
  * composer's options (`composerOptionsManifest`).
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import {
   fail,
   ok,
@@ -17,7 +17,7 @@ import {
   type SettingsStore,
   type SettingValue,
   type SyncPart,
-} from '@nostr-post/local';
+} from '@stufftr/local';
 
 /** The manifest a preset posts with: a published one's address, a built-in id, or its JSON */
 export type PresetManifest = { address: string } | { id: string } | { json: NostrPostManifest };

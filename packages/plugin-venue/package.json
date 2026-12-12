@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-venue",
+  "name": "@stufftr/plugin-venue",
   "version": "0.1.0",
-  "description": "Venue/place plugin for nostr-post with OSM Nominatim search and optional Google Places",
+  "description": "Venue/place plugin for stufftr with OSM Nominatim search and optional Google Places",
   "type": "module",
   "exports": {
     ".": {
@@ -34,12 +34,12 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/plugin-geo": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/signer": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
-    "@nostr-post/wiki": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/plugin-geo": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/signer": "workspace:*",
+    "@stufftr/ui": "workspace:*",
+    "@stufftr/wiki": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-payment - On-chain Bitcoin
+ * @stufftr/plugin-payment - On-chain Bitcoin
  *
  * An on-chain address, bare or as a `bitcoin:` URI: segwit and taproot (`bc1…`) checked fully
  * (bech32 / bech32m checksum), legacy (`1…`, `3…`) by their format. Its QR payload is a BIP-21

@@ -1,10 +1,10 @@
-# @nostr-post/embed
+# @stufftr/embed
 
-Any nostr-post component as a snippet to paste into a website, or as a one-page site with a link
-preview (put online with [@nostr-post/nsite](../nsite/README.md)).
+Any stufftr component as a snippet to paste into a website, or as a one-page site with a link
+preview (put online with [@stufftr/nsite](../nsite/README.md)).
 
 ```ts
-import { buildEmbed, buildPage } from '@nostr-post/embed';
+import { buildEmbed, buildPage } from '@stufftr/embed';
 
 const snippet = buildEmbed({ component: 'agenda', attributes: { days: '7' } });
 const files = buildPage({ component: 'feed', attributes: {} }, { title: 'News' });
@@ -24,15 +24,15 @@ const files = buildPage({ component: 'feed', attributes: {} }, { title: 'News' }
   its title, text and picture.
 - `optionsManifest`, `optionsToAttributes`, `attributesToOptions`, `parseAttributes`: attributes as a
   form's values and back, for your own UI.
-- Snippets load the newest nostr-post build from `DEFAULT_CDN`.
+- Snippets load the newest stufftr build from `DEFAULT_CDN`.
 
 ## `/web`
 
-Importing `@nostr-post/embed/web` at app start adds "Embed / Share" to posts' "⋯" menu (the CDN
+Importing `@stufftr/embed/web` at app start adds "Embed / Share" to posts' "⋯" menu (the CDN
 bundle does it by itself); `no-embed` on the
 component, or on anything around it, leaves it out.
 
-- `loadEmbed()`: loads `<nostr-post-embed>`, to place it yourself. `.event` starts from an event,
+- `loadEmbed()`: loads `<str-post-embed>`, to place it yourself. `.event` starts from an event,
   `component` from a component, `.initial` gives starting attributes, `preview` shows it live. The
   form comes from the attributes each component declares; others can be typed as text.
 - `messages` overrides `DEFAULT_EMBED_MESSAGES`. Parts: `container`, `content`, `input`, `label`,

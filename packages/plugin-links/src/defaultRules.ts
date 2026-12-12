@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-links - The built-in rules: how links show
+ * @stufftr/plugin-links - The built-in rules: how links show
  *
  * Plain JSON-compatible data (see `LinkRule` in `rules.ts`). The first rule a link matches
  * decides its format: players of YouTube, Spotify, SoundCloud, Vimeo and Bandcamp (`embed`),

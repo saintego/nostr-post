@@ -1,4 +1,4 @@
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { ReferenceValue } from '../core';
@@ -20,10 +20,10 @@ const decodeValue = (value: unknown): ReferenceValue => {
   return { urls: [], p: [], q: [], a: [] };
 };
 
-@customElement('np-reference-view')
-export class NpReferenceView extends NpElement {
+@customElement('str-reference-view')
+export class StrReferenceView extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: block;
@@ -36,7 +36,7 @@ export class NpReferenceView extends NpElement {
     }
 
     a {
-      color: var(--np-color-info);
+      color: var(--str-color-info);
       text-decoration: none;
       overflow: hidden;
       text-overflow: ellipsis;

@@ -376,7 +376,7 @@ describe('coordinateEvents', () => {
     };
     const formData: FormData = { content: 'Test' };
     const config: CoordinatorConfig = {
-      manifestRef: '30078:pubkey123:nostr-post:test',
+      manifestRef: '30078:pubkey123:stufftr:test',
     };
 
     const result = coordinateEvents(manifest, formData, config);
@@ -384,7 +384,7 @@ describe('coordinateEvents', () => {
     expect(result.success).toBe(true);
     if (result.success) {
       const event = result.data.events[0];
-      expect(event.tags).toContainEqual(['a', '30078:pubkey123:nostr-post:test']);
+      expect(event.tags).toContainEqual(['a', '30078:pubkey123:stufftr:test']);
     }
   });
 
@@ -405,7 +405,7 @@ describe('coordinateEvents', () => {
     };
     const formData: FormData = { content: 'Test' };
     const config: CoordinatorConfig = {
-      manifestRef: '30078:pubkey123:nostr-post:test',
+      manifestRef: '30078:pubkey123:stufftr:test',
     };
 
     const result = coordinateEvents(manifest, formData, config);
@@ -887,11 +887,11 @@ describe('manifest label', () => {
   it('labels events with the manifest id, published or not', () => {
     expect(tagsOf(manifest)).toEqual(
       expect.arrayContaining([
-        ['L', 'nostr-post'],
-        ['l', 'beer-review-v1', 'nostr-post'],
+        ['L', 'stufftr'],
+        ['l', 'beer-review-v1', 'stufftr'],
       ])
     );
-    const address = `30078:${'a'.repeat(64)}:nostr-post:beer-review-v1`;
+    const address = `30078:${'a'.repeat(64)}:stufftr:beer-review-v1`;
     expect(tagsOf(manifest, { manifestRef: address })).toContainEqual(['a', address]);
   });
 

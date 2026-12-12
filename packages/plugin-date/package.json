@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-date",
+  "name": "@stufftr/plugin-date",
   "version": "0.1.0",
-  "description": "Date and time field plugin for nostr-post (NIP-52 date tags)",
+  "description": "Date and time field plugin for stufftr (NIP-52 date tags)",
   "type": "module",
   "exports": {
     ".": {
@@ -32,9 +32,9 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {

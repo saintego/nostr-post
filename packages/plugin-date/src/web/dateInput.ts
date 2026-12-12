@@ -1,14 +1,14 @@
 /**
- * @nostr-post/plugin-date - <np-date-input>
+ * @stufftr/plugin-date - <str-date-input>
  *
  * Date input: a date, or a date and time with a time zone, depending on the field's
  * precision (on calendar events: the kind of the selected publish format, `.activeKinds`).
  * Accepts .value (DateValue), .field (PostField) and .activeKinds.
- * Dispatches 'np-value-changed' with { detail: { value: DateValue | undefined } }.
+ * Dispatches 'str-value-changed' with { detail: { value: DateValue | undefined } }.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { datePrecision } from '../core';
@@ -22,10 +22,10 @@ import {
 import { renderDateProblems, renderTimeZoneInput } from './dateInputParts';
 import { type DateMessages, DEFAULT_DATE_MESSAGES } from './dateMessages';
 
-@customElement('np-date-input')
-export class NpDateInput extends NpElement {
+@customElement('str-date-input')
+export class StrDateInput extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: block;
@@ -41,12 +41,12 @@ export class NpDateInput extends NpElement {
     label {
       display: flex;
       flex-direction: column;
-      gap: var(--np-space-1);
-      font-size: var(--np-text-sm);
+      gap: var(--str-space-1);
+      font-size: var(--str-text-sm);
       font-weight: 500;
     }
 
-    label .np-input {
+    label .str-input {
       width: auto;
       font-weight: 400;
     }
@@ -56,7 +56,7 @@ export class NpDateInput extends NpElement {
     }
 
     .error {
-      margin: var(--np-space-1) 0 0;
+      margin: var(--str-space-1) 0 0;
     }
 
   `,
@@ -78,7 +78,7 @@ export class NpDateInput extends NpElement {
 
   private _emit(value: DateValue | undefined) {
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', { detail: { value }, bubbles: true, composed: true })
+      new CustomEvent('str-value-changed', { detail: { value }, bubbles: true, composed: true })
     );
   }
 
@@ -114,7 +114,7 @@ export class NpDateInput extends NpElement {
         <label>
           ${m.start}
           <input
-            class="np-input"
+            class="str-input"
             part="input"
             type=${type}
             .value=${shown(this.value?.start)}
@@ -127,7 +127,7 @@ export class NpDateInput extends NpElement {
               <label>
                 ${m.end}
                 <input
-                  class="np-input"
+                  class="str-input"
                   part="input"
                   type=${type}
                   min=${shown(this.value?.start)}
@@ -136,9 +136,9 @@ export class NpDateInput extends NpElement {
                   @change=${onDate('end')}
                 />
               </label>
-              <button type="button" class="np-button np-text np-small" part="button" @click=${this._removeEnd}>${m.removeEnd}</button>
+              <button type="button" class="str-button str-text str-small" part="button" @click=${this._removeEnd}>${m.removeEnd}</button>
             `
-            : html`<button type="button" class="np-button np-text np-small" part="button" @click=${() => {
+            : html`<button type="button" class="str-button str-text str-small" part="button" @click=${() => {
                 this._endShown = true;
               }}>${m.addEnd}</button>`
         }
@@ -157,6 +157,6 @@ export class NpDateInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-date-input': NpDateInput;
+    'str-date-input': StrDateInput;
   }
 }

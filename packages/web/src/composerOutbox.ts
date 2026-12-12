@@ -1,17 +1,17 @@
 /**
- * <nostr-post-composer>'s outbox in the browser: posts' queue and drafts (@nostr-post/posts,
+ * <str-post-composer>'s outbox in the browser: posts' queue and drafts (@stufftr/posts,
  * `queuePost`, `saveDraftItem`, `draftForComposer`) with the browser outbox (`browserOutbox`),
  * and the outbox's `sign` job for posts signed later.
  */
 
-import { deferredUploadsIn, type OutboxItem } from '@nostr-post/local';
+import { deferredUploadsIn, type OutboxItem } from '@stufftr/local';
 import {
   browserOutbox,
   connectionConditions,
   ensureOutboxRunner,
   registerOutboxJobs,
-} from '@nostr-post/local/browser';
-import { publishToSpace, spaceById } from '@nostr-post/local/private';
+} from '@stufftr/local/browser';
+import { publishToSpace, spaceById } from '@stufftr/local/private';
 import {
   draftForComposer,
   type OpenedDraft,
@@ -21,7 +21,7 @@ import {
   saveDraftItem,
   signedInPubkey,
   signQueuedPost,
-} from '@nostr-post/posts';
+} from '@stufftr/posts';
 import { html, nothing } from 'lit';
 import { type ComposerMessages, DEFAULT_COMPOSER_MESSAGES } from './composerMessages';
 import { composerSpace, type SpaceComposer } from './composerSpace';
@@ -88,14 +88,14 @@ const editHere = async (composer: MenuComposer, item: OutboxItem): Promise<void>
 export const renderComposerMenu = (composer: MenuComposer & { hideMenu: boolean }) =>
   composer.hideMenu
     ? nothing
-    : html`<nostr-post-menu
+    : html`<str-post-menu
         exportparts="button, menu, dialog, header"
         .composer=${composer}
         @outbox-edit=${(e: CustomEvent<OutboxItem>) => {
           e.stopPropagation();
           void editHere(composer, e.detail);
         }}
-      ></nostr-post-menu>`;
+      ></str-post-menu>`;
 
 /** Removes a draft, once published */
 export const removeDraft = (id: string): Promise<void> => browserOutbox().remove(id);

@@ -17,11 +17,11 @@ export const messageItems = (
   return [
     {
       label: m.forward,
-      run: () => void show(m.forward, 'np-chat-forward', () => import('./forwardElement')),
+      run: () => void show(m.forward, 'str-chat-forward', () => import('./forwardElement')),
     },
     ...(chat.attachments(message).length > 0
       ? [{ label: m.save, run: () => void saveFiles(chat, message).then(on.report) }]
       : []),
-    { label: m.info, run: () => void show(m.info, 'np-chat-info', () => import('./infoElement')) },
+    { label: m.info, run: () => void show(m.info, 'str-chat-info', () => import('./infoElement')) },
   ];
 };

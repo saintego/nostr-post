@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-completing-textarea> (suggestions while typing, e.g. `@` mentions),
+ * User-facing text of <str-completing-textarea> (suggestions while typing, e.g. `@` mentions),
  * with English defaults. The composer's `messages` override it (ComposerMessages extends it).
  */
 

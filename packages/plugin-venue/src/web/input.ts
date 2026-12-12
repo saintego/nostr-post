@@ -1,7 +1,7 @@
 /**
- * @nostr-post/plugin-venue - <np-venue-input>
+ * @stufftr/plugin-venue - <str-venue-input>
  *
- * Thin wrapper around <np-geo-input> that adds:
+ * Thin wrapper around <str-geo-input> that adds:
  *   - Nominatim venue search (returns OSM ID + display name)
  *   - Venue info card when a result is selected
  *
@@ -9,11 +9,11 @@
  * This component just adds venue identity on top.
  *
  * Value: VenueData object { geohash, lat, lon, name?, osmId?, osmType? }
- * Dispatches 'np-value-changed' with { detail: { value: VenueData } }.
+ * Dispatches 'str-value-changed' with { detail: { value: VenueData } }.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import {
@@ -26,7 +26,7 @@ import {
 } from '../core';
 
 // Ensure the geo input web component is registered
-import '@nostr-post/plugin-geo/web';
+import '@stufftr/plugin-geo/web';
 import { type GoogleMapsLink, parseGoogleMapsUrl } from '../googleLink';
 import { type GooglePlace, lookUpShortLink, placeLink } from '../googlePlaces';
 import { googleLinkFocus, searchGoogleLink, venueAtPoint } from '../googleSearch';
@@ -37,9 +37,9 @@ import { renderOsmResults, renderVenueCard } from './inputParts';
 import { venueInputStyles } from './inputStyles';
 import { DEFAULT_VENUE_INPUT_MESSAGES, type VenueInputMessages } from './venueMessages';
 
-@customElement('np-venue-input')
-export class NpVenueInput extends NpElement {
-  static override styles = [...npStyles, venueInputStyles];
+@customElement('str-venue-input')
+export class StrVenueInput extends StrElement {
+  static override styles = [...strStyles, venueInputStyles];
 
   @property({ type: Object })
   value: VenueData | null = null;
@@ -146,7 +146,7 @@ export class NpVenueInput extends NpElement {
           this.value = mergedValue;
           // Emit the resolved value so parent components get the complete data
           this.dispatchEvent(
-            new CustomEvent('np-value-changed', {
+            new CustomEvent('str-value-changed', {
               detail: { value: mergedValue },
               bubbles: true,
               composed: true,
@@ -292,7 +292,7 @@ export class NpVenueInput extends NpElement {
   // ── Geo input bridge ───────────────────────────────────────────
 
   /**
-   * When user interacts with <np-geo-input> (clicks map / uses geolocation),
+   * When user interacts with <str-geo-input> (clicks map / uses geolocation),
    * we get a plain geohash string. Wrap it as VenueData, clearing any existing
    * venue metadata since the user moved the pin manually.
    */
@@ -305,7 +305,7 @@ export class NpVenueInput extends NpElement {
       this.resolvedOsmId = null;
       this.value = null;
       this.dispatchEvent(
-        new CustomEvent('np-value-changed', {
+        new CustomEvent('str-value-changed', {
           detail: { value: null },
           bubbles: true,
           composed: true,
@@ -363,7 +363,7 @@ export class NpVenueInput extends NpElement {
   private emitValue(venue: VenueData) {
     this.value = venue;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', {
+      new CustomEvent('str-value-changed', {
         detail: { value: venue },
         bubbles: true,
         composed: true,
@@ -388,7 +388,7 @@ export class NpVenueInput extends NpElement {
   render() {
     // Several venues (`metadata.multiple`): the list adds them through this input's search
     if (this.config.multiple) {
-      return html`<np-venue-list .value=${this.value ?? []} .field=${this.field}></np-venue-list>`;
+      return html`<str-venue-list .value=${this.value ?? []} .field=${this.field}></str-venue-list>`;
     }
     if (this.searchOnly) {
       // A pasted Google place OSM doesn't have is set on the map, also in a list
@@ -403,13 +403,13 @@ export class NpVenueInput extends NpElement {
         
         ${
           this.isResolving
-            ? html`<div class="np-message np-info">🔄 Resolving OSM venue data…</div>`
+            ? html`<div class="str-message str-info">🔄 Resolving OSM venue data…</div>`
             : nothing
         }
         
         ${
           this.resolutionError
-            ? html`<div class="np-message np-error" part="error">❌ ${this.resolutionError}</div>`
+            ? html`<div class="str-message str-error" part="error">❌ ${this.resolutionError}</div>`
             : nothing
         }
         
@@ -422,20 +422,20 @@ export class NpVenueInput extends NpElement {
 
   /** The map: the venue's point, or zoomed to a pasted Google link's point for the author to click */
   private _renderMap() {
-    return html`<np-geo-input
+    return html`<str-geo-input
       .value=${this.value?.geohash ?? null}
       .focusPoint=${googleLinkFocus(this._googleLink)}
       .field=${this.field}
       .hideSearch=${true}
-      @np-value-changed=${this.onGeoValueChanged}
-    ></np-geo-input>`;
+      @str-value-changed=${this.onGeoValueChanged}
+    ></str-geo-input>`;
   }
 
   private renderVenueSearch() {
     return html`
       <div class="search-row">
         <input
-          class="search-input np-input" part="input"
+          class="search-input str-input" part="input"
           type="text"
           placeholder=${this.m.searchPlaceholder(this.levels)}
           .value=${this.searchQuery}
@@ -447,7 +447,7 @@ export class NpVenueInput extends NpElement {
           }}
         />
         <button
-          class="np-button" part="button"
+          class="str-button" part="button"
           @click=${() => this.doSearch()}
           ?disabled=${this.isSearching}
         >
@@ -485,6 +485,6 @@ export class NpVenueInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-venue-input': NpVenueInput;
+    'str-venue-input': StrVenueInput;
   }
 }

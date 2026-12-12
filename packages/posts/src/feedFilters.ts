@@ -1,7 +1,7 @@
-import { COMMENT_KIND } from '@nostr-post/core/comments';
-import { getManifestAvailableKinds } from '@nostr-post/core/manifestMappings';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
+import { COMMENT_KIND } from '@stufftr/core/comments';
+import { getManifestAvailableKinds } from '@stufftr/core/manifestMappings';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import type { FetchFilter, SignedEvent } from '@stufftr/signer';
 import { addressOf } from './threads';
 
 export const parseFilterTags = (input?: string): Record<string, string[]> => {
@@ -116,7 +116,7 @@ export const buildFetchFilters = ({
 /** Events asked for by default */
 const DEFAULT_LIMIT = 20;
 
-/** What <nostr-post-feed> asks relays for */
+/** What <str-post-feed> asks relays for */
 export interface FeedQuery {
   filters?: FetchFilter[];
   ids?: string[];

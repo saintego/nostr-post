@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-wiki-entity - Confirming pages found automatically
+ * @stufftr/plugin-wiki-entity - Confirming pages found automatically
  *
  * `resolveEntities` finds an entity's page by its links or its name (e.g. a performer an AI read
  * from a post), but a name can be someone else's and a link can be wrong. Such a value carries

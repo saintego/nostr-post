@@ -1,14 +1,14 @@
-/** "On this device" in "⋯" menus; <nostr-post-local> itself loads when it's opened */
+/** "On this device" in "⋯" menus; <str-post-local> itself loads when it's opened */
 
-import { waitingCount } from '@nostr-post/local/browser';
-import { DEFAULT_LOCAL_MESSAGES } from '@nostr-post/local/web';
-import { registerEventMenuItem } from '@nostr-post/plugins/entities';
+import { waitingCount } from '@stufftr/local/browser';
+import { DEFAULT_LOCAL_MESSAGES } from '@stufftr/local/web';
+import { registerEventMenuItem } from '@stufftr/plugins/entities';
 
 registerEventMenuItem({
   id: 'local',
   label: DEFAULT_LOCAL_MESSAGES.heading,
-  tagName: 'nostr-post-local',
-  load: () => import('@nostr-post/local/web/local'),
+  tagName: 'str-post-local',
+  load: () => import('@stufftr/local/web/local'),
   attributes: { 'no-edit': '' },
   count: waitingCount,
 });

@@ -4,7 +4,7 @@
 // from the wasm this build ships). A build plugin: for Vite (in `worker.plugins`, the database
 // worker is built on its own) and through `transform` for esbuild (the CDN's split build).
 //
-//   import { sqliteWasmFallback } from '@nostr-post/local/build';
+//   import { sqliteWasmFallback } from '@stufftr/local/build';
 //   worker: { format: 'es', plugins: () => [sqliteWasmFallback()] }
 
 import { createHash } from 'node:crypto';
@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 
 /** The main CDN's copy (GitHub Pages: CORS, served as application/wasm) */
 export const DEFAULT_SQLITE_WASM_FALLBACK =
-  'https://saintego.github.io/nostr-post/split/chunks/sqlite3.wasm';
+  'https://stufftr-org.github.io/kit/split/chunks/sqlite3.wasm';
 
 const SQLITE_JS = /@evolu[\\/]web[\\/]dist[\\/]src[\\/]Sqlite\.js$/;
 const LOAD = 'run.deps.nativeFetch(sqliteWasmUrl)';

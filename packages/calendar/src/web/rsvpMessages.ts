@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-rsvp>. Apps can override any of it with the component's
+ * User-facing text of <str-rsvp>. Apps can override any of it with the component's
  * `messages` property (e.g. for translations).
  */
 export interface RsvpMessages {

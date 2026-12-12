@@ -8,8 +8,8 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcff">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131318">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <!-- nostr-post from this site's root (GitHub Pages, PR previews); elsewhere use
-       https://saintego.github.io/nostr-post/ -->
+  <!-- stufftr from this site's root (GitHub Pages, PR previews); elsewhere use
+       https://stufftr-org.github.io/kit/ -->
   <link rel="stylesheet" href="../../ui.css">
   <!-- The theme before anything shows; app.js follows it from then on -->
   <script>
@@ -22,13 +22,13 @@
   <script src="https://signer.shardsigner.com/nostr-bridge.js" data-permissions="chats,marmot,sync,uploads" data-layout="floating"></script>
   <style>
     /* The theme: Nostr's purple, for every component */
-    :root { --np-color-primary: #8e30eb; --np-radius: 10px; }
-    :root.dark { --np-color-primary: #cfa4ff; --np-color-on-primary: #30005c; }
+    :root { --str-color-primary: #8e30eb; --str-radius: 10px; }
+    :root.dark { --str-color-primary: #cfa4ff; --str-color-on-primary: #30005c; }
     html, body { height: 100%; margin: 0; }
     /* The visible part: in Safari its toolbar covers the bottom of 100% */
     body { height: 100dvh; }
     body { display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
-    nostr-chat-panel { flex: 1; min-height: 0; }
+    str-chat-panel { flex: 1; min-height: 0; }
     /* The signer's widget: signed in, it's the account's picture at the top left (its requests open
        there too); signed out, its button is below the chat */
     body.signed-in #nostr-signer-container { inset: calc(0.25rem + env(safe-area-inset-top)) auto auto 0.5rem; container-type: inline-size; pointer-events: none; }
@@ -36,112 +36,112 @@
     body.signed-in #signer-place { width: 2.75rem; height: 2.5rem; }
     body.signed-out { padding-bottom: 5.5rem; }
     /* Where an open chat has its Back button there (phones, stacked), only requests show */
-    body:has(nostr-chat-panel[conversation][layout='stacked']) #nostr-signer-container::before { visibility: hidden; }
+    body:has(str-chat-panel[conversation][layout='stacked']) #nostr-signer-container::before { visibility: hidden; }
     @container (max-width: 4rem) {
-      body:has(nostr-chat-panel[conversation][layout='stacked']) #nostr-signer-container iframe { visibility: hidden; }
+      body:has(str-chat-panel[conversation][layout='stacked']) #nostr-signer-container iframe { visibility: hidden; }
     }
     @media (max-width: 44rem) {
-      body:has(nostr-chat-panel[conversation]) #nostr-signer-container::before { visibility: hidden; }
+      body:has(str-chat-panel[conversation]) #nostr-signer-container::before { visibility: hidden; }
       @container (max-width: 4rem) {
-        body:has(nostr-chat-panel[conversation]) #nostr-signer-container iframe { visibility: hidden; }
+        body:has(str-chat-panel[conversation]) #nostr-signer-container iframe { visibility: hidden; }
       }
     }
     /* Until the chat has loaded */
-    nostr-chat-panel:not(:defined) { display: grid; place-items: center; }
-    nostr-chat-panel:not(:defined) > * { display: none; }
-    nostr-chat-panel:not(:defined)::before { content: 'Loading…'; }
+    str-chat-panel:not(:defined) { display: grid; place-items: center; }
+    str-chat-panel:not(:defined) > * { display: none; }
+    str-chat-panel:not(:defined)::before { content: 'Loading…'; }
     [hidden] { display: none; }
-    form { display: flex; flex-direction: column; gap: var(--np-space-3); }
+    form { display: flex; flex-direction: column; gap: var(--str-space-3); }
   </style>
 </head>
-<body class="np-app">
-  <nostr-post-offline></nostr-post-offline>
-  <nostr-chat-panel id="panel" layout="auto" create="dm,group,channel">
+<body class="str-app">
+  <str-post-offline></str-post-offline>
+  <str-chat-panel id="panel" layout="auto" create="dm,group,channel">
     <span id="signer-place" slot="start"></span>
-    <np-account-switcher id="accounts" slot="start" hidden></np-account-switcher>
-    <button id="open-settings" slot="end" type="button" class="np-icon-button" aria-label="Settings" title="Settings">⚙</button>
-  </nostr-chat-panel>
+    <str-account-switcher id="accounts" slot="start" hidden></str-account-switcher>
+    <button id="open-settings" slot="end" type="button" class="str-icon-button" aria-label="Settings" title="Settings">⚙</button>
+  </str-chat-panel>
 
   <!-- The first sign-in is the signer's widget: this only adds accounts beside it -->
-  <np-dialog id="add-account" heading="Another account">
+  <str-dialog id="add-account" heading="Another account">
     <form id="bunker">
       <p>Keep another account on this device. Its messages arrive while you use this one.</p>
-      <label class="np-field">
-        <span class="np-label">Its bunker (Amber, nsec.app…)</span>
-        <input class="np-input" name="address" placeholder="bunker://…" required />
+      <label class="str-field">
+        <span class="str-label">Its bunker (Amber, nsec.app…)</span>
+        <input class="str-input" name="address" placeholder="bunker://…" required />
       </label>
-      <button type="submit" class="np-button np-filled">Connect</button>
-      <p id="bunker-error" class="np-message np-error" hidden></p>
-      <hr class="np-divider" />
-      <p class="np-hint">Or switch the signer at the top to another account. It has one at a time: this one is signed out of it, and stays in your list.</p>
-      <button id="sign-in" type="button" class="np-button np-tonal">Switch the signer's account</button>
+      <button type="submit" class="str-button str-filled">Connect</button>
+      <p id="bunker-error" class="str-message str-error" hidden></p>
+      <hr class="str-divider" />
+      <p class="str-hint">Or switch the signer at the top to another account. It has one at a time: this one is signed out of it, and stays in your list.</p>
+      <button id="sign-in" type="button" class="str-button str-tonal">Switch the signer's account</button>
     </form>
-  </np-dialog>
+  </str-dialog>
 
-  <np-dialog id="settings" heading="Settings">
+  <str-dialog id="settings" heading="Settings">
     <form id="options">
-      <div class="np-toolbar">
-        <button id="notify" type="button" class="np-button np-tonal">Turn on notifications</button>
-        <button id="open-accounts" type="button" class="np-button np-tonal" hidden>Another account</button>
-        <button id="get-chats" type="button" class="np-button np-tonal">Get chats from my other devices</button>
-        <nostr-post-install></nostr-post-install>
+      <div class="str-toolbar">
+        <button id="notify" type="button" class="str-button str-tonal">Turn on notifications</button>
+        <button id="open-accounts" type="button" class="str-button str-tonal" hidden>Another account</button>
+        <button id="get-chats" type="button" class="str-button str-tonal">Get chats from my other devices</button>
+        <str-post-install></str-post-install>
       </div>
-      <label class="np-field">
-        <span class="np-label">Theme</span>
-        <select class="np-input" name="scheme">
+      <label class="str-field">
+        <span class="str-label">Theme</span>
+        <select class="str-input" name="scheme">
           <option value="system">As the device</option><option value="light">Light</option><option value="dark">Dark</option>
         </select>
       </label>
-      <h3 class="np-title">Your chats on your devices</h3>
-      <p class="np-hint">Marmot messages are only in this browser. With sync they are also on your other devices and on the sync relay, encrypted. After you sign out, they are only there, and come back when you sign in.</p>
-      <p class="np-message np-warning">This example syncs through Evolu's test relay, which may delete data. Keep important chats on another device too.</p>
-      <nostr-post-sync id="sync"></nostr-post-sync>
-      <!-- The playground: each is an attribute of <nostr-chat-panel>, as set on the page above -->
-      <h3 class="np-title">Try the chat's parameters</h3>
-      <label class="np-field">
-        <span class="np-label">layout</span>
-        <select class="np-input" name="layout"><option>auto</option><option>split</option><option>stacked</option></select>
+      <h3 class="str-title">Your chats on your devices</h3>
+      <p class="str-hint">Marmot messages are only in this browser. With sync they are also on your other devices and on the sync relay, encrypted. After you sign out, they are only there, and come back when you sign in.</p>
+      <p class="str-message str-warning">This example syncs through Evolu's test relay, which may delete data. Keep important chats on another device too.</p>
+      <str-post-sync id="sync"></str-post-sync>
+      <!-- The playground: each is an attribute of <str-chat-panel>, as set on the page above -->
+      <h3 class="str-title">Try the chat's parameters</h3>
+      <label class="str-field">
+        <span class="str-label">layout</span>
+        <select class="str-input" name="layout"><option>auto</option><option>split</option><option>stacked</option></select>
       </label>
-      <label class="np-field">
-        <span class="np-label">mode</span>
-        <select class="np-input" name="mode"><option>read-write</option><option>read</option><option>write</option></select>
+      <label class="str-field">
+        <span class="str-label">mode</span>
+        <select class="str-input" name="mode"><option>read-write</option><option>read</option><option>write</option></select>
       </label>
-      <label class="np-field">
-        <span class="np-label">min-security</span>
-        <select class="np-input" name="min-security"><option>public</option><option>basic</option><option>high</option></select>
+      <label class="str-field">
+        <span class="str-label">min-security</span>
+        <select class="str-input" name="min-security"><option>public</option><option>basic</option><option>high</option></select>
       </label>
-      <label class="np-field">
-        <span class="np-label">allow-downgrade</span>
-        <select class="np-input" name="allow-downgrade"><option>true</option><option>false</option></select>
+      <label class="str-field">
+        <span class="str-label">allow-downgrade</span>
+        <select class="str-input" name="allow-downgrade"><option>true</option><option>false</option></select>
       </label>
-      <label class="np-field">
-        <span class="np-label">filter</span>
-        <input class="np-input" name="filter" placeholder="e.g. marmot,unread" />
+      <label class="str-field">
+        <span class="str-label">filter</span>
+        <input class="str-input" name="filter" placeholder="e.g. marmot,unread" />
       </label>
-      <label class="np-field">
-        <span class="np-label">plugins</span>
-        <input class="np-input" name="plugins" value="markdown,media,links,profile,geo" />
+      <label class="str-field">
+        <span class="str-label">plugins</span>
+        <input class="str-input" name="plugins" value="markdown,media,links,profile,geo" />
       </label>
-      <label class="np-field">
-        <span class="np-label">create</span>
-        <input class="np-input" name="create" value="dm,group,channel" />
+      <label class="str-field">
+        <span class="str-label">create</span>
+        <input class="str-input" name="create" value="dm,group,channel" />
       </label>
       <code id="html"></code>
     </form>
-  </np-dialog>
+  </str-dialog>
 
-  <np-dialog id="saving" heading="Signing out"><p>Moving your chats to your sync…</p></np-dialog>
+  <str-dialog id="saving" heading="Signing out"><p>Moving your chats to your sync…</p></str-dialog>
 
-  <np-dialog id="signed-out" heading="Signed out">
+  <str-dialog id="signed-out" heading="Signed out">
     <p>Your chats are hidden, but still saved in this browser for your next sign-in. Remove them if others use it.</p>
-    <p class="np-hint">Marmot chats that aren't on another device of yours can't be read again afterwards.</p>
-    <div class="np-dialog-actions">
-      <button id="forget" type="button" class="np-button np-danger">Remove them</button>
-      <button id="keep" type="button" class="np-button np-filled">Keep them</button>
+    <p class="str-hint">Marmot chats that aren't on another device of yours can't be read again afterwards.</p>
+    <div class="str-dialog-actions">
+      <button id="forget" type="button" class="str-button str-danger">Remove them</button>
+      <button id="keep" type="button" class="str-button str-filled">Keep them</button>
     </div>
-  </np-dialog>
+  </str-dialog>
 
-  <nostr-post-update></nostr-post-update>
+  <str-post-update></str-post-update>
   <script type="module" src="app.js"></script>
 </body>
 </html>

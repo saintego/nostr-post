@@ -1,11 +1,11 @@
 /**
  * The text field's upload (its "Add media" button, paste and drop), reported as activities,
- * and the upload settings shared with <np-media-input>. The request itself: uploadRequest.ts.
+ * and the upload settings shared with <str-media-input>. The request itself: uploadRequest.ts.
  */
 
-import { dismissActivity, startActivity } from '@nostr-post/plugins/activity';
-import { requestSignIn } from '@nostr-post/plugins/signIn';
-import type { PostField } from '@nostr-post/plugins/types';
+import { dismissActivity, startActivity } from '@stufftr/plugins/activity';
+import { requestSignIn } from '@stufftr/plugins/signIn';
+import type { PostField } from '@stufftr/plugins/types';
 import type { MediaPluginConfig, MediaQuality } from '../core';
 import { formatBytes, type MediaMessages, mediaMessages } from '../mediaMessages';
 import { compressImage, preferredQuality } from './compress';
@@ -93,7 +93,7 @@ async function uploadOneIntoContent(
 /**
  * Upload files one after another and add each URL to the text field. Photos are shrunk to
  * the chosen quality first. Progress, retries and failures are reported as activities
- * (`@nostr-post/plugins/activity`), each with a cancel, so the page stays usable meanwhile.
+ * (`@stufftr/plugins/activity`), each with a cancel, so the page stays usable meanwhile.
  */
 export async function uploadIntoContent(
   files: File[],

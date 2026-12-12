@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./osm', () => ({ fetchOsmElement: vi.fn() }));
 
-import { clearDryRunEntries, getDryRunEntries, setDryRun } from '@nostr-post/signer';
-import { registerEntityManifest } from '@nostr-post/wiki';
+import { clearDryRunEntries, getDryRunEntries, setDryRun } from '@stufftr/signer';
+import { registerEntityManifest } from '@stufftr/wiki';
 import { osm, venue, venueManifest } from './fixtures.testHelpers';
 import { fetchOsmElement } from './osm';
 import { syncVenueEntity } from './wikiSync';

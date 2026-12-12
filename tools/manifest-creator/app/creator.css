@@ -1,4 +1,4 @@
-/* The manifest creator's page: @nostr-post/ui's tokens and primitives (ui.css), no brand */
+/* The manifest creator's page: @stufftr/ui's tokens and primitives (ui.css), no brand */
 
 *,
 *::before,
@@ -13,22 +13,22 @@ body {
 }
 
 body {
-  background: var(--np-color-surface-container-low);
-  color: var(--np-color-on-surface);
-  font-family: var(--np-font-family);
-  font-size: var(--np-text-md);
-  line-height: var(--np-line-height);
+  background: var(--str-color-surface-container-low);
+  color: var(--str-color-on-surface);
+  font-family: var(--str-font-family);
+  font-size: var(--str-text-md);
+  line-height: var(--str-line-height);
 }
 
 .header-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--np-space-4);
+  gap: var(--str-space-4);
 }
 
 .theme-panel {
-  margin-bottom: var(--np-space-6);
+  margin-bottom: var(--str-space-6);
 }
 
 .theme-panel summary {
@@ -39,12 +39,12 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--np-space-2);
+  gap: var(--str-space-2);
 }
 
-.theme-level > .np-field,
-.theme-level > .np-message,
-.theme-level > .np-toolbar,
+.theme-level > .str-field,
+.theme-level > .str-message,
+.theme-level > .str-toolbar,
 .theme-level > textarea,
 .theme-level > pre {
   align-self: stretch;
@@ -55,40 +55,40 @@ body {
 }
 
 .theme-code {
-  font-family: var(--np-font-family-mono);
-  font-size: var(--np-text-sm);
+  font-family: var(--str-font-family-mono);
+  font-size: var(--str-text-sm);
 }
 
 .theme-output {
   margin: 0;
-  padding: var(--np-space-3);
-  border-radius: var(--np-radius-sm);
-  background: var(--np-color-surface-container-high);
+  padding: var(--str-space-3);
+  border-radius: var(--str-radius-sm);
+  background: var(--str-color-surface-container-high);
   white-space: pre-wrap;
 }
 
 input[type="range"],
 input[type="checkbox"] {
-  accent-color: var(--np-color-primary);
+  accent-color: var(--str-color-primary);
 }
 
 /* ── Page layout: editor and preview side by side, stacked on narrow screens ── */
 .creator-header {
-  padding: var(--np-space-6) var(--np-space-8);
-  background: var(--np-color-surface-container-lowest);
-  border-bottom: 1px solid var(--np-color-outline-variant);
+  padding: var(--str-space-6) var(--str-space-8);
+  background: var(--str-color-surface-container-lowest);
+  border-bottom: 1px solid var(--str-color-outline-variant);
 }
 
 .creator-container {
   max-width: 1400px;
   margin: 0 auto;
-  padding: var(--np-space-8);
+  padding: var(--str-space-8);
 }
 
 .creator-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--np-space-8);
+  gap: var(--str-space-8);
 }
 
 .creator-grid > *,
@@ -114,14 +114,14 @@ input[type="checkbox"] {
 
 @media (max-width: 640px) {
   .creator-header {
-    padding: var(--np-space-4);
+    padding: var(--str-space-4);
   }
 
   .creator-container {
-    padding: var(--np-space-3);
+    padding: var(--str-space-3);
   }
 
   .creator-grid {
-    gap: var(--np-space-4);
+    gap: var(--str-space-4);
   }
 }

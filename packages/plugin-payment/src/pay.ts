@@ -1,16 +1,16 @@
 /**
- * @nostr-post/plugin-payment - Paying a payee
+ * @stufftr/plugin-payment - Paying a payee
  *
  * One payment from the field's text to an invoice: find the payee's Lightning (a profile's
  * `lud16`/`lud06` for an npub), the service's parameters, then the invoice: a zap when the service
  * allows Nostr, the payee's pubkey is known and the payer has a signer, else a plain invoice.
  * Then: pay it with WebLN if the browser has a wallet, and watch for the zap receipt or the LUD-21
- * verify link. Relays, profiles, signing and requests come from `@nostr-post/signer` and `fetch`,
+ * verify link. Relays, profiles, signing and requests come from `@stufftr/signer` and `fetch`,
  * replaceable (`PayDeps`) for tests and other apps.
  */
 
-import { encodeLnurl } from '@nostr-post/core/nip19';
-import type { Result } from '@nostr-post/plugins/types';
+import { encodeLnurl } from '@stufftr/core/nip19';
+import type { Result } from '@stufftr/plugins/types';
 import {
   DEFAULT_RELAYS,
   fetchEvents,
@@ -18,7 +18,7 @@ import {
   fetchUserRelays,
   hasNostrSigner,
   signEvent,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import {
   defaultFetchJson,
   type FetchJson,
@@ -53,7 +53,7 @@ export interface PayDeps {
 /** Zap requests list at most this many of the payee's relays */
 const MAX_ZAP_RELAYS = 6;
 
-/** The signer's and relays' functions of `@nostr-post/signer`; signing only with a signer present */
+/** The signer's and relays' functions of `@stufftr/signer`; signing only with a signer present */
 export const defaultPayDeps = (): PayDeps => ({
   fetchJson: defaultFetchJson,
   fetchProfile: (pubkey, relays) => fetchProfile(pubkey, relays ? { hints: relays } : undefined),

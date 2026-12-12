@@ -1,4 +1,4 @@
-/** Styles of <np-geo-input> */
+/** Styles of <str-geo-input> */
 
 import { css } from 'lit';
 
@@ -34,10 +34,10 @@ export const geoInputStyles = css`
       left: 0;
       right: 0;
       z-index: 1000;
-      background: var(--np-color-surface-container-lowest);
-      border: 1px solid var(--np-color-outline-variant);
-      border-radius: var(--np-radius-sm);
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--np-color-shadow) 10%, transparent);
+      background: var(--str-color-surface-container-lowest);
+      border: 1px solid var(--str-color-outline-variant);
+      border-radius: var(--str-radius-sm);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--str-color-shadow) 10%, transparent);
       max-height: 200px;
       overflow-y: auto;
       list-style: none;
@@ -48,8 +48,8 @@ export const geoInputStyles = css`
     .result-item {
       padding: 0.5rem 0.75rem;
       cursor: pointer;
-      font-size: var(--np-text-sm);
-      border-bottom: 1px solid var(--np-color-outline-variant);
+      font-size: var(--str-text-sm);
+      border-bottom: 1px solid var(--str-color-outline-variant);
       line-height: 1.4;
     }
 
@@ -58,13 +58,13 @@ export const geoInputStyles = css`
     }
 
     .result-item:hover {
-      background: var(--np-color-primary-container);
+      background: var(--str-color-primary-container);
     }
 
     /* Map */
     .map-wrapper {
-      border-radius: var(--np-radius-sm);
-      border: 1px solid var(--np-color-outline-variant);
+      border-radius: var(--str-radius-sm);
+      border: 1px solid var(--str-color-outline-variant);
       overflow: hidden;
       height: 300px;
       position: relative;
@@ -78,10 +78,10 @@ export const geoInputStyles = css`
     /* The locate button, over the map's corner (Leaflet's panes are below 1000) */
     .map-wrapper .locate {
       position: absolute;
-      top: var(--np-space-2);
-      right: var(--np-space-2);
+      top: var(--str-space-2);
+      right: var(--str-space-2);
       z-index: 1000;
-      box-shadow: var(--np-elevation-2);
+      box-shadow: var(--str-elevation-2);
     }
 
     /* Coordinate inputs */
@@ -98,16 +98,16 @@ export const geoInputStyles = css`
     }
 
     .coord-input {
-      font-family: var(--np-font-family-mono);
+      font-family: var(--str-font-family-mono);
     }
 
     .geohash-display {
-      font-family: var(--np-font-family-mono);
-      font-size: var(--np-text-md);
-      color: var(--np-color-on-surface);
-      background: var(--np-color-surface-container);
+      font-family: var(--str-font-family-mono);
+      font-size: var(--str-text-md);
+      color: var(--str-color-on-surface);
+      background: var(--str-color-surface-container);
       padding: 0.375rem 0.75rem;
-      border-radius: var(--np-radius-sm);
+      border-radius: var(--str-radius-sm);
       text-align: center;
       letter-spacing: 0.05em;
     }

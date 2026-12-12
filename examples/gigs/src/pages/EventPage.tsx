@@ -6,11 +6,11 @@ export function EventPage({ address }: { address: string }) {
   return (
     <>
       <PageActions />
-      <nostr-calendar-event manifest={GIG_MANIFEST} address={address} thread editable />
+      <str-calendar-event manifest={GIG_MANIFEST} address={address} thread editable />
       <p className="share">
         Share:{' '}
         <input
-          className="np-input"
+          className="str-input"
           readOnly
           value={location.href}
           onFocus={(e) => e.target.select()}

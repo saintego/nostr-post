@@ -1,7 +1,7 @@
 import { DEFAULT_LIGHTNING_MESSAGES, type LightningMessages } from './lightningMessages';
 
 /**
- * User-facing text of the `payment` field's view and input and of <np-payment-qr>, with English
+ * User-facing text of the `payment` field's view and input and of <str-payment-qr>, with English
  * defaults (Lightning's own text is `LightningMessages`, which this includes). Apps override any
  * of it with the `messages` property (e.g. translations).
  */

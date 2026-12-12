@@ -1,5 +1,5 @@
 /**
- * @nostr-post/web - Inline edit UI helpers for <nostr-post-view>
+ * @stufftr/web - Inline edit UI helpers for <str-post-view>
  *
  * The inline composer's templates,
  * shown when the user clicks "Edit" on an event. Its author republishes an addressable event;
@@ -7,10 +7,10 @@
  * for the post's editors and shows as a suggestion otherwise.
  */
 
-import { isAddressableKind } from '@nostr-post/core/comments';
-import type { DisplayableEvent, EventBundle, NostrPostManifest } from '@nostr-post/core/types';
-import { destinationOf } from '@nostr-post/local/private';
-import { extractPrefillFromEvent, publishUpdateComment } from '@nostr-post/posts';
+import { isAddressableKind } from '@stufftr/core/comments';
+import type { DisplayableEvent, EventBundle, NostrPostManifest } from '@stufftr/core/types';
+import { destinationOf } from '@stufftr/local/private';
+import { extractPrefillFromEvent, publishUpdateComment } from '@stufftr/posts';
 import type { TemplateResult } from 'lit';
 import { html, nothing } from 'lit';
 
@@ -58,7 +58,7 @@ export function renderEditButton(
 ): TemplateResult | typeof nothing {
   if (!editable) return nothing;
   return html`
-    <button type="button" class="view-edit-button np-button np-small" part="button" @click=${() => onEditRequest(event)}>
+    <button type="button" class="view-edit-button str-button str-small" part="button" @click=${() => onEditRequest(event)}>
       ${showInlineComposer ? messages.close : messages.edit}
     </button>
   `;
@@ -81,7 +81,7 @@ export function renderInlineComposer(
   if (isAddressableKind(event.kind) && editPubkey === event.pubkey) {
     return html`
       <div class="view-inline-composer">
-        <nostr-post-composer
+        <str-post-composer
           .manifest=${manifest}
           .dTag=${dTag}
           .space=${destinationOf(event)}
@@ -90,7 +90,7 @@ export function renderInlineComposer(
           .messages=${{ submit: m.save, submitting: m.saving }}
           auto-publish
           @nostr-post-published=${() => onComposerClose()}
-        ></nostr-post-composer>
+        ></str-post-composer>
       </div>
     `;
   }
@@ -100,8 +100,8 @@ export function renderInlineComposer(
   const isAuthor = editPubkey === event.pubkey;
   return html`
     <div class="view-inline-composer">
-      ${isAuthor ? nothing : html`<p class="view-edit-hint np-hint">${m.suggestHint}</p>`}
-      <nostr-post-composer
+      ${isAuthor ? nothing : html`<p class="view-edit-hint str-hint">${m.suggestHint}</p>`}
+      <str-post-composer
         .manifest=${manifest}
         .prefill=${prefill}
         .pubkey=${editPubkey || undefined}
@@ -110,7 +110,7 @@ export function renderInlineComposer(
         @nostr-post-submit=${(e: Event) => {
           void submitUpdate(e, event, prefill ?? {}, state);
         }}
-      ></nostr-post-composer>
+      ></str-post-composer>
     </div>
   `;
 }

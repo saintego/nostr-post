@@ -1,16 +1,16 @@
 /**
- * @nostr-post/plugin-date/web
+ * @stufftr/plugin-date/web
  *
  * Importing this module:
- * 1. Defines <np-date-input> and <np-date-view> custom elements
+ * 1. Defines <str-date-input> and <str-date-view> custom elements
  * 2. Registers the date plugin (with tag names) in the shared PluginRegistry
  *
  * Usage:
- *   import '@nostr-post/plugin-date/web';
+ *   import '@stufftr/plugin-date/web';
  *   // Now the date plugin is available in composer/view automatically
  */
 
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { datePlugin } from './core';
 
 // Import web components (side-effect: defines custom elements)
@@ -20,12 +20,12 @@ import './web/dateView';
 // Register the plugin with its web component tag names
 pluginRegistry.register({
   ...datePlugin,
-  inputTagName: 'np-date-input',
-  viewTagName: 'np-date-view',
+  inputTagName: 'str-date-input',
+  viewTagName: 'str-date-view',
 });
 
 // Re-export components for direct usage
-export { NpDateInput } from './web/dateInput';
-export { NpDateView } from './web/dateView';
+export { StrDateInput } from './web/dateInput';
+export { StrDateView } from './web/dateView';
 export { DEFAULT_DATE_MESSAGES, type DateMessages } from './web/dateMessages';
 export { datePlugin } from './core';

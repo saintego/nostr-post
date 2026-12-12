@@ -35,14 +35,14 @@ const manifest = {
 
 const text = (el: Element) => el.shadowRoot?.textContent?.replace(/\s+/g, ' ') ?? '';
 
-describe('<nostr-wiki-composer> publishing', () => {
+describe('<str-wiki-composer> publishing', () => {
   it('says it waits for the signer while the signature is pending', async () => {
     vi.stubGlobal('WebSocket', EmptyRelay);
     window.nostr = {
       getPublicKey: async () => 'a'.repeat(64),
       signEvent: () => new Promise(() => {}),
     } as unknown as typeof window.nostr;
-    const composer = document.createElement('nostr-wiki-composer') as HTMLElement & {
+    const composer = document.createElement('str-wiki-composer') as HTMLElement & {
       manifest: unknown;
       autoPublish: boolean;
       prefill: Record<string, unknown>;

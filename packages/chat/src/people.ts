@@ -1,8 +1,8 @@
 /** Names and pictures of people and chats */
 
-import { decodeProfile, encodeNpub } from '@nostr-post/core/nip19';
-import { markdownText } from '@nostr-post/plugin-markdown';
-import { getCachedProfile } from '@nostr-post/signer';
+import { decodeProfile, encodeNpub } from '@stufftr/core/nip19';
+import { markdownText } from '@stufftr/plugin-markdown';
+import { getCachedProfile } from '@stufftr/signer';
 import type { Conversation } from './types';
 
 export const nameOf = (pubkey: string): string => {

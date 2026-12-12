@@ -1,20 +1,20 @@
-# @nostr-post/pwa
+# @stufftr/pwa
 
-Making a nostr-post app installable: its web app manifest (colors from the `@nostr-post/ui`
+Making a stufftr app installable: its web app manifest (colors from the `@stufftr/ui`
 tokens), a service worker that keeps the app for offline and receives shares from other apps
 (links, text, photos), and the elements that offer installing, a new version and say when the
-device is offline. For an app where nostr-post is the whole app (the default service worker), and
+device is offline. For an app where stufftr is the whole app (the default service worker), and
 for one where it's a part (use the service worker's parts in your own).
 
 | Entry | What |
 | --- | --- |
-| `@nostr-post/pwa` | The manifest, shares and the offline shell as data and pure functions. No DOM. |
-| `@nostr-post/pwa/sw` | The service worker's parts, and a whole one (`startServiceWorker`). |
-| `@nostr-post/pwa/browser` | In the page, without UI: registering the worker and its updates, installing, taking shares. No Lit. |
-| `@nostr-post/pwa/web` | The elements (install, update, offline), on `/browser`. |
-| `@nostr-post/pwa/vite` | The Vite plugin: writes the manifest and the worker into the build. |
+| `@stufftr/pwa` | The manifest, shares and the offline shell as data and pure functions. No DOM. |
+| `@stufftr/pwa/sw` | The service worker's parts, and a whole one (`startServiceWorker`). |
+| `@stufftr/pwa/browser` | In the page, without UI: registering the worker and its updates, installing, taking shares. No Lit. |
+| `@stufftr/pwa/web` | The elements (install, update, offline), on `/browser`. |
+| `@stufftr/pwa/vite` | The Vite plugin: writes the manifest and the worker into the build. |
 
-The CDN has the page side in `split/pwa.js` (and `nostr-post.js`), and the service worker's parts
+The CDN has the page side in `split/pwa.js` (and `stufftr.js`), and the service worker's parts
 as a classic script, `pwa-sw.js`, for plain-HTML apps (see below).
 
 ## Main entry
@@ -48,7 +48,7 @@ as a classic script, `pwa-sw.js`, for plain-HTML apps (see below).
   such as a CDN) are kept as they're used. Relays (WebSockets) and other sites aren't touched.
 - **Shares**: a share from another app (`share_target`, a POST to `share-target`) is kept in
   IndexedDB, files too, and the page opens with `?share=<id>`.
-- **Updates**: a new version waits until the page says to take over (`<nostr-post-update>`'s
+- **Updates**: a new version waits until the page says to take over (`<str-post-update>`'s
   Reload), so nothing reloads under the user.
 
 Its parts, for an app's own worker (beside its other code, or Workbox): `appShellHandler(plan,
@@ -58,12 +58,12 @@ handler that answers), `precache(plan)`, `deleteOldCaches(plan, app?)`, `onUpdat
 
 ```js
 // sw.js of a plain-HTML app: the parts from the CDN
-importScripts('https://saintego.github.io/nostr-post/pwa-sw.js');
+importScripts('https://stufftr-org.github.io/kit/pwa-sw.js');
 NostrPostPwa.startServiceWorker({
   app: 'my-app',
   // The files the app starts with; change 'v1' for a new version
   plan: NostrPostPwa.precachePlan(['index.html', 'icon-192.png'], 'v1', 'my-app'),
-  sites: ['https://saintego.github.io/nostr-post/'],
+  sites: ['https://stufftr-org.github.io/kit/'],
 });
 ```
 
@@ -83,23 +83,23 @@ native wrapper's page).
   `onInstallChange`, `isStandalone()`. Import `/browser` (or `/web`) early: the browser offers
   installing once, soon after the page loads.
 - Into a composer: `sharedText(share)` as its `prefill`, the files with `addFilesToComposer`
-  (`@nostr-post/web`): to its media field, as if dropped.
+  (`@stufftr/web`): to its media field, as if dropped.
 
 ## `/web`: the elements
 
-On `/browser` (`@nostr-post/ui` primitives, `messages` objects with English defaults, light and
+On `/browser` (`@stufftr/ui` primitives, `messages` objects with English defaults, light and
 dark):
 
 | Element | What | Parts |
 | --- | --- | --- |
-| `<nostr-post-install>` | "Install app": the browser's prompt, or on iOS how to add it to the home screen. Hidden once installed or where it can't be. `variant` (`tonal`, `filled`, `outlined`, `text`); fires `installed`. `DEFAULT_INSTALL_MESSAGES` | `button` (`dialog`, `header` in the iOS how-to) |
-| `<nostr-post-update>` | "A new version is available" with Later and Reload, at the bottom of the screen (`np-snackbar`). `DEFAULT_UPDATE_MESSAGES` | `container`, `button`, `primary` |
-| `<nostr-post-offline>` | Offline, and how many of the user's posts wait in the outbox (`@nostr-post/local`). Hidden online; `.outbox` for another outbox. `DEFAULT_OFFLINE_MESSAGES` | `container` |
+| `<str-post-install>` | "Install app": the browser's prompt, or on iOS how to add it to the home screen. Hidden once installed or where it can't be. `variant` (`tonal`, `filled`, `outlined`, `text`); fires `installed`. `DEFAULT_INSTALL_MESSAGES` | `button` (`dialog`, `header` in the iOS how-to) |
+| `<str-post-update>` | "A new version is available" with Later and Reload, at the bottom of the screen (`str-snackbar`). `DEFAULT_UPDATE_MESSAGES` | `container`, `button`, `primary` |
+| `<str-post-offline>` | Offline, and how many of the user's posts wait in the outbox (`@stufftr/local`). Hidden online; `.outbox` for another outbox. `DEFAULT_OFFLINE_MESSAGES` | `container` |
 
 ## `/vite`
 
 ```ts
-import { nostrPostPwa } from '@nostr-post/pwa/vite';
+import { nostrPostPwa } from '@stufftr/pwa/vite';
 
 nostrPostPwa({
   name: 'Gigs on Nostr',

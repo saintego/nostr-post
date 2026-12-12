@@ -1,11 +1,11 @@
 /**
  * Where an upload goes, and what servers answer: Blossom servers (the user's own list first,
  * then the field's), then a NIP-96 endpoint (nostr.build by default) as the last resort.
- * The Blossom upload itself is `@nostr-post/signer`'s, shared with other packages.
+ * The Blossom upload itself is `@stufftr/signer`'s, shared with other packages.
  */
 
-import { type EventTemplate, normalizeServer } from '@nostr-post/core/blossom';
-import type { MediaFileInfo } from '@nostr-post/core/imeta';
+import { type EventTemplate, normalizeServer } from '@stufftr/core/blossom';
+import type { MediaFileInfo } from '@stufftr/core/imeta';
 import {
   parseAnswer,
   statusFailure,
@@ -13,7 +13,7 @@ import {
   type UploadFailure,
   type UploadFailureKind,
   uploadFailure,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import type { MediaPluginConfig } from './core';
 
 export {
@@ -23,7 +23,7 @@ export {
   type UploadFailure,
   uploadFailure,
   uploadFailureKind,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 
 /** nostr.build's NIP-98 upload: free Nostr media hosting, the URL chosen by the server */
 export const NOSTR_BUILD_UPLOAD = 'https://nostr.build/api/v2/upload/files';

@@ -1,6 +1,6 @@
-# @nostr-post/plugin-date
+# @stufftr/plugin-date
 
-Date field plugin for nostr-post: a date, or a date and time with a time zone. On NIP-52 calendar
+Date field plugin for stufftr: a date, or a date and time with a time zone. On NIP-52 calendar
 events it writes the tags clients and relays expect, including the `D` day tags that let an agenda
 ask relays for the events of a date range.
 
@@ -15,7 +15,7 @@ import {
   ALL_DAY_EVENT_KIND, // 31922
   TIMED_EVENT_KIND, // 31923
   type DateValue,
-} from '@nostr-post/plugin-date';
+} from '@stufftr/plugin-date';
 ```
 
 A field's value is a `DateValue`: `{ start, end?, tzid? }`, wall-clock dates (`YYYY-MM-DD`) or
@@ -49,23 +49,23 @@ relays can return them by day as well.
 | `isDateValue(value)`, `wallForPrecision(wall, precision)` | Checks and conversions                                              |
 
 Calendar events themselves (the event manifest, agenda and month views, RSVP, calendars,
-iCalendar) are [`@nostr-post/calendar`](../calendar/README.md), built on this field.
+iCalendar) are [`@stufftr/calendar`](../calendar/README.md), built on this field.
 
 ## `/web`
 
 ```ts
-import '@nostr-post/plugin-date/web';
+import '@stufftr/plugin-date/web';
 ```
 
-Defines `<np-date-input>` and `<np-date-view>` and registers the plugin with them. The composer
+Defines `<str-date-input>` and `<str-date-view>` and registers the plugin with them. The composer
 loads it by itself for manifests with `uiPlugin: 'date'`.
 
-- `<np-date-input>`: `.value`, `.field`, `.activeKinds` (from the composer: a date picker for
+- `<str-date-input>`: `.value`, `.field`, `.activeKinds` (from the composer: a date picker for
   all-day, date-time pickers and a time zone for timed, searchable through the known zones), an
   optional end that can't be set before the start (`min`, and a message while it is), `.error`
   (the composer's error; the input's own message hides while it shows). Dispatches
-  `np-value-changed`.
-- `<np-date-view>`: the value in the viewer's locale. A timed value reads in its own zone (an
+  `str-value-changed`.
+- `<str-date-view>`: the value in the viewer's locale. A timed value reads in its own zone (an
   event's `start_tzid`: the venue's time for every reader), labelled with it, and "Your time: …"
   below when the viewer's zone is another; a zone guessed from the place is labelled
   "Europe/Berlin, guessed from the place"; a timed value without a zone (and no guess) reads in

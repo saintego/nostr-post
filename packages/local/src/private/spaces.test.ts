@@ -1,4 +1,4 @@
-import { publishToRelays, type SignedEvent, setDryRun, signAndPublish } from '@nostr-post/signer';
+import { publishToRelays, type SignedEvent, setDryRun, signAndPublish } from '@stufftr/signer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memoryStore } from '../memoryStore';
 import { addSpace, makePublic, publishToSpace, spaceOf, spaces } from './spaces';

@@ -1,5 +1,5 @@
 /**
- * <np-event-data>: an event's data: `facts` (who, what, where), its `tags`, `json` and
+ * <str-event-data>: an event's data: `facts` (who, what, where), its `tags`, `json` and
  * `signature`; what isn't given isn't shown. Parts: `button`.
  */
 
@@ -8,8 +8,8 @@ import { customElement, property } from 'lit/decorators.js';
 import './copy';
 import { DEFAULT_EVENT_DATA_MESSAGES, type EventDataMessages } from './eventDataMessages';
 import { eventDataStyles } from './eventDataStyles';
-import { NpElement } from './npElement';
-import { npStyles } from './styles';
+import { StrElement } from './strElement';
+import { strStyles } from './styles';
 
 export { DEFAULT_EVENT_DATA_MESSAGES, type EventDataMessages } from './eventDataMessages';
 
@@ -22,9 +22,9 @@ export interface EventFact {
   copy?: string;
 }
 
-@customElement('np-event-data')
-export class NpEventData extends NpElement {
-  static override styles = [...npStyles, eventDataStyles];
+@customElement('str-event-data')
+export class StrEventData extends StrElement {
+  static override styles = [...strStyles, eventDataStyles];
 
   @property({ attribute: false }) facts: readonly EventFact[] = [];
   @property({ attribute: false }) tags: readonly (readonly string[])[] = [];
@@ -39,7 +39,7 @@ export class NpEventData extends NpElement {
         ${typeof value === 'string' ? text(value) : html`<ul>${value.map((v) => html`<li>${text(v)}</li>`)}</ul>`}
         ${
           copy && typeof value === 'string'
-            ? html`<np-copy exportparts="button" .text=${value} .label=${copy}></np-copy>`
+            ? html`<str-copy exportparts="button" .text=${value} .label=${copy}></str-copy>`
             : nothing
         }
       </dd>`;
@@ -62,7 +62,7 @@ export class NpEventData extends NpElement {
         this.json
           ? html`<h4>
                 ${m.json}
-                <np-copy exportparts="button" .text=${this.json} .label=${m.copyJson}></np-copy>
+                <str-copy exportparts="button" .text=${this.json} .label=${m.copyJson}></str-copy>
               </h4>
               <pre>${this.json}</pre>`
           : nothing
@@ -78,6 +78,6 @@ export class NpEventData extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-event-data': NpEventData;
+    'str-event-data': StrEventData;
   }
 }

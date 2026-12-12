@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import '../web/panelElement'; // Register <nostr-chat-panel>
+import '../web/panelElement'; // Register <str-chat-panel>
 import type { Chat } from '../chat';
 import type { ChatForm } from '../chatForm';
 import type { ChatFilter } from '../listFilter';
@@ -29,5 +29,5 @@ export interface NostrChatPanelProps {
 
 export function NostrChatPanel({ className, ...properties }: NostrChatPanelProps) {
   const ref = useElement<NostrChatPanelElement>(properties);
-  return createElement('nostr-chat-panel', { ref, class: className });
+  return createElement('str-chat-panel', { ref, class: className });
 }

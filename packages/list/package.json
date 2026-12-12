@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/list",
+  "name": "@stufftr/list",
   "version": "0.1.0",
-  "description": "NIP-51 bookmark lists for nostr-post: save wiki entities and events to lists",
+  "description": "NIP-51 bookmark lists for stufftr: save wiki entities and events to lists",
   "type": "module",
   "exports": {
     ".": {
@@ -31,10 +31,10 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/signer": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/signer": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {

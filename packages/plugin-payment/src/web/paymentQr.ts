@@ -1,13 +1,13 @@
 /**
- * <np-payment-qr>: a static way to pay (on-chain Bitcoin, or a method an app registered) as a
+ * <str-payment-qr>: a static way to pay (on-chain Bitcoin, or a method an app registered) as a
  * card: the method's icon, name and line, the QR of the value (tap for full screen) with the
  * address under it, Copy and Open in wallet; "Set an amount" puts an amount in the QR for
  * methods that take one. `.value` is a stored payment value (`bitcoin:<address>`).
  * Parts: `card`, `button`, `input`.
  */
 
-import '@nostr-post/plugin-qr/web';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import '@stufftr/plugin-qr/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { DEFAULT_AMOUNTS } from '../core';
@@ -16,9 +16,9 @@ import { renderAmounts, renderCardHeader } from './lightningParts';
 import { lightningStyles } from './lightningStyles';
 import { DEFAULT_PAYMENT_MESSAGES, type PaymentMessages } from './paymentMessages';
 
-@customElement('np-payment-qr')
-export class NpPaymentQr extends NpElement {
-  static override styles = [...npStyles, lightningStyles];
+@customElement('str-payment-qr')
+export class StrPaymentQr extends StrElement {
+  static override styles = [...strStyles, lightningStyles];
 
   @property() value = '';
   @property({ attribute: false }) amounts: number[] = DEFAULT_AMOUNTS;
@@ -38,7 +38,7 @@ export class NpPaymentQr extends NpElement {
     if (!this._amountOpen) {
       return html`<button
         type="button"
-        class="np-button np-tonal wide"
+        class="str-button str-tonal wide"
         part="button"
         @click=${() => {
           this._amountOpen = true;
@@ -54,7 +54,7 @@ export class NpPaymentQr extends NpElement {
       <div>
         <button
           type="button"
-          class="np-button np-small"
+          class="str-button str-small"
           part="button"
           @click=${() => {
             this._amountOpen = false;
@@ -74,9 +74,9 @@ export class NpPaymentQr extends NpElement {
     const payload = method.qr?.(value, this._amount);
     // Does the method put an amount in its QR? (its payload changes with one)
     const takesAmount = method.qr?.(value, 1) !== method.qr?.(value);
-    return html`<div class="ln np-card np-outlined" part="card">
+    return html`<div class="ln str-card str-outlined" part="card">
       ${renderCardHeader(method.icon, own.name ?? method.name, own.description ?? method.description)}
-      ${payload ? html`<np-qr .text=${payload} .caption=${method.display?.(value) ?? value}></np-qr>` : nothing}
+      ${payload ? html`<str-qr .text=${payload} .caption=${method.display?.(value) ?? value}></str-qr>` : nothing}
       ${this._amountPart(takesAmount)}
     </div>`;
   }
@@ -84,6 +84,6 @@ export class NpPaymentQr extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-payment-qr': NpPaymentQr;
+    'str-payment-qr': StrPaymentQr;
   }
 }

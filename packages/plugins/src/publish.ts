@@ -1,12 +1,12 @@
 /**
- * @nostr-post/plugins - Publish hooks
+ * @stufftr/plugins - Publish hooks
  *
  * Runs plugins' `beforePublish` hooks and lists their publish summaries
  * (`publishSummaryTagName`), so every composer (posts, wiki pages) shares them.
  * Framework-free: each composer renders the summary elements itself.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { pluginRegistry } from './registry';
 import type { NostrUIPlugin, PostField, PublishedEvent } from './types';
 
@@ -108,7 +108,7 @@ export const runAfterPublish = async (
 export interface PublishSummary {
   field: PostField;
   value: unknown;
-  /** The summary's custom element, e.g. `np-venue-wiki-publish` */
+  /** The summary's custom element, e.g. `str-venue-wiki-publish` */
   tagName: string;
 }
 

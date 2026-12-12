@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-date-input> and <np-date-view>. Apps can override any of it
+ * User-facing text of <str-date-input> and <str-date-view>. Apps can override any of it
  * with the components' `messages` property (e.g. for translations).
  */
 export interface DateMessages {
@@ -13,11 +13,11 @@ export interface DateMessages {
   endBeforeStart: string;
   /** Shown while the time zone isn't one the browser knows; the typed zone follows */
   unknownTimeZone: (tzid: string) => string;
-  /** <np-date-view>: the same time in the viewer's zone, next to the event's own */
+  /** <str-date-view>: the same time in the viewer's zone, next to the event's own */
   yourTime: (time: string) => string;
-  /** <np-date-view>: a time without a zone of its own, shown in the viewer's */
+  /** <str-date-view>: a time without a zone of its own, shown in the viewer's */
   inYourTime: string;
-  /** <np-date-view>: after a time zone guessed from the place (the event doesn't say its zone) */
+  /** <str-date-view>: after a time zone guessed from the place (the event doesn't say its zone) */
   zoneGuessed: string;
 }
 

@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-import { registerEventAction } from '@nostr-post/plugins/entities';
+import { registerEventAction } from '@stufftr/plugins/entities';
 import { describe, expect, it } from 'vitest';
 import { eventTarget } from './viewActions';
 
-describe('<nostr-post-view> event actions', () => {
+describe('<str-post-view> event actions', () => {
   it("shows plugins' controls for the post's manifest, with its address or id", async () => {
     await import('./index');
     customElements.define(
@@ -13,7 +13,7 @@ describe('<nostr-post-view> event actions', () => {
       }
     );
     registerEventAction({ tagName: 'test-post-action', matches: (m) => m.id === 'review-test' });
-    const view = document.createElement('nostr-post-view') as unknown as HTMLElement &
+    const view = document.createElement('str-post-view') as unknown as HTMLElement &
       Record<string, unknown>;
     view.manifest = { id: 'review-test', version: '1', fields: [] };
     view.event = {

@@ -1,15 +1,15 @@
 /**
- * <np-venue-entity-create>: the wiki-entity picker's "+ Create" form for venue
+ * <str-venue-entity-create>: the wiki-entity picker's "+ Create" form for venue
  * pages (entity manifests whose fields come from OpenStreetMap). The user picks
  * an OSM place; its wiki page is created from OSM, or found and linked, by the
  * venue hub (syncVenueEntity), as when a review is published.
  * Dispatches `wiki-entity-created` with `{ dTag, pubkey, displayName }`.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import type { CreatedEntity } from '@nostr-post/wiki';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import type { CreatedEntity } from '@stufftr/wiki';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type NominatimResult, nominatimToVenue, searchNominatim, type VenueData } from '../core';
@@ -39,9 +39,9 @@ const createdFrom = (tags: string[][], venue: VenueData): CreatedEntity | undefi
     : undefined;
 };
 
-@customElement('np-venue-entity-create')
-export class NpVenueEntityCreate extends NpElement {
-  static override styles = [...npStyles, venueInputStyles];
+@customElement('str-venue-entity-create')
+export class StrVenueEntityCreate extends StrElement {
+  static override styles = [...strStyles, venueInputStyles];
 
   @property({ attribute: false }) manifest?: NostrPostManifest;
   /** What the user typed in the picker */
@@ -100,15 +100,15 @@ export class NpVenueEntityCreate extends NpElement {
     if (this._venue && this.manifest) {
       return html`
         <div class="venue-name">📍 ${this._venue.name}</div>
-        <np-venue-wiki-publish
+        <str-venue-wiki-publish
           .value=${this._venue}
           .field=${venueField(this.manifest)}
-          @np-value-changed=${(e: CustomEvent) => {
+          @str-value-changed=${(e: CustomEvent) => {
             this._venue = e.detail.value;
           }}
-        ></np-venue-wiki-publish>
-        ${this._error ? html`<div class="np-message np-error" part="error">${this._error}</div>` : nothing}
-        <button class="np-button" part="button" type="button" ?disabled=${this._busy} @click=${() => this._create()}>
+        ></str-venue-wiki-publish>
+        ${this._error ? html`<div class="str-message str-error" part="error">${this._error}</div>` : nothing}
+        <button class="str-button" part="button" type="button" ?disabled=${this._busy} @click=${() => this._create()}>
           ${this._busy ? m.creating : m.create}
         </button>
       `;
@@ -117,7 +117,7 @@ export class NpVenueEntityCreate extends NpElement {
       <p>${m.intro}</p>
       <div class="search-row">
         <input
-          class="search-input np-input" part="input"
+          class="search-input str-input" part="input"
           type="text"
           placeholder=${m.searchPlaceholder}
           .value=${this.query}
@@ -126,11 +126,11 @@ export class NpVenueEntityCreate extends NpElement {
           }}
           @keydown=${(e: KeyboardEvent) => e.key === 'Enter' && this._search()}
         />
-        <button class="np-button" part="button" type="button" ?disabled=${this._busy} @click=${() => this._search()}>
+        <button class="str-button" part="button" type="button" ?disabled=${this._busy} @click=${() => this._search()}>
           ${this._busy ? m.searching : m.search}
         </button>
       </div>
-      ${this._error ? html`<div class="np-message np-error" part="error">${this._error}</div>` : nothing}
+      ${this._error ? html`<div class="str-message str-error" part="error">${this._error}</div>` : nothing}
       ${this._results?.length === 0 ? html`<div class="loading">${m.noResults}</div>` : nothing}
       ${
         this._results?.length
@@ -158,6 +158,6 @@ export class NpVenueEntityCreate extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-venue-entity-create': NpVenueEntityCreate;
+    'str-venue-entity-create': StrVenueEntityCreate;
   }
 }

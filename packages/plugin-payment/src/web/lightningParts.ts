@@ -1,5 +1,5 @@
 /**
- * Template parts of <np-lightning>: the amount choice and the invoice with its state.
+ * Template parts of <str-lightning>: the amount choice and the invoice with its state.
  */
 
 import { html, nothing } from 'lit';
@@ -25,7 +25,7 @@ export const renderAmounts = (
     ${amounts.map(
       (amount) => html`<button
         type="button"
-        class="np-chip ${amount === selected ? 'np-selected' : ''}"
+        class="str-chip ${amount === selected ? 'str-selected' : ''}"
         part="button"
         aria-pressed=${amount === selected}
         @click=${() => onSelect(amount)}
@@ -34,7 +34,7 @@ export const renderAmounts = (
       </button>`
     )}
     <input
-      class="np-input"
+      class="str-input"
       part="input"
       type="number"
       min="1"
@@ -58,23 +58,23 @@ export const renderInvoice = (
   m: LightningMessages,
   actions: { onWallet?: () => void; onNew: () => void }
 ) => {
-  const again = html`<button type="button" class="np-button np-small" part="button" @click=${actions.onNew}>
+  const again = html`<button type="button" class="str-button str-small" part="button" @click=${actions.onNew}>
     ${m.newPayment}
   </button>`;
   if (status === 'paid' || status === 'zapped') {
-    return html`<p class="np-message np-success" role="status">
+    return html`<p class="str-message str-success" role="status">
         ${status === 'zapped' ? m.zapReceived : m.paid}
       </p>
       <div>${again}</div>`;
   }
   const watching = payment.zapRequest !== undefined || payment.verify !== undefined;
-  return html`<np-qr .text=${`lightning:${payment.pr}`}></np-qr>
+  return html`<str-qr .text=${`lightning:${payment.pr}`}></str-qr>
     <div class="ln-actions">
       ${
         actions.onWallet
           ? html`<button
               type="button"
-              class="np-button np-filled"
+              class="str-button str-filled"
               part="button primary"
               ?disabled=${status === 'paying'}
               @click=${actions.onWallet}
@@ -85,7 +85,7 @@ export const renderInvoice = (
       }
       ${again}
     </div>
-    ${watching ? html`<p class="np-hint" role="status">${m.waiting}</p>` : nothing}`;
+    ${watching ? html`<p class="str-hint" role="status">${m.waiting}</p>` : nothing}`;
 };
 
 /**
@@ -105,27 +105,27 @@ export const renderZapChoice = (options: {
     ? html`<label class="zap-choice">
         <input
           type="checkbox"
-          class="np-checkbox"
+          class="str-checkbox"
           .checked=${zap}
           @change=${(e: Event) => onChange((e.target as HTMLInputElement).checked)}
         />
         ${m.asZap}
       </label>`
     : serviceZaps
-      ? html`<p class="np-hint">${m.zapNeedsSigner}</p>`
+      ? html`<p class="str-hint">${m.zapNeedsSigner}</p>`
       : nothing;
   const note = zap
-    ? html`<p class="np-hint">${privateContext ? m.zapPrivateContext : m.zapPublic}</p>`
+    ? html`<p class="str-hint">${privateContext ? m.zapPrivateContext : m.zapPublic}</p>`
     : nothing;
   return html`${choice}${note}`;
 };
 
 /** A payment card's header: the method's icon, name and the line under it */
 export const renderCardHeader = (icon: string, name: string, description?: string) =>
-  html`<div class="np-card-header">
-    <span class="np-card-icon" aria-hidden="true">${icon}</span>
+  html`<div class="str-card-header">
+    <span class="str-card-icon" aria-hidden="true">${icon}</span>
     <div>
-      <p class="np-card-title">${name}</p>
-      ${description ? html`<p class="np-card-subtitle">${description}</p>` : nothing}
+      <p class="str-card-title">${name}</p>
+      ${description ? html`<p class="str-card-subtitle">${description}</p>` : nothing}
     </div>
   </div>`;

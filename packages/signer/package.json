@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/signer",
+  "name": "@stufftr/signer",
   "version": "0.1.0",
-  "description": "Shared NIP-07 signing and relay utilities for nostr-post",
+  "description": "Shared NIP-07 signing and relay utilities for stufftr",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -26,7 +26,7 @@
     "test:watch": "vitest --dir src"
   },
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
+    "@stufftr/core": "workspace:*",
     "nostr-tools": "^2.26.0"
   },
   "devDependencies": {

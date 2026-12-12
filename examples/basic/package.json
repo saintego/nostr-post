@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/example",
+  "name": "@stufftr/example",
   "version": "0.1.0",
-  "description": "Example application demonstrating nostr-post with nostr-login",
+  "description": "Example application demonstrating stufftr with nostr-login",
   "type": "module",
   "private": true,
   "scripts": {
@@ -10,10 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@nostr-post/chat": "workspace:*",
-    "@nostr-post/chat-marmot": "workspace:*",
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/web": "workspace:*"
+    "@stufftr/chat": "workspace:*",
+    "@stufftr/chat-marmot": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/web": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

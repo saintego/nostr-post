@@ -1,9 +1,9 @@
 export const styles = {
   fieldItem: {
     padding: '1rem',
-    border: '1px solid var(--np-color-outline-variant)',
-    borderRadius: 'var(--np-radius-sm)',
-    background: 'var(--np-color-surface-container-low)',
+    border: '1px solid var(--str-color-outline-variant)',
+    borderRadius: 'var(--str-radius-sm)',
+    background: 'var(--str-color-surface-container-low)',
   },
   fieldHeader: {
     display: 'flex',
@@ -15,7 +15,7 @@ export const styles = {
   },
   fieldTitle: {
     fontWeight: 600,
-    color: 'var(--np-color-on-surface)',
+    color: 'var(--str-color-on-surface)',
   },
   grid: {
     display: 'grid',
@@ -28,34 +28,34 @@ export const styles = {
     gap: '0.25rem',
   },
   label: {
-    fontSize: 'var(--np-text-md)',
+    fontSize: 'var(--str-text-md)',
     fontWeight: 500,
-    color: 'var(--np-color-on-surface)',
+    color: 'var(--str-color-on-surface)',
   },
   input: {
     padding: '0.5rem',
-    border: '1px solid var(--np-color-outline-variant)',
-    borderRadius: 'var(--np-radius-sm)',
-    fontSize: 'var(--np-text-md)',
+    border: '1px solid var(--str-color-outline-variant)',
+    borderRadius: 'var(--str-radius-sm)',
+    fontSize: 'var(--str-text-md)',
   },
   select: {
     padding: '0.5rem',
-    border: '1px solid var(--np-color-outline-variant)',
-    borderRadius: 'var(--np-radius-sm)',
-    fontSize: 'var(--np-text-md)',
+    border: '1px solid var(--str-color-outline-variant)',
+    borderRadius: 'var(--str-radius-sm)',
+    fontSize: 'var(--str-text-md)',
   },
   checkbox: {
     width: '1rem',
     height: '1rem',
   },
   helperText: {
-    fontSize: 'var(--np-text-sm)',
-    color: 'var(--np-color-on-surface-variant)',
+    fontSize: 'var(--str-text-sm)',
+    color: 'var(--str-color-on-surface-variant)',
   },
   mappingCard: {
-    border: '1px dashed var(--np-color-outline-variant)',
-    borderRadius: 'var(--np-radius-sm)',
+    border: '1px dashed var(--str-color-outline-variant)',
+    borderRadius: 'var(--str-radius-sm)',
     padding: '0.75rem',
-    background: 'var(--np-color-surface-container-lowest)',
+    background: 'var(--str-color-surface-container-lowest)',
   },
 } as const;

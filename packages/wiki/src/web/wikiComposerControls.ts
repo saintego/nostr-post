@@ -1,9 +1,9 @@
 /**
- * @nostr-post/wiki - The wiki composer's own inputs: text, number, textarea and `enum`
+ * @stufftr/wiki - The wiki composer's own inputs: text, number, textarea and `enum`
  * selects, for fields without a plugin input
  */
 
-import type { PostField } from '@nostr-post/core/types';
+import type { PostField } from '@stufftr/core/types';
 import { html } from 'lit';
 import { renderEnumControl } from './enumControl';
 import type { WikiComposerMessages } from './wikiComposerMessages';
@@ -23,7 +23,7 @@ export function renderNativeControl(
   if (f.uiPlugin === 'textarea') {
     return html`
       <textarea
-        class="np-input"
+        class="str-input"
         part="input"
         id="field-${f.id}"
         .value=${String(value ?? '')}
@@ -42,7 +42,7 @@ export function renderNativeControl(
   const isNumber = f.type === 'number';
   return html`
     <input
-      class="np-input"
+      class="str-input"
       part="input"
       id="field-${f.id}"
       type=${isNumber ? 'number' : 'text'}

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/ui - main entry (framework-free)
+ * @stufftr/ui - main entry (framework-free)
  *
  * Design tokens as data and as CSS, the shared primitives as CSS, class and part names,
  * and the style overrides registry. No Lit, React or DOM: `/web` builds the Lit side on it.
@@ -11,8 +11,8 @@ export {
   isDarkScheme,
   parseColorScheme,
 } from './colorScheme';
-export { iconSvg, NP_ICON_VIEW_BOX, type NpIconName, npIcons } from './icons';
-export { npClass, npExportParts, npModifier, type NpPart, npPart } from './names';
+export { iconSvg, NP_ICON_VIEW_BOX, type StrIconName, strIcons } from './icons';
+export { strClass, strExportParts, strModifier, type StrPart, strPart } from './names';
 export { overrideDeclarations, overridesCss } from './overridesCss';
 export { primitiveRules, primitivesCss, primitivesLayer } from './primitivesCss';
 export {

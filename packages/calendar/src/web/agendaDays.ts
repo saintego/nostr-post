@@ -1,21 +1,21 @@
 /**
- * @nostr-post/calendar - <nostr-calendar-days>
+ * @stufftr/calendar - <str-calendar-days>
  *
- * The events of <nostr-calendar-agenda> under day headings (and, in month view, the month's grid
- * above them). It is the agenda's layout of <nostr-post-feed>: the feed loads the events and
+ * The events of <str-calendar-agenda> under day headings (and, in month view, the month's grid
+ * above them). It is the agenda's layout of <str-post-feed>: the feed loads the events and
  * their comments and reactions, this element groups them by day (`groupEventsByDay`) as compact
  * rows. One event at a time opens in full under its row (the feed's thread rendering: comments,
  * actions, venue map), so a month of hundreds of events stays light.
  */
 
-import { NpElement } from '@nostr-post/ui/web';
+import { StrElement } from '@stufftr/ui/web';
 import {
   baseStyles,
   type FeedThread,
   type FeedThreadContext,
   feedStyle,
   renderFeedThread,
-} from '@nostr-post/web';
+} from '@stufftr/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type AgendaWindow, eventTimeZone, formatAgendaDate, groupEventsByDay } from '../agenda';
@@ -25,8 +25,8 @@ import { renderAgendaRow } from './agendaRow';
 import { agendaStyles } from './agendaStyles';
 import { renderMonthGrid } from './monthGrid';
 
-@customElement('nostr-calendar-days')
-export class NostrCalendarDays extends NpElement {
+@customElement('str-calendar-days')
+export class NostrCalendarDays extends StrElement {
   static override styles = [baseStyles, feedStyle, agendaStyles];
 
   @property({ attribute: false }) threads: FeedThread[] = [];
@@ -37,7 +37,7 @@ export class NostrCalendarDays extends NpElement {
   /** The next window is loading: these days stay, dimmed */
   @property({ type: Boolean }) loading = false;
   @property({ attribute: false }) messages: AgendaMessages = DEFAULT_AGENDA_MESSAGES;
-  /** The app's page of an event (`<nostr-calendar-agenda>`'s `eventHref`) */
+  /** The app's page of an event (`<str-calendar-agenda>`'s `eventHref`) */
   @property({ attribute: false }) eventHref?: (address: string) => string;
 
   /** The event open in full: its address and the day it was opened on */
@@ -74,7 +74,7 @@ export class NostrCalendarDays extends NpElement {
           days.length === 0
             ? this.loading
               ? nothing
-              : html`<div class="empty np-empty">${messages.empty}</div>`
+              : html`<div class="empty str-empty">${messages.empty}</div>`
             : days.map(
                 ({ date, events }) => html`
                   <section class="agenda-day" data-date=${date}>
@@ -91,6 +91,6 @@ export class NostrCalendarDays extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-calendar-days': NostrCalendarDays;
+    'str-calendar-days': NostrCalendarDays;
   }
 }

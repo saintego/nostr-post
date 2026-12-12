@@ -1,13 +1,13 @@
 /**
- * The formatting toolbar as data, for any UI: each format's icon (`npIcons` of `@nostr-post/ui`),
+ * The formatting toolbar as data, for any UI: each format's icon (`strIcons` of `@stufftr/ui`),
  * its shortcut and its group, and the English names apps can replace
  */
 
-import type { NpIconName } from '@nostr-post/ui';
+import type { StrIconName } from '@stufftr/ui';
 import type { MarkdownFormat } from './format';
 
 export interface MarkdownFormatInfo {
-  icon: NpIconName;
+  icon: StrIconName;
   /** Shown in its tooltip; `shortcutFormat` reads the keys */
   shortcut?: string;
   /** Toolbars put a separator between groups */

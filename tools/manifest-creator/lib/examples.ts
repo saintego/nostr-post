@@ -1,9 +1,9 @@
-import { ARTICLE_MANIFEST } from '@nostr-post/article';
-import { CALENDAR_EVENT_MANIFEST } from '@nostr-post/calendar';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { STANDARD_KIND1_POST_MANIFEST } from '@nostr-post/core/types';
-import { listField } from '@nostr-post/list';
-import type { WikiManifest } from '@nostr-post/wiki';
+import { ARTICLE_MANIFEST } from '@stufftr/article';
+import { CALENDAR_EVENT_MANIFEST } from '@stufftr/calendar';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { STANDARD_KIND1_POST_MANIFEST } from '@stufftr/core/types';
+import { listField } from '@stufftr/list';
+import type { WikiManifest } from '@stufftr/wiki';
 import { BEER_LISTS, SAVE_PLACE_MANIFEST, VENUE_LISTS } from './listExamples';
 import bjcpStyleManifest from './manifests/beerStyleBjcp2021.json';
 import { VENUE_MEDIA_MANIFEST, VENUE_SECTIONS } from './manifests/venueMedia';
@@ -13,7 +13,7 @@ export const EXAMPLE_MANIFESTS: Record<string, NostrPostManifest | WikiManifest>
     ...STANDARD_KIND1_POST_MANIFEST,
     id: 'kind1-simple-post',
     fields: STANDARD_KIND1_POST_MANIFEST.fields.map((field) =>
-      field.id === 'tags' ? { ...field, defaultValue: ['test', 'nostr-post'] } : field
+      field.id === 'tags' ? { ...field, defaultValue: ['test', 'stufftr'] } : field
     ),
   },
 
@@ -86,7 +86,7 @@ export const EXAMPLE_MANIFESTS: Record<string, NostrPostManifest | WikiManifest>
     },
   },
 
-  // NIP-52 calendar event (kinds 31922/31923) from @nostr-post/calendar, its location
+  // NIP-52 calendar event (kinds 31922/31923) from @stufftr/calendar, its location
   // linked to the venue's wiki page (venue hub): the package can't name this app's venue manifest
   'calendar-event': {
     ...CALENDAR_EVENT_MANIFEST,
@@ -106,7 +106,7 @@ export const EXAMPLE_MANIFESTS: Record<string, NostrPostManifest | WikiManifest>
     ),
   },
 
-  // NIP-23 long-form article (kind 30023) from @nostr-post/article
+  // NIP-23 long-form article (kind 30023) from @stufftr/article
   article: ARTICLE_MANIFEST,
 
   // The BJCP style list as a base manifest (lib/manifests/beerStyleBjcp2021.json).
@@ -268,7 +268,7 @@ export const EXAMPLE_MANIFESTS: Record<string, NostrPostManifest | WikiManifest>
   'wiki-beer-entity': {
     id: 'beer-entity-v1',
     version: '1.0.0',
-    // Lists people save beers to; `beer` names them across versions (nostr-post:beer:liked)
+    // Lists people save beers to; `beer` names them across versions (stufftr:beer:liked)
     lists: BEER_LISTS,
     listType: 'beer',
     // The style field comes from the BJCP base manifest
@@ -542,7 +542,7 @@ export const EXAMPLE_MANIFESTS: Record<string, NostrPostManifest | WikiManifest>
     id: 'venue-entity-v1',
     version: '1.0.0',
     sections: VENUE_SECTIONS,
-    // Lists people save venues to; the beer venue inherits them (nostr-post:venue:visited)
+    // Lists people save venues to; the beer venue inherits them (stufftr:venue:visited)
     lists: VENUE_LISTS,
     listType: 'venue',
     wikiConfig: {
@@ -1280,7 +1280,7 @@ export const EXAMPLE_MANIFESTS: Record<string, NostrPostManifest | WikiManifest>
     id: 'coffee-in-cafe',
     version: '1.0.0',
     extends:
-      '30078:6a19c89b2694b307aae6dc40256264071a47bdad89d8ddae6d1ab7139a94015d:nostr-post:venue-review-v1',
+      '30078:6a19c89b2694b307aae6dc40256264071a47bdad89d8ddae6d1ab7139a94015d:stufftr:venue-review-v1',
     fields: [
       // Override the inherited 'review' field (venue-review-v1 uses id: 'review')
       {

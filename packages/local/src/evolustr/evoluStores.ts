@@ -15,11 +15,14 @@ import { type LocalSyncSchema, localSyncSchema } from './schema';
 const query = createQueryBuilder(localSyncSchema);
 
 const itemsQuery = query((db) =>
-  db.selectFrom('npOutboxItem').select(['itemId', 'pubkey', 'json']).where('isDeleted', 'is not', 1)
+  db
+    .selectFrom('strOutboxItem')
+    .select(['itemId', 'pubkey', 'json'])
+    .where('isDeleted', 'is not', 1)
 );
 
 const settingsQuery = query((db) =>
-  db.selectFrom('npSetting').select(['name', 'value']).where('isDeleted', 'is not', 1)
+  db.selectFrom('strSetting').select(['name', 'value']).where('isDeleted', 'is not', 1)
 );
 
 /** Any Evolu database whose schema includes the sync tables (the app's own, merged) */
@@ -67,7 +70,7 @@ export function evoluItemStore(evolu: SyncEvolu): OutboxItemStore & {
     putItem: (item) =>
       saved((done) =>
         evolu.upsert(
-          'npOutboxItem',
+          'strOutboxItem',
           {
             id: itemRowId(item.id) as never,
             itemId: item.id as never,
@@ -81,7 +84,7 @@ export function evoluItemStore(evolu: SyncEvolu): OutboxItemStore & {
       ),
     removeItem: (id) =>
       saved((done) =>
-        evolu.update('npOutboxItem', { id: itemRowId(id) as never, isDeleted: 1 }, done)
+        evolu.update('strOutboxItem', { id: itemRowId(id) as never, isDeleted: 1 }, done)
       ),
     onChange: (listener) => evolu.subscribeQuery(itemsQuery)(listener),
   };
@@ -104,7 +107,7 @@ export function evoluSettingsStore(evolu: SyncEvolu): SettingsStore {
     set: async (name, value) => {
       await saved((done) =>
         evolu.upsert(
-          'npSetting',
+          'strSetting',
           {
             id: settingRowId(name) as never,
             name: name as never,
@@ -118,7 +121,7 @@ export function evoluSettingsStore(evolu: SyncEvolu): SettingsStore {
     },
     remove: (name) =>
       saved((done) =>
-        evolu.update('npSetting', { id: settingRowId(name) as never, isDeleted: 1 }, done)
+        evolu.update('strSetting', { id: settingRowId(name) as never, isDeleted: 1 }, done)
       ),
     subscribe: (listener) => evolu.subscribeQuery(settingsQuery)(listener),
   };

@@ -1,4 +1,4 @@
-import type { NostrUIPlugin, PostField } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField } from '@stufftr/plugins/types';
 import { describe, expect, it } from 'vitest';
 import {
   createTarget,

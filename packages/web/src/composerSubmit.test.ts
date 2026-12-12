@@ -6,10 +6,10 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 
 describe('composer submit area', async () => {
   await import('./index');
-  const { pluginRegistry } = await import('@nostr-post/plugins/registry');
+  const { pluginRegistry } = await import('@stufftr/plugins/registry');
 
   const make = async (manifest: unknown, prefill: Record<string, unknown>) => {
-    const c = document.createElement('nostr-post-composer') as unknown as HTMLElement &
+    const c = document.createElement('str-post-composer') as unknown as HTMLElement &
       Record<string, unknown>;
     c.manifest = manifest;
     c.autoPublish = true;
@@ -93,7 +93,7 @@ describe('composer submit area', async () => {
         { id: 'x', type: 'string', uiPlugin: 'hang', mapTo: { kind: 1, target: 'content' } },
       ],
     };
-    const c = document.createElement('nostr-post-composer') as unknown as HTMLElement &
+    const c = document.createElement('str-post-composer') as unknown as HTMLElement &
       Record<string, unknown>;
     c.manifest = manifest;
     c.autoPublish = true;
@@ -115,7 +115,7 @@ describe('composer submit area', async () => {
 
   it('says it waits for the signer, and blames the signer when that times out', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
-    const { signEvent } = await import('@nostr-post/signer');
+    const { signEvent } = await import('@stufftr/signer');
     window.nostr = {
       getPublicKey: async () => 'a'.repeat(64),
       signEvent: () => new Promise(() => {}),
@@ -128,7 +128,7 @@ describe('composer submit area', async () => {
         return [];
       },
     } as never);
-    const c = document.createElement('nostr-post-composer') as unknown as HTMLElement &
+    const c = document.createElement('str-post-composer') as unknown as HTMLElement &
       Record<string, unknown>;
     c.manifest = {
       id: 's',
@@ -153,8 +153,8 @@ describe('composer submit area', async () => {
   });
 
   it('waits for running uploads before building the post, stops when one failed', async () => {
-    const { startActivity } = await import('@nostr-post/plugins/activity');
-    const c = document.createElement('nostr-post-composer') as unknown as HTMLElement &
+    const { startActivity } = await import('@stufftr/plugins/activity');
+    const c = document.createElement('str-post-composer') as unknown as HTMLElement &
       Record<string, unknown>;
     c.manifest = {
       id: 'u',

@@ -135,7 +135,7 @@ const SETTLE_MS = 2500;
  *   query for particular events (by id, an author's addressable or replaceable events) resolves
  *   with them right away. The relays are asked all the same: newer and more events follow
  *   through `onUpdate` (and are cached for the next query).
- * - The read sources (`addReadSource`, e.g. `@nostr-post/local`'s offline cache) are asked
+ * - The read sources (`addReadSource`, e.g. `@stufftr/local`'s offline cache) are asked
  *   beside the relays: their events are shown as they come (`onUpdate`) and are part of the
  *   answer; particular events a source has answer at once, like the session cache's. Offline,
  *   when no relay answers, the sources' events are the answer.

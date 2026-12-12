@@ -1,7 +1,7 @@
 'use client';
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { WikiEvent } from '@nostr-post/wiki';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import type { WikiEvent } from '@stufftr/wiki';
 import { useCallback, useState } from 'react';
 import { WikiComposer, type WikiComposerDetail } from './WikiElements';
 import { styles } from './wikiPanelStyles';
@@ -51,7 +51,7 @@ export function EntityEditor({
         <div style={styles.infoBox}>
           Editing from the version by <code>{baseEvent.pubkey.slice(0, 8)}…</code> of{' '}
           {new Date(baseEvent.created_at * 1000).toLocaleString()}.{' '}
-          <button type="button" className="np-button np-small" onClick={onUseNewest}>
+          <button type="button" className="str-button str-small" onClick={onUseNewest}>
             Use the newest version
           </button>
         </div>

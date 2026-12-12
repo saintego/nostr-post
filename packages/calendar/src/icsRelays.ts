@@ -1,11 +1,11 @@
 /**
- * @nostr-post/plugin-date - calendar events from relays, as `.ics`
+ * @stufftr/plugin-date - calendar events from relays, as `.ics`
  *
  * Through the signer's `fetchEvents`, so test mode and the configured relays apply.
  * No DOM dependencies.
  */
 
-import { DEFAULT_RELAYS, fetchEvents } from '@nostr-post/signer';
+import { DEFAULT_RELAYS, fetchEvents } from '@stufftr/signer';
 import { latestByAddress } from './agenda';
 import { calendarEventFilters } from './calendars';
 import { eventsToIcs } from './ics';

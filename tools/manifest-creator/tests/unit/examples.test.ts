@@ -1,6 +1,6 @@
-import { resolveManifest } from '@nostr-post/core/manifest';
-import { getManifestAvailableKinds } from '@nostr-post/core/manifestMappings';
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import { resolveManifest } from '@stufftr/core/manifest';
+import { getManifestAvailableKinds } from '@stufftr/core/manifestMappings';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_MANIFESTS } from '../../lib/examples';
 
@@ -35,7 +35,7 @@ describe('EXAMPLE_MANIFESTS', () => {
       const tagsField = manifest.fields.find((f) => f.uiPlugin === 'hashtag' || f.id === 'tags');
       expect(tagsField).toBeDefined();
       expect(tagsField?.mapTo).toEqual({ kind: 1, target: 'tag', tagName: 't' });
-      expect(tagsField?.defaultValue).toEqual(['test', 'nostr-post']);
+      expect(tagsField?.defaultValue).toEqual(['test', 'stufftr']);
     });
   });
 

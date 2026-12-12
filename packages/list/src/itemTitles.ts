@@ -1,11 +1,11 @@
 /**
- * @nostr-post/list - what a list item is called
+ * @stufftr/list - what a list item is called
  *
  * Items are addresses or ids; to show them, fetch their events and take a title.
  * Wiki entities are looked up by d-tag (every author's version), like the list compares them.
  */
 
-import { DEFAULT_RELAYS, type FetchFilter, fetchEvents } from '@nostr-post/signer';
+import { DEFAULT_RELAYS, type FetchFilter, fetchEvents } from '@stufftr/signer';
 import { type ListEvent, type ListItem, WIKI_KIND } from './types';
 
 const parseAddress = (value: string) => {

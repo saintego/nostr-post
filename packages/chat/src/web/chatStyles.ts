@@ -7,17 +7,17 @@ export const chatStyles = css`
     flex-direction: column;
     min-height: 20rem;
     height: 100%;
-    background: var(--np-color-surface);
-    color: var(--np-color-on-surface);
+    background: var(--str-color-surface);
+    color: var(--str-color-on-surface);
     overflow: hidden;
     container-type: inline-size;
   }
   .header {
     display: flex;
     align-items: center;
-    gap: var(--np-space-3);
-    padding: var(--np-space-2) var(--np-space-3);
-    border-bottom: 1px solid var(--np-color-outline-variant);
+    gap: var(--str-space-3);
+    padding: var(--str-space-2) var(--str-space-3);
+    border-bottom: 1px solid var(--str-color-outline-variant);
   }
   .names {
     flex: 1;
@@ -30,10 +30,10 @@ export const chatStyles = css`
     white-space: nowrap;
   }
   .about {
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-xs);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-xs);
   }
-  .header > .np-badge {
+  .header > .str-badge {
     flex-shrink: 0;
   }
   /* Narrow (phones): the badge is its lock, the name gets the room; its text stays for readers */
@@ -58,19 +58,19 @@ export const chatStyles = css`
   .messages {
     display: flex;
     flex-direction: column;
-    gap: var(--np-space-1);
-    padding: var(--np-space-3);
+    gap: var(--str-space-1);
+    padding: var(--str-space-3);
   }
   .day {
     align-self: center;
-    margin: var(--np-space-3) 0 var(--np-space-1);
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-xs);
+    margin: var(--str-space-3) 0 var(--str-space-1);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-xs);
   }
   .row {
     display: flex;
     align-items: flex-end;
-    gap: var(--np-space-1);
+    gap: var(--str-space-1);
     max-width: min(85%, 40rem);
   }
   .row.own {
@@ -78,53 +78,53 @@ export const chatStyles = css`
     align-self: flex-end;
   }
   .row.found .bubble {
-    outline: 3px solid var(--np-color-primary);
+    outline: 3px solid var(--str-color-primary);
     outline-offset: 2px;
   }
   .row.first {
-    margin-top: var(--np-space-2);
+    margin-top: var(--str-space-2);
   }
-  .row .np-avatar {
+  .row .str-avatar {
     width: 2em;
     height: 2em;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
   .indent {
     flex: none;
     width: 2em;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
   .bubble {
     min-width: 0;
-    padding: var(--np-space-2) var(--np-space-3);
-    border-radius: var(--np-radius-lg);
-    background: var(--np-color-surface-container-high);
+    padding: var(--str-space-2) var(--str-space-3);
+    border-radius: var(--str-radius-lg);
+    background: var(--str-color-surface-container-high);
     overflow-wrap: anywhere;
   }
   .own .bubble {
-    background: var(--np-color-primary);
-    color: var(--np-color-on-primary);
+    background: var(--str-color-primary);
+    color: var(--str-color-on-primary);
   }
   .own .bubble a {
     color: inherit;
   }
   /* Plugins' and apps' views bring their own colours, made for the page's surface */
-  .own np-chat-lazy {
+  .own str-chat-lazy {
     display: block;
-    padding: var(--np-space-2);
-    border-radius: var(--np-radius-md);
-    background: var(--np-color-surface);
-    color: var(--np-color-on-surface);
+    padding: var(--str-space-2);
+    border-radius: var(--str-radius-md);
+    background: var(--str-color-surface);
+    color: var(--str-color-on-surface);
   }
   .bubble :is(p, ul, ol, pre, blockquote) {
-    margin: 0 0 var(--np-space-1);
+    margin: 0 0 var(--str-space-1);
   }
   .bubble pre {
     overflow-x: auto;
   }
   .author {
-    color: var(--np-color-primary);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-primary);
+    font-size: var(--str-text-sm);
     font-weight: 600;
   }
   .quote {
@@ -138,17 +138,17 @@ export const chatStyles = css`
     font: inherit;
     text-align: start;
     cursor: pointer;
-    margin-bottom: var(--np-space-1);
-    padding-inline-start: var(--np-space-2);
+    margin-bottom: var(--str-space-1);
+    padding-inline-start: var(--str-space-2);
     border-inline-start: 3px solid currentColor;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
     opacity: 0.8;
   }
   .meta {
     display: flex;
     justify-content: flex-end;
-    gap: var(--np-space-1);
-    font-size: var(--np-text-xs);
+    gap: var(--str-space-1);
+    font-size: var(--str-text-xs);
     opacity: 0.75;
   }
   .gone {
@@ -158,8 +158,8 @@ export const chatStyles = css`
   .reactions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-1);
-    margin: var(--np-space-1) 0;
+    gap: var(--str-space-1);
+    margin: var(--str-space-1) 0;
   }
   .own .reactions {
     justify-content: flex-end;
@@ -169,23 +169,23 @@ export const chatStyles = css`
   }
   .quick {
     display: flex;
-    padding: 0 var(--np-space-2);
+    padding: 0 var(--str-space-2);
   }
   .column {
     min-width: 0;
   }
-  .row np-menu-button {
+  .row str-menu-button {
     opacity: 0.6;
   }
-  .row np-menu-button:is(:hover, :focus-within) {
+  .row str-menu-button:is(:hover, :focus-within) {
     opacity: 1;
   }
   .notice {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--np-space-2);
-    margin: var(--np-space-2) var(--np-space-3);
+    gap: var(--str-space-2);
+    margin: var(--str-space-2) var(--str-space-3);
   }
   .notice p {
     flex: 1 1 14rem;
@@ -194,10 +194,10 @@ export const chatStyles = css`
   .choice {
     display: flex;
     flex-direction: column;
-    gap: var(--np-space-3);
+    gap: var(--str-space-3);
     max-width: 30rem;
     margin: auto;
-    padding: var(--np-space-4);
+    padding: var(--str-space-4);
   }
   .choice p {
     margin: 0;
@@ -208,20 +208,20 @@ export const chatStyles = css`
 export const inputStyles = css`
   :host {
     display: block;
-    padding: var(--np-space-2) var(--np-space-3);
+    padding: var(--str-space-2) var(--str-space-3);
     /* Room for a button floating over the page's corner, e.g. the sign-in widget's */
-    padding-inline-end: calc(var(--np-space-3) + var(--np-chat-end-space, 0px));
-    border-top: 1px solid var(--np-color-outline-variant);
+    padding-inline-end: calc(var(--str-space-3) + var(--str-chat-end-space, 0px));
+    border-top: 1px solid var(--str-color-outline-variant);
   }
   /* ＋, the box and Send: one height on the box's first line; as the box grows they stay at its
      bottom */
   .line {
     display: flex;
     align-items: flex-end;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
   }
-  .line > np-menu-button::part(button),
-  .line > np-field-action-panel::part(button),
+  .line > str-menu-button::part(button),
+  .line > str-field-action-panel::part(button),
   .line > .files,
   .line > .send {
     width: 2.75em;
@@ -234,30 +234,30 @@ export const inputStyles = css`
   .staged {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-2);
-    padding-bottom: var(--np-space-2);
+    gap: var(--str-space-2);
+    padding-bottom: var(--str-space-2);
   }
   .staged-file {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: var(--np-space-1);
-    padding: var(--np-space-1);
-    border: 1px solid var(--np-color-outline-variant);
-    border-radius: var(--np-radius-sm);
+    gap: var(--str-space-1);
+    padding: var(--str-space-1);
+    border: 1px solid var(--str-color-outline-variant);
+    border-radius: var(--str-radius-sm);
   }
   .staged-file img {
     width: 4em;
     height: 4em;
     object-fit: cover;
-    border-radius: var(--np-radius-xs);
+    border-radius: var(--str-radius-xs);
   }
   .staged-file .name {
     max-width: 12em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
   .text {
     flex: 1;
@@ -272,19 +272,19 @@ export const inputStyles = css`
   .format {
     display: flex;
     align-items: center;
-    gap: var(--np-space-1);
-    padding-bottom: var(--np-space-2);
+    gap: var(--str-space-1);
+    padding-bottom: var(--str-space-2);
   }
-  .format np-markdown-toolbar {
+  .format str-markdown-toolbar {
     flex: 1;
     min-width: 0;
   }
   .context {
     display: flex;
     align-items: center;
-    gap: var(--np-space-2);
-    padding-bottom: var(--np-space-2);
-    font-size: var(--np-text-sm);
+    gap: var(--str-space-2);
+    padding-bottom: var(--str-space-2);
+    font-size: var(--str-text-sm);
   }
   .context span {
     flex: 1;
@@ -293,15 +293,15 @@ export const inputStyles = css`
     white-space: nowrap;
   }
   .security {
-    padding-top: var(--np-space-1);
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-xs);
+    padding-top: var(--str-space-1);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-xs);
   }
   .matches {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-1);
-    padding-bottom: var(--np-space-2);
+    gap: var(--str-space-1);
+    padding-bottom: var(--str-space-2);
   }
   input[type='file'] {
     display: none;
@@ -314,40 +314,40 @@ export const listStyles = css`
     display: flex;
     flex-direction: column;
     height: 100%;
-    background: var(--np-color-surface);
-    color: var(--np-color-on-surface);
+    background: var(--str-color-surface);
+    color: var(--str-color-on-surface);
     overflow: hidden;
   }
   .top {
     display: flex;
     align-items: center;
-    gap: var(--np-space-2);
-    padding: var(--np-space-2) var(--np-space-3);
+    gap: var(--str-space-2);
+    padding: var(--str-space-2) var(--str-space-3);
   }
   .top h2 {
     flex: 1;
     margin: 0;
-    font-size: var(--np-text-xl);
+    font-size: var(--str-text-xl);
   }
   .search {
-    padding: 0 var(--np-space-3) var(--np-space-2);
+    padding: 0 var(--str-space-3) var(--str-space-2);
   }
   .device {
-    margin: 0 var(--np-space-3) var(--np-space-2);
+    margin: 0 var(--str-space-3) var(--str-space-2);
   }
   .device p {
     margin: 0;
   }
   .device code {
     display: block;
-    margin: var(--np-space-2) 0;
-    font-size: var(--np-text-lg);
+    margin: var(--str-space-2) 0;
+    font-size: var(--str-text-lg);
   }
   .rows {
     flex: 1;
     overflow-y: auto;
   }
-  .rows .np-list-item + .np-list-item {
+  .rows .str-list-item + .str-list-item {
     border-top: 0;
   }
   .text {
@@ -360,16 +360,16 @@ export const listStyles = css`
     white-space: nowrap;
   }
   .last {
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
   }
   .side {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: var(--np-space-1);
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-xs);
+    gap: var(--str-space-1);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-xs);
   }
   .unread .name,
   .unread .last {
@@ -378,15 +378,15 @@ export const listStyles = css`
   .form {
     display: flex;
     flex-direction: column;
-    gap: var(--np-space-3);
+    gap: var(--str-space-3);
   }
   .picked {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-1);
+    gap: var(--str-space-1);
   }
   .person {
-    gap: var(--np-space-1);
+    gap: var(--str-space-1);
     max-width: 100%;
   }
   .person > span {
@@ -395,11 +395,11 @@ export const listStyles = css`
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .person .np-avatar,
+  .person .str-avatar,
   .person button {
     flex: none;
   }
-  .person .np-avatar {
+  .person .str-avatar {
     width: 1.5em;
     height: 1.5em;
   }
@@ -418,8 +418,8 @@ export const panelStyles = css`
     grid-template-columns: minmax(16rem, 22rem) 1fr;
     height: 100%;
   }
-  .panel > nostr-chat-list {
-    border-inline-end: 1px solid var(--np-color-outline-variant);
+  .panel > str-chat-list {
+    border-inline-end: 1px solid var(--str-color-outline-variant);
   }
   .panel > * {
     min-width: 0;
@@ -428,11 +428,11 @@ export const panelStyles = css`
   .stacked {
     grid-template-columns: 1fr;
   }
-  .stacked > nostr-chat-list {
+  .stacked > str-chat-list {
     border: 0;
   }
-  .stacked.open > nostr-chat-list,
-  .stacked:not(.open) > :not(nostr-chat-list) {
+  .stacked.open > str-chat-list,
+  .stacked:not(.open) > :not(str-chat-list) {
     display: none;
   }
   /* Going back only means something where one is shown at a time */
@@ -449,11 +449,11 @@ export const panelStyles = css`
     .auto {
       grid-template-columns: 1fr;
     }
-    .auto > nostr-chat-list {
+    .auto > str-chat-list {
       border: 0;
     }
-    .auto.open > nostr-chat-list,
-    .auto:not(.open) > :not(nostr-chat-list) {
+    .auto.open > str-chat-list,
+    .auto:not(.open) > :not(str-chat-list) {
       display: none;
     }
   }

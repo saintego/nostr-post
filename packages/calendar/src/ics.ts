@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-date - iCalendar (.ics, RFC 5545)
+ * @stufftr/plugin-date - iCalendar (.ics, RFC 5545)
  *
  * Calendar events to an `.ics` file (for calendar apps), and an `.ics` file to drafts of
  * calendar events (e.g. a Facebook events export). A draft's d-tag comes from the iCalendar UID
@@ -16,7 +16,7 @@ import {
   isValidTimeZone,
   TIMED_EVENT_KIND,
   unixToWall,
-} from '@nostr-post/plugin-date';
+} from '@stufftr/plugin-date';
 import { type CalendarEventLike, eventTiming } from './agenda';
 import { type IcsRef, icsDescription } from './icsText';
 
@@ -122,7 +122,7 @@ export const eventsToIcs = (
   name?: string,
   refs: ReadonlyMap<string, IcsRef> = new Map()
 ): string => {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//nostr-post//plugin-date//EN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//stufftr//plugin-date//EN'];
   if (name) lines.push(`X-WR-CALNAME:${escapeText(name)}`);
   for (const event of events) lines.push(...veventLines(event, refs));
   lines.push('END:VCALENDAR');

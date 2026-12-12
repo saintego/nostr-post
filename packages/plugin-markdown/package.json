@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-markdown",
+  "name": "@stufftr/plugin-markdown",
   "version": "0.1.0",
-  "description": "Markdown editor plugin for nostr-post (formatted as it is typed)",
+  "description": "Markdown editor plugin for stufftr (formatted as it is typed)",
   "type": "module",
   "exports": {
     ".": {
@@ -42,8 +42,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3",
     "markdown-it": "^15.0.3"
   },

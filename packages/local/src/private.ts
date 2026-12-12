@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/private - Events only a group can read: wrapping them, the group's keys, and
+ * @stufftr/local/private - Events only a group can read: wrapping them, the group's keys, and
  * private spaces to publish to. `/evolu` syncs them between the members.
  */
 

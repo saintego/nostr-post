@@ -1,17 +1,17 @@
 /**
- * @nostr-post/plugin-venue/web
+ * @stufftr/plugin-venue/web
  *
  * Importing this module:
- * 1. Defines <np-venue-input> and <np-venue-view> custom elements
+ * 1. Defines <str-venue-input> and <str-venue-view> custom elements
  * 2. Registers the venue plugin (with tag names) in the shared PluginRegistry
  *
  * Usage:
- *   import '@nostr-post/plugin-venue/web';
+ *   import '@stufftr/plugin-venue/web';
  *   // Now venue plugin is available in composer/view automatically
  */
 
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import { registerEntityCreator } from '@nostr-post/wiki';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import { registerEntityCreator } from '@stufftr/wiki';
 import { venuePlugin } from './core';
 
 // Import web components (side-effect: defines custom elements)
@@ -24,14 +24,14 @@ import './web/venueList';
 // Register the plugin with its web component tag names
 pluginRegistry.register({
   ...venuePlugin,
-  inputTagName: 'np-venue-input',
-  viewTagName: 'np-venue-view',
-  publishSummaryTagName: 'np-venue-wiki-publish',
+  inputTagName: 'str-venue-input',
+  viewTagName: 'str-venue-view',
+  publishSummaryTagName: 'str-venue-wiki-publish',
 });
 
 // The picker's "+ Create" for venue pages (entity types whose fields come from OSM)
 registerEntityCreator({
-  tagName: 'np-venue-entity-create',
+  tagName: 'str-venue-entity-create',
   matches: (manifest) =>
     manifest.fields.some((f) => {
       const sources = f.metadata?.sources as { osm?: unknown } | undefined;
@@ -40,8 +40,8 @@ registerEntityCreator({
 });
 
 // Re-export components for direct usage
-export { NpVenueInput } from './web/input';
-export { NpVenueView } from './web/view';
+export { StrVenueInput } from './web/input';
+export { StrVenueView } from './web/view';
 export { venuePlugin } from './core';
 
 // App-wide settings, e.g. the Google Maps Embed API key for the place card

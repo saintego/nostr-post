@@ -1,4 +1,4 @@
-/** User-facing text of <np-geo-input>, with English defaults apps override (`messages`) */
+/** User-facing text of <str-geo-input>, with English defaults apps override (`messages`) */
 
 export interface GeoMessages {
   searchPlaceholder: string;

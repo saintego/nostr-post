@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { STANDARD_KIND1_POST_MANIFEST } from '@nostr-post/core/types';
-import { newPreset } from '@nostr-post/posts';
+import { STANDARD_KIND1_POST_MANIFEST } from '@stufftr/core/types';
+import { newPreset } from '@stufftr/posts';
 import { describe, expect, it } from 'vitest';
 
 describe('composer presets', async () => {
@@ -45,7 +45,7 @@ describe('composer presets', async () => {
   });
 
   it('set up a composer, and back as it was without one', async () => {
-    const composer = document.createElement('nostr-post-composer') as InstanceType<
+    const composer = document.createElement('str-post-composer') as InstanceType<
       typeof import('./composer').NostrPostComposer
     >;
     document.body.append(composer);
@@ -68,7 +68,7 @@ describe('composer presets', async () => {
     await composer.updateComplete;
     expect([composer.uploadLater, composer.relays]).toEqual([false, undefined]);
     // The field plugins the composer loads finish before the test ends
-    await import('@nostr-post/plugin-hashtag/web').catch(() => {});
+    await import('@stufftr/plugin-hashtag/web').catch(() => {});
     await new Promise((resolve) => setTimeout(resolve, 300));
     composer.remove();
   });

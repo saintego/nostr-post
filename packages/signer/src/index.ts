@@ -1,10 +1,10 @@
 /**
- * @nostr-post/signer - NIP-07 Signing and Relay utilities
+ * @stufftr/signer - NIP-07 Signing and Relay utilities
  *
- * Shared signing/publishing code for @nostr-post/web and @nostr-post/react
+ * Shared signing/publishing code for @stufftr/web and @stufftr/react
  */
 
-import type { UnsignedNostrEvent } from '@nostr-post/core/types';
+import type { UnsignedNostrEvent } from '@stufftr/core/types';
 import { isDryRun, logDryRunEvent } from './dryRun';
 import { captured, type PublishOptions, publishToRelay } from './publishRelay';
 import { withCaptureTags } from './publishSigned';

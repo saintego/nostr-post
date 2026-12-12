@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-profile-input> and <np-profile-view>. Apps can override any of it
+ * User-facing text of <str-profile-input> and <str-profile-view>. Apps can override any of it
  * with the components' `messages` property (e.g. for translations).
  */
 export interface ProfileMessages {

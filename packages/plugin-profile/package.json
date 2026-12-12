@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-profile",
+  "name": "@stufftr/plugin-profile",
   "version": "0.1.0",
-  "description": "People picker plugin for nostr-post: search profiles, p tags with roles (e.g. NIP-52 event participants)",
+  "description": "People picker plugin for stufftr: search profiles, p tags with roles (e.g. NIP-52 event participants)",
   "type": "module",
   "exports": {
     ".": {
@@ -36,10 +36,10 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/signer": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/signer": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {

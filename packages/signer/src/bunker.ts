@@ -1,5 +1,5 @@
 /**
- * @nostr-post/signer/bunker - NIP-46 bunkers (Amber, nsec.app, …) as accounts: each has a
+ * @stufftr/signer/bunker - NIP-46 bunkers (Amber, nsec.app, …) as accounts: each has a
  * connection of its own, so it signs and reads messages also while another account is active
  */
 

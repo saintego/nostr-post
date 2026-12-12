@@ -1,9 +1,9 @@
 /**
- * @nostr-post/plugin-links - Core entrypoint
+ * @stufftr/plugin-links - Core entrypoint
  *
  * Import this for links without a UI: the rules that decide how a link shows (players, sites'
  * buttons, QR codes, links), players for links, profile links and link checks, and the field
- * plugin. Import '@nostr-post/plugin-links/web' for the elements.
+ * plugin. Import '@stufftr/plugin-links/web' for the elements.
  */
 export {
   type Embed,

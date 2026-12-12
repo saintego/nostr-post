@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-stars - <np-stars-view>
+ * @stufftr/plugin-stars - <str-stars-view>
  *
  * Read-only star rating display as a Lit web component.
  * Shows stars visually plus a [value]/[max] text indicator so
@@ -8,16 +8,16 @@
  * Accepts .value (number) and .field (PostField).
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { StarsPluginConfig } from '../core';
 
-@customElement('np-stars-view')
-export class NpStarsView extends NpElement {
+@customElement('str-stars-view')
+export class StrStarsView extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: inline-flex;
@@ -31,21 +31,21 @@ export class NpStarsView extends NpElement {
     }
 
     .star {
-      font-size: var(--np-text-xl);
+      font-size: var(--str-text-xl);
       line-height: 1;
     }
 
     .active {
-      color: var(--np-color-rating);
+      color: var(--str-color-rating);
     }
 
     .inactive {
-      color: var(--np-color-outline-variant);
+      color: var(--str-color-outline-variant);
     }
 
     .rating-text {
-      font-size: var(--np-text-md);
-      color: var(--np-color-on-surface-variant);
+      font-size: var(--str-text-md);
+      color: var(--str-color-on-surface-variant);
       margin-left: 0.25rem;
     }
   `,
@@ -84,6 +84,6 @@ export class NpStarsView extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-stars-view': NpStarsView;
+    'str-stars-view': StrStarsView;
   }
 }

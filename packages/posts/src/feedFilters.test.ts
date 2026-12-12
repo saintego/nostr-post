@@ -1,5 +1,5 @@
-import { STANDARD_KIND1_POST_MANIFEST } from '@nostr-post/core/types';
-import type { SignedEvent } from '@nostr-post/signer';
+import { STANDARD_KIND1_POST_MANIFEST } from '@stufftr/core/types';
+import type { SignedEvent } from '@stufftr/signer';
 import { describe, expect, it } from 'vitest';
 import { buildFeedFilters, interactionFilters } from './feedFilters';
 import { applyReplyTargetToBundle, buildReply, buildReplyTags } from './replies';

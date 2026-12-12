@@ -1,6 +1,6 @@
 'use client';
 
-import type { PostSection } from '@nostr-post/core/types';
+import type { PostSection } from '@stufftr/core/types';
 import { styles } from './fieldEditorStyles';
 import { useListKeys } from './useListKeys';
 
@@ -14,9 +14,9 @@ const cardStyle = {
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))',
   gap: '0.5rem',
   padding: '0.5rem',
-  border: '1px solid var(--np-color-outline-variant)',
-  borderRadius: 'var(--np-radius-sm)',
-  background: 'var(--np-color-surface-container-lowest)',
+  border: '1px solid var(--str-color-outline-variant)',
+  borderRadius: 'var(--str-radius-sm)',
+  background: 'var(--str-color-surface-container-lowest)',
 } as const;
 
 const inputStyle = { ...styles.input, minWidth: 0 } as const;
@@ -84,7 +84,7 @@ export function SectionsEditor({ sections: related, onChange }: SectionsEditorPr
         </div>
         <button
           type="button"
-          className="np-button np-small"
+          className="str-button str-small"
           onClick={() => onChange([...related, { label: '' }])}
         >
           + Add Section
@@ -322,7 +322,7 @@ function SectionCard({
         </label>
         <button
           type="button"
-          className="np-button np-text np-small np-danger"
+          className="str-button str-text str-small str-danger"
           style={{ marginLeft: 'auto' }}
           onClick={() => drop()}
         >

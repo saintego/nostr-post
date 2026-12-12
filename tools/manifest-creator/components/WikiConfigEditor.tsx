@@ -1,5 +1,5 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { WikiManifest } from '@nostr-post/wiki';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import type { WikiManifest } from '@stufftr/wiki';
 import { WikiLinksEditor } from './WikiLinksEditor';
 
 const styles = {
@@ -8,19 +8,19 @@ const styles = {
     display: 'block',
     fontWeight: 500,
     marginBottom: '0.5rem',
-    color: 'var(--np-color-on-surface)',
+    color: 'var(--str-color-on-surface)',
   },
   input: {
     width: '100%',
     padding: '0.5rem',
-    border: '1px solid var(--np-color-outline-variant)',
-    borderRadius: 'var(--np-radius-sm)',
-    fontSize: 'var(--np-text-lg)',
+    border: '1px solid var(--str-color-outline-variant)',
+    borderRadius: 'var(--str-radius-sm)',
+    fontSize: 'var(--str-text-lg)',
     boxSizing: 'border-box' as const,
   },
   hint: {
-    fontSize: 'var(--np-text-sm)',
-    color: 'var(--np-color-on-surface-variant)',
+    fontSize: 'var(--str-text-sm)',
+    color: 'var(--str-color-on-surface-variant)',
     margin: '0.25rem 0 0',
   },
 };

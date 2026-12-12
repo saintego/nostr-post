@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 
-describe('<np-activity>', async () => {
+describe('<str-activity>', async () => {
   await import('./activityPanel');
   const { dismissActivity, getActivities, startActivity } = await import(
-    '@nostr-post/plugins/activity'
+    '@stufftr/plugins/activity'
   );
-  const { RELAYS_PENDING_EVENT } = await import('@nostr-post/signer');
+  const { RELAYS_PENDING_EVENT } = await import('@stufftr/signer');
   const clear = () => {
     for (const a of getActivities()) dismissActivity(a.id);
   };
@@ -22,10 +22,10 @@ describe('<np-activity>', async () => {
 
   it('is added to the page only for activities it shows', () => {
     const hidden = startActivity('Uploading a.jpg', { hidden: true });
-    expect(document.querySelector('np-activity')).toBeNull();
+    expect(document.querySelector('str-activity')).toBeNull();
     hidden.done();
     startActivity('Uploading b.jpg');
-    expect(document.querySelector('np-activity')).not.toBeNull();
+    expect(document.querySelector('str-activity')).not.toBeNull();
     clear();
   });
 
@@ -48,7 +48,7 @@ describe('<np-activity>', async () => {
     let cancelled = 0;
     startActivity('Uploading c.jpg', { cancel: () => cancelled++ });
     startActivity('Sending to relays…');
-    const panel = document.querySelector('np-activity') as unknown as HTMLElement & {
+    const panel = document.querySelector('str-activity') as unknown as HTMLElement & {
       updateComplete: Promise<void>;
     };
     await panel.updateComplete;

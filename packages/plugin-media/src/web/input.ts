@@ -1,19 +1,19 @@
 /**
- * @nostr-post/plugin-media - <np-media-input>
+ * @stufftr/plugin-media - <str-media-input>
  *
  * Multi-file media upload / URL input with drag & drop, gallery, and preview.
  * Uploads files to nostr.build (free Nostr media hosting), photos shrunk on the device to
  * the quality the user picks (remembered for next time).
  *
  * Accepts .value (string[]) and .field (PostField).
- * Dispatches 'np-value-changed' with { detail: { value: string[] } }.
+ * Dispatches 'str-value-changed' with { detail: { value: string[] } }.
  */
 
-import { dismissActivity, startActivity } from '@nostr-post/plugins/activity';
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import '@nostr-post/ui/web/choice-list';
-import '@nostr-post/ui/web/drop-zone';
+import { dismissActivity, startActivity } from '@stufftr/plugins/activity';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import '@stufftr/ui/web/choice-list';
+import '@stufftr/ui/web/drop-zone';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { pastedFiles } from '../browser/clipboard';
@@ -40,9 +40,9 @@ import { accepts, hasTouchScreen, renderPhonePicker } from './camera';
 import { renderInputGallery } from './inputGallery';
 import { mediaInputStyles } from './inputStyles';
 
-@customElement('np-media-input')
-export class NpMediaInput extends NpElement {
-  static override styles = [...npStyles, mediaInputStyles];
+@customElement('str-media-input')
+export class StrMediaInput extends StrElement {
+  static override styles = [...strStyles, mediaInputStyles];
 
   @property({ type: Array })
   value: string[] = [];
@@ -118,7 +118,7 @@ export class NpMediaInput extends NpElement {
   private _emitValue(urls: string[]) {
     this.value = urls;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', {
+      new CustomEvent('str-value-changed', {
         detail: { value: urls },
         bubbles: true,
         composed: true,
@@ -191,7 +191,7 @@ export class NpMediaInput extends NpElement {
     this._uploading = `${m.preparing(file.name)}${count}`;
     this._uploadDetail = '';
     this._uploadProgress = 0;
-    // Shown here, not in <np-activity>; the composer waits for it before publishing
+    // Shown here, not in <str-activity>; the composer waits for it before publishing
     const activity = startActivity(m.uploading(file.name), {
       blocksPublish: true,
       hidden: true,
@@ -296,7 +296,7 @@ export class NpMediaInput extends NpElement {
             ? html`
               <div class="url-row">
                 <input
-                  class="url-input np-input" part="input"
+                  class="url-input str-input" part="input"
                   type="url"
                   placeholder=${m.urlPlaceholder}
                   .value=${this._urlInput}
@@ -310,7 +310,7 @@ export class NpMediaInput extends NpElement {
             : nothing
         }
         ${this._uploading ? this._renderUploadStatus() : nothing}
-        ${this._uploadError ? html`<div class="np-message np-error" part="error">${this._uploadError}</div>` : nothing}
+        ${this._uploadError ? html`<div class="str-message str-error" part="error">${this._uploadError}</div>` : nothing}
 
         ${this._renderCount(canAddMore && showUpload)}
       </div>
@@ -321,7 +321,7 @@ export class NpMediaInput extends NpElement {
   private _renderCount(picker: boolean) {
     if (this._touch && picker) return nothing;
     const m = this._m;
-    return html`<div class="np-hint" part="hint">${m.fileCount(this._urls.length, this._maxFiles)}</div>`;
+    return html`<div class="str-hint" part="hint">${m.fileCount(this._urls.length, this._maxFiles)}</div>`;
   }
 
   /** The running upload: progress, what's happening (also retries), and Cancel */
@@ -334,7 +334,7 @@ export class NpMediaInput extends NpElement {
         ${this._uploading}
         ${this._uploadProgress === undefined ? nothing : `${this._uploadProgress}%`}
         ${this._uploadDetail ? html`· ${this._uploadDetail}` : nothing}
-        <button type="button" class="np-button np-text np-small" part="button" @click=${() => this._abort?.abort()}>
+        <button type="button" class="str-button str-text str-small" part="button" @click=${() => this._abort?.abort()}>
           ${this._m.cancel}
         </button>
       </div>
@@ -344,7 +344,7 @@ export class NpMediaInput extends NpElement {
   private _renderUploadLater() {
     const m = this._m;
     return html`
-      <label class="upload-later np-checkbox">
+      <label class="upload-later str-checkbox">
         <input
           type="checkbox"
           .checked=${this._uploadLater}
@@ -356,7 +356,7 @@ export class NpMediaInput extends NpElement {
         />
         ${m.uploadLater}
       </label>
-      <span class="np-hint" part="hint">${this._uploadNote || (this._uploadLater ? m.uploadLaterHint : '')}</span>
+      <span class="str-hint" part="hint">${this._uploadNote || (this._uploadLater ? m.uploadLaterHint : '')}</span>
     `;
   }
 
@@ -368,7 +368,7 @@ export class NpMediaInput extends NpElement {
       label: m.qualityLevels[value],
       description: m.qualityDescription(value, MEDIA_QUALITY_PRESETS[value]?.maxSide),
     }));
-    return html`<np-choice-list
+    return html`<str-choice-list
       class="quality"
       label=${m.quality}
       hint=${this._config.keepMetadata ? m.qualityHintKeepsMetadata : m.qualityHint}
@@ -376,7 +376,7 @@ export class NpMediaInput extends NpElement {
       .options=${options}
       ?disabled=${this._uploading !== ''}
       @change=${(e: CustomEvent<string>) => this._pickQuality(e.detail)}
-    ></np-choice-list>`;
+    ></str-choice-list>`;
   }
 
   private _renderGallery() {
@@ -418,7 +418,7 @@ export class NpMediaInput extends NpElement {
       )}
         <input class="file-input" type="file" accept=${this._accept} multiple @change=${this._handleFileSelected} />`;
     }
-    return html`<np-drop-zone
+    return html`<str-drop-zone
       class="drop-zone"
       label=${chooseLabel(this._config.accept, m)}
       hint=${`${m.dropOrPaste} · ${this._dropHint(host)}`}
@@ -426,12 +426,12 @@ export class NpMediaInput extends NpElement {
       multiple
       ?disabled=${this._uploading !== ''}
       @files=${(e: CustomEvent<File[]>) => void this._uploadFiles(e.detail)}
-    ></np-drop-zone>`;
+    ></str-drop-zone>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-media-input': NpMediaInput;
+    'str-media-input': StrMediaInput;
   }
 }

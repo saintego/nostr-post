@@ -1,14 +1,14 @@
 /**
- * Template parts of <nostr-post-sections>: a section's view (a registered one, else the list),
+ * Template parts of <str-post-sections>: a section's view (a registered one, else the list),
  * the built-in list (wiki pages opening on demand, posts as short texts opening in full), and
  * the "Add" composer's prefill.
  */
 
-import { encodeNpub } from '@nostr-post/core/nip19';
-import type { NostrPostManifest, PostSection } from '@nostr-post/core/types';
-import { kindViewFor, sectionViewFor } from '@nostr-post/plugins/entities';
-import { type AlsoLinkOption, addressOf, postSnippet } from '@nostr-post/posts';
-import type { SignedEvent } from '@nostr-post/signer';
+import { encodeNpub } from '@stufftr/core/nip19';
+import type { NostrPostManifest, PostSection } from '@stufftr/core/types';
+import { kindViewFor, sectionViewFor } from '@stufftr/plugins/entities';
+import { type AlsoLinkOption, addressOf, postSnippet } from '@stufftr/posts';
+import type { SignedEvent } from '@stufftr/signer';
 import { html, nothing, type TemplateResult } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { SectionsMessages } from './sectionsMessages';
@@ -26,7 +26,7 @@ const openItem = (e: Event, item: SignedEvent) => {
   if (!details.open || details.querySelector('.item-view')) return;
   const address = addressOf(item);
   const kindView = address ? kindViewFor(item.kind) : undefined;
-  const view = document.createElement(kindView?.tagName ?? 'nostr-post-view') as HTMLElement & {
+  const view = document.createElement(kindView?.tagName ?? 'str-post-view') as HTMLElement & {
     address?: string;
     event?: SignedEvent;
   };
@@ -90,12 +90,12 @@ export const renderAlso = (
   options.length === 0
     ? nothing
     : html`<fieldset class="also" part="also">
-        <legend class="np-label">${m.alsoShowOn}</legend>
+        <legend class="str-label">${m.alsoShowOn}</legend>
         ${options.map(
           (o) => html`<label class="also-page">
             <input
               type="checkbox"
-              class="np-checkbox"
+              class="str-checkbox"
               .checked=${ticked.has(o.address)}
               @change=${(e: Event) => onTick(o.address, (e.target as HTMLInputElement).checked)}
             />

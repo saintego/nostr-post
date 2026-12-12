@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local
+ * @stufftr/local
  *
  * Events on the device beside the relays. Event stores (`EventStore`): the relays
  * (`relayStore`), the offline cache (`cacheStore`, its keep plan), a store in memory, and

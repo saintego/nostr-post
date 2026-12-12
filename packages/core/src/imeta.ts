@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Media metadata tags (NIP-92 `imeta`), without dependencies
+ * @stufftr/core - Media metadata tags (NIP-92 `imeta`), without dependencies
  *
  * `["imeta", "url https://…", "m image/jpeg", "x <sha256>", "dim 1200x800", "alt …"]`: what a
  * post says about each media file it links (NIP-92 for notes, NIP-68 pictures require them).

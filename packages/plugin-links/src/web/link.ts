@@ -1,6 +1,6 @@
 /**
- * <np-link>: one link, shown as its rule says (`viewLink`): a player (<np-embed>), the site's own
- * button (its colours), a QR code (<np-qr>) or a plain link; with a ⋯ menu next to it: QR code
+ * <str-link>: one link, shown as its rule says (`viewLink`): a player (<str-embed>), the site's own
+ * button (its colours), a QR code (<str-qr>) or a plain link; with a ⋯ menu next to it: QR code
  * (full screen), Copy link, Share (the system's share sheet, where there is one) and Open. With
  * `card`, a card of one shape: icon, name, a line under it (the entry's description, else the
  * link), then the link. Accepts `.entry` (a link with a label, icon, description) or `.url`,
@@ -8,13 +8,13 @@
  * Parts: `card`, `link`, `button`, `menu`.
  */
 
-import '@nostr-post/plugin-qr/web';
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import { copyText } from '@nostr-post/ui/web/copy';
-import '@nostr-post/ui/web/dialog';
-import type { NpDialog } from '@nostr-post/ui/web/dialog';
-import '@nostr-post/ui/web/menu-button';
+import '@stufftr/plugin-qr/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import { copyText } from '@stufftr/ui/web/copy';
+import '@stufftr/ui/web/dialog';
+import type { StrDialog } from '@stufftr/ui/web/dialog';
+import '@stufftr/ui/web/menu-button';
 import { html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
@@ -29,9 +29,9 @@ import { linksStyles } from './linksStyles';
 const iconOf = (entry: LinkEntry, view: LinkView): string =>
   entry.icon ?? view.rule?.icon ?? (view.format === 'qr' ? '▦' : '🔗');
 
-@customElement('np-link')
-export class NpLink extends NpElement {
-  static override styles = [...npStyles, linksStyles];
+@customElement('str-link')
+export class StrLink extends StrElement {
+  static override styles = [...strStyles, linksStyles];
 
   @property() url = '';
   @property({ attribute: false }) entry?: LinkEntry;
@@ -44,7 +44,7 @@ export class NpLink extends NpElement {
   @property({ attribute: false }) messages: Partial<LinksMessages> = {};
 
   @state() _copied = false;
-  @query('np-dialog') _qrDialog?: NpDialog;
+  @query('str-dialog') _qrDialog?: StrDialog;
 
   get _m(): LinksMessages {
     return { ...DEFAULT_LINKS_MESSAGES, ...this.messages };
@@ -66,22 +66,22 @@ export class NpLink extends NpElement {
     const m = this._m;
     const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
     const web = /^https?:/i.test(view.url);
-    return html`<np-menu-button .label=${m.more} exportparts="button, menu">
+    return html`<str-menu-button .label=${m.more} exportparts="button, menu">
         ${
           view.format === 'qr'
             ? nothing
-            : html`<button type="button" class="np-menu-item" role="menuitem" @click=${() => this._qrDialog?.showModal()}>
+            : html`<button type="button" class="str-menu-item" role="menuitem" @click=${() => this._qrDialog?.showModal()}>
                 ▦ ${m.qrCode}
               </button>`
         }
-        <button type="button" class="np-menu-item" role="menuitem" @click=${() => void this._copy(view.url)}>
+        <button type="button" class="str-menu-item" role="menuitem" @click=${() => void this._copy(view.url)}>
           ⧉ ${this._copied ? m.copied : m.copy}
         </button>
         ${
           canShare
             ? html`<button
                 type="button"
-                class="np-menu-item"
+                class="str-menu-item"
                 role="menuitem"
                 @click=${() => void navigator.share({ title: name, url: view.url }).catch(() => undefined)}
               >
@@ -90,37 +90,37 @@ export class NpLink extends NpElement {
             : nothing
         }
         <a
-          class="np-menu-item"
+          class="str-menu-item"
           role="menuitem"
           href=${view.url}
           target=${web ? '_blank' : nothing}
           rel="noopener noreferrer"
           >↗ ${m.open}</a
         >
-      </np-menu-button>
-      <np-dialog heading=${name} backdrop-close>
-        <np-qr .text=${view.url}></np-qr>
-      </np-dialog>`;
+      </str-menu-button>
+      <str-dialog heading=${name} backdrop-close>
+        <str-qr .text=${view.url}></str-qr>
+      </str-dialog>`;
   }
 
   _body(entry: LinkEntry, view: LinkView, name: string, rules: LinkRule[]) {
     const icon = iconOf(entry, view);
     switch (view.format) {
       case 'embed':
-        return html`<np-embed
+        return html`<str-embed
           .url=${view.url}
           .rules=${rules}
           .showUrl=${showsUrl(this.field)}
           .messages=${this.messages}
-        ></np-embed>`;
+        ></str-embed>`;
       case 'qr':
-        return html`<np-qr .text=${view.url}></np-qr>`;
+        return html`<str-qr .text=${view.url}></str-qr>`;
       case 'button': {
         const brand = view.rule?.brand;
         return html`<a
-          class="np-button link-button ${brand ? 'brand' : 'np-filled'}"
+          class="str-button link-button ${brand ? 'brand' : 'str-filled'}"
           part="link"
-          style=${brand ? styleMap({ '--np-brand-background': brand.background, '--np-brand-color': brand.color }) : nothing}
+          style=${brand ? styleMap({ '--str-brand-background': brand.background, '--str-brand-color': brand.color }) : nothing}
           href=${view.url}
           target="_blank"
           rel="noopener noreferrer"
@@ -149,13 +149,13 @@ export class NpLink extends NpElement {
         ${this._menu(view, name)}
       </div>`;
     }
-    return html`<div class="np-card np-outlined card" part="card">
+    return html`<div class="str-card str-outlined card" part="card">
       <div class="card-head">
-        <div class="np-card-header">
-          <span class="np-card-icon" aria-hidden="true">${iconOf(entry, view)}</span>
+        <div class="str-card-header">
+          <span class="str-card-icon" aria-hidden="true">${iconOf(entry, view)}</span>
           <div>
-            <p class="np-card-title">${name}</p>
-            <p class="np-card-subtitle">${entry.description ?? linkText(view.url)}</p>
+            <p class="str-card-title">${name}</p>
+            <p class="str-card-subtitle">${entry.description ?? linkText(view.url)}</p>
           </div>
         </div>
         ${this._menu(view, name)}
@@ -167,6 +167,6 @@ export class NpLink extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-link': NpLink;
+    'str-link': StrLink;
   }
 }

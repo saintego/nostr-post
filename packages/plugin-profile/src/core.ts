@@ -1,19 +1,19 @@
 /**
- * @nostr-post/plugin-profile - Core
+ * @stufftr/plugin-profile - Core
  *
  * A people field: who takes part, each with an optional role. Written as `p` tags,
  * `["p", <pubkey>, <relay hint>, <role>]` (NIP-52 event participants; without a role, a plain
  * mention). No DOM dependencies — safe for SSR/Node.
  */
 
-import { decodeProfile, encodeNpub } from '@nostr-post/core/nip19';
+import { decodeProfile, encodeNpub } from '@stufftr/core/nip19';
 import type {
   NostrUIPlugin,
   PostField,
   Result,
   TextCompletion,
   ValidationError,
-} from '@nostr-post/plugins/types';
+} from '@stufftr/plugins/types';
 import { parseProfileJson, profileJsonSchema } from './profileJson';
 import { findPeople } from './people';
 import { personDetail, profileName } from './search';

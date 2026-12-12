@@ -1,8 +1,8 @@
 import {
   getDefaultPublishFormat,
   getSelectablePublishFormats,
-} from '@nostr-post/core/manifestMappings';
-import type { NostrPostManifest, PublishFormat } from '@nostr-post/core/types';
+} from '@stufftr/core/manifestMappings';
+import type { NostrPostManifest, PublishFormat } from '@stufftr/core/types';
 import { html } from 'lit';
 
 export const renderPublishFormatPicker = (
@@ -16,11 +16,11 @@ export const renderPublishFormatPicker = (
   const selectedFormat = formats.find((f) => f.id === selectedId);
 
   return html`
-    <div class="publish-format-panel np-field">
-      <label class="np-label" for="publish-format-select">Publish as</label>
+    <div class="publish-format-panel str-field">
+      <label class="str-label" for="publish-format-select">Publish as</label>
       <select
         id="publish-format-select"
-        class="np-input"
+        class="str-input"
         part="input"
         .value=${selectedId}
         @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}
@@ -31,7 +31,7 @@ export const renderPublishFormatPicker = (
       </select>
       ${
         selectedFormat?.description
-          ? html`<p class="np-hint">${selectedFormat.description}</p>`
+          ? html`<p class="str-hint">${selectedFormat.description}</p>`
           : ''
       }
     </div>

@@ -6,7 +6,7 @@
  * load fills from there without gaps. The budget follows the browser's quota unless the user set one.
  */
 
-import { knownPublicKey, onKnownPublicKeyChange } from '@nostr-post/signer';
+import { knownPublicKey, onKnownPublicKeyChange } from '@stufftr/signer';
 import { mayDownload } from '../browser/connection';
 import { runningParts, setRunningParts } from '../browser/running';
 import { applyBudget, budgetFromQuota, type Freed, type StorageBudget } from '../budget';

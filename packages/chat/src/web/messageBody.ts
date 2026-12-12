@@ -3,9 +3,9 @@
  * loads from other servers unless the user asks, or already writes with these people.
  */
 
-import { linkRules, viewLink } from '@nostr-post/plugin-links';
-import { renderMarkdown } from '@nostr-post/plugin-markdown';
-import '@nostr-post/plugin-links/web';
+import { linkRules, viewLink } from '@stufftr/plugin-links';
+import { renderMarkdown } from '@stufftr/plugin-markdown';
+import '@stufftr/plugin-links/web';
 import { html, nothing, type TemplateResult } from 'lit';
 import { guard } from 'lit/directives/guard.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
@@ -64,7 +64,7 @@ const textBody = (text: string, context: BodyContext): TemplateResult => {
   return html`<div class="content" part="content">${content}</div>
     ${
       url
-        ? html`<np-embed .url=${url} .showUrl=${false} ?autoplay-load=${isPublic}></np-embed>`
+        ? html`<str-embed .url=${url} .showUrl=${false} ?autoplay-load=${isPublic}></str-embed>`
         : nothing
     }`;
 };
@@ -116,14 +116,14 @@ export const messageBody = (entry: TimelineEntry, context: BodyContext): unknown
   }
   const rich = richView(entry, context);
   if (rich) {
-    return html`<np-chat-lazy
+    return html`<str-chat-lazy
         .load=${rich.load}
         .text=${text}
         .what=${rich.what}
         .heading=${rich.heading}
         .messages=${m}
         ?auto=${isPublic || own || rich.auto}
-      ></np-chat-lazy
+      ></str-chat-lazy
       >${resharedNote(entry, m)}`;
   }
   const files = showsPlugin(context.plugins, 'media') ? chat.attachments(message) : [];
@@ -131,12 +131,12 @@ export const messageBody = (entry: TimelineEntry, context: BodyContext): unknown
   const caption = files.some((f) => f.url === text) ? '' : text;
   return html`${files.map(
     (attachment) =>
-      html`<np-chat-file
+      html`<str-chat-file
         .chat=${chat}
         .message=${message}
         .attachment=${attachment}
         .messages=${m}
         ?auto=${own || isPublic || context.trusted}
-      ></np-chat-file>`
+      ></str-chat-file>`
   )}${caption ? textBody(caption, context) : nothing}${resharedNote(entry, m)}`;
 };

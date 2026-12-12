@@ -1,10 +1,10 @@
-# @nostr-post/nsite
+# @stufftr/nsite
 
 Static sites on Nostr (NIP-5A) from the browser: files go to Blossom servers, a signed event lists
 them, and gateways such as nsite.lol serve them. No UI, and it knows nothing of what the files are.
 
 ```ts
-import { deploySite } from '@nostr-post/nsite';
+import { deploySite } from '@stufftr/nsite';
 
 const result = await deploySite(
   [{ path: '/index.html', type: 'text/html', content: '<h1>Hello</h1>' }],

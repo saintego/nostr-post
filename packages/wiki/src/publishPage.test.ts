@@ -18,7 +18,7 @@ describe('withHookTags', () => {
 
 describe('runPublishHooks', () => {
   it('runs a hook once for the same value in two fields, and links each field', async () => {
-    const { runPublishHooks } = await import('@nostr-post/plugins/publish');
+    const { runPublishHooks } = await import('@stufftr/plugins/publish');
     let runs = 0;
     const plugin = {
       id: 'venue',

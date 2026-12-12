@@ -1,20 +1,20 @@
 /**
- * @nostr-post/plugin-geo - <np-geo-view>
+ * @stufftr/plugin-geo - <str-geo-view>
  *
  * Read-only location display with map links (OSM + Google Maps).
  * Accepts .value (geohash string) and .field (PostField).
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { decodeGeohash } from '../core';
 
-@customElement('np-geo-view')
-export class NpGeoView extends NpElement {
+@customElement('str-geo-view')
+export class StrGeoView extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: block;
@@ -29,22 +29,22 @@ export class NpGeoView extends NpElement {
     }
 
     .pin {
-      font-size: var(--np-text-xl);
+      font-size: var(--str-text-xl);
     }
 
     .geohash {
-      font-family: var(--np-font-family-mono);
-      font-size: var(--np-text-md);
-      color: var(--np-color-on-surface);
-      background: var(--np-color-surface-container);
+      font-family: var(--str-font-family-mono);
+      font-size: var(--str-text-md);
+      color: var(--str-color-on-surface);
+      background: var(--str-color-surface-container);
       padding: 0.125rem 0.375rem;
-      border-radius: var(--np-radius-xs);
+      border-radius: var(--str-radius-xs);
     }
 
     .coords {
-      font-family: var(--np-font-family-mono);
-      font-size: var(--np-text-sm);
-      color: var(--np-color-on-surface-variant);
+      font-family: var(--str-font-family-mono);
+      font-size: var(--str-text-sm);
+      color: var(--str-color-on-surface-variant);
     }
 
     .links {
@@ -54,8 +54,8 @@ export class NpGeoView extends NpElement {
     }
 
     .map-link {
-      font-size: var(--np-text-sm);
-      color: var(--np-color-primary);
+      font-size: var(--str-text-sm);
+      color: var(--str-color-primary);
       text-decoration: none;
     }
 
@@ -106,6 +106,6 @@ export class NpGeoView extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-geo-view': NpGeoView;
+    'str-geo-view': StrGeoView;
   }
 }

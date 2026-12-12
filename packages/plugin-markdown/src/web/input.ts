@@ -1,32 +1,32 @@
 /**
- * @nostr-post/plugin-markdown - <np-markdown-input>: the long text field.
+ * @stufftr/plugin-markdown - <str-markdown-input>: the long text field.
  *
- * The formatting toolbar (`<np-markdown-toolbar>`) over the visual editor
- * (`<np-markdown-wysiwyg>`, the text as readers see it), with a switch to the Markdown editor
- * (`<np-markdown-live>`, the signs shown faint); the field's `defaultMode` chooses the first. The
+ * The formatting toolbar (`<str-markdown-toolbar>`) over the visual editor
+ * (`<str-markdown-wysiwyg>`, the text as readers see it), with a switch to the Markdown editor
+ * (`<str-markdown-live>`, the signs shown faint); the field's `defaultMode` chooses the first. The
  * value is Markdown in both. Accepts `.value` (string), `.field` (PostField) and `.messages`;
- * fires `np-value-changed` with `{ detail: { value } }`.
+ * fires `str-value-changed` with `{ detail: { value } }`.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import type { MarkdownPluginConfig } from '../core';
 import type { MarkdownFormat } from '../format';
 import { DEFAULT_MARKDOWN_INPUT_MESSAGES, type MarkdownInputMessages } from './inputMessages';
 import { markdownInputStyles } from './inputStyles';
-import type { NpMarkdownLive } from './live';
-import type { NpMarkdownWysiwyg } from './wysiwyg';
+import type { StrMarkdownLive } from './live';
+import type { StrMarkdownWysiwyg } from './wysiwyg';
 import './live';
 import './toolbar';
 import './wysiwyg';
 
 type EditorMode = 'wysiwyg' | 'raw';
 
-@customElement('np-markdown-input')
-export class NpMarkdownInput extends NpElement {
-  static override styles = [...npStyles, markdownInputStyles];
+@customElement('str-markdown-input')
+export class StrMarkdownInput extends StrElement {
+  static override styles = [...strStyles, markdownInputStyles];
 
   /** Composers pass `undefined` for an empty field */
   @property({ type: String }) value: string | undefined = '';
@@ -35,7 +35,7 @@ export class NpMarkdownInput extends NpElement {
 
   /** Until the user switches: the field's `defaultMode` */
   @state() _mode?: EditorMode;
-  @query('.editor') _editor?: NpMarkdownWysiwyg | NpMarkdownLive;
+  @query('.editor') _editor?: StrMarkdownWysiwyg | StrMarkdownLive;
 
   get _config(): MarkdownPluginConfig {
     return (this.field?.metadata as MarkdownPluginConfig) || {};
@@ -46,11 +46,11 @@ export class NpMarkdownInput extends NpElement {
   }
 
   _onInput(e: Event): void {
-    const value = (e.currentTarget as NpMarkdownWysiwyg | NpMarkdownLive).value;
+    const value = (e.currentTarget as StrMarkdownWysiwyg | StrMarkdownLive).value;
     if (value === (this.value ?? '')) return;
     this.value = value;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', { detail: { value }, bubbles: true, composed: true })
+      new CustomEvent('str-value-changed', { detail: { value }, bubbles: true, composed: true })
     );
   }
 
@@ -61,7 +61,7 @@ export class NpMarkdownInput extends NpElement {
   _modeButton(mode: EditorMode, label: string) {
     return html`<button
       type="button"
-      class="np-segment"
+      class="str-segment"
       part="button"
       aria-pressed=${this._current === mode}
       @click=${() => this._switch(mode)}
@@ -76,23 +76,23 @@ export class NpMarkdownInput extends NpElement {
     const editor = {
       label: this.field?.metadata?.label ?? '',
       placeholder: this._config.placeholder ?? m.placeholder,
-      style: `--np-markdown-input-min-height:${this._config.minHeight ?? 200}px`,
+      style: `--str-markdown-input-min-height:${this._config.minHeight ?? 200}px`,
     };
     const onInput = (e: Event) => this._onInput(e);
     return html`<div class="container" part="card">
       <div class="toolbar">
-        <np-markdown-toolbar
+        <str-markdown-toolbar
           .messages=${m.toolbar}
           @markdown-format=${(e: CustomEvent<MarkdownFormat>) => this._editor?.format(e.detail)}
-        ></np-markdown-toolbar>
+        ></str-markdown-toolbar>
         <span class="toolbar-spacer"></span>
-        <div class="np-segmented" role="group">
+        <div class="str-segmented" role="group">
           ${this._modeButton('wysiwyg', m.visual)} ${this._modeButton('raw', m.markdown)}
         </div>
       </div>
       ${
         this._current === 'wysiwyg'
-          ? html`<np-markdown-wysiwyg
+          ? html`<str-markdown-wysiwyg
               class="editor"
               style=${editor.style}
               label=${editor.label}
@@ -100,15 +100,15 @@ export class NpMarkdownInput extends NpElement {
               .value=${text}
               .messages=${m.editor}
               @input=${onInput}
-            ></np-markdown-wysiwyg>`
-          : html`<np-markdown-live
+            ></str-markdown-wysiwyg>`
+          : html`<str-markdown-live
               class="editor"
               style=${editor.style}
               label=${editor.label}
               placeholder=${editor.placeholder}
               .value=${text}
               @input=${onInput}
-            ></np-markdown-live>`
+            ></str-markdown-live>`
       }
       <div class="footer">${m.length(text.length)}</div>
     </div>`;
@@ -117,6 +117,6 @@ export class NpMarkdownInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-markdown-input': NpMarkdownInput;
+    'str-markdown-input': StrMarkdownInput;
   }
 }

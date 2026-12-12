@@ -1,5 +1,5 @@
 /**
- * @nostr-post/pwa/sw - The service worker's parts (#451, #452). Each is a handler an app's own
+ * @stufftr/pwa/sw - The service worker's parts (#451, #452). Each is a handler an app's own
  * service worker can use beside its other code (or Workbox); `startServiceWorker` puts them all
  * together for an app that has no service worker of its own. Plain-HTML apps load it from the CDN
  * (`importScripts('…/pwa-sw.js')`, then `NostrPostPwa.startServiceWorker(…)`).
@@ -9,7 +9,7 @@
  * - Share target: a share from another app is kept for the page (IndexedDB) and the page opens
  *   with `?share=<id>` (`takeSharedPayload` in `/web`).
  * - Updates: a new version waits until the page says to take over (the "Reload" of
- *   `<nostr-post-update>`), so nothing reloads under the user.
+ *   `<str-post-update>`), so nothing reloads under the user.
  * Relays (WebSockets) and other sites' requests never go through it.
  */
 
@@ -164,7 +164,7 @@ export interface ServiceWorkerOptions {
   /** The app's own handlers, asked first */
   handlers?: FetchHandler[];
   /**
-   * Other sites the app loads files from (URL prefixes, e.g. the nostr-post CDN), kept for
+   * Other sites the app loads files from (URL prefixes, e.g. the stufftr CDN), kept for
    * offline like its own; the plan may list their files too (they must send CORS headers)
    */
   sites?: string[];

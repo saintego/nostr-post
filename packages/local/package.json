@@ -1,5 +1,5 @@
 {
-  "name": "@nostr-post/local",
+  "name": "@stufftr/local",
   "version": "0.2.0",
   "description": "Events on the device beside the relays. The outbox: posts that aren't published at once: drafts, timed posts and upload later (signed now, uploaded on wifi or on request, published after)",
   "type": "module",
@@ -79,8 +79,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/signer": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/signer": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3",
     "nostr-tools": "^2.26.0"
   },
@@ -89,7 +89,7 @@
     "@evolu/web": "^3.9.1",
     "@evolustr/client": "^0.1.1",
     "@evolustr/core": "^0.1.1",
-    "@nostr-post/core": "workspace:*",
+    "@stufftr/core": "workspace:*",
     "fake-indexeddb": "^6.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0"

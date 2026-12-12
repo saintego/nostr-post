@@ -1,7 +1,7 @@
-import { parseManifestATag } from '@nostr-post/core/nip78';
-import type { NostrTag } from '@nostr-post/core/types';
-import type { SignedEvent } from '@nostr-post/react';
-import { getDryRunEntries } from '@nostr-post/signer';
+import { parseManifestATag } from '@stufftr/core/nip78';
+import type { NostrTag } from '@stufftr/core/types';
+import type { SignedEvent } from '@stufftr/react';
+import { getDryRunEntries } from '@stufftr/signer';
 
 export interface ReplyTarget {
   replyToEventId?: string;

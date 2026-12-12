@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import type { SignedEvent } from '@nostr-post/signer';
+import type { SignedEvent } from '@stufftr/signer';
 import { finalizeEvent, generateSecretKey, getPublicKey } from 'nostr-tools/pure';
 import { describe, expect, it } from 'vitest';
 import { memoryCacheBackend } from './cacheBackend';

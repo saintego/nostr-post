@@ -1,19 +1,19 @@
-# @nostr-post/list
+# @stufftr/list
 
-Bookmark lists ([NIP-51](https://github.com/nostr-protocol/nips/blob/master/51.md)) for `@nostr-post`:
+Bookmark lists ([NIP-51](https://github.com/nostr-protocol/nips/blob/master/51.md)) for `@stufftr`:
 save wiki entities (a venue, a beer), posts and other events to the user's lists, like saved places
 in a map app ("Want to go", "Favourite pubs").
 
 The package has two entry points:
 
-- [`@nostr-post/list`](#nostr-postlist-the-logic): the logic, with no UI and no Lit:
+- [`@stufftr/list`](#stufftrlist-the-logic): the logic, with no UI and no Lit:
   reading and editing lists, the `list` field plugin, and helpers for building your own UI (React,
   another framework, or none);
-- [`@nostr-post/list/web`](#nostr-postlistweb-the-web-components): the Lit web
-  components (`<np-list-save>`, `<np-list-view>` and the list field's input), built on the logic.
+- [`@stufftr/list/web`](#stufftrlistweb-the-web-components): the Lit web
+  components (`<str-list-save>`, `<str-list-view>` and the list field's input), built on the logic.
 
 Using only the logic, you never import `/web`. (Lit is still installed with the package as a
-dependency; making it optional is [#225](https://github.com/saintego/nostr-post/issues/225).)
+dependency; making it optional is [#225](https://github.com/stufftr-org/kit/issues/225).)
 
 ## What it does
 
@@ -27,16 +27,16 @@ dependency; making it optional is [#225](https://github.com/saintego/nostr-post/
 - **Manifest lists**: a manifest names the lists for events made with it (`lists`, e.g. "Want to go"
   and "Visited" for venues, "Saved reviews" for reviews, see [MANIFEST.md](../../MANIFEST.md#lists)).
   They come first, also before the user has them (saving to one creates it), and only such events get
-  a Save button. Their d-tag is `nostr-post:<listType>:<id>` (`nostr-post:venue:visited`; `listType`
+  a Save button. Their d-tag is `stufftr:<listType>:<id>` (`stufftr:venue:visited`; `listType`
   defaults to the manifest id), or the list's own `dTag`
-- **Lists created by name** get the d-tag `nostr-post:<slug of the name>` (`nostr-post:liked`): the
+- **Lists created by name** get the d-tag `stufftr:<slug of the name>` (`stufftr:liked`): the
   same name is the same list everywhere, and creating it again adds to it. Lists shown together with
   the same title get their type ("Liked (beer)")
 - **Edits** start from the newest copy of the list on relays, so a change made on another device isn't
   undone. Tags other clients wrote and the content (where NIP-51 keeps encrypted private items) are kept
 - **Deleting** a set publishes a deletion request (NIP-09, kind 5); deleted sets aren't listed. The
   bookmarks list can't be deleted, only emptied
-- **Publishing** goes through `@nostr-post/signer` (`signAndPublish`) to the user's relays (signer and
+- **Publishing** goes through `@stufftr/signer` (`signAndPublish`) to the user's relays (signer and
   NIP-65) plus `relays`, so test mode (dry run) applies
 
 Private (encrypted) items aren't read or written yet.
@@ -44,10 +44,10 @@ Private (encrypted) items aren't read or written yet.
 ## Installation
 
 ```bash
-pnpm add @nostr-post/list
+pnpm add @stufftr/list
 ```
 
-## `@nostr-post/list`: the logic
+## `@stufftr/list`: the logic
 
 Importing it registers the `list` field plugin (without an input: the web entry adds that, or you
 register your own, see [your own UI](#building-your-own-ui)).
@@ -55,7 +55,7 @@ register your own, see [your own UI](#building-your-own-ui)).
 ### Reading and editing lists
 
 ```typescript
-import { addToList, createList, fetchMyLists, itemFor } from "@nostr-post/list";
+import { addToList, createList, fetchMyLists, itemFor } from "@stufftr/list";
 
 const item = itemFor("30818:<pubkey>:tap-house-venue");
 const [bookmarks, ...sets] = await fetchMyLists();
@@ -75,14 +75,14 @@ kind of list: `BOOKMARK_LISTS` (default: the bookmarks list 10003 and bookmark s
   0, until first used), then sets by title; deleted sets left out
 - `addToList(list, item, options)`, `addItemsToList(list, items, options)`,
   `removeFromList(list, item, options)`
-- `createList({ title, description?, items? }, options)`: a set with the d-tag `nostr-post:<slug of the
+- `createList({ title, description?, items? }, options)`: a set with the d-tag `stufftr:<slug of the
   title>`; when the user has it already, the items are added to it
 - `deleteList(list, options)`: sets only (a calendar is a set too)
 
 ### The list field
 
 ```js
-import { listField } from "@nostr-post/list";
+import { listField } from "@stufftr/list";
 
 listField({ saveField: "venue", label: "Save the venue to lists" });
 // {
@@ -102,7 +102,7 @@ published.
 - `listField(options)`, `listFieldPlugin`, `listChoices(value)`, `choiceValue(choice)`
 - `fieldPresets(field, manifest)`: the lists to offer first, those of the `saveField`'s entity manifest
   (a `venue` field's `wikiEntity`, a `wiki-entity-picker`'s `entityManifest`, resolved through
-  `@nostr-post/plugins/entities` once `@nostr-post/wiki` is loaded), else the post manifest's own
+  `@stufftr/plugins/entities` once `@stufftr/wiki` is loaded), else the post manifest's own
 - `itemsToSave(field, { formData, events })`, `saveToChoices(choices, items, options)`: what the hook
   saves, and saving it
 
@@ -111,7 +111,7 @@ published.
 The web components use these, and so can any UI:
 
 ```typescript
-import { pluginRegistry } from "@nostr-post/plugins/registry";
+import { pluginRegistry } from "@stufftr/plugins/registry";
 import {
   fieldPresets,
   listFieldPlugin,
@@ -119,7 +119,7 @@ import {
   loadMyLists,
   NOT_LOADED,
   shownLists,
-} from "@nostr-post/list";
+} from "@stufftr/list";
 
 // Your input for the list field (the composer then doesn't load the web entry)
 pluginRegistry.register({ ...listFieldPlugin, inputTagName: "my-list-input" });
@@ -177,41 +177,41 @@ interface BookmarkList {
 }
 ```
 
-## `@nostr-post/list/web`: the web components
+## `@stufftr/list/web`: the web components
 
 ```html
 <script type="module">
-  import "@nostr-post/list/web";
+  import "@stufftr/list/web";
 </script>
 
 <!-- A Save button: opens the user's lists to add it to or remove it from, or start a new list -->
-<np-list-save target="30818:<pubkey>:tap-house-venue"></np-list-save>
+<str-list-save target="30818:<pubkey>:tap-house-venue"></str-list-save>
 
 <!-- The signed-in user's lists; or one list with address="30003:<pubkey>:<d-tag>" -->
-<np-list-view id="lists"></np-list-view>
+<str-list-view id="lists"></str-list-view>
 
 <script type="module">
-  document.getElementById("lists").addEventListener("np-list-item-select", (e) => {
+  document.getElementById("lists").addEventListener("str-list-item-select", (e) => {
     const { item, list, title } = e.detail; // item: { tag: "a", value: "30818:…" }
-    // open the entity, e.g. <nostr-wiki-view entity-id="tap-house-venue">
+    // open the entity, e.g. <str-wiki-view entity-id="tap-house-venue">
   });
 </script>
 ```
 
 Importing it also:
 
-- gives the `list` field its input, `<np-list-input>`;
-- adds `<np-list-save>` to events made with manifests that have `lists` (`registerEventAction` of
-  `@nostr-post/plugins/entities`): `<nostr-post-view>` shows it in the header, `<nostr-wiki-view>` next
-  to the title, `<np-venue-view>` next to the venue's name.
+- gives the `list` field its input, `<str-list-input>`;
+- adds `<str-list-save>` to events made with manifests that have `lists` (`registerEventAction` of
+  `@stufftr/plugins/entities`): `<str-post-view>` shows it in the header, `<str-wiki-view>` next
+  to the title, `<str-venue-view>` next to the venue's name.
 
-`<np-list-save>` and `<np-list-input>` show what they wait for: the signer (a remote signer or a
+`<str-list-save>` and `<str-list-input>` show what they wait for: the signer (a remote signer or a
 permission prompt; after 20 s "Your signer didn't answer" with "Try again", replaced by the lists
 if the signer still answers), then the relays (the manifest's lists show meanwhile). A signer that
 answers without a pubkey (nobody signed in) is an error with "Try again", not an empty list; the
 signer package forgets the pubkey when nostr-login reports a sign-in or sign-out (`nlAuth`).
 
-### `<np-list-save>`
+### `<str-list-save>`
 
 | Property / attribute | Type                    | Description                                                     |
 | -------------------- | ----------------------- | --------------------------------------------------------------- |
@@ -220,15 +220,15 @@ signer package forgets the pubkey when nostr-login reports a sign-in or sign-out
 | `relays`             | `string[]`              | Relays besides the user's own (default `DEFAULT_RELAYS`)        |
 | `manifest`           | `NostrPostManifest`     | The manifest the target was made with: its `lists` come first   |
 | `messages`           | `Partial<ListMessages>` | Overrides for the user-facing text (`DEFAULT_LIST_MESSAGES`)    |
-| `listKind`           | `ListKind`              | Which lists (default `BOOKMARK_LISTS`); `@nostr-post/plugin-date`'s `<np-calendar-save>` is this with `CALENDAR_LISTS` |
+| `listKind`           | `ListKind`              | Which lists (default `BOOKMARK_LISTS`); `@stufftr/plugin-date`'s `<str-calendar-save>` is this with `CALENDAR_LISTS` |
 
 The panel opens in the page's top layer (a popover) next to the button, below it or above when
 there's more room, so a card or scrolling column around the button doesn't cut it off. Browsers
 without popovers show it under the button; in a view's header (class `view-action`) it then opens
 leftwards, since the button sits at the right edge. Lists load when it's first opened, since feeds show many. Typing the name of a list the user has
-saves to that list. Fires `np-list-change` (`{ list }`) after a list was published.
+saves to that list. Fires `str-list-change` (`{ list }`) after a list was published.
 
-### `<np-list-view>`
+### `<str-list-view>`
 
 | Property / attribute | Type                    | Description                                                    |
 | -------------------- | ----------------------- | -------------------------------------------------------------- |
@@ -238,10 +238,10 @@ saves to that list. Fires `np-list-change` (`{ list }`) after a list was publish
 
 Registered as the kind view of lists (10003, 30003): a post linking a list (`nostr:naddr…`) shows it.
 Items show the title of their event (a wiki entity's newest version, by d-tag). The owner can remove
-items and delete sets. Fires `np-list-item-select` (`{ item, list, title }`) when an item is clicked
-and `np-list-change` (`{ list, deleted? }`) after a change.
+items and delete sets. Fires `str-list-item-select` (`{ item, list, title }`) when an item is clicked
+and `str-list-change` (`{ list, deleted? }`) after a change.
 
-### `<np-list-input>`
+### `<str-list-input>`
 
 The list field's input; composers set its properties (the [input contract](../../PLUGINS.md)):
 `value`, `field`, `manifest` (to find the `saveField`'s entity manifest) and `pubkey` (the composer's;

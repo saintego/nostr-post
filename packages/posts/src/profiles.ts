@@ -1,11 +1,11 @@
 /**
- * Author names for <nostr-post-view> and <nostr-post-feed>. Profiles are loaded and
+ * Author names for <str-post-view> and <str-post-feed>. Profiles are loaded and
  * cached by the signer (`fetchProfile`, `fetchProfiles`); this module only formats them.
  */
 
-import { fetchProfiles, type NostrProfile, type SignedEvent } from '@nostr-post/signer';
+import { fetchProfiles, type NostrProfile, type SignedEvent } from '@stufftr/signer';
 
-export type { NostrProfile } from '@nostr-post/signer';
+export type { NostrProfile } from '@stufftr/signer';
 
 export const truncatePubkey = (
   pubkey: string,

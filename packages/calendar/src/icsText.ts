@@ -5,7 +5,7 @@
  * No DOM dependencies.
  */
 
-import { roleLineOf } from '@nostr-post/core/postRoles';
+import { roleLineOf } from '@stufftr/core/postRoles';
 
 /** A linked page as calendar apps show it: its name, and web links (the first is shown) */
 export interface IcsRef {

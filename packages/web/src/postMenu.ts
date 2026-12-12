@@ -1,25 +1,25 @@
 /**
- * @nostr-post/web - <nostr-post-menu>
+ * @stufftr/web - <str-post-menu>
  *
  * A post's "⋯" menu (also a composer's, with only packages' items): copy the author's npub, the post's naddr or nevent (with the relays it was
- * found on) and its JSON, or open the raw-data panel (`rawEventData`, `@nostr-post/posts`).
- * <nostr-post-view> shows it in every post's header; `hide-menu` there turns it off. A post in
- * the test-mode log also gets "Publish for real", which opens <nostr-dry-run-publish>. Packages
+ * found on) and its JSON, or open the raw-data panel (`rawEventData`, `@stufftr/posts`).
+ * <str-post-view> shows it in every post's header; `hide-menu` there turns it off. A post in
+ * the test-mode log also gets "Publish for real", which opens <str-dry-run-publish>. Packages
  * add items of their own (`registerEventMenuItem`); "On this device" is one.
  * `no-<id>` on the menu or anything around it leaves an item out (`no-embed`, `no-local`).
  */
 
-import type { DisplayableEvent } from '@nostr-post/core/types';
-import { type EventMenuItem, eventMenuItems } from '@nostr-post/plugins/entities';
-import { type RawEventData, rawEventData } from '@nostr-post/posts';
-import { DRY_RUN_CHANGE_EVENT, getDryRunEntries, type SignedEvent } from '@nostr-post/signer';
-import { isWithin, NpElement, npStyles } from '@nostr-post/ui/web';
+import type { DisplayableEvent } from '@stufftr/core/types';
+import { type EventMenuItem, eventMenuItems } from '@stufftr/plugins/entities';
+import { type RawEventData, rawEventData } from '@stufftr/posts';
+import { DRY_RUN_CHANGE_EVENT, getDryRunEntries, type SignedEvent } from '@stufftr/signer';
+import { isWithin, StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { ref } from 'lit/directives/ref.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
-import '@nostr-post/ui/web/dialog';
-import type { NpDialog } from '@nostr-post/ui/web/dialog';
+import '@stufftr/ui/web/dialog';
+import type { StrDialog } from '@stufftr/ui/web/dialog';
 import './dryRunPublish';
 import './localMenuItem';
 import type { DryRunPublishMessages } from './dryRunPublishMessages';
@@ -55,9 +55,9 @@ const renderItem = (item: EventMenuItem, properties: object) => {
   ></${tag}>`;
 };
 
-@customElement('nostr-post-menu')
-export class NostrPostMenu extends NpElement {
-  static override styles = [...npStyles, postMenuStyles];
+@customElement('str-post-menu')
+export class NostrPostMenu extends StrElement {
+  static override styles = [...strStyles, postMenuStyles];
 
   @property({ attribute: false }) event?: SignedEvent;
   /** The composer whose menu this is, instead of a post's */
@@ -79,8 +79,8 @@ export class NostrPostMenu extends NpElement {
   /** The package's item whose dialog is open */
   @state() _item?: EventMenuItem;
   @state() _counts: Record<string, number> = {};
-  @query('np-dialog.raw-dialog') _dialog?: NpDialog;
-  @query('np-dialog.publish-dialog') _publishDialog?: NpDialog;
+  @query('str-dialog.raw-dialog') _dialog?: StrDialog;
+  @query('str-dialog.publish-dialog') _publishDialog?: StrDialog;
 
   _onDryRunChange = () => {
     const id = this.event?.id;
@@ -160,7 +160,7 @@ export class NostrPostMenu extends NpElement {
     return html`
       <button
         type="button"
-        class="np-icon-button"
+        class="str-icon-button"
         part="button"
         aria-label=${m.menu}
         title=${m.menu}
@@ -191,7 +191,7 @@ export class NostrPostMenu extends NpElement {
             })
           : nothing
       }
-      <np-dialog
+      <str-dialog
         class="publish-dialog"
         exportparts="dialog, header, button"
         heading=${m.publishForReal}
@@ -202,14 +202,14 @@ export class NostrPostMenu extends NpElement {
       >
         ${
           this._publishOpen && event
-            ? html`<nostr-dry-run-publish
+            ? html`<str-dry-run-publish
                 event-id=${event.id}
                 .messages=${this.publishMessages}
-              ></nostr-dry-run-publish>`
+              ></str-dry-run-publish>`
             : nothing
         }
-      </np-dialog>
-      <np-dialog
+      </str-dialog>
+      <str-dialog
         class="item-dialog"
         exportparts="dialog, header, button"
         heading=${this._item?.label ?? ''}
@@ -223,15 +223,15 @@ export class NostrPostMenu extends NpElement {
         }}
       >
         ${this._item ? renderItem(this._item, itemProperties(event, composer)) : nothing}
-      </np-dialog>
-      <np-dialog
+      </str-dialog>
+      <str-dialog
         class="raw-dialog"
         exportparts="dialog, header, button"
         heading=${m.rawData}
         .messages=${{ close: m.close }}
       >
         ${raw ? renderRawPanel(raw, m) : nothing}
-      </np-dialog>
+      </str-dialog>
     `;
   }
 }
@@ -242,11 +242,11 @@ export const renderPostMenu = (
   messages: Partial<PostMenuMessages> = {}
 ) =>
   typeof event.id === 'string' && typeof event.sig === 'string'
-    ? html`<nostr-post-menu .event=${event as SignedEvent} .messages=${messages}></nostr-post-menu>`
+    ? html`<str-post-menu .event=${event as SignedEvent} .messages=${messages}></str-post-menu>`
     : nothing;
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-menu': NostrPostMenu;
+    'str-post-menu': NostrPostMenu;
   }
 }

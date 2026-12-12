@@ -1,5 +1,5 @@
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { isExcludedButPrefilled, isFieldExcluded } from '@nostr-post/posts';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { isExcludedButPrefilled, isFieldExcluded } from '@stufftr/posts';
 import type { FieldRenderContext } from './composerField';
 import { renderExpandableField, renderField } from './composerField';
 

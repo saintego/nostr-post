@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Field type validation
+ * @stufftr/core - Field type validation
  *
  * Checks a form value against its field's manifest type. Plugins check the details of
  * their values themselves (their validate hook).

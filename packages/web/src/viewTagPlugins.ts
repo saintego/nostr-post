@@ -1,16 +1,16 @@
 /**
- * Tag values of a post in <nostr-post-view>, rendered by the manifest fields' plugin views
+ * Tag values of a post in <str-post-view>, rendered by the manifest fields' plugin views
  * (media, hashtags, stars, …). Fields with a built-in input (text, number, select) show as
  * text: a `title` tag as the post's heading, others as "label: value". Values the note text
  * already shows are left out.
  */
 
-import { fieldOptionLabel } from '@nostr-post/core/enumOptions';
-import { fieldLabel, viewFieldOrder } from '@nostr-post/core/manifest';
-import { getFieldsByKind, getFieldTargets } from '@nostr-post/core/manifestMappings';
-import { isShownInNote, type NoteToken } from '@nostr-post/core/noteContent';
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { fieldOptionLabel } from '@stufftr/core/enumOptions';
+import { fieldLabel, viewFieldOrder } from '@stufftr/core/manifest';
+import { getFieldsByKind, getFieldTargets } from '@stufftr/core/manifestMappings';
+import { isShownInNote, type NoteToken } from '@stufftr/core/noteContent';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { html, nothing, type TemplateResult } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 
@@ -28,7 +28,7 @@ export type TagPluginsInput = {
   content?: TemplateResult | typeof nothing;
   /**
    * The event's content as written: shown by the content field's plugin view instead of
-   * `content` when it has one (e.g. Markdown formatted by `<np-markdown-view>`)
+   * `content` when it has one (e.g. Markdown formatted by `<str-markdown-view>`)
    */
   text?: string;
 };

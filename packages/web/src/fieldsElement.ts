@@ -1,14 +1,14 @@
 /**
- * <nostr-post-fields>: a manifest's fields as a form, without publishing: the composer's inputs
+ * <str-post-fields>: a manifest's fields as a form, without publishing: the composer's inputs
  * (every field plugin), no submit, no sign-in. For settings and other data made with a manifest
  * (a post preset's values, the composer's options, `composerOptionsManifest`). `.value` holds what
  * was entered (set it to start from values); each change fires `change` with `{ value }` as its
  * detail. `manifest`, or `manifestRef` (an address or id, fetched). Parts: as the composer's fields.
  */
 
-import { getActiveKinds } from '@nostr-post/core/manifestMappings';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { isFieldReadonly } from '@nostr-post/posts';
+import { getActiveKinds } from '@stufftr/core/manifestMappings';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { isFieldReadonly } from '@stufftr/posts';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles, NostrPostElement } from './baseComponent';
@@ -18,7 +18,7 @@ import { composerStyle } from './composerStyle';
 import { ensurePluginsForManifest } from './pluginAutoLoad';
 import { fetchManifestByATag } from './signer';
 
-@customElement('nostr-post-fields')
+@customElement('str-post-fields')
 export class NostrPostFields extends NostrPostElement {
   static styles = [baseStyles, composerStyle];
 
@@ -81,6 +81,6 @@ export class NostrPostFields extends NostrPostElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-fields': NostrPostFields;
+    'str-post-fields': NostrPostFields;
   }
 }

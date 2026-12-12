@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-markdown - <np-markdown-view>
+ * @stufftr/plugin-markdown - <str-markdown-view>
  *
  * Read-only rendered markdown display: the text as safe HTML (`renderMarkdown`: raw HTML
  * shown as text, no script links), so text from anyone can be shown.
@@ -7,17 +7,17 @@
  * Accepts .value (markdown string) and .field (PostField).
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { renderMarkdown } from '../render';
 
-@customElement('np-markdown-view')
-export class NpMarkdownView extends NpElement {
+@customElement('str-markdown-view')
+export class StrMarkdownView extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: block;
@@ -25,24 +25,24 @@ export class NpMarkdownView extends NpElement {
 
     .markdown-view {
       line-height: 1.7;
-      color: var(--np-color-on-surface);
-      font-size: var(--np-text-md);
+      color: var(--str-color-on-surface);
+      font-size: var(--str-text-md);
     }
 
     .markdown-view h1 {
-      font-size: var(--np-text-2xl);
+      font-size: var(--str-text-2xl);
       margin: 1rem 0 0.5rem;
       font-weight: 700;
     }
 
     .markdown-view h2 {
-      font-size: var(--np-text-xl);
+      font-size: var(--str-text-xl);
       margin: 1rem 0 0.5rem;
       font-weight: 600;
     }
 
     .markdown-view h3 {
-      font-size: var(--np-text-xl);
+      font-size: var(--str-text-xl);
       margin: 0.75rem 0 0.5rem;
       font-weight: 600;
     }
@@ -60,21 +60,21 @@ export class NpMarkdownView extends NpElement {
     }
 
     .markdown-view code {
-      background: var(--np-color-surface-container);
+      background: var(--str-color-surface-container);
       padding: 2px 5px;
-      border-radius: var(--np-radius-xs);
-      font-family: var(--np-font-family-mono);
+      border-radius: var(--str-radius-xs);
+      font-family: var(--str-font-family-mono);
       font-size: 0.875em;
     }
 
     .markdown-view pre {
-      background: var(--np-color-inverse-surface);
-      color: var(--np-color-on-surface-variant);
+      background: var(--str-color-inverse-surface);
+      color: var(--str-color-on-surface-variant);
       padding: 0.75rem 1rem;
-      border-radius: var(--np-radius-sm);
+      border-radius: var(--str-radius-sm);
       overflow-x: auto;
-      font-family: var(--np-font-family-mono);
-      font-size: var(--np-text-md);
+      font-family: var(--str-font-family-mono);
+      font-size: var(--str-text-md);
       line-height: 1.5;
     }
 
@@ -85,30 +85,30 @@ export class NpMarkdownView extends NpElement {
     }
 
     .markdown-view blockquote {
-      border-left: 3px solid var(--np-color-outline-variant);
+      border-left: 3px solid var(--str-color-outline-variant);
       padding-left: 0.75rem;
       margin: 0.5rem 0;
-      color: var(--np-color-on-surface-variant);
+      color: var(--str-color-on-surface-variant);
       font-style: italic;
     }
 
     .markdown-view a {
-      color: var(--np-color-primary);
+      color: var(--str-color-primary);
       text-decoration: underline;
     }
 
     .markdown-view a:hover {
-      color: var(--np-color-primary);
+      color: var(--str-color-primary);
     }
 
     .markdown-view img {
       max-width: 100%;
-      border-radius: var(--np-radius-sm);
+      border-radius: var(--str-radius-sm);
     }
 
     .markdown-view hr {
       border: none;
-      border-top: 1px solid var(--np-color-outline-variant);
+      border-top: 1px solid var(--str-color-outline-variant);
       margin: 1rem 0;
     }
 
@@ -123,8 +123,8 @@ export class NpMarkdownView extends NpElement {
     }
 
     .empty {
-      font-size: var(--np-text-md);
-      color: var(--np-color-on-surface-variant);
+      font-size: var(--str-text-md);
+      color: var(--str-color-on-surface-variant);
       font-style: italic;
     }
 
@@ -150,6 +150,6 @@ export class NpMarkdownView extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-markdown-view': NpMarkdownView;
+    'str-markdown-view': StrMarkdownView;
   }
 }

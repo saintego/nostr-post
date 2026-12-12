@@ -1,11 +1,11 @@
 /**
- * <nostr-post-local>: everything kept on this device, in one place (#485): the outbox queue and
+ * <str-post-local>: everything kept on this device, in one place (#485): the outbox queue and
  * storage, and sync and relay health when the app turned them on (`runningParts`).
  * Parts: `container`, and those of the elements inside.
  */
 
-import { npExportParts } from '@nostr-post/ui';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { strExportParts } from '@stufftr/ui';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import './outboxElement';
@@ -14,14 +14,14 @@ import './storageElement';
 import './syncElement';
 import { onRunningPartsChange, runningParts } from '../browser/running';
 
-@customElement('nostr-post-local')
-export class NostrPostLocal extends NpElement {
+@customElement('str-post-local')
+export class NostrPostLocal extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       .sections {
         display: grid;
-        gap: var(--np-space-6);
+        gap: var(--str-space-6);
       }
     `,
   ];
@@ -44,16 +44,16 @@ export class NostrPostLocal extends NpElement {
   override render() {
     const { cache, sync } = runningParts();
     return html`<div class="sections" part="container">
-      <nostr-post-outbox exportparts=${npExportParts} ?no-edit=${this.noEdit}></nostr-post-outbox>
-      ${sync ? html`<nostr-post-sync exportparts=${npExportParts} .sync=${sync}></nostr-post-sync>` : nothing}
-      <nostr-post-storage exportparts=${npExportParts} .cache=${cache}></nostr-post-storage>
+      <str-post-outbox exportparts=${strExportParts} ?no-edit=${this.noEdit}></str-post-outbox>
+      ${sync ? html`<str-post-sync exportparts=${strExportParts} .sync=${sync}></str-post-sync>` : nothing}
+      <str-post-storage exportparts=${strExportParts} .cache=${cache}></str-post-storage>
       ${
         cache
-          ? html`<nostr-post-relay-health
-              exportparts=${npExportParts}
+          ? html`<str-post-relay-health
+              exportparts=${strExportParts}
               show-status
               .store=${cache.store}
-            ></nostr-post-relay-health>`
+            ></str-post-relay-health>`
           : nothing
       }
     </div>`;
@@ -62,6 +62,6 @@ export class NostrPostLocal extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-local': NostrPostLocal;
+    'str-post-local': NostrPostLocal;
   }
 }

@@ -1,13 +1,13 @@
 /**
- * <np-chat-offers>: in the chat list, once the user has a chat, offers what the app has and the
+ * <str-chat-offers>: in the chat list, once the user has a chat, offers what the app has and the
  * user hasn't turned on, one at a time: notifications of new messages (when the app shows them,
  * `showNotifications`, and the browser hasn't asked yet), then sync (when the app gave it to
  * `startChatHistory` and it's off). "Turn on" asks in the user's click, as browsers require; for
- * sync it fires `chat-sync-show`, and the list's <np-chat-sync> shows the steps until it's ready.
+ * sync it fires `chat-sync-show`, and the list's <str-chat-sync> shows the steps until it's ready.
  * "Not now" hides an offer for a week on this device. Parts: `button`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { offerableSync, onHistorySync } from '../browser/history';
@@ -36,17 +36,17 @@ const setLater = (offer: Offer): void => {
   }
 };
 
-@customElement('np-chat-offers')
-export class NpChatOffers extends NpElement {
+@customElement('str-chat-offers')
+export class StrChatOffers extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       .notice {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: var(--np-space-2);
-        margin: var(--np-space-2) var(--np-space-3);
+        gap: var(--str-space-2);
+        margin: var(--str-space-2) var(--str-space-3);
       }
       span {
         flex: 1;
@@ -102,11 +102,11 @@ export class NpChatOffers extends NpElement {
     const m = this.messages;
     const offer = this._offer;
     if (!offer) return nothing;
-    return html`<div class="notice np-message np-info" role="status">
+    return html`<div class="notice str-message str-info" role="status">
       <span>${offer === 'notify' ? m.notifyOffer : m.syncOffer}</span>
       <button
         type="button"
-        class="np-button np-tonal np-small"
+        class="str-button str-tonal str-small"
         part="button"
         @click=${() => void this._turnOn(offer)}
       >
@@ -114,7 +114,7 @@ export class NpChatOffers extends NpElement {
       </button>
       <button
         type="button"
-        class="np-button np-text np-small"
+        class="str-button str-text str-small"
         part="button"
         @click=${() => {
           setLater(offer);
@@ -129,6 +129,6 @@ export class NpChatOffers extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-offers': NpChatOffers;
+    'str-chat-offers': StrChatOffers;
   }
 }

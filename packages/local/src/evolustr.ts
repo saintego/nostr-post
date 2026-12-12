@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/evolustr - Drafts and settings synced across the user's own devices through
+ * @stufftr/local/evolustr - Drafts and settings synced across the user's own devices through
  * evolustr (an Evolu database opened with their Nostr login, #466). Needs `@evolustr/client`,
  * `@evolustr/core`, `@evolu/common` and `@evolu/web` (optional peer dependencies): apps that
  * don't sync never load them.

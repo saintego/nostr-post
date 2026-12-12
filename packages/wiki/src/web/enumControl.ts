@@ -11,8 +11,8 @@ import {
   isSearchableEnum,
   optionLabel,
   optionValueForText,
-} from '@nostr-post/core/enumOptions';
-import type { PostField } from '@nostr-post/core/types';
+} from '@stufftr/core/enumOptions';
+import type { PostField } from '@stufftr/core/types';
 import { html, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -35,7 +35,7 @@ export function renderEnumControl(
     // Typed text that matches no option clears the value; live() then clears the text too
     return html`
       <input
-        class="np-input"
+        class="str-input"
         part="input"
         id="field-${f.id}"
         type="search"
@@ -56,7 +56,7 @@ export function renderEnumControl(
 
   return html`
     <select
-      class="np-input"
+      class="str-input"
       part="input"
       id="field-${f.id}"
       ?required=${f.required}

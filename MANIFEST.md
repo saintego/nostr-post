@@ -2,7 +2,7 @@
 
 A manifest describes a kind of post or wiki entity: its fields, where each field is stored on
 Nostr, and which UI plugin edits and shows it. Manifests are plain JSON, so they can be published
-on Nostr (NIP-78, kind 30078) and loaded by any app by address (`30078:<pubkey>:nostr-post:<id>`).
+on Nostr (NIP-78, kind 30078) and loaded by any app by address (`30078:<pubkey>:stufftr:<id>`).
 
 A manifest documents itself: `metadata.description` says what it is for, and each field's
 `metadata.description` says what the field means and where its value comes from. Composers show
@@ -10,8 +10,8 @@ field descriptions as help text, and views show them as a tooltip on the label. 
 people filling in and reading posts. This file documents the keys; a manifest's own descriptions
 document its fields.
 
-Types: `NostrPostManifest`, `PostField` and `FieldMetadata` in `@nostr-post/core/types`;
-`WikiManifest` in `@nostr-post/wiki`. Validation: `validateManifest` in `@nostr-post/core/manifest`.
+Types: `NostrPostManifest`, `PostField` and `FieldMetadata` in `@stufftr/core/types`;
+`WikiManifest` in `@stufftr/wiki`. Validation: `validateManifest` in `@stufftr/core/manifest`.
 
 - [Manifest](#manifest)
 - [Fields](#fields)
@@ -26,7 +26,7 @@ Types: `NostrPostManifest`, `PostField` and `FieldMetadata` in `@nostr-post/core
 {
   id: "venue-review-v1",          // unique id; the d-tag when published
   version: "1.0.0",
-  extends: "30078:<pubkey>:nostr-post:base-review", // optional parent(s)
+  extends: "30078:<pubkey>:stufftr:base-review", // optional parent(s)
   publishFormats: [               // optional: which event kinds a post is published as
     { id: "note", label: "Note", kinds: [1], default: true },
     { id: "app-data", label: "App data", kinds: [30078], userSelectable: true },
@@ -55,17 +55,18 @@ Types: `NostrPostManifest`, `PostField` and `FieldMetadata` in `@nostr-post/core
 
 Posts and wiki pages made with a manifest (`linkManifest` not `false`) say so in two ways:
 
-- **Label** (NIP-32), always: `["L", "nostr-post"]`, `["l", "<manifest id>", "nostr-post"]`, also when
-  the manifest isn't published (local or inline).
-- **Address**, when the manifest is published: `["a", "30078:<pubkey>:nostr-post:<id>"]`, the exact
+- **Label** (NIP-32), always: `["L", "stufftr"]`, `["l", "<manifest id>", "stufftr"]`, also when
+  the manifest isn't published (local or inline). Events and manifests from before the rename use
+  `nostr-post` (label namespace, d-tag `nostr-post:<id>`); views read both.
+- **Address**, when the manifest is published: `["a", "30078:<pubkey>:stufftr:<id>"]`, the exact
   manifest (the composers' `manifestRef` / `manifest-ref`).
 
 Relays can combine the label with other tags: a related section of one manifest asks for
 `#a` (the entity) and `#l` (the manifest), so a busy venue's beer reviews don't come with every other
 post linking it. Posts from before labels existed (`a` tag only) don't show up in such a section.
 
-`<nostr-post-view>` and `<nostr-wiki-view>` find the manifest themselves (`fetchManifestForEvent`): the
-address; else by the label's id (published manifests have the d-tag `nostr-post:<id>`): one the app
+`<str-post-view>` and `<str-wiki-view>` find the manifest themselves (`fetchManifestForEvent`): the
+address; else by the label's id (published manifests have the d-tag `stufftr:<id>`): one the app
 registered, then any author's published one. A manifest found by id can differ from the one the event
 was made with (same id by another author, or a changed version), so it's used only when the event's
 tags fit its fields, and the view says when it's another author's; else the event is shown
@@ -74,9 +75,9 @@ unformatted.
 ## Lists
 
 `lists` names the lists people save events made with the manifest to (see
-[`@nostr-post/list`](./packages/list/README.md)): any events, posts as well as wiki pages. They are
+[`@stufftr/list`](./packages/list/README.md)): any events, posts as well as wiki pages. They are
 offered first, before the user's other lists and a new one, by the Save button on those events
-(`<nostr-post-view>`, `<nostr-wiki-view>`, `<np-venue-view>`) and by `list` fields. Without `lists`
+(`<str-post-view>`, `<str-wiki-view>`, `<str-venue-view>`) and by `list` fields. Without `lists`
 the events have no Save button.
 
 ```typescript
@@ -85,7 +86,7 @@ the events have no Save button.
   lists: [
     { id: "want-to-go", label: "Want to go" },
     { id: "visited", label: "Visited" },
-    { id: "favourites", label: "Favourites", dTag: "nostr-post:favourites" }, // shared with other types
+    { id: "favourites", label: "Favourites", dTag: "stufftr:favourites" }, // shared with other types
   ],
   listType: "venue",
 }
@@ -93,9 +94,9 @@ the events have no Save button.
 
 | Key        | Description                                                                                    |
 | ---------- | ---------------------------------------------------------------------------------------------- |
-| `id`       | Short and free (`visited`). The user's list has the d-tag `nostr-post:<listType>:<id>` (`nostr-post:venue:visited`), so another manifest's `visited` is another list. A manifest extending this one replaces the entry with the same `id` (e.g. to translate its label) and inherits the others |
+| `id`       | Short and free (`visited`). The user's list has the d-tag `stufftr:<listType>:<id>` (`stufftr:venue:visited`), so another manifest's `visited` is another list. A manifest extending this one replaces the entry with the same `id` (e.g. to translate its label) and inherits the others |
 | `label`    | The list's title when it's created; the user's list keeps its own title afterwards             |
-| `dTag`     | Optional fixed d-tag instead, to share one list across manifests (`nostr-post:favourites`). Lists of other apps can clash with it; the `nostr-post:` prefix makes that unlikely. A list the user creates by name gets `nostr-post:<slug of the name>`, so creating "Favourites" is that same list |
+| `dTag`     | Optional fixed d-tag instead, to share one list across manifests (`stufftr:favourites`). Lists of other apps can clash with it; the `stufftr:` prefix makes that unlikely. A list the user creates by name gets `stufftr:<slug of the name>`, so creating "Favourites" is that same list |
 | `listType` | Manifest key: the type part of the d-tags, default the manifest's `id`. Set it when the id has a version (`venue-entity-v1`), so later versions and extending manifests (they inherit it) share the user's lists |
 
 Lists shown together with the same title get the type from their d-tag ("Liked (beer)", "Liked (venue)"),
@@ -112,7 +113,7 @@ publishFormats: [{ id: "save", label: "Save only", kinds: [], default: true }],
 fields: [
   { id: "venue", type: "geo", uiPlugin: "venue", mapTo: { kind: 1, target: "tag", tagName: "g" },
     metadata: { wikiEntity: "venue-entity-v1" } },
-  // listField({ saveField: "venue", label: "Save to lists" }) from @nostr-post/list
+  // listField({ saveField: "venue", label: "Save to lists" }) from @stufftr/list
   { id: "venue_lists", type: "string", uiPlugin: "list", mapTo: { kind: 1, target: "tag", tagName: "lists" },
     metadata: { label: "Save to lists", saveField: "venue" } },
 ]
@@ -121,8 +122,8 @@ fields: [
 ## Sections
 
 `sections` lists, on the page of an event made with the manifest, the posts that reference it: a wiki
-page (`<nostr-wiki-view>`) and a calendar event's page (`<nostr-calendar-event thread>`) show them with
-`<nostr-post-sections>` (`@nostr-post/web`), unless they have `hide-sections`. Each section says which
+page (`<str-wiki-view>`) and a calendar event's page (`<str-calendar-event thread>`) show them with
+`<str-post-sections>` (`@stufftr/web`), unless they have `hide-sections`. Each section says which
 posts, how they show, and whether people can add one there.
 
 ```typescript
@@ -154,11 +155,11 @@ deletions and other wiki pages.
 **How they show (`view`).**
 - `list` (default): wiki entities in their newest version, opening their page on demand; posts as a
   short text and author, opening in full.
-- `gallery`: the photos and videos of the posts (`<np-media-gallery>`, `@nostr-post/plugin-media`),
+- `gallery`: the photos and videos of the posts (`<str-media-gallery>`, `@stufftr/plugin-media`),
   wherever each kind keeps them: `imeta` tags (NIP-92; NIP-68 pictures, kind 20; NIP-71 videos, kinds
   21 and 22), `image` / `thumb` tags, `r` tags of image or video files, links in the text, URLs in
   JSON content. The same file shows once (by its hash).
-- `agenda`: calendar events from today (`@nostr-post/calendar`).
+- `agenda`: calendar events from today (`@stufftr/calendar`).
 - Another view a package or app registers (`registerSectionView({ view, tagName })`, an element with
   `items`, `section` and `relays`). A view that isn't loaded shows as a list.
 
@@ -205,7 +206,7 @@ up to 500 posts, and still lists `limit`; numbers are computed when shown, never
 | ----------- | ----------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `'content'` | The event content. For NIP-78 (30078) posts a JSON object, at `path` if given | `path`: dot path, e.g. `"venue.address.city"`           |
 | `'tag'`     | A tag named `tagName`: relay-filterable                                       | e.g. `t`, `a`, `i`, `g`, `title`, `rating`. `tagExtra`: fixed elements after the value, e.g. `{ tagName: "proxy", tagExtra: ["web"] }` writes NIP-48's `["proxy", <url>, "web"]` |
-| `'table'`   | A row of the infobox table in a wiki entity's content (kind 30818 only)       | Written by `@nostr-post/wiki`, not the core coordinator |
+| `'table'`   | A row of the infobox table in a wiki entity's content (kind 30818 only)       | Written by `@stufftr/wiki`, not the core coordinator |
 
 ## Field metadata
 
@@ -216,7 +217,7 @@ Keys every field understands (`FieldMetadata`):
 | `label`       | Shown in composers and views; default: the field id                              |
 | `description` | What the field means and where its value comes from: help text and label tooltip |
 | `placeholder` | Example input shown in an empty input                                            |
-| `share`       | What shared into the app fills this field (a link, text or photo shared from another app, `@nostr-post/pwa`; post presets): `"text"` or `"url"`. Without it, shared text goes to a field with id `content` |
+| `share`       | What shared into the app fills this field (a link, text or photo shared from another app, `@stufftr/pwa`; post presets): `"text"` or `"url"`. Without it, shared text goes to a field with id `content` |
 
 Plugins read further keys from the same object.
 
@@ -297,7 +298,7 @@ With `metadata.defaultNow`, an empty value becomes the time of publishing (today
 `D` tags are unix day numbers (`floor(unix / 86400)`), at most 366 per event. NIP-52 defines them
 for timed events; on all-day events they are an extra tag, so relays can return those by day too.
 
-`@nostr-post/calendar` exports a ready calendar event manifest, `CALENDAR_EVENT_MANIFEST`
+`@stufftr/calendar` exports a ready calendar event manifest, `CALENDAR_EVENT_MANIFEST`
 (title, date, location, description, summary, image, tags). A calendar event manifest maps the
 field to `start` on both kinds and offers them as two publish
 formats, so the composer's format picker chooses all-day or timed and the input follows:
@@ -483,7 +484,7 @@ was bought. A `ref` field mapped to an `a` tag and to the content:
 
 `entityManifest` (picker) and `wikiEntity` (venue) take an entity manifest reference:
 
-- **A published manifest's address** (`30078:<pubkey>:nostr-post:<id>`), fetched from relays.
+- **A published manifest's address** (`30078:<pubkey>:stufftr:<id>`), fetched from relays.
   Works in any app without setup.
 - **An inline manifest object.**
 - **An id registered with `registerEntityManifest(manifest)`**: app-local, e.g. for examples.
@@ -491,7 +492,7 @@ was bought. A `ref` field mapped to an `a` tag and to the content:
 An entity manifest can `extends` others like any manifest; parents are looked up among registered ids
 first, then on relays.
 
-Without a manifest, `<nostr-wiki-view>` uses `STANDARD_WIKI_MANIFEST`, which shows the article text.
+Without a manifest, `<str-wiki-view>` uses `STANDARD_WIKI_MANIFEST`, which shows the article text.
 
 ### Google Maps links
 
@@ -547,10 +548,10 @@ post has nothing but the page's link. The checkbox starts ticked; `metadata.crea
 it unticked, and an app overrides both with `configureVenuePlugin({ createPages })`, e.g. `false` for
 automatic imports. Unticked, no page is created or updated, but an existing page of the venue is
 still linked. A place OpenStreetMap doesn't have (placed by its address or the author's pin) gets a
-page too, with NIP-73's `i geo:<geohash>` as its id. This runs when `<nostr-post-composer auto-publish>` or
-`<nostr-wiki-composer auto-publish>` publishes; apps that publish `nostr-post-submit` or
+page too, with NIP-73's `i geo:<geohash>` as its id. This runs when `<str-post-composer auto-publish>` or
+`<str-wiki-composer auto-publish>` publishes; apps that publish `nostr-post-submit` or
 `nostr-wiki-submit` themselves call `runBeforePublish` (see the
-[composer docs](./USAGE_GUIDE.md#nostr-post-composer)).
+[composer docs](./USAGE_GUIDE.md#str-post-composer)).
 
 The venue manifest's fields declare their OSM source with `metadata.sources.osm`:
 

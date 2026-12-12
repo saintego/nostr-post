@@ -1,11 +1,11 @@
 /**
- * @nostr-post/plugin-qr - QR codes as SVG
+ * @stufftr/plugin-qr - QR codes as SVG
  *
  * `qrSvg(text)` encodes text (a `lightning:` invoice, a `bitcoin:` address, a `nostr:` link, a web
  * link) as a QR code in an SVG string: made locally, no requests, no DOM.
  */
 
-import type { Result } from '@nostr-post/plugins/types';
+import type { Result } from '@stufftr/plugins/types';
 import { encode } from 'uqr';
 
 /** The URI schemes QR codes here are meant for (wallets and Nostr apps open them when scanned) */

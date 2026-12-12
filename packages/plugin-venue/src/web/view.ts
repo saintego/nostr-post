@@ -1,19 +1,19 @@
 /**
- * @nostr-post/plugin-venue - <np-venue-view>
+ * @stufftr/plugin-venue - <str-venue-view>
  *
- * Thin wrapper around <np-geo-view>. Adds:
+ * Thin wrapper around <str-geo-view>. Adds:
  *   - Venue name
  *   - OSM entity link (by ID)
  *   - Google Maps link (by place ID)
  *
  * When no venue metadata is present (plain geohash string),
- * delegates entirely to <np-geo-view>.
+ * delegates entirely to <str-geo-view>.
  */
 
-import { eventActionsFor } from '@nostr-post/plugins/entities';
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import { type EntityManifestRef, getEntityManifest, resolveEntityManifest } from '@nostr-post/wiki';
+import { eventActionsFor } from '@stufftr/plugins/entities';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import { type EntityManifestRef, getEntityManifest, resolveEntityManifest } from '@stufftr/wiki';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
@@ -25,14 +25,14 @@ import { canHaveVenuePage } from '../wikiEntity';
 import { findVenuePage } from '../wikiSync';
 import { DEFAULT_VENUE_VIEW_MESSAGES, type VenueViewMessages } from './venueMessages';
 
-// Ensure <np-geo-view> and <nostr-wiki-view> are defined
-import '@nostr-post/plugin-geo/web';
-import '@nostr-post/wiki/web';
+// Ensure <str-geo-view> and <str-wiki-view> are defined
+import '@stufftr/plugin-geo/web';
+import '@stufftr/wiki/web';
 
-@customElement('np-venue-view')
-export class NpVenueView extends NpElement {
+@customElement('str-venue-view')
+export class StrVenueView extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: block;
@@ -40,8 +40,8 @@ export class NpVenueView extends NpElement {
 
     .venue-name {
       font-weight: 600;
-      font-size: var(--np-text-md);
-      color: var(--np-color-success);
+      font-size: var(--str-text-md);
+      color: var(--str-color-success);
       display: flex;
       align-items: center;
       gap: 0.375rem;
@@ -55,12 +55,12 @@ export class NpVenueView extends NpElement {
 
     .venue-wiki {
       margin-top: 0.5rem;
-      font-size: var(--np-text-md);
+      font-size: var(--str-text-md);
     }
 
     .venue-wiki summary {
       cursor: pointer;
-      color: var(--np-color-success);
+      color: var(--str-color-success);
       font-weight: 500;
       margin-bottom: 0.375rem;
     }
@@ -69,7 +69,7 @@ export class NpVenueView extends NpElement {
       width: 100%;
       height: 18rem;
       border: 0;
-      border-radius: var(--np-radius-sm);
+      border-radius: var(--str-radius-sm);
     }
 
     .venue-links {
@@ -79,8 +79,8 @@ export class NpVenueView extends NpElement {
     }
 
     .venue-link {
-      font-size: var(--np-text-sm);
-      color: var(--np-color-primary);
+      font-size: var(--str-text-sm);
+      color: var(--str-color-primary);
       text-decoration: none;
     }
 
@@ -92,11 +92,11 @@ export class NpVenueView extends NpElement {
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;
-      font-size: var(--np-text-sm);
-      color: var(--np-color-on-success-container);
-      background: var(--np-color-success-container);
+      font-size: var(--str-text-sm);
+      color: var(--str-color-on-success-container);
+      background: var(--str-color-success-container);
       padding: 0.125rem 0.5rem;
-      border-radius: var(--np-radius-full);
+      border-radius: var(--str-radius-full);
     }
 
   `,
@@ -146,7 +146,7 @@ export class NpVenueView extends NpElement {
 
     // Plain geohash string → delegate entirely to geo view
     if (typeof this.value === 'string') {
-      return html`<np-geo-view .value=${this.value} .field=${this.field}></np-geo-view>`;
+      return html`<str-geo-view .value=${this.value} .field=${this.field}></str-geo-view>`;
     }
 
     // A link-only venue: its place comes from its page, once loaded
@@ -170,7 +170,7 @@ export class NpVenueView extends NpElement {
       ${
         // A country has no published area to show
         v.geohash
-          ? html`<np-geo-view .value=${v.geohash} .field=${this.field}></np-geo-view>`
+          ? html`<str-geo-view .value=${v.geohash} .field=${this.field}></str-geo-view>`
           : nothing
       }
 
@@ -202,8 +202,8 @@ export class NpVenueView extends NpElement {
   }
 
   /**
-   * Plugins' controls for the venue's entity type (`@nostr-post/plugins/entities`), like
-   * <nostr-wiki-view> shows them, e.g. Save to lists when the type has `wikiConfig.lists`
+   * Plugins' controls for the venue's entity type (`@stufftr/plugins/entities`), like
+   * <str-wiki-view> shows them, e.g. Save to lists when the type has `wikiConfig.lists`
    */
   private _renderActions(v: VenueData) {
     if (!v.wikiEntity) return nothing;
@@ -254,8 +254,8 @@ export class NpVenueView extends NpElement {
     const found = this._foundPage;
     const page = v.wikiEntity ?? (found && found !== 'looking' ? found : undefined);
     const body = page
-      ? html`<nostr-wiki-view .manifest=${known} .entityId=${page.dTag}></nostr-wiki-view>`
-      : html`<p class="np-hint">${found === 'looking' ? this.m.wikiPageLooking : this.m.wikiPageNone}</p>`;
+      ? html`<str-wiki-view .manifest=${known} .entityId=${page.dTag}></str-wiki-view>`
+      : html`<p class="str-hint">${found === 'looking' ? this.m.wikiPageLooking : this.m.wikiPageNone}</p>`;
     return html`
       <details
         class="venue-wiki"
@@ -308,6 +308,6 @@ export class NpVenueView extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-venue-view': NpVenueView;
+    'str-venue-view': StrVenueView;
   }
 }

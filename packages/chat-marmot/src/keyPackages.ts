@@ -1,6 +1,6 @@
 /** Key packages (kind 30443): how people say they can be added to Marmot chats, one per device */
 
-import { fetchEvents, fetchUserRelays, type SignedEvent } from '@nostr-post/signer';
+import { fetchEvents, fetchUserRelays, type SignedEvent } from '@stufftr/signer';
 
 export const KEY_PACKAGE_KIND = 30443;
 

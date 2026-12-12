@@ -1,5 +1,5 @@
 /**
- * @nostr-post/posts - Posts that wait in an outbox (@nostr-post/local)
+ * @stufftr/posts - Posts that wait in an outbox (@stufftr/local)
  *
  * A post whose files upload later, or a timed post, isn't published at once:
  *
@@ -10,11 +10,11 @@
  *   later), with what's needed to publish it. Once the files are up, `signQueuedPost` (the
  *   outbox's `sign` job) builds the post with their URLs and signs it, the signer asked then.
  *
- * The outbox is passed in (in a browser `browserOutbox()` of @nostr-post/local/web), so this
+ * The outbox is passed in (in a browser `browserOutbox()` of @stufftr/local/web), so this
  * stays free of UI and storage.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import {
   captureEvents,
   type DeferredUpload,
@@ -25,8 +25,8 @@ import {
   type OutboxItem,
   signedItem,
   withUploadedUrls,
-} from '@nostr-post/local';
-import { fetchManifestByATag, getPublicKey, type SignedEntry } from '@nostr-post/signer';
+} from '@stufftr/local';
+import { fetchManifestByATag, getPublicKey, type SignedEntry } from '@stufftr/signer';
 import { draftTitle } from './drafts';
 import { type PublishWithHooksResult, publishWithHooks, validateAndCoordinate } from './publish';
 import { DEFAULT_PUBLISH_MESSAGES, type PublishMessages } from './publishMessages';
