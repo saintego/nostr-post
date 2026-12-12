@@ -91,7 +91,7 @@ export const evoluRows =
           evolu.upsert(
             'strSpaceEvent',
             {
-              id: createIdFromString(`np-space:${wrapperId}`) as never,
+              id: createIdFromString(`stufftr-space:${wrapperId}`) as never,
               wrapperId: wrapperId as never,
               json: JSON.stringify(wrapper),
               isDeleted: 0,

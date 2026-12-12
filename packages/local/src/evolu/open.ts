@@ -39,7 +39,7 @@ const open = async (): Promise<SpaceDatabase> => {
   const deps = createEvoluDeps();
   const evolu = await createRun(deps).ok(
     createEvolu(spaceSchema, {
-      appName: AppName.orThrow('nostr-post-spaces'),
+      appName: AppName.orThrow('stufftr-spaces'),
       appOwner: createAppOwner(OwnerSecret.orThrow(deviceSecret())),
       transports: [],
     })

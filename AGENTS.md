@@ -32,8 +32,9 @@ Apply them to new and changed code; existing exceptions are listed so you don't 
   namespace (`stufftr:signing`).
 - Browser storage names start with `stufftr` (`stufftr:accounts`, `stufftr-outbox`). Data under the
   old names is moved once: `moveLegacyKeys()` of `@stufftr/signer` before reading `localStorage`,
-  `moveLegacyDatabase(name)` of `@stufftr/local/browser` before opening a database. Exception:
-  Evolu's database (`nostr-post-spaces`) and its row ids (`np-outbox:`, …), which can't be moved.
+  `moveLegacyDatabase(name)` of `@stufftr/local/browser` before opening a database. Evolu's
+  database (`stufftr-spaces`) and row ids (`stufftr-outbox:`, …) were renamed without moving: spaces
+  and rows that weren't synced stayed under the old names.
 
 ### Exports
 

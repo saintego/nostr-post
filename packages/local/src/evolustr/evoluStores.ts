@@ -28,8 +28,8 @@ const settingsQuery = query((db) =>
 /** Any Evolu database whose schema includes the sync tables (the app's own, merged) */
 export type SyncEvolu = Evolu<LocalSyncSchema>;
 
-const itemRowId = (id: string) => createIdFromString(`np-outbox:${id}`);
-const settingRowId = (name: string) => createIdFromString(`np-setting:${name}`);
+const itemRowId = (id: string) => createIdFromString(`stufftr-outbox:${id}`);
+const settingRowId = (name: string) => createIdFromString(`stufftr-setting:${name}`);
 
 const parse = <T>(json: string | null): T | undefined => {
   try {
