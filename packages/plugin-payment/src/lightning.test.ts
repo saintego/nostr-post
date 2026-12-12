@@ -154,7 +154,7 @@ describe('zaps', () => {
       relays: ['wss://r'],
       lnurl: 'LNURL1X',
       content: 'Great work',
-      address: `30078:${PAYEE}:nostr-post-support`,
+      address: `30078:${PAYEE}:stufftr-support`,
       createdAt: 1,
     });
     expect(request).toEqual({
@@ -166,7 +166,7 @@ describe('zaps', () => {
         ['amount', '21000'],
         ['lnurl', 'LNURL1X'],
         ['p', PAYEE],
-        ['a', `30078:${PAYEE}:nostr-post-support`],
+        ['a', `30078:${PAYEE}:stufftr-support`],
       ],
     });
   });

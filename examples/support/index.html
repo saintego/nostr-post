@@ -109,7 +109,7 @@
       <h2>Anyone's support page</h2>
       <p>
         Load a person's page by npub (<code>&lt;str-post-address&gt;</code>, d-tag
-        <code>nostr-post-support</code>). Signed in, set up or edit your own with
+        <code>stufftr-support</code>, or <code>nostr-post-support</code> from before the rename). Signed in, set up or edit your own with
         <code>&lt;str-post-composer&gt;</code> and this manifest.
       </p>
       <div class="row">
@@ -118,7 +118,7 @@
         <button type="button" class="str-button str-filled" id="mine">Sign in: set up or edit mine</button>
       </div>
       <str-post-address id="by-npub" hidden></str-post-address>
-      <str-post-composer id="composer" auto-publish hide-header d-tag="nostr-post-support" hidden></str-post-composer>
+      <str-post-composer id="composer" auto-publish hide-header d-tag="stufftr-support" hidden></str-post-composer>
     </section>
   </main>
 
@@ -126,7 +126,7 @@
   <script src="https://signer.shardsigner.com/nostr-bridge.js" data-permissions="lists" data-layout="floating" data-theme="light"></script>
   <script type="module">
     // The CDN bundle at the Pages root; use https://stufftr-org.github.io/kit/stufftr.js elsewhere
-    import { decodeProfile, encodeNpub, getPublicKey } from '../../stufftr.js';
+    import { decodeProfile, encodeNpub, fetchEvents, getPublicKey } from '../../stufftr.js';
 
     // The support page's manifest: plain data, here inline (it can also be published and used
     // by its address)
@@ -169,7 +169,9 @@
       ],
       metadata: { name: 'Support', description: 'How to support a person or project' },
     };
-    const D_TAG = 'nostr-post-support';
+    const D_TAG = 'stufftr-support';
+    // Pages saved before the rename (#648): still shown, until the person saves theirs again
+    const LEGACY_D_TAG = 'nostr-post-support';
 
     // WorldTrip's options, as on https://www.worldtrip.guide/support
     const worldtrip = {
@@ -206,17 +208,23 @@
       const value = text.trim().replace(/^nostr:/, '');
       return /^[0-9a-f]{64}$/.test(value) ? value : decodeProfile(value)?.pubkey;
     };
-    const load = (text) => {
+    const load = async (text) => {
       const pubkey = pubkeyOf(text);
       byNpub.hidden = !pubkey;
-      if (pubkey) byNpub.address = `30078:${pubkey}:${D_TAG}`;
+      if (!pubkey) return pubkey;
+      const filter = { kinds: [30078], authors: [pubkey], '#d': [D_TAG, LEGACY_D_TAG] };
+      const [newest] = (await fetchEvents(filter).catch(() => [])).sort(
+        (a, b) => b.created_at - a.created_at
+      );
+      const dTag = newest?.tags.find((t) => t[0] === 'd')?.[1] ?? D_TAG;
+      byNpub.address = `30078:${pubkey}:${dTag}`;
       return pubkey;
     };
     document.getElementById('load').addEventListener('click', () => load(input.value));
     document.getElementById('mine').addEventListener('click', async () => {
       const pubkey = await getPublicKey();
       input.value = encodeNpub(pubkey) ?? pubkey;
-      load(input.value);
+      await load(input.value);
       byNpub.editable = true;
       composer.pubkey = pubkey;
       composer.hidden = false;

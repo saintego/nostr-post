@@ -289,7 +289,7 @@ html`<str-copy .text=${address}></str-copy>`;
 
 ```html
 <str-dialog-button label="♥ Support" heading="Support us">
-  <str-post-address address="30078:<pubkey>:nostr-post-support"></str-post-address>
+  <str-post-address address="30078:<pubkey>:stufftr-support"></str-post-address>
 </str-dialog-button>
 ```
 
