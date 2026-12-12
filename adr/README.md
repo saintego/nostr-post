@@ -16,7 +16,7 @@ One file per decision that is costly to reverse: what was decided, why, and what
 | [0004](0004-type-first.md) | TypeScript strict mode | Accepted |
 | [0005](0005-pnpm-monorepo.md) | pnpm workspaces monorepo | Accepted |
 | [0006](0006-small-files.md) | Source files under 500 lines | Accepted |
-| [0007](0007-manifest-v2-no-compatibility-layer.md) | Manifest v2: no compatibility layer, v1 manifests updated in place | Accepted |
+| [0007](0007-manifest-v2-no-compatibility-layer.md) | Manifest v2: no compatibility layer, v1 manifests updated in place | Accepted; in-place part superseded by 0018 |
 | [0008](0008-json-schema-for-manifests.md) | JSON Schema for value contracts and the manifest manifest, not zod | Accepted |
 | [0009](0009-action-meaning.md) | "Action" means an operation that may produce events, as in applesauce | Accepted |
 | [0010](0010-components-by-registry-id.md) | Data names components by registry id, never by element tag | Accepted |
@@ -27,3 +27,4 @@ One file per decision that is costly to reverse: what was decided, why, and what
 | [0015](0015-applesauce-base.md) | applesauce as the Nostr base library | Accepted |
 | [0016](0016-dashboards-as-component-trees.md) | Dashboards are component trees; inputs are just inputs | Accepted |
 | [0017](0017-element-prefix-str.md) | `str-` prefix for elements, classes and tokens | Accepted |
+| [0018](0018-v2-manifests-under-new-namespace.md) | v2 manifests published under `stufftr:<id>`; v1 events stay as they are | Accepted |
