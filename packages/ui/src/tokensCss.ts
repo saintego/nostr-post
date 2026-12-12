@@ -1,7 +1,7 @@
 /**
  * @stufftr/ui - CSS custom properties generated from the token data
  *
- * Everything sits in the cascade layer `np.tokens`, so a page's own (unlayered) rules always
+ * Everything sits in the cascade layer `str.tokens`, so a page's own (unlayered) rules always
  * win, wherever they are loaded:
  *
  * - `:root` holds the light values and every derived token;
@@ -29,7 +29,7 @@ import {
 } from './tokens';
 
 /** Name of the cascade layer the tokens and primitives live in */
-export const tokenLayer = 'np.tokens';
+export const tokenLayer = 'str.tokens';
 
 type Declarations = ReadonlyArray<readonly [string, string]>;
 

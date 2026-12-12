@@ -8,8 +8,8 @@ import { uiCss } from './uiCss';
 describe('tokensCss', () => {
   const text = tokensCss();
 
-  it('puts everything in the np.tokens layer', () => {
-    expect(text.startsWith('@layer np.tokens {')).toBe(true);
+  it('puts everything in the str.tokens layer', () => {
+    expect(text.startsWith('@layer str.tokens {')).toBe(true);
   });
 
   it('declares light values on :root and dark values on .dark', () => {
@@ -37,8 +37,8 @@ describe('tokensCss', () => {
 describe('uiCss', () => {
   it('contains tokens and primitives, primitives in their own layer', () => {
     const text = uiCss();
-    expect(text).toContain('@layer np.tokens');
-    expect(text).toContain('@layer np.primitives');
+    expect(text).toContain('@layer str.tokens');
+    expect(text).toContain('@layer str.primitives');
     expect(text).toContain('.str-button.str-filled');
     expect(primitivesCss()).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
   });
