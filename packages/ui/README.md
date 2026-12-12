@@ -34,19 +34,20 @@ release never changes, so a page or another repo can pin it:
 ```html
 <link
   rel="stylesheet"
-  href="https://stufftr-org.github.io/kit/ui/0.1.0/ui.css"
-  integrity="sha384-U3qaZCw2hGtXjlNyEnIVrYL4Xi94O6W13jh25q+Z3dU9R5Rgi1jcRUAupr9jH43K"
+  href="https://stufftr-org.github.io/kit/ui/0.2.0/ui.css"
+  integrity="sha384-WZ2G3LUZ3N19g/VQo73ZNrMm4B84AT6QWo0z91krO/HpYeDZ+VNNbU3TvLDO3fRc"
   crossorigin="anonymous"
 />
 ```
 
 ```bash
-curl -fsSLO https://stufftr-org.github.io/kit/ui/0.1.0/ui.css
-curl -fsSLO https://stufftr-org.github.io/kit/ui/0.1.0/tokens.css
-curl -fsSL https://stufftr-org.github.io/kit/ui/0.1.0/SHA256SUMS | sha256sum -c
+curl -fsSLO https://stufftr-org.github.io/kit/ui/0.2.0/ui.css
+curl -fsSLO https://stufftr-org.github.io/kit/ui/0.2.0/tokens.css
+curl -fsSL https://stufftr-org.github.io/kit/ui/0.2.0/SHA256SUMS | sha256sum -c
 ```
 
-The releases are committed in `packages/ui/releases/<version>/`. To release changed styles, bump
+Releases: 0.2.0 and later use the `str-` classes and `--str-*` tokens (ADR-0017); 0.1.0 is the
+last with the old `np-` names. The releases are committed in `packages/ui/releases/<version>/`. To release changed styles, bump
 the version in `packages/ui/package.json` and run `pnpm ui:release` (it refuses to change a
 released version); `pnpm test` checks every release against its sums.
 
