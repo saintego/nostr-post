@@ -35,7 +35,7 @@ release never changes, so a page or another repo can pin it:
 <link
   rel="stylesheet"
   href="https://stufftr-org.github.io/kit/ui/0.2.0/ui.css"
-  integrity="sha384-WZ2G3LUZ3N19g/VQo73ZNrMm4B84AT6QWo0z91krO/HpYeDZ+VNNbU3TvLDO3fRc"
+  integrity="sha384-48FPSD76Qc5my6BaoDAoOOWdJQDnwyNehqfMUeO4CdiYCrxU5v7EmaB3ZG75T/X8"
   crossorigin="anonymous"
 />
 ```
@@ -46,14 +46,14 @@ curl -fsSLO https://stufftr-org.github.io/kit/ui/0.2.0/tokens.css
 curl -fsSL https://stufftr-org.github.io/kit/ui/0.2.0/SHA256SUMS | sha256sum -c
 ```
 
-Releases: 0.2.0 and later use the `str-` classes and `--str-*` tokens (ADR-0017); 0.1.0 is the
+Releases: 0.2.0 and later use the `str-` classes, `--str-*` tokens and the `str` cascade layer (ADR-0017); 0.1.0 is the
 last with the old `np-` names. The releases are committed in `packages/ui/releases/<version>/`. To release changed styles, bump
 the version in `packages/ui/package.json` and run `pnpm ui:release` (it refuses to change a
 released version); `pnpm test` checks every release against its sums.
 
 ## Tokens
 
-All tokens are CSS custom properties named `--str-*`. They sit in the cascade layer `np.tokens`,
+All tokens are CSS custom properties named `--str-*`. They sit in the cascade layer `str.tokens`,
 so a page's own (unlayered) CSS always wins, wherever it is loaded. The components install them
 into the document when they connect; apps may load `tokens.css` or `ui.css` themselves.
 
@@ -117,7 +117,7 @@ are the raw data; `tokensCss()` and `uiCss()` the generated stylesheets.
 ## Primitives
 
 The shared building blocks, styled only through `str-` classes (never bare elements), in the
-cascade layer `np.primitives`. Modifiers are extra classes.
+cascade layer `str.primitives`. Modifiers are extra classes.
 
 | Primitive | Classes |
 |---|---|

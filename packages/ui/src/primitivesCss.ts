@@ -4,7 +4,7 @@
  * One source for both uses: components add it to their shadow DOM (`strPrimitives` in `/web`),
  * apps and plain HTML load it globally (`ui.css`, or `primitivesCss()` in a `<style>`).
  * Only `str-` classes are styled, never bare elements, and everything sits in the cascade layer
- * `np.primitives`, so a component's or page's own rules always win.
+ * `str.primitives`, so a component's or page's own rules always win.
  *
  * Modifiers are extra classes: `str-button str-filled`, `str-message str-error`, `str-badge str-success`.
  */
@@ -15,7 +15,7 @@ import { strClass } from './names';
 import { snackbarRules } from './snackbarCss';
 
 /** Name of the cascade layer the primitives live in */
-export const primitivesLayer = 'np.primitives';
+export const primitivesLayer = 'str.primitives';
 
 const c = strClass;
 
