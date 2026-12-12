@@ -340,7 +340,8 @@ The bundle re-exports utilities for advanced usage:
   `getPublicKey`'s answer, nostr-login's `nlAuth`, or the app: `setKnownPublicKey(pubkey)`);
   `onKnownPublicKeyChange(listener)`, `KNOWN_PUBKEY_EVENT`. `<str-rsvp>` marks the user's answer by it
 - `getPublicKey` (gives up after `PUBKEY_TIMEOUT_MS`, 30 s, when the signer doesn't answer: `isSignerTimeout(error)`), `hasNostrSigner`, `fetchEvents`, `fetchEventsFromRelay`, `relaysSeenOn(id)` (the relays an event was fetched from this session)
-- Loading: one shared connection per relay; every event fetched is kept for the session
+- Loading: one shared connection per relay, for reading and publishing (on applesauce-relay); a
+  relay that asks for a login gets one on a connection of its own per account. Every event fetched is kept for the session
   (`cachedEvents(filters)`, `clearEventCache()`). `fetchEvents` answers from that cache first and
   still asks the relays (newer and more events follow through `onUpdate`); `waitForAll` ends when every
   relay answered or `settleMs` (2.5 s) after the first did, `complete: true` waits for every relay

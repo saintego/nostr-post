@@ -358,7 +358,7 @@ export {
 } from './readSources';
 export { type PublishOptions, publishToRelay } from './publishRelay';
 export type { RelayLogin } from './relayLogin';
-export { type SubscriptionHandlers, subscribe as subscribeToRelay } from './relayPool';
+export { type SubscriptionHandlers, subscribe as subscribeToRelay } from './relayConnections';
 export {
   KNOWN_PUBKEY_EVENT,
   knownPublicKey,

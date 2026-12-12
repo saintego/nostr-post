@@ -84,7 +84,8 @@
 - ✅ NIP-07 extension detection and fallback retry (up to 10x)
 - ✅ Event signing
 - ✅ Event publishing to relays
-- ✅ Event fetching from relays with filters: one shared connection per relay, a session cache
+- ✅ Event fetching from relays with filters: one shared connection per relay (applesauce-relay,
+  ADR-0015; publishing uses it too), a session cache
   answering first (the relays still asked), the first answer then the rest (`waitForAll` with a settle
   time; `complete` for reads a write builds on)
 
