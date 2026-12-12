@@ -1,12 +1,12 @@
 /**
- * @nostr-post/web - <nostr-post-composer> Web Component
+ * @stufftr/web - <str-post-composer> Web Component
  * A universal composer for creating Nostr posts using manifests
  * Supports automatic signing and publishing via NIP-07
  */
 
-import { getActiveKinds, getSelectablePublishFormats } from '@nostr-post/core/manifestMappings';
-import { type NostrPostManifest, STANDARD_KIND1_POST_MANIFEST } from '@nostr-post/core/types';
-import { missingUploadsIn } from '@nostr-post/local';
+import { getActiveKinds, getSelectablePublishFormats } from '@stufftr/core/manifestMappings';
+import { type NostrPostManifest, STANDARD_KIND1_POST_MANIFEST } from '@stufftr/core/types';
+import { missingUploadsIn } from '@stufftr/local';
 import {
   buildInitialFormData,
   type CoordinateOptions,
@@ -21,7 +21,7 @@ import {
   type ValidationResult,
   validateAndCoordinate,
   waitForUploads,
-} from '@nostr-post/posts';
+} from '@stufftr/posts';
 import { html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles, NostrPostElement } from './baseComponent';
@@ -40,7 +40,7 @@ import './composerElement';
 import { ensurePluginsForManifest } from './pluginAutoLoad';
 import { fetchManifestByATag, SIGNING_EVENT, type SignedEvent, type SigningDetail } from './signer';
 
-@customElement('nostr-post-composer')
+@customElement('str-post-composer')
 export class NostrPostComposer extends NostrPostElement {
   static styles = [baseStyles, composerStyle];
 
@@ -241,7 +241,7 @@ export class NostrPostComposer extends NostrPostElement {
 
   private dispatchFormChange(): void {
     this.dispatchEvent(
-      new CustomEvent('nostr-post-form-change', {
+      new CustomEvent('str-post-form-change', {
         detail: { formData: this._formData },
         bubbles: true,
         composed: true,
@@ -262,7 +262,7 @@ export class NostrPostComposer extends NostrPostElement {
     this.dispatchFormChange();
   }
 
-  /** Shown below the submit button, and dispatched as `nostr-post-error` */
+  /** Shown below the submit button, and dispatched as `str-post-error` */
   protected override showError(message: string): void {
     this._submitError = message;
     super.showError(message);
@@ -327,7 +327,7 @@ export class NostrPostComposer extends NostrPostElement {
         await this._publishOrQueue(manifest, pubkey);
       } else {
         // formData + manifest let the app run plugin hooks itself (runBeforePublish)
-        this.dispatchCustomEvent<NostrPostSubmitDetail>('nostr-post-submit', {
+        this.dispatchCustomEvent<NostrPostSubmitDetail>('str-post-submit', {
           bundle,
           dTag: addressableDTag,
           formData: { ...this._formData },
@@ -353,8 +353,8 @@ export class NostrPostComposer extends NostrPostElement {
         signLater: { manifest, options: this._coordinateOptions, relays: this.relays },
       }
     );
-    if (queued) this.dispatchCustomEvent('nostr-post-queued', queued);
-    else this.dispatchCustomEvent<SignedEvent[]>('nostr-post-published', published.events);
+    if (queued) this.dispatchCustomEvent('str-post-queued', queued);
+    else this.dispatchCustomEvent<SignedEvent[]>('str-post-published', published.events);
     const notice = publishedNotice(published, this._m);
     this.successMessage = queued ? queuedMessage(queued, this._m) : notice.success;
     if (notice.error) this.showError(notice.error);
@@ -375,7 +375,7 @@ export class NostrPostComposer extends NostrPostElement {
       if (!item) return this.showError(this._m.signInToPublish);
       this.draftId = item.id;
       this.successMessage = this._m.draftSaved;
-      this.dispatchCustomEvent('nostr-post-draft-saved', item);
+      this.dispatchCustomEvent('str-post-draft-saved', item);
     });
   }
 
@@ -446,9 +446,9 @@ export class NostrPostComposer extends NostrPostElement {
     const showReplyPanel = this.showReplyTarget || this.editableReplyTarget;
 
     return html`
-      <div class="composer np-card np-outlined" part="container">
+      <div class="composer str-card str-outlined" part="container">
         ${this.hideHeader ? '' : renderComposerHeader(manifest.metadata, this)}
-        ${this.successMessage ? html`<div class="np-message np-success" role="status">${this.successMessage}</div>` : ''}
+        ${this.successMessage ? html`<div class="str-message str-success" role="status">${this.successMessage}</div>` : ''}
         ${renderHiddenFieldErrors(manifest, this.errors, this.excludeFields, this.prefill)}
         <form novalidate @submit=${this.handleSubmit}>
           ${renderPublishFormatPicker(

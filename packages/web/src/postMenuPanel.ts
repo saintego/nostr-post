@@ -1,9 +1,9 @@
-/** Template parts of <nostr-post-menu>: the menu's items and the raw-data panel */
+/** Template parts of <str-post-menu>: the menu's items and the raw-data panel */
 
-import type { EventMenuItem } from '@nostr-post/plugins/entities';
-import type { RawEventData } from '@nostr-post/posts';
-import type { EventFact } from '@nostr-post/ui/web/event-data';
-import '@nostr-post/ui/web/event-data';
+import type { EventMenuItem } from '@stufftr/plugins/entities';
+import type { RawEventData } from '@stufftr/posts';
+import type { EventFact } from '@stufftr/ui/web/event-data';
+import '@stufftr/ui/web/event-data';
 import { html, nothing, type TemplateResult } from 'lit';
 import type { PostMenuMessages } from './postMenuMessages';
 
@@ -46,29 +46,29 @@ export const renderMenuItems = ({
 }: MenuItemsOptions): TemplateResult => {
   const item = (target: CopyTarget, label: string) => html`<button
     type="button"
-    class="np-menu-item"
+    class="str-menu-item"
     role="menuitem"
     @click=${() => onCopy(target)}
   >
     ${label}${
       copied?.target === target
-        ? html`<span class="copied np-hint">${copied.ok ? m.copied : m.copyFailed}</span>`
+        ? html`<span class="copied str-hint">${copied.ok ? m.copied : m.copyFailed}</span>`
         : nothing
     }
   </button>`;
-  return html`<div class="menu np-menu" part="menu" role="menu">
+  return html`<div class="menu str-menu" part="menu" role="menu">
     ${
       raw
         ? html`${item('npub', m.copyNpub)} ${item('pointer', m.copyPointer(pointerPrefix(raw)))}
             ${item('json', m.copyJson)}
-            <button type="button" class="np-menu-item" role="menuitem" @click=${onRaw}>
+            <button type="button" class="str-menu-item" role="menuitem" @click=${onRaw}>
               ${m.rawData}
             </button>`
         : nothing
     }
     ${
       onPublish
-        ? html`<button type="button" class="np-menu-item" role="menuitem" @click=${onPublish}>
+        ? html`<button type="button" class="str-menu-item" role="menuitem" @click=${onPublish}>
             ${m.publishForReal}
           </button>`
         : nothing
@@ -76,7 +76,7 @@ export const renderMenuItems = ({
     ${items.map(
       (
         i
-      ) => html`<button type="button" class="np-menu-item" role="menuitem" @click=${() => onItem(i)}>
+      ) => html`<button type="button" class="str-menu-item" role="menuitem" @click=${() => onItem(i)}>
         ${counts[i.id] ? `${i.label} (${counts[i.id]})` : i.label}
       </button>`
     )}
@@ -94,12 +94,12 @@ export const renderRawPanel = (raw: RawEventData, m: PostMenuMessages): Template
       ? { label: m.relays, value: raw.relays, code: true }
       : { label: m.relays, value: m.noRelays },
   ];
-  return html`<np-event-data
+  return html`<str-event-data
     exportparts="button"
     .facts=${facts}
     .tags=${raw.tags}
     .json=${raw.json}
     .signature=${raw.sig}
     .messages=${m}
-  ></np-event-data>`;
+  ></str-event-data>`;
 };

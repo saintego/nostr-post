@@ -10,7 +10,7 @@ import {
   type SignedEvent,
   signAndPublish,
   sourcesFoundIn,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { captureEvents } from '../capture';
 import { type EventStore, fail, ok, type Result } from '../store';
 import { isProtected } from './protected';

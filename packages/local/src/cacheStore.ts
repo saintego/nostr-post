@@ -6,7 +6,7 @@
  * last use and the relays known to hold it, for the storage budget (#455) and relay health (#454).
  */
 
-import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
+import type { FetchFilter, SignedEvent } from '@stufftr/signer';
 import type { CacheBackend, CachedRecord } from './cacheBackend';
 import { followsIn, type KeepPlan, keepCategory, type References, referencesIn } from './keepPlan';
 import { isEphemeral, isNewerVersion, versionKey } from './memoryStore';

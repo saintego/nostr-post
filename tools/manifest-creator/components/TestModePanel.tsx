@@ -6,14 +6,15 @@ import {
   type DryRunEntry,
   dryRunEvents,
   isDryRun,
+  moveLegacyKeys,
   setDryRun,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { type DetailedHTMLProps, type HTMLAttributes, useEffect, useState } from 'react';
 
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nostr-dry-run-publish': DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
+      'str-dry-run-publish': DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
         'event-id'?: string;
       };
     }
@@ -21,26 +22,26 @@ declare module 'react' {
 }
 
 /** Remembers the toggle for the browser tab, so a reload doesn't silently publish for real */
-const STORAGE_KEY = 'nostr-post-manifest-creator-test-mode';
+const STORAGE_KEY = 'stufftr-manifest-creator-test-mode';
 
 const styles = {
   toggle: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '0.5rem',
-    fontSize: 'var(--np-text-md)',
+    fontSize: 'var(--str-text-md)',
     fontWeight: 500,
-    color: 'var(--np-color-on-surface)',
+    color: 'var(--str-color-on-surface)',
     cursor: 'pointer',
   },
   banner: {
     marginTop: '1rem',
     padding: '0.75rem 1rem',
-    borderRadius: 'var(--np-radius-sm)',
-    background: 'var(--np-color-warning-container)',
-    border: '1px solid color-mix(in srgb, var(--np-color-warning) 40%, transparent)',
-    color: 'var(--np-color-warning)',
-    fontSize: 'var(--np-text-md)',
+    borderRadius: 'var(--str-radius-sm)',
+    background: 'var(--str-color-warning-container)',
+    border: '1px solid color-mix(in srgb, var(--str-color-warning) 40%, transparent)',
+    color: 'var(--str-color-warning)',
+    fontSize: 'var(--str-text-md)',
   },
   bannerRow: {
     display: 'flex',
@@ -61,17 +62,17 @@ const styles = {
   publish: {
     margin: '0.5rem 0',
     padding: '0.75rem',
-    background: 'var(--np-color-surface-container-lowest)',
-    border: '1px solid color-mix(in srgb, var(--np-color-warning) 40%, transparent)',
-    borderRadius: 'var(--np-radius-sm)',
+    background: 'var(--str-color-surface-container-lowest)',
+    border: '1px solid color-mix(in srgb, var(--str-color-warning) 40%, transparent)',
+    borderRadius: 'var(--str-radius-sm)',
   },
   code: {
     margin: 0,
     padding: '0.75rem',
-    background: 'var(--np-color-inverse-surface)',
-    color: 'var(--np-color-on-surface-variant)',
-    borderRadius: 'var(--np-radius-sm)',
-    fontSize: 'var(--np-text-sm)',
+    background: 'var(--str-color-inverse-surface)',
+    color: 'var(--str-color-on-surface-variant)',
+    borderRadius: 'var(--str-radius-sm)',
+    fontSize: 'var(--str-text-sm)',
     overflowX: 'auto',
     maxHeight: '20rem',
   },
@@ -79,6 +80,7 @@ const styles = {
 
 const readStoredToggle = (): boolean => {
   try {
+    moveLegacyKeys(sessionStorage);
     return sessionStorage.getItem(STORAGE_KEY) === '1';
   } catch {
     return false;
@@ -100,7 +102,7 @@ export const TestModeToggle = () => {
   useEffect(() => {
     setDryRun(readStoredToggle());
     setEnabled(isDryRun());
-    const onChange = (e: WindowEventMap['nostr-post:dry-run']) => setEnabled(e.detail.enabled);
+    const onChange = (e: WindowEventMap['stufftr:dry-run']) => setEnabled(e.detail.enabled);
     window.addEventListener(DRY_RUN_CHANGE_EVENT, onChange);
     return () => window.removeEventListener(DRY_RUN_CHANGE_EVENT, onChange);
   }, []);
@@ -118,26 +120,26 @@ export const TestModeToggle = () => {
   );
 };
 
-/** One logged event, its JSON, and "Publish for real" (`<nostr-dry-run-publish>`) */
+/** One logged event, its JSON, and "Publish for real" (`<str-dry-run-publish>`) */
 const LoggedEvent = ({ entry }: { entry: DryRunEntry }) => {
   const [publishing, setPublishing] = useState(false);
   const open = () => {
     // The element comes with the web components, loaded on the client only
-    void import('@nostr-post/web').then(() => setPublishing(true));
+    void import('@stufftr/web').then(() => setPublishing(true));
   };
   return (
     <div style={styles.entry}>
       <div style={styles.entryLabel}>
         {entryLabel(entry)}
         {!publishing && (
-          <button type="button" className="np-button np-filled" onClick={open}>
+          <button type="button" className="str-button str-filled" onClick={open}>
             Publish for real…
           </button>
         )}
       </div>
       {publishing && (
         <div style={styles.publish}>
-          <nostr-dry-run-publish event-id={entry.event.id} />
+          <str-dry-run-publish event-id={entry.event.id} />
         </div>
       )}
       <pre style={styles.code}>{JSON.stringify(entry.event, null, 2)}</pre>
@@ -157,7 +159,7 @@ export const TestModeLog = () => {
   useEffect(() => {
     setEnabled(isDryRun());
     setEntries(dryRunEvents());
-    const onChange = (e: WindowEventMap['nostr-post:dry-run']) => {
+    const onChange = (e: WindowEventMap['stufftr:dry-run']) => {
       setEnabled(e.detail.enabled);
       setEntries(dryRunEvents(e.detail.entries));
     };
@@ -186,7 +188,7 @@ export const TestModeLog = () => {
         <div style={styles.buttons}>
           <button
             type="button"
-            className="np-button np-filled"
+            className="str-button str-filled"
             onClick={() => setOpen(!open)}
             disabled={entries.length === 0}
           >
@@ -194,7 +196,7 @@ export const TestModeLog = () => {
           </button>
           <button
             type="button"
-            className="np-button np-filled"
+            className="str-button str-filled"
             onClick={copyAll}
             disabled={entries.length === 0}
           >
@@ -202,7 +204,7 @@ export const TestModeLog = () => {
           </button>
           <button
             type="button"
-            className="np-button np-filled"
+            className="str-button str-filled"
             onClick={clearDryRunEntries}
             disabled={entries.length === 0}
           >

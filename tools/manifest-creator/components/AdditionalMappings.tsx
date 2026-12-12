@@ -1,7 +1,7 @@
 'use client';
 
-import { isStructuredContentKind } from '@nostr-post/core/manifestMappings';
-import type { NostrTarget, PostField } from '@nostr-post/core/types';
+import { isStructuredContentKind } from '@stufftr/core/manifestMappings';
+import type { NostrTarget, PostField } from '@stufftr/core/types';
 import { styles } from './fieldEditorStyles';
 import { formatKindLabel } from './kindLabels';
 import { useListKeys } from './useListKeys';
@@ -51,7 +51,7 @@ export function AdditionalMappings({
             Add extra targets when this field should publish to both Kind 1 and NIP-78.
           </div>
         </div>
-        <button type="button" className="np-button np-small" onClick={onAddMapping}>
+        <button type="button" className="str-button str-small" onClick={onAddMapping}>
           + Add Mapping
         </button>
       </div>
@@ -81,13 +81,16 @@ export function AdditionalMappings({
                     }}
                   >
                     <strong
-                      style={{ fontSize: 'var(--np-text-md)', color: 'var(--np-color-on-surface)' }}
+                      style={{
+                        fontSize: 'var(--str-text-md)',
+                        color: 'var(--str-color-on-surface)',
+                      }}
                     >
                       Mapping {index + 2}
                     </strong>
                     <button
                       type="button"
-                      className="np-button np-small np-danger"
+                      className="str-button str-small str-danger"
                       onClick={() => removeMapping(index + 1)}
                     >
                       Remove

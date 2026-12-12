@@ -1,4 +1,4 @@
-/** Styles of <np-media-gallery> (colors from the --np-* tokens, light and dark) */
+/** Styles of <str-media-gallery> (colors from the --str-* tokens, light and dark) */
 
 import { css } from 'lit';
 
@@ -14,7 +14,7 @@ export const galleryStyles = css`
     gap: 0.5rem;
   }
   h3 {
-    font-size: var(--np-text-lg);
+    font-size: var(--str-text-lg);
     margin: 0 0 0.375rem;
   }
   .grid {
@@ -25,8 +25,8 @@ export const galleryStyles = css`
   .thumb {
     padding: 0;
     border: none;
-    background: var(--np-color-surface-container);
-    border-radius: var(--np-radius-sm);
+    background: var(--str-color-surface-container);
+    border-radius: var(--str-radius-sm);
     overflow: hidden;
     cursor: pointer;
     aspect-ratio: 1;
@@ -46,14 +46,14 @@ export const galleryStyles = css`
     right: 0.25rem;
     bottom: 0.25rem;
     padding: 0.125rem 0.375rem;
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-scrim);
-    background: color-mix(in srgb, var(--np-color-scrim) 55%, transparent);
-    border-radius: var(--np-radius-xs);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-scrim);
+    background: color-mix(in srgb, var(--str-color-scrim) 55%, transparent);
+    border-radius: var(--str-radius-xs);
   }
   .status {
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
   }
   button.more {
     margin-top: 0.5rem;

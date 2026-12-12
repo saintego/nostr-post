@@ -1,5 +1,5 @@
 /**
- * User-facing text of <nostr-wiki-view>. Apps can override any of it with the
+ * User-facing text of <str-wiki-view>. Apps can override any of it with the
  * view's `messages` property, e.g. from a translation library.
  */
 export interface WikiViewMessages {

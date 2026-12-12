@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - NIP-78 Manifest Storage
+ * @stufftr/core - NIP-78 Manifest Storage
  *
  * Utilities for storing and retrieving NostrPostManifest definitions
  * as NIP-78 (kind 30078) parameterized replaceable events on Nostr relays.
@@ -10,9 +10,12 @@
  * - Deleting is done by publishing an empty event with the same `d` tag
  *
  * Convention:
- * - d tag: `nostr-post:<manifest-id>` (e.g., "nostr-post:restaurant-review-v1")
+ * - d tag: `stufftr:<manifest-id>` (e.g., "stufftr:restaurant-review-v1")
  * - content: JSON-serialized NostrPostManifest
  * - Additional tags: `t` tags for discoverability, `name` for display
+ *
+ * Manifests and posts from before the rename use `nostr-post` instead of `stufftr` (d tag, `t`
+ * tag, label namespace). New events get `stufftr`; reading accepts both (#648).
  */
 
 import { getFieldTargets, getManifestAvailableKinds } from './manifestMappings';
@@ -21,8 +24,23 @@ import type { NostrPostManifest, UnsignedNostrEvent } from './types';
 /** Kind number for NIP-78 application-specific data */
 export const NIP78_KIND = 30078;
 
+/** The namespace new manifests and labels are written with */
+export const NAMESPACE = 'stufftr';
+
+/** The namespace from before the rename (#648): still read, never written */
+export const LEGACY_NAMESPACE = 'nostr-post';
+
+/** Both namespaces, the current one first: for relay filters and parsing */
+export const NAMESPACES: readonly string[] = [NAMESPACE, LEGACY_NAMESPACE];
+
 /** Prefix for the `d` tag to namespace our manifests */
-export const MANIFEST_D_TAG_PREFIX = 'nostr-post:';
+export const MANIFEST_D_TAG_PREFIX = `${NAMESPACE}:`;
+
+/** The `d` tag prefixes manifests are read with: the current one and the legacy one */
+export const MANIFEST_D_TAG_PREFIXES: readonly string[] = NAMESPACES.map((n) => `${n}:`);
+
+const dTagPrefixOf = (dTag: string): string | undefined =>
+  MANIFEST_D_TAG_PREFIXES.find((prefix) => dTag.startsWith(prefix));
 
 /**
  * A manifest stored on a Nostr relay as a NIP-78 event.
@@ -34,7 +52,7 @@ export interface StoredManifest {
   pubkey: string;
   /** When the manifest was published/updated */
   createdAt: number;
-  /** The full `d` tag value (e.g., "nostr-post:restaurant-review-v1") */
+  /** The full `d` tag value (e.g., "stufftr:restaurant-review-v1") */
   dTag: string;
   /** The event ID (if from a signed event) */
   eventId?: string;
@@ -56,23 +74,30 @@ export interface ManifestRef {
  *
  * @example
  * buildManifestDTag('restaurant-review-v1')
- * // => 'nostr-post:restaurant-review-v1'
+ * // => 'stufftr:restaurant-review-v1'
  */
 export function buildManifestDTag(manifestId: string): string {
   return `${MANIFEST_D_TAG_PREFIX}${manifestId}`;
 }
 
 /**
+ * The `d` tags a manifest may have been published with, the current one first: for relay
+ * filters (`'#d': manifestDTags(id)`), so manifests from before the rename are found too.
+ */
+export const manifestDTags = (manifestId: string): string[] =>
+  MANIFEST_D_TAG_PREFIXES.map((prefix) => `${prefix}${manifestId}`);
+
+/**
  * Parse a manifest ID from a `d` tag value.
- * Returns undefined if the tag doesn't match our prefix.
+ * Returns undefined if the tag doesn't match our prefix (current or legacy).
  *
  * @example
- * parseManifestDTag('nostr-post:restaurant-review-v1')
+ * parseManifestDTag('stufftr:restaurant-review-v1')
  * // => 'restaurant-review-v1'
  */
 export function parseManifestDTag(dTag: string): string | undefined {
-  if (!dTag.startsWith(MANIFEST_D_TAG_PREFIX)) return undefined;
-  return dTag.slice(MANIFEST_D_TAG_PREFIX.length);
+  const prefix = dTagPrefixOf(dTag);
+  return prefix === undefined ? undefined : dTag.slice(prefix.length);
 }
 
 /**
@@ -81,7 +106,7 @@ export function parseManifestDTag(dTag: string): string | undefined {
  *
  * @example
  * buildManifestATag('abc123...', 'restaurant-review-v1')
- * // => '30078:abc123...:nostr-post:restaurant-review-v1'
+ * // => '30078:abc123...:stufftr:restaurant-review-v1'
  */
 export function buildManifestATag(pubkey: string, manifestId: string): string {
   return `${NIP78_KIND}:${pubkey}:${buildManifestDTag(manifestId)}`;
@@ -102,7 +127,7 @@ export function parseManifestATag(aTagValue: string): ManifestRef | undefined {
   // Rejoin remaining parts since d-tag contains ':'
   const dTag = parts.slice(2).join(':');
 
-  if (!dTag.startsWith(MANIFEST_D_TAG_PREFIX)) return undefined;
+  if (!dTagPrefixOf(dTag)) return undefined;
 
   return { pubkey, dTag };
 }
@@ -132,8 +157,8 @@ export function manifestToEvent(manifest: NostrPostManifest, pubkey = ''): Unsig
     }
   }
 
-  // Always add a nostr-post topic tag
-  tags.push(['t', 'nostr-post']);
+  // Always add the namespace's topic tag
+  tags.push(['t', NAMESPACE]);
 
   return {
     kind: NIP78_KIND,
@@ -146,7 +171,7 @@ export function manifestToEvent(manifest: NostrPostManifest, pubkey = ''): Unsig
 
 /**
  * Deserialize a kind 30078 event back into a StoredManifest.
- * Returns undefined if the event is not a valid nostr-post manifest.
+ * Returns undefined if the event is not a valid manifest (current or legacy `d` tag).
  */
 export function eventToManifest(event: {
   kind: number;
@@ -163,7 +188,7 @@ export function eventToManifest(event: {
   if (!dTagEntry?.[1]) return undefined;
 
   const dTag = dTagEntry[1];
-  if (!dTag.startsWith(MANIFEST_D_TAG_PREFIX)) return undefined;
+  if (!dTagPrefixOf(dTag)) return undefined;
 
   try {
     const manifest = JSON.parse(event.content) as NostrPostManifest;
@@ -202,11 +227,11 @@ export function manifestDeleteEvent(manifestId: string, pubkey = ''): UnsignedNo
 // ── Manifest label (NIP-32) ──────────────────────────────────────────
 
 /** NIP-32 namespace of the label naming the manifest an event was made with */
-export const MANIFEST_LABEL_NAMESPACE = 'nostr-post';
+export const MANIFEST_LABEL_NAMESPACE = NAMESPACE;
 
 /**
- * The tags saying which manifest an event was made with, by id: `["L", "nostr-post"]`,
- * `["l", "<id>", "nostr-post"]`. Unlike the `a` tag they don't need a published manifest,
+ * The tags saying which manifest an event was made with, by id: `["L", "stufftr"]`,
+ * `["l", "<id>", "stufftr"]`. Unlike the `a` tag they don't need a published manifest,
  * and relays can combine them with `#a` (e.g. a venue's reviews of one manifest).
  */
 export const manifestLabelTags = (manifestId: string): [string, ...string[]][] => [
@@ -216,9 +241,9 @@ export const manifestLabelTags = (manifestId: string): [string, ...string[]][] =
 
 /** The id of the manifest an event is labelled with, if any */
 export const manifestLabelOf = (tags: readonly string[][]): string | undefined =>
-  tags.find((t) => t[0] === 'l' && t[2] === MANIFEST_LABEL_NAMESPACE)?.[1];
+  tags.find((t) => t[0] === 'l' && !!t[2] && NAMESPACES.includes(t[2]))?.[1];
 
-/** The address of the published manifest an event links (`a` tag `30078:…:nostr-post:<id>`) */
+/** The address of the published manifest an event links (`a` tag `30078:…:stufftr:<id>`) */
 export const manifestATagOf = (tags: readonly string[][]): string | undefined =>
   tags.find((t) => t[0] === 'a' && !!t[1] && !!parseManifestATag(t[1]))?.[1];
 
@@ -226,7 +251,8 @@ export const manifestATagOf = (tags: readonly string[][]): string | undefined =>
 export const eventUsesManifest = (tags: readonly string[][], manifestId: string): boolean => {
   if (manifestLabelOf(tags) === manifestId) return true;
   const address = manifestATagOf(tags);
-  return !!address && parseManifestATag(address)?.dTag === buildManifestDTag(manifestId);
+  const dTag = address ? parseManifestATag(address)?.dTag : undefined;
+  return !!dTag && parseManifestDTag(dTag) === manifestId;
 };
 
 /** Tags that say nothing about a manifest's fields */

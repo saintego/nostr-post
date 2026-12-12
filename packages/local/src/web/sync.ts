@@ -1,6 +1,6 @@
 /**
- * @nostr-post/local/web/sync - <nostr-post-sync>, syncing drafts and settings between the user's
- * devices: give it `.sync` from `startEvolustrSync()` (`@nostr-post/local/evolustr`)
+ * @stufftr/local/web/sync - <str-post-sync>, syncing drafts and settings between the user's
+ * devices: give it `.sync` from `startEvolustrSync()` (`@stufftr/local/evolustr`)
  */
 
 export { NostrPostSync } from './syncElement';

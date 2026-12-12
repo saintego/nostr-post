@@ -1,19 +1,19 @@
 /**
- * @nostr-post/plugin-hashtag - <np-hashtag-view>
+ * @stufftr/plugin-hashtag - <str-hashtag-view>
  *
  * Read-only hashtag pill display.
  * Accepts .value (string[]) and .field (PostField).
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-@customElement('np-hashtag-view')
-export class NpHashtagView extends NpElement {
+@customElement('str-hashtag-view')
+export class StrHashtagView extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
     :host {
       display: block;
@@ -27,8 +27,8 @@ export class NpHashtagView extends NpElement {
     }
     .tag {
       border-color: transparent;
-      background: var(--np-color-tertiary-container);
-      color: var(--np-color-on-tertiary-container);
+      background: var(--str-color-tertiary-container);
+      color: var(--str-color-on-tertiary-container);
     }
   `,
   ];
@@ -43,12 +43,12 @@ export class NpHashtagView extends NpElement {
     const tags = Array.isArray(this.value) ? this.value : [];
     if (tags.length === 0) return nothing;
 
-    return html`<div class="tags">${tags.map((tag) => html`<span class="tag np-chip" part="chip">#${tag}</span>`)}</div>`;
+    return html`<div class="tags">${tags.map((tag) => html`<span class="tag str-chip" part="chip">#${tag}</span>`)}</div>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-hashtag-view': NpHashtagView;
+    'str-hashtag-view': StrHashtagView;
   }
 }

@@ -1,21 +1,21 @@
 /**
- * @nostr-post/local/web/sync - <nostr-post-sync>: syncing drafts and settings between the user's
+ * @stufftr/local/web/sync - <str-post-sync>: syncing drafts and settings between the user's
  * devices (#466). Shows where sync is and asks what evolustr needs from the user: turn it on,
  * confirm the first time on a device, unlock (signer, passkey or recovery phrase), and the
  * choices when the vault on the relays changed. Give it `.sync` from `startEvolustrSync()`
- * (`@nostr-post/local/evolustr`).
+ * (`@stufftr/local/evolustr`).
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { EvolustrSync, SyncState, VaultChoice } from '../evolustr/evolustrSync';
 import { DEFAULT_SYNC_MESSAGES, type SyncMessages } from './syncMessages';
 import { syncStyles } from './syncStyles';
 
-@customElement('nostr-post-sync')
-export class NostrPostSync extends NpElement {
-  static override styles = [...npStyles, syncStyles];
+@customElement('str-post-sync')
+export class NostrPostSync extends StrElement {
+  static override styles = [...strStyles, syncStyles];
 
   /** The sync from `startEvolustrSync()` */
   @property({ attribute: false }) sync?: EvolustrSync;
@@ -59,7 +59,7 @@ export class NostrPostSync extends NpElement {
   _button(label: string, onClick: () => unknown, primary = false) {
     return html`<button
       type="button"
-      class="np-button np-small ${primary ? 'np-filled' : ''}"
+      class="str-button str-small ${primary ? 'str-filled' : ''}"
       part=${primary ? 'button primary' : 'button'}
       ?disabled=${!this.sync}
       @click=${onClick}
@@ -72,7 +72,7 @@ export class NostrPostSync extends NpElement {
     return html`<label part="label"
       >${this._m.phraseLabel}
       <input
-        class="np-input"
+        class="str-input"
         part="input"
         autocomplete="off"
         .value=${this._phrase}
@@ -89,7 +89,7 @@ export class NostrPostSync extends NpElement {
     return html`<fieldset class="parts" part="content">
       <legend class="note" part="hint">${this._m.partsHeading}</legend>
       ${parts.map(
-        (p) => html`<label class="np-checkbox" part="label"
+        (p) => html`<label class="str-checkbox" part="label"
           ><input
             type="checkbox"
             .checked=${p.on}
@@ -115,7 +115,7 @@ export class NostrPostSync extends NpElement {
     const choice = (name: string, synced: boolean, label: string, on: boolean) =>
       html`<button
         type="button"
-        class="np-segment"
+        class="str-segment"
         part="button"
         aria-pressed=${on}
         @click=${async () => {
@@ -127,11 +127,11 @@ export class NostrPostSync extends NpElement {
       </button>`;
     return html`<fieldset class="parts" part="content">
       <legend class="note" part="hint">${m.secretsHeading}</legend>
-      <span class="np-message np-warning" part="hint">${m.secretsWarning(strong)}</span>
+      <span class="str-message str-warning" part="hint">${m.secretsWarning(strong)}</span>
       ${this._secrets.map(
         (s) => html`<div class="secret">
           <span>${s.label}</span>
-          <div class="np-segmented" role="group" aria-label=${s.label}>
+          <div class="str-segmented" role="group" aria-label=${s.label}>
             ${choice(s.name, false, m.thisDevice, !s.synced)}
             ${choice(s.name, true, m.allDevices, s.synced)}
           </div>
@@ -156,7 +156,7 @@ export class NostrPostSync extends NpElement {
       return html`<span class="note" part="hint">${s.otherTab ? m.otherTab : m.connecting}</span>${step}`;
     }
     return html`<span class="note" part="hint">${m.slow}</span>${step}
-      <div class="np-toolbar" part="actions">
+      <div class="str-toolbar" part="actions">
         ${this._button(m.turnOff, () => this.sync?.turnOff())}
       </div>`;
   }
@@ -167,38 +167,38 @@ export class NostrPostSync extends NpElement {
     const sync = this.sync;
     if (s.state === 'off') {
       return html`<span>${m.off}</span>
-        <div class="np-toolbar" part="actions">${this._button(m.turnOn, () => sync?.turnOn(), true)}</div>`;
+        <div class="str-toolbar" part="actions">${this._button(m.turnOn, () => sync?.turnOn(), true)}</div>`;
     }
     if (s.state === 'connecting') return this._renderConnecting(s);
     if (s.state === 'signedOut') return html`<span class="note" part="hint">${m.signedOut}</span>`;
     if (s.state === 'ready') {
       return html`<span>${m.ready(s.status?.level === 'strong')}</span>
         ${this._renderParts()} ${this._renderSecrets(s.status?.level === 'strong')}
-        <div class="np-toolbar" part="actions">${this._button(m.turnOff, () => sync?.turnOff())}</div>`;
+        <div class="str-toolbar" part="actions">${this._button(m.turnOff, () => sync?.turnOff())}</div>`;
     }
     if (s.state === 'needsUserAction') {
       const phrase = s.action === 'recoveryPhrase';
       return html`<span>${m.actions[s.action]}</span>
         ${phrase ? this._phraseInput() : nothing}
-        <div class="np-toolbar" part="actions">
+        <div class="str-toolbar" part="actions">
           ${this._button(m.unlock, () => sync?.unlock(phrase ? this._phrase : undefined), true)}
         </div>`;
     }
     if (s.state === 'vaultChanged') {
-      return html`<span class="np-message np-warning" part="hint">${m.reasons[s.reason]}</span>
+      return html`<span class="str-message str-warning" part="hint">${m.reasons[s.reason]}</span>
         ${s.advice === 'useAnotherDevice' ? html`<span>${m.useAnotherDevice}</span>` : nothing}
         ${s.options.includes('restorePhrase') ? this._phraseInput() : nothing}
-        <div class="np-toolbar" part="actions">
+        <div class="str-toolbar" part="actions">
           ${s.options.map((choice) => this._button(m.choices[choice], () => this._choose(choice)))}
         </div>`;
     }
-    return html`<span class="np-message np-error" part="error">${s.message}</span>
-      <div class="np-toolbar" part="actions">${this._button(m.retry, () => sync?.turnOn())}</div>`;
+    return html`<span class="str-message str-error" part="error">${s.message}</span>
+      <div class="str-toolbar" part="actions">${this._button(m.retry, () => sync?.turnOn())}</div>`;
   }
 
   override render() {
     return html`<div class="body" part="container">
-      <h3 class="np-title" part="title">${this._m.heading}</h3>
+      <h3 class="str-title" part="title">${this._m.heading}</h3>
       ${this._renderState()}
     </div>`;
   }
@@ -206,6 +206,6 @@ export class NostrPostSync extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-sync': NostrPostSync;
+    'str-post-sync': NostrPostSync;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/react - Components
+ * @stufftr/react - Components
  */
 
 export {

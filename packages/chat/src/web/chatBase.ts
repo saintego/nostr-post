@@ -1,8 +1,8 @@
 /** What the chat elements share: whose chat they show, and keeping up with it */
 
-import { requestSignIn } from '@nostr-post/plugins/signIn';
-import { hasNostrSigner, onKnownPublicKeyChange } from '@nostr-post/signer';
-import { NpElement } from '@nostr-post/ui/web';
+import { requestSignIn } from '@stufftr/plugins/signIn';
+import { hasNostrSigner, onKnownPublicKeyChange } from '@stufftr/signer';
+import { StrElement } from '@stufftr/ui/web';
 import { html, type PropertyValues, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { pageChat } from '../browser/chats';
@@ -16,7 +16,7 @@ interface Bridge {
 
 const bridge = () => (globalThis as { NostrBridge?: Bridge }).NostrBridge;
 
-export abstract class ChatElement extends NpElement {
+export abstract class ChatElement extends StrElement {
   /** The chat shown; default: the one of whoever is signed in on the page */
   @property({ attribute: false }) chat?: Chat;
   /** Overrides of DEFAULT_CHAT_MESSAGES (e.g. translations) */
@@ -83,12 +83,12 @@ export abstract class ChatElement extends NpElement {
   /** While there's no chat: loading, or a way to sign in */
   _signIn(): TemplateResult {
     const m = this._m;
-    if (!this._ready) return html`<div class="np-loading">${m.loading}</div>`;
-    return html`<div class="np-empty">
+    if (!this._ready) return html`<div class="str-loading">${m.loading}</div>`;
+    return html`<div class="str-empty">
       <p>${m.signInHint}</p>
       <button
         type="button"
-        class="np-button np-filled"
+        class="str-button str-filled"
         part="button primary"
         @click=${() => {
           this._signedOut = false;

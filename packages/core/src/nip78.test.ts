@@ -10,6 +10,7 @@ import {
   MANIFEST_D_TAG_PREFIX,
   manifestATagOf,
   manifestDeleteEvent,
+  manifestDTags,
   manifestFitsEvent,
   manifestLabelOf,
   manifestLabelTags,
@@ -26,25 +27,25 @@ describe('NIP-78 Constants', () => {
   });
 
   it('should have correct manifest prefix', () => {
-    expect(MANIFEST_D_TAG_PREFIX).toBe('nostr-post:');
+    expect(MANIFEST_D_TAG_PREFIX).toBe('stufftr:');
   });
 });
 
 describe('buildManifestDTag', () => {
   it('should build d-tag with prefix', () => {
     const dTag = buildManifestDTag('restaurant-review-v1');
-    expect(dTag).toBe('nostr-post:restaurant-review-v1');
+    expect(dTag).toBe('stufftr:restaurant-review-v1');
   });
 
   it('should handle manifest IDs with special characters', () => {
     const dTag = buildManifestDTag('my-manifest_v1.0');
-    expect(dTag).toBe('nostr-post:my-manifest_v1.0');
+    expect(dTag).toBe('stufftr:my-manifest_v1.0');
   });
 });
 
 describe('parseManifestDTag', () => {
   it('should parse valid d-tag', () => {
-    const manifestId = parseManifestDTag('nostr-post:restaurant-review-v1');
+    const manifestId = parseManifestDTag('stufftr:restaurant-review-v1');
     expect(manifestId).toBe('restaurant-review-v1');
   });
 
@@ -54,7 +55,7 @@ describe('parseManifestDTag', () => {
   });
 
   it('should handle d-tags with colons in the ID', () => {
-    const manifestId = parseManifestDTag('nostr-post:namespace:manifest:v1');
+    const manifestId = parseManifestDTag('stufftr:namespace:manifest:v1');
     expect(manifestId).toBe('namespace:manifest:v1');
   });
 });
@@ -62,27 +63,27 @@ describe('parseManifestDTag', () => {
 describe('buildManifestATag', () => {
   it('should build a-tag in correct format', () => {
     const aTag = buildManifestATag('pubkey123', 'restaurant-review-v1');
-    expect(aTag).toBe('30078:pubkey123:nostr-post:restaurant-review-v1');
+    expect(aTag).toBe('30078:pubkey123:stufftr:restaurant-review-v1');
   });
 
   it('should handle long pubkeys', () => {
     const longPubkey = 'a'.repeat(64);
     const aTag = buildManifestATag(longPubkey, 'test-manifest');
-    expect(aTag).toBe(`30078:${longPubkey}:nostr-post:test-manifest`);
+    expect(aTag).toBe(`30078:${longPubkey}:stufftr:test-manifest`);
   });
 });
 
 describe('parseManifestATag', () => {
   it('should parse valid a-tag', () => {
-    const ref = parseManifestATag('30078:pubkey123:nostr-post:restaurant-review-v1');
+    const ref = parseManifestATag('30078:pubkey123:stufftr:restaurant-review-v1');
     expect(ref).toEqual({
       pubkey: 'pubkey123',
-      dTag: 'nostr-post:restaurant-review-v1',
+      dTag: 'stufftr:restaurant-review-v1',
     });
   });
 
   it('should return undefined for wrong kind', () => {
-    const ref = parseManifestATag('30023:pubkey123:nostr-post:test');
+    const ref = parseManifestATag('30023:pubkey123:stufftr:test');
     expect(ref).toBeUndefined();
   });
 
@@ -97,10 +98,10 @@ describe('parseManifestATag', () => {
   });
 
   it('should handle a-tags with colons in d-tag', () => {
-    const ref = parseManifestATag('30078:pubkey123:nostr-post:namespace:manifest:v1');
+    const ref = parseManifestATag('30078:pubkey123:stufftr:namespace:manifest:v1');
     expect(ref).toEqual({
       pubkey: 'pubkey123',
-      dTag: 'nostr-post:namespace:manifest:v1',
+      dTag: 'stufftr:namespace:manifest:v1',
     });
   });
 });
@@ -136,11 +137,11 @@ describe('manifestToEvent', () => {
 
     expect(event.kind).toBe(30078);
     expect(event.pubkey).toBe('testpubkey');
-    expect(event.tags).toContainEqual(['d', 'nostr-post:restaurant-review-v1']);
+    expect(event.tags).toContainEqual(['d', 'stufftr:restaurant-review-v1']);
     expect(event.tags).toContainEqual(['name', 'Restaurant Review']);
     expect(event.tags).toContainEqual(['t', 'food']);
     expect(event.tags).toContainEqual(['t', 'reviews']);
-    expect(event.tags).toContainEqual(['t', 'nostr-post']);
+    expect(event.tags).toContainEqual(['t', 'stufftr']);
   });
 
   it('should serialize manifest to JSON content', () => {
@@ -171,8 +172,8 @@ describe('manifestToEvent', () => {
     };
 
     const event = manifestToEvent(minimalManifest);
-    expect(event.tags).toContainEqual(['d', 'nostr-post:minimal']);
-    expect(event.tags).toContainEqual(['t', 'nostr-post']);
+    expect(event.tags).toContainEqual(['d', 'stufftr:minimal']);
+    expect(event.tags).toContainEqual(['t', 'stufftr']);
     expect(event.tags.find((t) => t[0] === 'name')).toBeUndefined();
   });
 
@@ -205,7 +206,7 @@ describe('eventToManifest', () => {
     const event = {
       kind: 30078,
       content: JSON.stringify(manifest),
-      tags: [['d', 'nostr-post:test-manifest']],
+      tags: [['d', 'stufftr:test-manifest']],
       pubkey: 'testpubkey',
       created_at: 1234567890,
       id: 'eventid123',
@@ -217,7 +218,7 @@ describe('eventToManifest', () => {
     expect(stored?.manifest).toEqual(manifest);
     expect(stored?.pubkey).toBe('testpubkey');
     expect(stored?.createdAt).toBe(1234567890);
-    expect(stored?.dTag).toBe('nostr-post:test-manifest');
+    expect(stored?.dTag).toBe('stufftr:test-manifest');
     expect(stored?.eventId).toBe('eventid123');
   });
 
@@ -225,7 +226,7 @@ describe('eventToManifest', () => {
     const event = {
       kind: 1,
       content: JSON.stringify(manifest),
-      tags: [['d', 'nostr-post:test-manifest']],
+      tags: [['d', 'stufftr:test-manifest']],
       pubkey: 'testpubkey',
       created_at: 1234567890,
     };
@@ -264,7 +265,7 @@ describe('eventToManifest', () => {
     const event = {
       kind: 30078,
       content: 'not valid json',
-      tags: [['d', 'nostr-post:test']],
+      tags: [['d', 'stufftr:test']],
       pubkey: 'testpubkey',
       created_at: 1234567890,
     };
@@ -277,7 +278,7 @@ describe('eventToManifest', () => {
     const event = {
       kind: 30078,
       content: JSON.stringify({ invalid: 'manifest' }),
-      tags: [['d', 'nostr-post:test']],
+      tags: [['d', 'stufftr:test']],
       pubkey: 'testpubkey',
       created_at: 1234567890,
     };
@@ -290,7 +291,7 @@ describe('eventToManifest', () => {
     const event = {
       kind: 30078,
       content: JSON.stringify(manifest),
-      tags: [['d', 'nostr-post:test-manifest']],
+      tags: [['d', 'stufftr:test-manifest']],
       pubkey: 'testpubkey',
       created_at: 1234567890,
     };
@@ -309,7 +310,7 @@ describe('manifestDeleteEvent', () => {
     expect(event.kind).toBe(30078);
     expect(event.pubkey).toBe('testpubkey');
     expect(event.content).toBe('');
-    expect(event.tags).toContainEqual(['d', 'nostr-post:test-manifest']);
+    expect(event.tags).toContainEqual(['d', 'stufftr:test-manifest']);
   });
 
   it('should work without pubkey', () => {
@@ -368,13 +369,13 @@ describe('Round-trip event/manifest conversion', () => {
     expect(stored).toBeDefined();
     expect(stored?.manifest).toEqual(originalManifest);
     expect(stored?.pubkey).toBe('testpubkey');
-    expect(stored?.dTag).toBe('nostr-post:roundtrip-test');
+    expect(stored?.dTag).toBe('stufftr:roundtrip-test');
     expect(stored?.eventId).toBe('test-event-id');
   });
 });
 
 describe('manifest label helpers', () => {
-  const address = `30078:${'a'.repeat(64)}:nostr-post:beer-review-v1`;
+  const address = `30078:${'a'.repeat(64)}:stufftr:beer-review-v1`;
 
   it('reads the label and the manifest address of an event', () => {
     const tags = [
@@ -415,5 +416,40 @@ describe('manifest label helpers', () => {
     expect(manifestFitsEvent(manifest, event(1, []))).toBe(true);
     expect(manifestFitsEvent(manifest, event(1, [['price', '3']]))).toBe(false);
     expect(manifestFitsEvent(manifest, event(30023, [['rating', '4']]))).toBe(false);
+  });
+});
+
+describe('the namespace from before the rename (#648)', () => {
+  const legacy = `30078:${'a'.repeat(64)}:nostr-post:beer-review-v1`;
+
+  it('writes the new namespace only', () => {
+    const event = manifestToEvent({ id: 'x', version: '1', fields: [] }, 'pk');
+    expect(event.tags).toContainEqual(['d', 'stufftr:x']);
+    expect(event.tags).toContainEqual(['t', 'stufftr']);
+    expect(JSON.stringify(event.tags)).not.toContain('nostr-post');
+    expect(manifestLabelTags('x')).toEqual([
+      ['L', 'stufftr'],
+      ['l', 'x', 'stufftr'],
+    ]);
+  });
+
+  it('looks manifests up by both d-tags, the new one first', () => {
+    expect(manifestDTags('x')).toEqual(['stufftr:x', 'nostr-post:x']);
+  });
+
+  it('reads old d-tags, addresses and labels', () => {
+    expect(parseManifestDTag('nostr-post:beer-review-v1')).toBe('beer-review-v1');
+    expect(parseManifestATag(legacy)?.dTag).toBe('nostr-post:beer-review-v1');
+    expect(manifestATagOf([['a', legacy]])).toBe(legacy);
+    expect(manifestLabelOf([['l', 'beer-review-v1', 'nostr-post']])).toBe('beer-review-v1');
+    expect(eventUsesManifest([['a', legacy]], 'beer-review-v1')).toBe(true);
+    const stored = eventToManifest({
+      kind: 30078,
+      content: JSON.stringify({ id: 'old', version: '1', fields: [] }),
+      tags: [['d', 'nostr-post:old']],
+      pubkey: 'pk',
+      created_at: 1,
+    });
+    expect(stored?.manifest.id).toBe('old');
   });
 });

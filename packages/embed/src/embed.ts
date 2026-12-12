@@ -4,12 +4,12 @@
  * so two people sharing the same thing the same way make the same files.
  */
 
-import type { Result } from '@nostr-post/core/types';
-import { buildWebManifest } from '@nostr-post/pwa';
+import type { Result } from '@stufftr/core/types';
+import { buildWebManifest } from '@stufftr/pwa';
 import { embedComponent } from './components';
 
-/** Where the snippets load nostr-post from: always its newest build */
-export const DEFAULT_CDN = 'https://saintego.github.io/nostr-post';
+/** Where the snippets load stufftr from: always its newest build */
+export const DEFAULT_CDN = 'https://stufftr-org.github.io/kit';
 const SIGN_IN_WIDGET = 'https://signer.shardsigner.com/nostr-bridge.js';
 
 export interface EmbedOptions {
@@ -41,7 +41,7 @@ export interface PageOptions {
   installable?: boolean;
 }
 
-/** A file of the page, for `deploySite` of `@nostr-post/nsite` */
+/** A file of the page, for `deploySite` of `@stufftr/nsite` */
 export interface PageFile {
   path: string;
   content: string;
@@ -210,7 +210,7 @@ ${[
 ].join('\n')}
 <link rel="stylesheet" href="${escapeHtml(cdn)}/ui.css">
 <script>document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);</script>
-<style>body{max-width:44rem;margin:0 auto;padding:1rem;font-family:var(--np-font-family);background:var(--np-color-surface);color:var(--np-color-on-surface)}a{color:var(--np-color-primary)}</style>
+<style>body{max-width:44rem;margin:0 auto;padding:1rem;font-family:var(--str-font-family);background:var(--str-color-surface);color:var(--str-color-on-surface)}a{color:var(--str-color-primary)}</style>
 </head>
 <body>
 ${embed.data}
@@ -219,7 +219,7 @@ ${[
   ...(source ? [`<p><a href="${escapeHtml(source.url)}">${escapeHtml(source.label)}</a></p>`] : []),
   ...(installable
     ? [
-        `<nostr-post-install></nostr-post-install>
+        `<str-post-install></str-post-install>
 <script type="module">
 import { registerServiceWorker } from ${js(`${cdn}/split/pwa.js`)};
 registerServiceWorker('/sw.js');

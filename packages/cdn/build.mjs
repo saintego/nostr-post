@@ -6,8 +6,8 @@ const isWatch = process.argv.includes('--watch');
 /** The split build's parts (src/<name>.ts → dist/split/<name>.js); index.ts is their sum */
 const SPLIT_ENTRIES = ['base', 'plugins', 'wiki', 'calendar', 'article', 'list', 'pwa', 'sync'];
 
-/** Next to nostr-post.js on a page, the elements both have are registered once */
-const DEFINE_ONCE = `(()=>{const r=globalThis.customElements;if(!r||r.npOnce)return;const d=r.define;r.define=function(n,c,o){if(!this.get(n))d.call(this,n,c,o)};r.npOnce=true})();`;
+/** Next to stufftr.js on a page, the elements both have are registered once */
+const DEFINE_ONCE = `(()=>{const r=globalThis.customElements;if(!r||r.strOnce)return;const d=r.define;r.define=function(n,c,o){if(!this.get(n))d.call(this,n,c,o)};r.strOnce=true})();`;
 
 const shared = {
   entryPoints: ['src/index.ts'],
@@ -25,7 +25,7 @@ if (isWatch) {
   const ctx = await context({
     ...shared,
     format: 'esm',
-    outfile: 'dist/nostr-post.js',
+    outfile: 'dist/stufftr.js',
     minify: false,
   });
   await ctx.watch();
@@ -35,7 +35,7 @@ if (isWatch) {
   await build({
     ...shared,
     format: 'esm',
-    outfile: 'dist/nostr-post.js',
+    outfile: 'dist/stufftr.js',
     minify: true,
   });
 
@@ -43,8 +43,8 @@ if (isWatch) {
   await build({
     ...shared,
     format: 'iife',
-    globalName: 'NostrPost',
-    outfile: 'dist/nostr-post.iife.js',
+    globalName: 'Stufftr',
+    outfile: 'dist/stufftr.iife.js',
     minify: true,
   });
 
@@ -72,7 +72,7 @@ if (isWatch) {
   const chat = { ...shared, banner: { js: DEFINE_ONCE }, minify: true };
   await build({
     ...chat,
-    entryPoints: { 'nostr-post-chat': 'src/chat.ts' },
+    entryPoints: { 'stufftr-chat': 'src/chat.ts' },
     format: 'esm',
     splitting: true,
     outdir: 'dist',
@@ -82,8 +82,8 @@ if (isWatch) {
     ...chat,
     entryPoints: ['src/chat.ts'],
     format: 'iife',
-    globalName: 'NostrPostChat',
-    outfile: 'dist/nostr-post-chat.iife.js',
+    globalName: 'StufftrChat',
+    outfile: 'dist/stufftr-chat.iife.js',
   });
 
   // The service worker's parts as a classic script (a plain-HTML app's sw.js importScripts it)
@@ -91,13 +91,13 @@ if (isWatch) {
     ...shared,
     entryPoints: ['src/pwaSw.ts'],
     format: 'iife',
-    globalName: 'NostrPostPwa',
+    globalName: 'StufftrPwa',
     outfile: 'dist/pwa-sw.js',
     minify: true,
   });
   await buildEvoluWorkers('dist/split/chunks', shared);
 
   console.log(
-    'Built dist/nostr-post.js (ESM), dist/nostr-post.iife.js (IIFE) and dist/split/ (ESM parts)'
+    'Built dist/stufftr.js (ESM), dist/stufftr.iife.js (IIFE) and dist/split/ (ESM parts)'
   );
 }

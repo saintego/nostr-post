@@ -3,8 +3,8 @@ import { sha256Hex } from '../hash';
 import { mediaFileOf } from '../mediaFiles';
 import { uploadMedia } from './uploadMedia';
 
-vi.mock('@nostr-post/signer', async (original) => ({
-  ...(await original<typeof import('@nostr-post/signer')>()),
+vi.mock('@stufftr/signer', async (original) => ({
+  ...(await original<typeof import('@stufftr/signer')>()),
   fetchBlossomServers: async () => ['https://mine.example'],
 }));
 

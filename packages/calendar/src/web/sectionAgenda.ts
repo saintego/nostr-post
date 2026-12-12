@@ -1,14 +1,14 @@
 /**
- * @nostr-post/calendar - <nostr-calendar-section-agenda>
+ * @stufftr/calendar - <str-calendar-section-agenda>
  *
- * The `agenda` view of a page's section (`sections` of a manifest, `<nostr-post-sections>`):
+ * The `agenda` view of a page's section (`sections` of a manifest, `<str-post-sections>`):
  * the section's calendar events in an agenda from today, each at its own place's time, e.g. an
  * artist's or a venue's upcoming gigs. Other items of the section are left out.
  */
 
-import type { PostSection } from '@nostr-post/core/types';
-import type { SignedEvent } from '@nostr-post/signer';
-import { NpElement } from '@nostr-post/ui/web';
+import type { PostSection } from '@stufftr/core/types';
+import type { SignedEvent } from '@stufftr/signer';
+import { StrElement } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { isCalendarEventAddress } from '../rsvp';
@@ -17,8 +17,8 @@ import './agenda';
 const addressOf = (event: SignedEvent): string =>
   `${event.kind}:${event.pubkey}:${event.tags.find((t) => t[0] === 'd')?.[1] ?? ''}`;
 
-@customElement('nostr-calendar-section-agenda')
-export class NostrCalendarSectionAgenda extends NpElement {
+@customElement('str-calendar-section-agenda')
+export class NostrCalendarSectionAgenda extends StrElement {
   /** The section's events */
   @property({ attribute: false }) items: SignedEvent[] = [];
   @property({ attribute: false }) section?: PostSection;
@@ -36,16 +36,16 @@ export class NostrCalendarSectionAgenda extends NpElement {
   override render() {
     if (this._addresses.length === 0) return nothing;
     // Each event at its own place's time (a touring artist's gigs in their cities' times)
-    return html`<nostr-calendar-agenda
+    return html`<str-calendar-agenda
       .addresses=${this._addresses}
       .relays=${this.relays}
       event-zones
-    ></nostr-calendar-agenda>`;
+    ></str-calendar-agenda>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-calendar-section-agenda': NostrCalendarSectionAgenda;
+    'str-calendar-section-agenda': NostrCalendarSectionAgenda;
   }
 }

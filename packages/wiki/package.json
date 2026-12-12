@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/wiki",
+  "name": "@stufftr/wiki",
   "version": "0.1.0",
-  "description": "NIP-54 wiki entity coordinator, resolver, and web components for nostr-post",
+  "description": "NIP-54 wiki entity coordinator, resolver, and web components for stufftr",
   "type": "module",
   "exports": {
     ".": {
@@ -34,12 +34,12 @@
   "license": "MIT",
   "dependencies": {
     "@djot/djot": "^0.3.2",
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/plugin-media": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/posts": "workspace:*",
-    "@nostr-post/signer": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/plugin-media": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/posts": "workspace:*",
+    "@stufftr/signer": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3"
   },
   "peerDependencies": {

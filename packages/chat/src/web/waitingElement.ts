@@ -1,21 +1,21 @@
-/** <np-chat-waiting>: the conversation's files that wait for a connection. Parts: `button`. */
+/** <str-chat-waiting>: the conversation's files that wait for a connection. Parts: `button`. */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { sendWaitingFiles, WAITING_FILES_EVENT, waitingFiles } from '../browser/waitingFiles';
 import type { Chat } from '../chat';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 
-@customElement('np-chat-waiting')
-export class NpChatWaiting extends NpElement {
+@customElement('str-chat-waiting')
+export class StrChatWaiting extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
-        padding: 0 var(--np-space-3);
-        color: var(--np-color-on-surface-variant);
-        font-size: var(--np-text-sm);
+        padding: 0 var(--str-space-3);
+        color: var(--str-color-on-surface-variant);
+        font-size: var(--str-text-sm);
       }
     `,
   ];
@@ -51,7 +51,7 @@ export class NpChatWaiting extends NpElement {
       ? html`<span>${m.waiting(this._count)}</span>
           <button
             type="button"
-            class="np-button np-text np-small"
+            class="str-button str-text str-small"
             part="button"
             @click=${() => void sendWaitingFiles(chat, true)}
           >
@@ -63,6 +63,6 @@ export class NpChatWaiting extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-waiting': NpChatWaiting;
+    'str-chat-waiting': StrChatWaiting;
   }
 }

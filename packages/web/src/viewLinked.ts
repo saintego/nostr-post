@@ -1,20 +1,20 @@
 /**
- * @nostr-post/web - Linked event rendering helpers for <nostr-post-view>
+ * @stufftr/web - Linked event rendering helpers for <str-post-view>
  *
  * Pure functions that render linked events (e.g. NIP-78 structured data)
  * using manifest field definitions and plugin view components.
  */
 
-import { fieldOptionLabel } from '@nostr-post/core/enumOptions';
-import { fieldDescription, fieldLabel } from '@nostr-post/core/manifest';
+import { fieldOptionLabel } from '@stufftr/core/enumOptions';
+import { fieldDescription, fieldLabel } from '@stufftr/core/manifest';
 import {
   getFieldsByKind,
   getFieldTargets,
   isStructuredContentKind,
   type ResolvedPostField,
-} from '@nostr-post/core/manifestMappings';
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+} from '@stufftr/core/manifestMappings';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';

@@ -2,8 +2,8 @@
 
 /** Light, dark or the system's: remembered in this browser, applied to the whole page */
 
-import { type ColorScheme, colorSchemes, parseColorScheme } from '@nostr-post/ui';
-import { followColorScheme } from '@nostr-post/ui/web';
+import { type ColorScheme, colorSchemes, parseColorScheme } from '@stufftr/ui';
+import { followColorScheme } from '@stufftr/ui/web';
 import { useEffect, useState } from 'react';
 
 const KEY = 'manifest-creator:color-scheme';
@@ -30,12 +30,12 @@ export function ColorSchemeSwitch() {
   }, [scheme]);
 
   return (
-    <fieldset className="np-segmented" aria-label="Theme">
+    <fieldset className="str-segmented" aria-label="Theme">
       {colorSchemes.map((s) => (
         <button
           key={s}
           type="button"
-          className="np-segment"
+          className="str-segment"
           aria-pressed={scheme === s}
           onClick={() => setScheme(s)}
         >

@@ -1,12 +1,12 @@
 /**
- * Publishing a wiki page (<nostr-wiki-composer auto-publish> does it this way): plugins' publish hooks
+ * Publishing a wiki page (<str-wiki-composer auto-publish> does it this way): plugins' publish hooks
  * first (e.g. venue fields creating their venue pages), the page built again with
  * what they linked, signed and published, then the plugins' after-publish steps
  * (e.g. saving it to lists).
  */
 
-import type { NostrPostManifest, UnsignedNostrEvent } from '@nostr-post/core/types';
-import { runAfterPublish, runPublishHooks } from '@nostr-post/plugins/publish';
+import type { NostrPostManifest, UnsignedNostrEvent } from '@stufftr/core/types';
+import { runAfterPublish, runPublishHooks } from '@stufftr/plugins/publish';
 import {
   getPublicKey,
   getPublishRelays,
@@ -14,7 +14,7 @@ import {
   publishToRelays,
   type SignedEvent,
   signEvent,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 
 /** Tags added to an event, without duplicating any it has */
 export const withHookTags = (

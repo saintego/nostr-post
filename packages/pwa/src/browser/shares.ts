@@ -8,7 +8,7 @@ import type { SharedPayload } from '../share';
 import { takeShare } from '../shareStore';
 
 /** `window` event whose `detail` is a `SharedPayload` */
-export const SHARE_EVENT = 'nostr-post:share';
+export const SHARE_EVENT = 'stufftr:share';
 
 /** Hands a share to the page, as the share target does (for wrappers, paste, drop) */
 export function shareIntoPage(payload: SharedPayload): void {

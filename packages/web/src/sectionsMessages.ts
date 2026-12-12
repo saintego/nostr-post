@@ -1,5 +1,5 @@
 /**
- * User-facing text of <nostr-post-sections> (a page's sections: reviews, photos, gigs…), with
+ * User-facing text of <str-post-sections> (a page's sections: reviews, photos, gigs…), with
  * English defaults. Apps override any of it with its `messages` property (e.g. translations).
  */
 export interface SectionsMessages {

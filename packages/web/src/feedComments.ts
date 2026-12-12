@@ -1,8 +1,8 @@
-import { isUpdateComment } from '@nostr-post/core/eventUpdates';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { loadProfilesForEvents, mergeUniqueEvents, type ReplyTarget } from '@nostr-post/posts';
-import type { NostrProfile } from '@nostr-post/signer';
-import { npExportParts } from '@nostr-post/ui';
+import { isUpdateComment } from '@stufftr/core/eventUpdates';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { loadProfilesForEvents, mergeUniqueEvents, type ReplyTarget } from '@stufftr/posts';
+import type { NostrProfile } from '@stufftr/signer';
+import { strExportParts } from '@stufftr/ui';
 import { html, type TemplateResult } from 'lit';
 import type { PostMenuMessages } from './postMenuMessages';
 import type { SignedEvent } from './signer';
@@ -44,18 +44,18 @@ export const renderReplies = (
 
   return html`
     <div class="reply-list">
-      <div class="reply-header np-label">Comments</div>
+      <div class="reply-header str-label">Comments</div>
       ${visibleReplies.map(
         (reply) => html`
           <div>
-            <nostr-post-view
-              exportparts=${npExportParts}
+            <str-post-view
+              exportparts=${strExportParts}
               .event=${reply}
               .manifest=${commentManifest}
               .excludeFields=${excludeFields}
               ?hide-menu=${menu.hideMenu}
               .menuMessages=${menu.menuMessages}
-            ></nostr-post-view>
+            ></str-post-view>
             ${renderEventActions(reply, root)}
           </div>
         `

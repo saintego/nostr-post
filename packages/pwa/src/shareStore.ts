@@ -5,7 +5,7 @@
 
 import type { SharedPayload } from './share';
 
-const DB = 'nostr-post-pwa';
+const DB = 'stufftr-pwa';
 const STORE = 'shares';
 /** A share the page never took is dropped after a day */
 const KEEP_MS = 24 * 60 * 60 * 1000;

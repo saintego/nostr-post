@@ -6,10 +6,10 @@ import {
   manifestDeleteEvent,
   manifestToEvent,
   NIP78_KIND,
-} from '@nostr-post/core/nip78';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { NostrPostFeed } from '@nostr-post/react';
-import type { SignedEvent } from '@nostr-post/web';
+} from '@stufftr/core/nip78';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { NostrPostFeed } from '@stufftr/react';
+import type { SignedEvent } from '@stufftr/web';
 import { useCallback, useEffect, useState } from 'react';
 import { styles } from './ManifestNostrPanelStyles';
 
@@ -52,8 +52,8 @@ const PublishTab = ({
   <div>
     <p
       style={{
-        fontSize: 'var(--np-text-md)',
-        color: 'var(--np-color-on-surface-variant)',
+        fontSize: 'var(--str-text-md)',
+        color: 'var(--str-color-on-surface-variant)',
         margin: '0 0 1rem 0',
       }}
     >
@@ -63,7 +63,7 @@ const PublishTab = ({
     <div style={styles.buttonGroup}>
       <button
         type="button"
-        className="np-button np-filled"
+        className="str-button str-filled"
         onClick={onPublish}
         disabled={isPublishing}
       >
@@ -71,7 +71,7 @@ const PublishTab = ({
       </button>
       <button
         type="button"
-        className="np-button np-text np-small np-danger"
+        className="str-button str-text str-small str-danger"
         onClick={onDelete}
         disabled={isPublishing}
       >
@@ -83,20 +83,20 @@ const PublishTab = ({
       <summary
         style={{
           cursor: 'pointer',
-          fontSize: 'var(--np-text-md)',
-          color: 'var(--np-color-on-surface-variant)',
+          fontSize: 'var(--str-text-md)',
+          color: 'var(--str-color-on-surface-variant)',
         }}
       >
         Preview NIP-78 Event
       </summary>
       <pre
         style={{
-          background: 'var(--np-color-inverse-surface)',
-          color: 'var(--np-color-on-surface-variant)',
+          background: 'var(--str-color-inverse-surface)',
+          color: 'var(--str-color-on-surface-variant)',
           padding: '0.75rem',
-          borderRadius: 'var(--np-radius-sm)',
-          fontFamily: 'var(--np-font-family-mono)',
-          fontSize: 'var(--np-text-sm)',
+          borderRadius: 'var(--str-radius-sm)',
+          fontFamily: 'var(--str-font-family-mono)',
+          fontSize: 'var(--str-text-sm)',
           marginTop: '0.5rem',
           overflowX: 'auto',
           maxHeight: '300px',
@@ -138,8 +138,8 @@ const ManifestFeedTab = ({
   <div>
     <p
       style={{
-        fontSize: 'var(--np-text-md)',
-        color: 'var(--np-color-on-surface-variant)',
+        fontSize: 'var(--str-text-md)',
+        color: 'var(--str-color-on-surface-variant)',
         margin: '0 0 0.75rem 0',
       }}
     >
@@ -148,7 +148,7 @@ const ManifestFeedTab = ({
     <NostrPostFeed
       authors={authors}
       kinds={[NIP78_KIND]}
-      filterTags="#t:nostr-post"
+      filterTags="#t:stufftr,#t:nostr-post"
       limit={50}
       commentsEnabled={false}
       reactionsEnabled={false}
@@ -167,7 +167,7 @@ export function ManifestNostrPanel({ manifest, onChange, onManifestRef }: Manife
   useEffect(() => {
     const getPubkey = async () => {
       try {
-        const { getPublicKey } = await import('@nostr-post/signer');
+        const { getPublicKey } = await import('@stufftr/signer');
         setCurrentPubkey(await getPublicKey());
       } catch {
         setCurrentPubkey(undefined);
@@ -202,7 +202,7 @@ export function ManifestNostrPanel({ manifest, onChange, onManifestRef }: Manife
     setIsPublishing(true);
     setStatus(null);
     try {
-      const { signAndPublish, getPublicKey } = await import('@nostr-post/signer');
+      const { signAndPublish, getPublicKey } = await import('@stufftr/signer');
       const pubkey = await getPublicKey();
       setCurrentPubkey(pubkey);
       const event = manifestToEvent(manifest, pubkey);
@@ -233,7 +233,7 @@ export function ManifestNostrPanel({ manifest, onChange, onManifestRef }: Manife
       return;
     setIsPublishing(true);
     try {
-      const { signAndPublish, getPublicKey } = await import('@nostr-post/signer');
+      const { signAndPublish, getPublicKey } = await import('@stufftr/signer');
       const pubkey = await getPublicKey();
       const { publishResults } = await signAndPublish(manifestDeleteEvent(manifest.id, pubkey));
       if (publishResults.success > 0) {

@@ -1,4 +1,4 @@
-import type { SignedEvent } from '@nostr-post/signer';
+import type { SignedEvent } from '@stufftr/signer';
 import { finalizeEvent, generateSecretKey } from 'nostr-tools/pure';
 import { describe, expect, it, vi } from 'vitest';
 import { fail, ok } from '../store';
@@ -69,9 +69,9 @@ describe('keys', () => {
       owner: toHex(keys.ownerSecret),
     }).toMatchInlineSnapshot(`
       {
-        "content": "2b3a65fddca3adeb3beb3740d36f2ebe6b987ac6f500d04f15e6a7685c077e56",
-        "owner": "491ee012e41c94b97f7314cd6c81922260294410b8d9fbf4831d8a31605cf0d3",
-        "wrapper": "7a04543d8fbcdc85deea0e220aaafc00b4952ee249c304016abb9a27c44e61c7",
+        "content": "b674bf913c636bde6d1e22213dade1b9d6471718827932550be28c1c94a7b15a",
+        "owner": "dc84f306f327a08ac8ed28f44ab25953bd33b2a959a76fd001e0cf3c2dd3129f",
+        "wrapper": "06526fbf92095f3a0e5a00922077c8102e147e619b4e06a02868987db711671c",
       }
     `);
   });
@@ -99,12 +99,12 @@ describe('wrapped events', () => {
     expect({ pubkey, kind, tags, start: content.slice(0, 80) }).toMatchInlineSnapshot(`
       {
         "kind": 30078,
-        "pubkey": "2e2414b2e764b7193d4d7c765a93518712640531cc7971d7fe88c4b143af0152",
-        "start": "{"v":1,"g":1,"c":"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICVZ1gMCoHSM3UnKLexu",
+        "pubkey": "7bfd4f0318dfdb1859559fe38ea03cbed478d1642339f74c2f5473e6b9b56684",
+        "start": "{"v":1,"g":1,"c":"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC6a8imaUe1QnuDAPBwY",
         "tags": [
           [
             "d",
-            "nostr-post/private/8d3fcd6f1af0c65c493d6156f946eb1b",
+            "stufftr/private/9abdfda5ca9f25ad81967c493b01296b",
           ],
         ],
       }

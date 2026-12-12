@@ -1,5 +1,5 @@
 /**
- * User-facing text of <nostr-post-outbox>, with English defaults. Apps override any of it
+ * User-facing text of <str-post-outbox>, with English defaults. Apps override any of it
  * through its `messages` property (e.g. translations).
  */
 

@@ -1,15 +1,15 @@
-import type { ManifestList, NostrPostManifest } from '@nostr-post/core/types';
-import { listField } from '@nostr-post/list';
+import type { ManifestList, NostrPostManifest } from '@stufftr/core/types';
+import { listField } from '@stufftr/list';
 
 /**
  * Lists the examples' entity types offer (`lists`). A list's d-tag is
- * `nostr-post:<listType>:<id>` (`nostr-post:venue:visited`); Favourites has a fixed `dTag`,
+ * `stufftr:<listType>:<id>` (`stufftr:venue:visited`); Favourites has a fixed `dTag`,
  * so venues and beers go to one list.
  */
 const FAVOURITES: ManifestList = {
   id: 'favourites',
   label: 'Favourites',
-  dTag: 'nostr-post:favourites',
+  dTag: 'stufftr:favourites',
 };
 
 export const VENUE_LISTS: ManifestList[] = [

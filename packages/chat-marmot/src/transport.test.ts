@@ -5,8 +5,8 @@ import {
   nip17Transport,
   textMessage,
   timeline,
-} from '@nostr-post/chat';
-import type { SignedEvent } from '@nostr-post/signer';
+} from '@stufftr/chat';
+import type { SignedEvent } from '@stufftr/signer';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { type MarmotStorage, memoryStorage } from './storage';
 import { type TestAccount, testAccount, unwrap } from './testAccount';

@@ -1,4 +1,4 @@
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 
 export interface IdentifierPluginConfig {
   prefix?: string;

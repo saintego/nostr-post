@@ -1,4 +1,4 @@
-/** Text of <np-markdown-wysiwyg>, in English; apps replace any of it (`messages`) */
+/** Text of <str-markdown-wysiwyg>, in English; apps replace any of it (`messages`) */
 
 export interface MarkdownWysiwygMessages {
   /** Asked for a link's address */

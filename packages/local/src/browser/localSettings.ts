@@ -1,10 +1,11 @@
 /** Settings kept in this browser (localStorage), the part of the app's settings that doesn't sync */
 
+import { moveLegacyKeys } from '@stufftr/signer';
 import type { SettingsStore, SettingValue } from '../settings';
 import { ok } from '../store';
 
 /** Settings in localStorage under `prefix`; in private mode they last for the page */
-export function localStorageSettings(prefix = 'nostr-post:setting:'): SettingsStore {
+export function localStorageSettings(prefix = 'stufftr:setting:'): SettingsStore {
   const memory = new Map<string, SettingValue>();
   const listeners = new Set<() => void>();
   const changed = () => {
@@ -12,6 +13,7 @@ export function localStorageSettings(prefix = 'nostr-post:setting:'): SettingsSt
   };
   const read = (name: string): SettingValue | undefined => {
     try {
+      moveLegacyKeys();
       const raw = localStorage.getItem(prefix + name);
       return raw === null ? undefined : (JSON.parse(raw) as SettingValue);
     } catch {
@@ -20,6 +22,7 @@ export function localStorageSettings(prefix = 'nostr-post:setting:'): SettingsSt
   };
   const names = (): string[] => {
     try {
+      moveLegacyKeys();
       return Object.keys(localStorage)
         .filter((k) => k.startsWith(prefix))
         .map((k) => k.slice(prefix.length));

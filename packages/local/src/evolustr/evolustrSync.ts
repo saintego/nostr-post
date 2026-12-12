@@ -8,7 +8,7 @@
 import type { createEvolu, EvoluSchema } from '@evolu/common';
 import type { ConnectResult, Evolustr, SecretCache, Status, UserAction } from '@evolustr/client';
 import type { Nip07, Relays, Signer } from '@evolustr/core';
-import { DEFAULT_RELAYS } from '@nostr-post/signer';
+import { DEFAULT_RELAYS, moveLegacyKeys } from '@stufftr/signer';
 import { deviceId, notifyOutboxChanged } from '../browser/device';
 import { indexedDbStorage } from '../browser/indexedDb';
 import { localStorageSettings } from '../browser/localSettings';
@@ -124,7 +124,7 @@ export interface EvolustrSync {
   evolu: () => SyncEvolu | null;
 }
 
-const ON_KEY = 'nostr-post:evolustr-sync';
+const ON_KEY = 'stufftr:evolustr-sync';
 
 type Connecting = Extract<SyncState, { state: 'connecting' }>;
 const withStep = (state: Connecting, step: ConnectStep | undefined): Connecting => {
@@ -133,12 +133,13 @@ const withStep = (state: Connecting, step: ConnectStep | undefined): Connecting 
 };
 /** After this, "Connecting…" says the signer may be waiting for the user */
 const SLOW_CONNECT_MS = 20_000;
-const PARTS_KEY = 'nostr-post:evolustr-sync:parts';
-const LOCAL_ONLY_KEY = 'nostr-post:evolustr-sync:local-only';
+const PARTS_KEY = 'stufftr:evolustr-sync:parts';
+const LOCAL_ONLY_KEY = 'stufftr:evolustr-sync:local-only';
 
 /** The user's choice on this device: on, off, or not made */
 const remembered = (): boolean | undefined => {
   try {
+    moveLegacyKeys();
     const value = localStorage.getItem(ON_KEY);
     return value === null ? undefined : value === '1';
   } catch {
@@ -156,6 +157,7 @@ const remember = (on: boolean): void => {
 
 const readChoices = (): PartChoices => {
   try {
+    moveLegacyKeys();
     return JSON.parse(localStorage.getItem(PARTS_KEY) ?? '{}') as PartChoices;
   } catch {
     return {};
@@ -173,6 +175,7 @@ const saveChoices = (choices: PartChoices): void => {
 /** Settings the user keeps on this device */
 const readLocalOnly = (): Set<string> => {
   try {
+    moveLegacyKeys();
     const names: unknown = JSON.parse(localStorage.getItem(LOCAL_ONLY_KEY) ?? '[]');
     return new Set(Array.isArray(names) ? names.filter((n) => typeof n === 'string') : []);
   } catch {
@@ -231,7 +234,7 @@ export function startEvolustrSync(options: EvolustrSyncOptions = {}): EvolustrSy
     }
   }
   const localSettings = localStorageSettings();
-  const settingsBridge = deferredSettings(localStorageSettings('nostr-post:synced-setting:'));
+  const settingsBridge = deferredSettings(localStorageSettings('stufftr:synced-setting:'));
   const combinedSettings = splitSettings(localSettings, settingsBridge.store, syncsSetting);
 
   let opened: Extract<Opened, { ok: true }> | undefined;

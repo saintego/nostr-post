@@ -1,4 +1,4 @@
-/** Text of <np-markdown-input>, in English; apps replace any of it (`messages`) */
+/** Text of <str-markdown-input>, in English; apps replace any of it (`messages`) */
 
 import type { MarkdownToolbarMessages } from '../toolbar';
 import type { MarkdownWysiwygMessages } from './wysiwygMessages';

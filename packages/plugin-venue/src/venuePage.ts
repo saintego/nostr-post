@@ -5,13 +5,13 @@
  * can fill the venue field.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
+import type { PostField } from '@stufftr/plugins/types';
 import {
   DEFAULT_WIKI_RELAYS,
   defaultResolver,
   fetchEntityVersions,
   type WikiEvent,
-} from '@nostr-post/wiki';
+} from '@stufftr/wiki';
 import { type VenueData, venuePlugin } from './core';
 
 /** A venue value that names its page but not its place yet */

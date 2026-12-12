@@ -1,10 +1,10 @@
 /**
  * The web app manifest: what the browser (and a wrapper such as an Android TWA) reads to install
- * the app. Its colors come from the `@nostr-post/ui` tokens, so the installed app's title bar and
+ * the app. Its colors come from the `@stufftr/ui` tokens, so the installed app's title bar and
  * splash screen match the page, light and dark.
  */
 
-import { resolveTokens, type TokenOverrides } from '@nostr-post/ui';
+import { resolveTokens, type TokenOverrides } from '@stufftr/ui';
 
 export interface WebManifestIcon {
   src: string;
@@ -34,7 +34,7 @@ export interface WebManifestOptions {
   lang?: string;
   categories?: string[];
   icons: WebManifestIcon[];
-  /** The app's own token colors (`--np-*`), if it overrides them */
+  /** The app's own token colors (`--str-*`), if it overrides them */
   tokens?: TokenOverrides;
   /** Receive links, text and files shared from other apps (`share_target`) */
   shareTarget?: boolean | ShareTargetOptions;

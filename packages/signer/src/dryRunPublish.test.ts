@@ -1,4 +1,4 @@
-import type { NostrTag } from '@nostr-post/core/types';
+import type { NostrTag } from '@stufftr/core/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearDryRunEntries, getDryRunEntries, logDryRunEvent, setDryRun } from './dryRun';
 import {
@@ -153,7 +153,7 @@ describe('the log in the browser', () => {
       removeItem: (k: string) => store.delete(k),
     });
     logDryRunEvent(note, ['wss://r9']);
-    const kept = JSON.parse(store.get('nostr-post:dry-run-log') ?? '[]');
+    const kept = JSON.parse(store.get('stufftr:dry-run-log') ?? '[]');
     expect(kept[0]).toEqual({ event: note, relays: ['wss://r9'] });
   });
 });

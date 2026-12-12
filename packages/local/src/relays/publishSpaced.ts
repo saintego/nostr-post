@@ -7,7 +7,7 @@
  * #156): relay.damus.io refused the third event of a quick burst.
  */
 
-import { publishToRelay, type SignedEvent } from '@nostr-post/signer';
+import { publishToRelay, type SignedEvent } from '@stufftr/signer';
 
 /** How a relay answered. `newer`: it holds a newer version, so this one isn't needed */
 export type SpacedStatus = 'ok' | 'newer' | 'failed';

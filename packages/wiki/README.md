@@ -1,6 +1,6 @@
-# @nostr-post/wiki
+# @stufftr/wiki
 
-NIP-54 collaborative wiki entities (`kind:30818`) for the `nostr-post` ecosystem.
+NIP-54 collaborative wiki entities (`kind:30818`) for the stufftr toolkit.
 
 ---
 
@@ -43,7 +43,7 @@ A wiki entity is a collaborative document where **many pubkeys each publish thei
 <!-- 1. Load the bundle (registers all custom elements) -->
 <script
   type="module"
-  src="https://saintego.github.io/nostr-post/nostr-post.js"
+  src="https://stufftr-org.github.io/kit/stufftr.js"
 ></script>
 
 <!-- 2. Define your manifest -->
@@ -82,9 +82,9 @@ A wiki entity is a collaborative document where **many pubkeys each publish thei
 </script>
 
 <!-- 3. Drop in the elements -->
-<nostr-wiki-view id="view" entity-id="pliny-the-elder"></nostr-wiki-view>
+<str-wiki-view id="view" entity-id="pliny-the-elder"></str-wiki-view>
 <!-- or by address, e.g. from a link: address="30818:<pubkey>:pliny-the-elder" (the entity, any author's version) -->
-<nostr-wiki-composer id="composer" auto-publish></nostr-wiki-composer>
+<str-wiki-composer id="composer" auto-publish></str-wiki-composer>
 
 <script type="module">
   document.getElementById("view").manifest = BEER_MANIFEST;
@@ -98,19 +98,19 @@ A wiki entity is a collaborative document where **many pubkeys each publish thei
 
 ```bash
 # pnpm
-pnpm add @nostr-post/wiki
+pnpm add @stufftr/wiki
 
 # npm
-npm install @nostr-post/wiki
+npm install @stufftr/wiki
 ```
 
 ### Subpath exports
 
 | Import                   | Contents                                                     |
 | ------------------------ | ------------------------------------------------------------ |
-| `@nostr-post/wiki`       | Coordinator functions, `publishWikiPage` (with plugins' publish steps), types |
-| `@nostr-post/wiki/web`   | `<nostr-wiki-view>` and `<nostr-wiki-composer>` Lit elements; registers `<nostr-wiki-view>` as the kind view of 30818, so posts linking a page (`nostr:naddr…`) show it |
-| `@nostr-post/wiki/react` | `<WikiView>` and `<WikiComposer>` React wrappers             |
+| `@stufftr/wiki`       | Coordinator functions, `publishWikiPage` (with plugins' publish steps), types |
+| `@stufftr/wiki/web`   | `<str-wiki-view>` and `<str-wiki-composer>` Lit elements; registers `<str-wiki-view>` as the kind view of 30818, so posts linking a page (`nostr:naddr…`) show it |
+| `@stufftr/wiki/react` | `<WikiView>` and `<WikiComposer>` React wrappers             |
 
 ---
 
@@ -127,7 +127,7 @@ Define the shape of your entity. Each field's `mapTo.target` determines where it
 Each field goes to exactly one location — no duplication.
 
 ```typescript
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 export const BEER_MANIFEST: NostrPostManifest = {
   id: "beer-entity-v1",
@@ -198,10 +198,10 @@ handle from the plugins' `qualifiers` hook), `entityTypeAffixes`, `manifestLinks
 Readers may have an older manifest than the writer. `wikiEventToManifestData` reads the fields the
 manifest knows; `addToFormData(formData, additions)` adds values to them (new list items, empty
 fields), as the composer's `additions` does. `unmappedTableRows(event, manifest)` returns the infobox rows it doesn't, and
-`<nostr-wiki-view>` shows them under "All data". Nothing is lost.
+`<str-wiki-view>` shows them under "All data". Nothing is lost.
 
-`<nostr-wiki-view>` shows the page's text with its field's plugin (Markdown formatted), loading the
-manifest's plugins where the app has `@nostr-post/web` (`loadPluginsFor`); its "Links" row leaves out
+`<str-wiki-view>` shows the page's text with its field's plugin (Markdown formatted), loading the
+manifest's plugins where the app has `@stufftr/web` (`loadPluginsFor`); its "Links" row leaves out
 links a field shows already (e.g. "Listen" with its players).
 
 ### Generated Nostr event
@@ -231,7 +231,7 @@ object or a registered id: `resolveEntityManifest(ref)` fetches and remembers it
 `getEntityManifest(ref)` returns a known one, `registerEntityManifest(manifest)` registers one.
 An entity manifest's `extends` parents are merged in: registered ids first, else fetched from relays
 (`getEntityManifest` returns undefined until `resolveEntityManifest` has looked them up).
-`@nostr-post/plugin-venue` uses a wiki entity as the hub for a venue's data, filled from
+`@stufftr/plugin-venue` uses a wiki entity as the hub for a venue's data, filled from
 OpenStreetMap when a review is published. See [MANIFEST.md](../../MANIFEST.md#referencing-entity-manifests) and
 [the venue hub](../../MANIFEST.md#venue-hub).
 
@@ -242,7 +242,7 @@ OpenStreetMap when a review is published. See [MANIFEST.md](../../MANIFEST.md#re
 Reviews cite the wiki entity using the `wiki-entity-picker` plugin. The picker emits an `["a", "30818:<pubkey>:<dTag>"]` tag and copies all `i` (external ID) tags from the entity for cross-platform discovery.
 
 ```typescript
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 export const BEER_REVIEW_MANIFEST: NostrPostManifest = {
   id: "beer-review-v1",
@@ -251,7 +251,7 @@ export const BEER_REVIEW_MANIFEST: NostrPostManifest = {
     {
       id: "beer",
       type: "ref",
-      uiPlugin: "wiki-entity-picker", // registered by @nostr-post/plugin-wiki-entity
+      uiPlugin: "wiki-entity-picker", // registered by @stufftr/plugin-wiki-entity
       required: true,
       mapTo: { kind: 1, target: "tag", tagName: "a" },
       // The entity type: its manifest's 30078: address, a registered id, or the manifest itself
@@ -278,15 +278,15 @@ export const BEER_REVIEW_MANIFEST: NostrPostManifest = {
 
 ---
 
-`<nostr-wiki-view>` shows its manifest's `sections` (see [MANIFEST.md](../../MANIFEST.md#sections)),
+`<str-wiki-view>` shows its manifest's `sections` (see [MANIFEST.md](../../MANIFEST.md#sections)),
 e.g. a brewery's beers, a venue's reviews, photos and videos and upcoming events, unless it has
-`hide-sections` (React: `hideSections`). They are `<nostr-post-sections>` from `@nostr-post/web`, which
+`hide-sections` (React: `hideSections`). They are `<str-post-sections>` from `@stufftr/web`, which
 the app loads (the CDN bundle does; the wiki package can't depend on web), over every version of the
 page, with the page for `self` sections, the wiki's roles (`role`), and "Add" filling the field with a
 link to the page (`pageLinkValue(page)`).
 
 The page's header has the "⋯" menu posts have (copy its address, raw data, Embed / Share, …) when
-`@nostr-post/web` is loaded; `hide-menu` leaves it out.
+`@stufftr/web` is loaded; `hide-menu` leaves it out.
 
 The picker's `metadata` keys (`entityManifest`, `relays`, `minSearchLength`, `emitExtraTags`,
 `multiple`) are listed in [MANIFEST.md](../../MANIFEST.md#plugin-metadata); fields that reference entities in
@@ -304,13 +304,13 @@ page with the entity's name and links at its slug.
 That's unless a plugin registered its own form
 for that type with `registerEntityCreator({ tagName, matches })`: a custom element with `manifest`,
 `query` and `relays` properties that dispatches `wiki-entity-created` with `{ dTag, pubkey,
-displayName }` once the entity exists. `@nostr-post/plugin-venue/web` registers one for venue pages
+displayName }` once the entity exists. `@stufftr/plugin-venue/web` registers one for venue pages
 (entity manifests with `sources.osm` fields): search OpenStreetMap, then create or link the page. Without `entityManifest` the picker searches all wiki
 articles and can't create entities.
 
 Plugins add controls to pages: `registerEventAction({ tagName, matches })` (from
-`@nostr-post/plugins/entities`, re-exported here) names a custom element with `target` (the shown
-version's address, `30818:<pubkey>:<d-tag>`) and `manifest` properties, which `<nostr-wiki-view>` shows
+`@stufftr/plugins/entities`, re-exported here) names a custom element with `target` (the shown
+version's address, `30818:<pubkey>:<d-tag>`) and `manifest` properties, which `<str-wiki-view>` shows
 next to the title for the manifests `matches` accepts (`eventActionsFor(manifest)` lists them). Loading
 this package also lets plugins resolve entity manifests there (`entityManifests()`), so they don't
 depend on it, see [PLUGINS.md](../../PLUGINS.md#event-actions-and-entity-manifests).
@@ -322,8 +322,8 @@ depend on it, see [PLUGINS.md](../../PLUGINS.md#event-actions-and-entity-manifes
 Because **many pubkeys** can each publish a `kind:30818` for the same slug, a review might cite any of their `a` tags. Use `collectEntityATags` to aggregate all canonical `a` values before querying:
 
 ```typescript
-import { fetchEvents } from "@nostr-post/signer";
-import { collectEntityATags } from "@nostr-post/wiki";
+import { fetchEvents } from "@stufftr/signer";
+import { collectEntityATags } from "@stufftr/wiki";
 
 // Step 1 — find all pubkeys that published this entity
 const entities = await fetchEvents({
@@ -343,7 +343,7 @@ const reviews = await fetchEvents({ "#a": aTags });
 
 ## Web components
 
-### `<nostr-wiki-view>`
+### `<str-wiki-view>`
 
 Displays a resolved wiki entity as a read-only infobox and its article, with:
 - each infobox field shown as on posts: by its plugin's view element (`viewTagName`: links as players,
@@ -354,7 +354,7 @@ Displays a resolved wiki entity as a read-only infobox and its article, with:
 - contributors and all versions;
 - a collapsed "All data" section: infobox rows the manifest doesn't know, all tags and the source;
 - next to the title, plugins' controls for the manifest (`registerEventAction`), e.g. Save to lists for
-  manifests with [`lists`](../../MANIFEST.md#lists) (`@nostr-post/list/web`).
+  manifests with [`lists`](../../MANIFEST.md#lists) (`@stufftr/list/web`).
 
 | Attribute / Property        | Type                        | Description                                                   |
 | --------------------------- | --------------------------- | ------------------------------------------------------------- |
@@ -366,7 +366,7 @@ Displays a resolved wiki entity as a read-only infobox and its article, with:
 | `resolver`                  | `WikiResolverFunction`      | Custom resolver (property only)                               |
 | `messages`                  | `Partial<WikiViewMessages>` | Override user-facing text, e.g. translations (property only)  |
 
-The English defaults are exported from `@nostr-post/wiki/web` as `DEFAULT_WIKI_VIEW_MESSAGES` and
+The English defaults are exported from `@stufftr/wiki/web` as `DEFAULT_WIKI_VIEW_MESSAGES` and
 `DEFAULT_WIKI_COMPOSER_MESSAGES` (types `WikiViewMessages`, `WikiComposerMessages`).
 
 **Slots:**
@@ -377,7 +377,7 @@ The English defaults are exported from `@nostr-post/wiki/web` as `DEFAULT_WIKI_V
 | `empty`   | No events found |
 | `error`   | Fetch failed    |
 
-### `<nostr-wiki-composer>`
+### `<str-wiki-composer>`
 
 A form for creating or editing a wiki entity. Pre-fills from the resolved event when `entityId` is set.
 
@@ -395,28 +395,28 @@ A form for creating or editing a wiki entity. Pre-fills from the resolved event 
 
 Publishing goes to `relays` plus the author's own relays (NIP-65). Plugins' publish summaries (e.g. the
 venue field's "Also create/update the venue's wiki page") show next to the publish button, and their
-`beforePublish` hooks run before the event is signed, as in `<nostr-post-composer>`. For a new entity the composer
+`beforePublish` hooks run before the event is signed, as in `<str-post-composer>`. For a new entity the composer
 checks that the slug is free. When it isn't, it picks the first distinguishing detail whose slug is
 free (fields' plugin `qualifiers` first, e.g. a profile's handle, then other fields' values such as a
 genre), until the user edits the detail themselves. While the signer has
 a pending request (e.g. an approval in a remote signer like Amber), "Waiting for your signer to approve…"
-shows next to the button (`SIGNING_EVENT` from `@nostr-post/signer`; text: `waitingForSigner`).
+shows next to the button (`SIGNING_EVENT` from `@stufftr/signer`; text: `waitingForSigner`).
 
 **Events emitted:**
 
 | Event                     | `detail`             | Description                                        |
 | ------------------------- | -------------------- | -------------------------------------------------- |
-| `nostr-wiki-submit`       | `{ event, dTag, formData, manifest }` | Unsigned event ready (when `autoPublish` is false); plugin publish hooks haven't run: call `runBeforePublish` and add its tags, and `runAfterPublish` once it's published |
-| `nostr-wiki-published`    | `{ event, results, dTag }` | Event signed and published, and plugins' after-publish steps ran (one that failed is shown, the page stays published); `event` is the unsigned event, `results` `{ signedEvent, publishResults }` |
-| `nostr-wiki-error`        | `{ error }`          | Error during sign/publish                          |
-| `nostr-wiki-field-change` | `{ fieldId, value }` | A field value changed                              |
+| `str-wiki-submit`       | `{ event, dTag, formData, manifest }` | Unsigned event ready (when `autoPublish` is false); plugin publish hooks haven't run: call `runBeforePublish` and add its tags, and `runAfterPublish` once it's published |
+| `str-wiki-published`    | `{ event, results, dTag }` | Event signed and published, and plugins' after-publish steps ran (one that failed is shown, the page stays published); `event` is the unsigned event, `results` `{ signedEvent, publishResults }` |
+| `str-wiki-error`        | `{ error }`          | Error during sign/publish                          |
+| `str-wiki-field-change` | `{ fieldId, value }` | A field value changed                              |
 
 ---
 
 ## React wrappers
 
 ```tsx
-import { WikiView, WikiComposer } from "@nostr-post/wiki/react";
+import { WikiView, WikiComposer } from "@stufftr/wiki/react";
 
 function App() {
   return (
@@ -554,7 +554,7 @@ Events with a `["a", "...", "", "defer"]` or `["e", "...", "", "defer"]` marker 
 ## Resolver customisation
 
 ```typescript
-import type { WikiResolverFunction } from "@nostr-post/wiki";
+import type { WikiResolverFunction } from "@stufftr/wiki";
 
 // Web-of-Trust example: prefer events from followed pubkeys
 function makeWotResolver(followedPubkeys: Set<string>): WikiResolverFunction {

@@ -13,29 +13,29 @@ export const pickerStyles = css`
     align-items: center;
     gap: 0.5rem;
     padding: 0.45rem 0.75rem;
-    background: var(--np-color-secondary-container);
+    background: var(--str-color-secondary-container);
     border: 1px solid transparent;
-    border-radius: var(--np-radius-sm);
-    color: var(--np-color-on-secondary-container);
+    border-radius: var(--str-radius-sm);
+    color: var(--str-color-on-secondary-container);
   }
   .selected-name {
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
     font-weight: 500;
     flex: 1;
   }
   .selected-slug {
-    font-size: var(--np-text-xs);
+    font-size: var(--str-text-xs);
     opacity: 0.8;
-    font-family: var(--np-font-family-mono);
+    font-family: var(--str-font-family-mono);
   }
   .selected.unlinked {
     background: none;
     border-style: dashed;
   }
   .selected.unlinked .selected-slug { font-family: inherit; font-style: italic; }
-  .selected.unconfirmed { border-style: dashed; border-color: var(--np-color-warning); }
-  .selected.unconfirmed .selected-slug { font-family: inherit; color: var(--np-color-warning); }
-  .match-actions { margin-top: var(--np-space-4); }
+  .selected.unconfirmed { border-style: dashed; border-color: var(--str-color-warning); }
+  .selected.unconfirmed .selected-slug { font-family: inherit; color: var(--str-color-warning); }
+  .match-actions { margin-top: var(--str-space-4); }
 
   /* ── Picker wrapper ── */
   .picker { position: relative; }
@@ -57,14 +57,14 @@ export const pickerStyles = css`
     gap: 0.5rem;
     padding: 0.625rem 0.875rem;
     cursor: pointer;
-    border-bottom: 1px solid var(--np-color-outline-variant);
+    border-bottom: 1px solid var(--str-color-outline-variant);
     transition: background 0.1s;
     outline: none;
   }
   .result-item:last-of-type { border-bottom: none; }
   .result-item:hover,
   .result-item:focus {
-    background: color-mix(in srgb, var(--np-color-primary) 8%, transparent);
+    background: color-mix(in srgb, var(--str-color-primary) 8%, transparent);
   }
   .result-main {
     flex: 1;
@@ -80,9 +80,9 @@ export const pickerStyles = css`
     min-width: 0;
   }
   .result-title {
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
     font-weight: 500;
-    color: var(--np-color-on-surface);
+    color: var(--str-color-on-surface);
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -92,16 +92,16 @@ export const pickerStyles = css`
   .result-meta,
   .result-slug {
     flex-shrink: 0;
-    font-size: var(--np-text-xs);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-xs);
+    color: var(--str-color-on-surface-variant);
   }
   .result-slug {
-    font-family: var(--np-font-family-mono);
+    font-family: var(--str-font-family-mono);
   }
   .result-snippet {
     min-width: 0;
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -109,8 +109,8 @@ export const pickerStyles = css`
 
   .status-row {
     padding: 0.625rem 0.875rem;
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
   }
 
   .create-btn {
@@ -121,22 +121,22 @@ export const pickerStyles = css`
     padding: 0.625rem 0.875rem;
     background: none;
     border: none;
-    border-top: 1px solid var(--np-color-outline-variant);
+    border-top: 1px solid var(--str-color-outline-variant);
     cursor: pointer;
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
     font-weight: 500;
-    color: var(--np-color-primary);
+    color: var(--str-color-primary);
     text-align: left;
     transition: background 0.1s;
   }
   .create-dtag {
     margin-left: auto;
-    font-family: var(--np-font-family-mono);
-    font-size: var(--np-text-sm);
+    font-family: var(--str-font-family-mono);
+    font-size: var(--str-text-sm);
     font-weight: 400;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
   .create-btn:hover {
-    background: color-mix(in srgb, var(--np-color-primary) 8%, transparent);
+    background: color-mix(in srgb, var(--str-color-primary) 8%, transparent);
   }
 `;

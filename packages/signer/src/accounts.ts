@@ -1,13 +1,14 @@
 /**
- * @nostr-post/signer - Several accounts on one device: their list, the active one, and a signer
+ * @stufftr/signer - Several accounts on one device: their list, the active one, and a signer
  * for each. Which signers exist is up to backends: the page's signer (`pageBackend`: NIP-07, an
- * OAuth login) has one account at a time; NIP-46 bunkers (`@nostr-post/signer/bunker`) answer for
+ * OAuth login) has one account at a time; NIP-46 bunkers (`@stufftr/signer/bunker`) answer for
  * each of theirs. The accounts are listed on the device only, nothing about them is published.
  */
 
-import type { UnsignedNostrEvent } from '@nostr-post/core/types';
+import type { UnsignedNostrEvent } from '@stufftr/core/types';
 import type { SignedEvent } from './index';
 import { knownPublicKey, onKnownPublicKeyChange } from './knownPubkey';
+import { moveLegacyKeys } from './legacyStorage';
 
 /** Signs and encrypts as one account */
 export interface AccountSigner {
@@ -54,7 +55,7 @@ export interface Accounts {
   subscribe: (listener: () => void) => () => void;
 }
 
-const KEY = 'nostr-post:accounts';
+const KEY = 'stufftr:accounts';
 
 interface Kept {
   accounts: readonly Account[];
@@ -90,6 +91,7 @@ export function createAccounts(options: {
   storage?: AccountStorage;
 }): Accounts {
   const storage = options.storage ?? memory();
+  moveLegacyKeys();
   const listeners = new Set<() => void>();
   let kept = parseAccounts(storage.getItem(KEY));
 

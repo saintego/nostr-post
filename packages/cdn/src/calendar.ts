@@ -1,11 +1,11 @@
 /**
- * @nostr-post/cdn - calendar: NIP-52 calendars (<nostr-calendar-agenda>, <nostr-calendar-event>,
+ * @stufftr/cdn - calendar: NIP-52 calendars (<str-calendar-agenda>, <str-calendar-event>,
  * RSVP, Add to calendar, iCalendar).
  */
 
-import '@nostr-post/calendar/web';
+import '@stufftr/calendar/web';
 
-// Calendars (NIP-52): <nostr-calendar-agenda>, RSVP, calendars, duplicates, iCalendar
+// Calendars (NIP-52): <str-calendar-agenda>, RSVP, calendars, duplicates, iCalendar
 export {
   type AgendaWindow,
   agendaFilter,
@@ -40,6 +40,6 @@ export {
   summarizeRsvps,
   titleSimilarity,
   windowDates,
-} from '@nostr-post/calendar';
-export { eventsToIcs, type IcsDraft, icsDTag, icsToDrafts } from '@nostr-post/calendar/ics';
-export { agendaImage, drawAgendaImage } from '@nostr-post/calendar/web';
+} from '@stufftr/calendar';
+export { eventsToIcs, type IcsDraft, icsDTag, icsToDrafts } from '@stufftr/calendar/ics';
+export { agendaImage, drawAgendaImage } from '@stufftr/calendar/web';

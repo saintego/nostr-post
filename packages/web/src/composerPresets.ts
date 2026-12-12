@@ -6,14 +6,14 @@
  * (`messages`, `auto-publish`) stay out (`NOT_PRESET_OPTIONS`).
  */
 
-import { fieldLabel } from '@nostr-post/core/manifest';
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
+import { fieldLabel } from '@stufftr/core/manifest';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
 import {
   type PostPreset,
   presetFormData,
   type SharedContent,
   sharedFormData,
-} from '@nostr-post/posts';
+} from '@stufftr/posts';
 import { NostrPostComposer } from './composer';
 
 /** Composer attributes that aren't a preset's: per post, the app's, or set otherwise */
@@ -100,7 +100,7 @@ const fieldListFields = (name: string, prefix: string, post: NostrPostManifest):
   );
 
 /**
- * The composer's options as a manifest, for `<nostr-post-fields>`: a checkbox for each yes/no
+ * The composer's options as a manifest, for `<str-post-fields>`: a checkbox for each yes/no
  * attribute, a text input for each text one, a list one item per line; with `post` (the preset's
  * post type), "Fixed" and "Hidden" per field of it
  */
@@ -114,7 +114,7 @@ export function composerOptionsManifest(post?: NostrPostManifest): NostrPostMani
     return [optionField(name, kind, metadata)];
   });
   return {
-    id: 'nostr-post-composer-options',
+    id: 'stufftr-composer-options',
     version: '1',
     linkManifest: false,
     metadata: { name: 'Composer options' },

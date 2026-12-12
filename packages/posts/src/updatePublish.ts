@@ -1,9 +1,9 @@
 /** Publishing an update comment: changes to a post by someone who can't republish it */
 
-import { commentTags } from '@nostr-post/core/comments';
-import type { DisplayableEvent, NostrPostManifest, Result } from '@nostr-post/core/types';
-import { publishBeside } from '@nostr-post/local/private';
-import { type SignedEvent, signAndPublish } from '@nostr-post/signer';
+import { commentTags } from '@stufftr/core/comments';
+import type { DisplayableEvent, NostrPostManifest, Result } from '@stufftr/core/types';
+import { publishBeside } from '@stufftr/local/private';
+import { type SignedEvent, signAndPublish } from '@stufftr/signer';
 import { getUserRelays } from './relays';
 import { addressOf } from './threads';
 import { formatPrefillAsUpdateComment } from './updates';

@@ -1,17 +1,17 @@
-# @nostr-post/chat
+# @stufftr/chat
 
 Private chats, groups and public channels on Nostr, for any app. The main entry has no UI and no
 browser code; `/web` has the elements, `/react` their components.
 
 | Transport | Protocol | Protection |
 | --- | --- | --- |
-| `marmot` | Marmot (MLS groups), **experimental**; from [`@nostr-post/chat-marmot`](../chat-marmot/README.md) | High: end-to-end encrypted, and old messages stay safe if a key leaks |
+| `marmot` | Marmot (MLS groups), **experimental**; from [`@stufftr/chat-marmot`](../chat-marmot/README.md) | High: end-to-end encrypted, and old messages stay safe if a key leaks |
 | `nip17` | NIP-17 private messages | Basic: end-to-end encrypted |
 | `nip28` | NIP-28 public channels | Public: anyone can read |
 | `nip29` | NIP-29 relay groups | Public: the relay decides who reads |
 
 ```ts
-import { createChat, nip17Transport, openConversation, textMessage } from '@nostr-post/chat';
+import { createChat, nip17Transport, openConversation, textMessage } from '@stufftr/chat';
 
 const chat = await createChat({ signer, transports: [nip17Transport()] });
 const opened = await openConversation(chat, { members: ['npub1…'] });
@@ -31,7 +31,7 @@ if (opened.type === 'open') {
 - `create(transport, { members, title })`, `open(transport, target)`, `invite`, `leave`.
 - `prepareFile` and `openFile` encrypt and decrypt files in private chats.
 - `devices` adds another device of the account to chats that are on each device (Marmot): `ask` there,
-  `answer` here. `<nostr-chat-list>` shows both. `forget()` removes the chats from this device.
+  `answer` here. `<str-chat-list>` shows both. `forget()` removes the chats from this device.
 - `subscribe(listener)` hears every change. `locked()` is how many messages the signer hasn't
   decrypted yet, after the user refused; `unlock()` asks again.
 
@@ -57,7 +57,7 @@ the message's menu.
 Messages can carry data other code reads. Clients that don't know the type show the text.
 
 ```ts
-import { registerMessageAction, registerMessageView, typedMessage } from '@nostr-post/chat';
+import { registerMessageAction, registerMessageView, typedMessage } from '@stufftr/chat';
 
 await chat.send(id, typedMessage({ type: 'my-app/offer', data: { price: 20 } }, 'Offer: 20 €'));
 
@@ -93,15 +93,15 @@ messages too. `reshare(message)` sends one again for people who joined later.
 A Marmot group can have a private space: normal posts only its members read.
 
 ```ts
-import { groupSpace } from '@nostr-post/chat';
-import { spaceRows } from '@nostr-post/local/evolu';
+import { groupSpace } from '@stufftr/chat';
+import { spaceRows } from '@stufftr/local/evolu';
 
 const rows = await spaceRows(['wss://free.evoluhq.com']);
 const space = groupSpace(chat, conversation.id, 'Our group', rows);
 await space.start(); // an admin makes the first keys, others ask for them
 ```
 
-`<nostr-chat>` does this from its menu (see below); call it yourself for your own UI. Composers then
+`<str-chat>` does this from its menu (see below); call it yourself for your own UI. Composers then
 offer the space as a destination. Keys travel in the group's own messages
 (`groupKeys`). When someone leaves, an admin's app makes new ones and moves the posts. See
 [private spaces](../local/README.md#private-spaces).
@@ -123,15 +123,15 @@ browser, that can be:
   starts with the messages sent from then on. Turning it off doesn't delete what members have.
 
 ```ts
-import { chatHistoryPart } from '@nostr-post/chat';
-import { startChatHistory } from '@nostr-post/chat/browser';
-import { DEFAULT_SYNC_PARTS } from '@nostr-post/local';
-import { startEvolustrSync } from '@nostr-post/local/evolustr';
+import { chatHistoryPart } from '@stufftr/chat';
+import { startChatHistory } from '@stufftr/chat/browser';
+import { DEFAULT_SYNC_PARTS } from '@stufftr/local';
+import { startEvolustrSync } from '@stufftr/local/evolustr';
 
 const sync = startEvolustrSync({ parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart() } });
 startChatHistory({
-  sync, // the user turns it on, in <nostr-post-sync>
-  open: async () => (await import('@nostr-post/local/evolu')).spaceRows(['wss://your-evolu-relay']),
+  sync, // the user turns it on, in <str-post-sync>
+  open: async () => (await import('@stufftr/local/evolu')).spaceRows(['wss://your-evolu-relay']),
 });
 ```
 
@@ -162,26 +162,26 @@ Without a browser, `chatHistory(chat, { open, settings })` does the same for one
   While an app shows them and the browser hasn't asked yet, the chat list offers them once the user
   has a chat ("Get notified of new messages?" Turn on · Not now; Not now hides it for a week).
 
-**Several accounts.** `createAccounts` (`@nostr-post/signer`) lists them and gives each a signer;
-`bunkerBackend` (`@nostr-post/signer/bunker`) adds NIP-46 bunkers, which also answer for accounts that
-aren't active. The page's own signer has one account at a time. `<np-account-switcher>`
-(`@nostr-post/ui/web/account-switcher`) shows them. [examples/chat-pwa](../../examples/chat-pwa) puts
+**Several accounts.** `createAccounts` (`@stufftr/signer`) lists them and gives each a signer;
+`bunkerBackend` (`@stufftr/signer/bunker`) adds NIP-46 bunkers, which also answer for accounts that
+aren't active. The page's own signer has one account at a time. `<str-account-switcher>`
+(`@stufftr/ui/web/account-switcher`) shows them. [examples/chat-pwa](../../examples/chat-pwa) puts
 it together. Signing out of the page's signer hides its accounts' chats. Without sync they stay on the
 device, for the next sign-in.
 
 ## `/web`
 
 ```html
-<nostr-chat-panel layout="auto"></nostr-chat-panel>
-<nostr-chat members="npub1…" heading="Ask us"></nostr-chat>
-<nostr-chat transport="nip28" target="<channel id>" mode="read"></nostr-chat>
+<str-chat-panel layout="auto"></str-chat-panel>
+<str-chat members="npub1…" heading="Ask us"></str-chat>
+<str-chat transport="nip28" target="<channel id>" mode="read"></str-chat>
 ```
 
-- `<nostr-chat-panel>`: the list and the open chat, beside each other or one at a time.
-- `<nostr-chat-list>`: the list. Fires `chat-select`. Its New chat picks people with `<np-people-search>`
-  (`@nostr-post/plugin-profile`): the people of the user's chats first, then those they follow, then
+- `<str-chat-panel>`: the list and the open chat, beside each other or one at a time.
+- `<str-chat-list>`: the list. Fires `chat-select`. Its New chat picks people with `<str-people-search>`
+  (`@stufftr/plugin-profile`): the people of the user's chats first, then those they follow, then
   found by name; a pasted `npub` or hex key works too. "Note to self" starts a chat only the user reads.
-- `<nostr-chat>`: one chat. Fires `chat-open` and `chat-left`. Public ones can be read without
+- `<str-chat>`: one chat. Fires `chat-open` and `chat-left`. Public ones can be read without
   signing in.
 
 | Attribute | On | Values |
@@ -205,17 +205,17 @@ device, for the next sign-in.
 
 Set `.chat` to show another account's chat, and `.messages` (`DEFAULT_CHAT_MESSAGES`) to translate.
 Slots of the panel: `start`, `end`. Parts use the shared names (`header`, `button`, `primary`,
-`input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--np-chat-end-space` keeps room next
+`input`, `card`, `avatar`, `badge`, `chip`, `content`, `media`). `--str-chat-end-space` keeps room next
 to Send for a button that floats over the page's corner, e.g. a sign-in widget.
 
 The + menu has, each with its icon and name, photos and files first, Formatting, and the form's
 other fields; a place picked by name names the message. Photos and files open the long text field's
 Add media panel in a dialog (choose or drop them, and the photo quality); with `files-button` they
-have that panel as a button of their own next to + instead (`<np-field-action-panel>`). Chosen,
+have that panel as a button of their own next to + instead (`<str-field-action-panel>`). Chosen,
 dropped or pasted, they're kept with plugin-media's `keepFiles` (shrunk to the quality) and sent
 encrypted with the message.
 
-With the `markdown` plugin, the text box shows the message as it will look (`<np-markdown-wysiwyg>`):
+With the `markdown` plugin, the text box shows the message as it will look (`<str-markdown-wysiwyg>`):
 bold, headings, lists and links formatted, Markdown signs typed at a line's start (`# `, `- `, `> `)
 make their block, and pasted Markdown shows formatted. An `@` mention shows the person's name and is
 deleted as one, while the message keeps `nostr:npub1…`. "Formatting" in its + menu opens a format bar
@@ -233,12 +233,12 @@ shows the sync's progress in place; a recovery phrase or another choice is asked
 sync is off (and the user has a chat) the list offers it ("Keep your chats on your other devices
 too?"), after notifications: Turn on starts it (`HistorySync.turnOn`) and shows its progress the
 same way. A Marmot chat's menu also has "Private posts"
-(`<np-chat-posts>`): the group's [private posts](#private-posts-of-a-group), in rows from the same
+(`<str-chat-posts>`): the group's [private posts](#private-posts-of-a-group), in rows from the same
 `open`, with a composer. While the group isn't open on this device yet it says so, with Try again.
 
 The chat's "⋯" menu has packages' items too, as posts do: "On this device", and "Embed / Share" with
-`@nostr-post/embed/web`. "On this device" lists the chats' messages, files waiting to be sent and
-Marmot's groups and keys with their size (`addKeptData` of `@nostr-post/local/browser`; ids `chats`,
+`@stufftr/embed/web`. "On this device" lists the chats' messages, files waiting to be sent and
+Marmot's groups and keys with their size (`addKeptData` of `@stufftr/local/browser`; ids `chats`,
 `chatFiles`, `marmot`). `no-local` and `no-embed` leave them out.
 
 ## `/react`

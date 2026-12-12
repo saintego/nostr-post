@@ -1,5 +1,5 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   manifestToWikiEvent,
@@ -714,8 +714,8 @@ describe('manifest tags on wiki pages', () => {
   it('labels a page with its manifest, and links the published one', () => {
     const address = `30078:${'a'.repeat(64)}:nostr-post:venue-entity-v1`;
     const tags = manifestToWikiEvent(venue, { name: 'Louvre' }, { manifestRef: address }).tags;
-    expect(tags).toContainEqual(['L', 'nostr-post']);
-    expect(tags).toContainEqual(['l', 'venue-entity-v1', 'nostr-post']);
+    expect(tags).toContainEqual(['L', 'stufftr']);
+    expect(tags).toContainEqual(['l', 'venue-entity-v1', 'stufftr']);
     expect(tags).toContainEqual(['a', address]);
     expect(manifestToWikiEvent(venue, { name: 'Louvre' }).tags.some((t) => t[0] === 'a')).toBe(
       false

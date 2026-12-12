@@ -1,12 +1,12 @@
 /**
- * @nostr-post/plugin-profile - People in form JSON
+ * @stufftr/plugin-profile - People in form JSON
  *
  * A people field asks for each person's name (or npub) and role. A name becomes a person only
  * when one profile is called exactly that (NIP-50 search): tagging someone notifies them, so an
  * unsure match is left out, for the user to add in the composer. No DOM dependencies.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
+import type { PostField } from '@stufftr/plugins/types';
 import { fieldRoles, type Person, personFromText } from './core';
 import { profileName, searchProfiles } from './search';
 

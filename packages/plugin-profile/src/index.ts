@@ -1,8 +1,8 @@
 /**
- * @nostr-post/plugin-profile - Core entrypoint
+ * @stufftr/plugin-profile - Core entrypoint
  *
  * Import this for headless usage (people values, `p` tags, finding people: known, follows, search by name).
- * Import '@nostr-post/plugin-profile/web' for the input and view components.
+ * Import '@stufftr/plugin-profile/web' for the input and view components.
  */
 export {
   fieldRoles,

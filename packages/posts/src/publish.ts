@@ -1,28 +1,24 @@
 /**
- * @nostr-post/posts - Publishing a post made with a manifest: validation (also by the fields'
+ * @stufftr/posts - Publishing a post made with a manifest: validation (also by the fields'
  * plugins), building its events, publish hooks (e.g. a venue's wiki page), signing and sending
  * the bundle, and the plugins' after-publish steps
  */
 
-import { coordinateEvents } from '@nostr-post/core/coordinator';
-import { prepareFormData } from '@nostr-post/core/enrichment';
-import { fieldLabel, validateManifest } from '@nostr-post/core/manifest';
-import { getActiveKinds, getFieldTargets } from '@nostr-post/core/manifestMappings';
+import { coordinateEvents } from '@stufftr/core/coordinator';
+import { prepareFormData } from '@stufftr/core/enrichment';
+import { fieldLabel, validateManifest } from '@stufftr/core/manifest';
+import { getActiveKinds, getFieldTargets } from '@stufftr/core/manifestMappings';
+import { MANIFEST_D_TAG_PREFIX } from '@stufftr/core/nip78';
 import type {
   EventBundle,
   FormData as NostrFormData,
   NostrPostManifest,
-} from '@nostr-post/core/types';
-import { publishBlockers, waitForPublishBlockers } from '@nostr-post/plugins/activity';
-import { runAfterPublish, runPublishHooks } from '@nostr-post/plugins/publish';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import { requestSignIn } from '@nostr-post/plugins/signIn';
-import {
-  getPublicKey,
-  isSignerTimeout,
-  type SignedEvent,
-  signAndPublish,
-} from '@nostr-post/signer';
+} from '@stufftr/core/types';
+import { publishBlockers, waitForPublishBlockers } from '@stufftr/plugins/activity';
+import { runAfterPublish, runPublishHooks } from '@stufftr/plugins/publish';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import { requestSignIn } from '@stufftr/plugins/signIn';
+import { getPublicKey, isSignerTimeout, type SignedEvent, signAndPublish } from '@stufftr/signer';
 import { parseExtraTags } from './formData';
 import type { PublishMessages } from './publishMessages';
 import { getUserRelays } from './relays';
@@ -39,7 +35,7 @@ export const buildGeneratedDTag = (manifestId: string): string => {
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  return `nostr-post:${manifestId}:${uuid}`;
+  return `${MANIFEST_D_TAG_PREFIX}${manifestId}:${uuid}`;
 };
 
 export const resolveAddressableDTag = (
@@ -178,7 +174,7 @@ export const validateAndCoordinate = (
   return { bundle, addressableDTag };
 };
 
-/** Detail of the composer's `nostr-post-submit` event (when it doesn't publish itself) */
+/** Detail of the composer's `str-post-submit` event (when it doesn't publish itself) */
 export interface NostrPostSubmitDetail {
   bundle: EventBundle;
   dTag?: string;
@@ -234,7 +230,7 @@ export const bundleSigningOrder = (events: readonly BundleEvent[]): BundleEvent[
 /**
  * An event of a bundle (e.g. the kind-30078 copy of a note) linked to the bundle's first event:
  * `["e", <id>]` without a NIP-10 marker, and never on a note, so no client shows it as a reply.
- * `<nostr-post-view>` finds an event's copies by it (`#e`)
+ * `<str-post-view>` finds an event's copies by it (`#e`)
  */
 export const linkToPrimary = (event: BundleEvent, primaryEventId: string): BundleEvent =>
   event.kind === 1 ? event : { ...event, tags: [...event.tags, ['e', primaryEventId]] };

@@ -1,13 +1,13 @@
 /**
- * @nostr-post/posts - A post's raw data
+ * @stufftr/posts - A post's raw data
  *
  * What a post's "⋯" menu copies and its raw-data panel shows: the author's npub, the kind and
  * d tag, every tag, a NIP-19 pointer (naddr for addressable events, else nevent) with the relays
  * the event was found on, the event as JSON and its signature. Framework-free.
  */
 
-import { encodeNaddr, encodeNevent, encodeNpub } from '@nostr-post/core/nip19';
-import { relaysSeenOn, type SignedEvent } from '@nostr-post/signer';
+import { encodeNaddr, encodeNevent, encodeNpub } from '@stufftr/core/nip19';
+import { relaysSeenOn, type SignedEvent } from '@stufftr/signer';
 import { isAddressableKind } from './publish';
 
 export interface RawEventData {

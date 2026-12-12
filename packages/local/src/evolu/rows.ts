@@ -16,7 +16,7 @@ import {
   type SyncState,
 } from '@evolu/common';
 import { syncStateToOwnerSyncStatus } from '@evolu/common/local-first';
-import type { SignedEvent } from '@nostr-post/signer';
+import type { SignedEvent } from '@stufftr/signer';
 import type { GroupRows } from '../private/groupStore';
 import type { GenerationKeys } from '../private/keys';
 import { type SpaceSchema, spaceSchema } from './schema';
@@ -29,7 +29,7 @@ const query = createQueryBuilder(spaceSchema);
 const rowsOf = (owner: SharedOwner) =>
   query((db) =>
     db
-      .selectFrom('npSpaceEvent')
+      .selectFrom('strSpaceEvent')
       .select(['json'])
       .where('ownerId', '=', owner.id)
       .where('isDeleted', 'is not', 1)
@@ -89,9 +89,9 @@ export const evoluRows =
         new Promise((resolve, reject) => {
           const wrapperId = wrapper.tags.find((t) => t[0] === 'd')?.[1] ?? wrapper.id;
           evolu.upsert(
-            'npSpaceEvent',
+            'strSpaceEvent',
             {
-              id: createIdFromString(`np-space:${wrapperId}`) as never,
+              id: createIdFromString(`stufftr-space:${wrapperId}`) as never,
               wrapperId: wrapperId as never,
               json: JSON.stringify(wrapper),
               isDeleted: 0,

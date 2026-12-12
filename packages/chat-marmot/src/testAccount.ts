@@ -1,6 +1,6 @@
 /** Test helpers: an account with a signer of its own */
 
-import type { SignedEvent } from '@nostr-post/signer';
+import type { SignedEvent } from '@stufftr/signer';
 import * as nip44 from 'nostr-tools/nip44';
 import { finalizeEvent, generateSecretKey, getPublicKey } from 'nostr-tools/pure';
 import { memoryStorage } from './storage';

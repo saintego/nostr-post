@@ -1,6 +1,6 @@
 // The SQLite wasm fallback (sqliteWasmFallback.mjs) as a loader, for Next (Turbopack or webpack):
 //
-//   turbopack: { rules: { 'Sqlite.js': { loaders: [require.resolve('@nostr-post/local/build/loader')] } } }
+//   turbopack: { rules: { 'Sqlite.js': { loaders: [require.resolve('@stufftr/local/build/loader')] } } }
 
 module.exports = function sqliteWasmLoader(source) {
   const done = this.async();

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Update-comment parsing and event patching
+ * @stufftr/core - Update-comment parsing and event patching
  *
  * Pure functions for parsing `update:{fieldId}:{value}` comment lines and
  * applying them to Nostr events. Update comments are kind-1 replies or NIP-22 comments (`./comments`).  No Lit or plugin-registry dependencies.

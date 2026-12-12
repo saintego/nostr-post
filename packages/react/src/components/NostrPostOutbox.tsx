@@ -1,14 +1,14 @@
 /**
- * @nostr-post/react - NostrPostOutbox component
+ * @stufftr/react - NostrPostOutbox component
  *
- * React wrapper around <nostr-post-outbox> (@nostr-post/local/web): the queue of posts that
+ * React wrapper around <str-post-outbox> (@stufftr/local/web): the queue of posts that
  * aren't published yet (drafts, timed posts, photos to upload later). `onEdit` gets a draft the
- * user wants to edit: `openDraft(item)` (@nostr-post/web) gives the composer's props.
+ * user wants to edit: `openDraft(item)` (@stufftr/web) gives the composer's props.
  */
 
-import type { Outbox, OutboxItem } from '@nostr-post/local';
-import type { OutboxMessages } from '@nostr-post/local/web';
-import '@nostr-post/local/web'; // Register <nostr-post-outbox>
+import type { Outbox, OutboxItem } from '@stufftr/local';
+import type { OutboxMessages } from '@stufftr/local/web';
+import '@stufftr/local/web'; // Register <str-post-outbox>
 import { useEffect, useRef } from 'react';
 
 interface NostrPostOutboxElement extends HTMLElement {
@@ -20,7 +20,7 @@ interface NostrPostOutboxElement extends HTMLElement {
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nostr-post-outbox': React.DetailedHTMLProps<
+      'str-post-outbox': React.DetailedHTMLProps<
         React.HTMLAttributes<NostrPostOutboxElement>,
         NostrPostOutboxElement
       >;
@@ -70,7 +70,7 @@ export function NostrPostOutbox({
 
   return (
     <div className={dark ? 'dark' : ''}>
-      <nostr-post-outbox ref={elementRef as React.RefObject<HTMLElement>} className={className} />
+      <str-post-outbox ref={elementRef as React.RefObject<HTMLElement>} className={className} />
     </div>
   );
 }

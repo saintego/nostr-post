@@ -1,18 +1,18 @@
 /**
- * <nostr-post-destination>: where a post goes: everyone (the relays), or one of the page's private
+ * <str-post-destination>: where a post goes: everyone (the relays), or one of the page's private
  * spaces (`addSpace`). Shows nothing while there are none. Fires `destination-change` with the
  * space's id ('' for everyone). Parts: `container`, `label`, `input`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { onSpacesChange, spaces } from '../private/spaces';
 import { DEFAULT_SPACES_MESSAGES, type SpacesMessages } from './spacesMessages';
 
-@customElement('nostr-post-destination')
-export class NostrPostDestination extends NpElement {
-  static override styles = [...npStyles];
+@customElement('str-post-destination')
+export class NostrPostDestination extends StrElement {
+  static override styles = [...strStyles];
 
   /** The chosen space's id; '' is everyone */
   @property() value = '';
@@ -39,10 +39,10 @@ export class NostrPostDestination extends NpElement {
     const m = { ...DEFAULT_SPACES_MESSAGES, ...this.messages };
     const writable = spaces().filter((s) => !s.readonly);
     if (writable.length === 0) return nothing;
-    return html`<label class="np-field" part="container">
-      <span class="np-label" part="label">${m.publishTo}</span>
+    return html`<label class="str-field" part="container">
+      <span class="str-label" part="label">${m.publishTo}</span>
       <select
-        class="np-input"
+        class="str-input"
         part="input"
         @change=${(e: Event) => this._choose((e.target as HTMLSelectElement).value)}
       >
@@ -57,6 +57,6 @@ export class NostrPostDestination extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-destination': NostrPostDestination;
+    'str-post-destination': NostrPostDestination;
   }
 }

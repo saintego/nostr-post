@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/web/local - everything kept on this device in one place: <nostr-post-local>
+ * @stufftr/local/web/local - everything kept on this device in one place: <str-post-local>
  * (queue, sync, storage, relay health: the parts the app turned on)
  */
 

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/web/storage - <nostr-post-storage>: the storage manager (#455)
+ * @stufftr/local/web/storage - <str-post-storage>: the storage manager (#455)
  *
  * What is kept on this device and how much space is left: the browser's estimate, whether it
  * keeps the data ("Keep data on this device" asks, `requestPersistentStorage`), the offline
@@ -8,7 +8,7 @@
  * go only once relays hold copies, and the outbox is always kept.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { requestPersistentStorage } from '../browser/indexedDb';
@@ -27,9 +27,9 @@ import { storageStyles } from './storageStyles';
 
 const MB = 1024 * 1024;
 
-@customElement('nostr-post-storage')
-export class NostrPostStorage extends NpElement {
-  static override styles = [...npStyles, storageStyles];
+@customElement('str-post-storage')
+export class NostrPostStorage extends StrElement {
+  static override styles = [...strStyles, storageStyles];
 
   /** The offline cache from `startOfflineCache()`: its store, and limits the user can change */
   @property({ attribute: false }) cache?: OfflineCache;
@@ -130,9 +130,9 @@ export class NostrPostStorage extends NpElement {
       ${
         e?.persisted
           ? html`<span class="note" part="hint">${m.persisted}</span>`
-          : html`<p class="np-message np-info" part="hint">${m.evictionNote}</p>
-              <div class="np-toolbar" part="actions">
-                <button class="np-button np-small" part="button" @click=${() => this._persist()}>
+          : html`<p class="str-message str-info" part="hint">${m.evictionNote}</p>
+              <div class="str-toolbar" part="actions">
+                <button class="str-button str-small" part="button" @click=${() => this._persist()}>
                   ${m.persist}
                 </button>
               </div>`
@@ -143,11 +143,11 @@ export class NostrPostStorage extends NpElement {
   _renderConfirm(category: KeepCategory, usage: CategoryUsage) {
     const m = this._m;
     const onlyCopies = category === 'own' || category === 'referenced';
-    return html`<div class="confirm np-message np-warning" part="content">
+    return html`<div class="confirm str-message str-warning" part="content">
       <span>${m.confirmFree(category, usage.count, m.size(usage.bytes))}</span>
-      <div class="np-toolbar" part="actions">
+      <div class="str-toolbar" part="actions">
         <button
-          class="np-button np-filled np-small ${onlyCopies ? '' : 'np-danger'}"
+          class="str-button str-filled str-small ${onlyCopies ? '' : 'str-danger'}"
           part="button primary"
           @click=${() => this._free(category)}
         >
@@ -156,7 +156,7 @@ export class NostrPostStorage extends NpElement {
         ${
           onlyCopies
             ? html`<button
-                class="np-button np-danger np-small"
+                class="str-button str-danger str-small"
                 part="button"
                 @click=${() => this._free(category, true)}
               >
@@ -165,7 +165,7 @@ export class NostrPostStorage extends NpElement {
             : nothing
         }
         <button
-          class="np-button np-text np-small"
+          class="str-button str-text str-small"
           part="button"
           @click=${() => {
             this._confirming = undefined;
@@ -185,7 +185,7 @@ export class NostrPostStorage extends NpElement {
     return html`<label class="limit" part="label"
       >${m.limitLabel}
       <input
-        class="np-input"
+        class="str-input"
         part="input"
         type="number"
         min="0"
@@ -203,12 +203,12 @@ export class NostrPostStorage extends NpElement {
     const usage = this._usage[category];
     const limit = this._budget?.[category];
     const over = limit !== undefined && usage.bytes > limit;
-    return html`<li class="np-list-item" part="card">
+    return html`<li class="str-list-item" part="card">
       <span class="label" part="label">${m.categories[category]}</span>
       <span class="amount" part="hint">${m.amount(usage.count, m.size(usage.bytes))}</span>
       ${this._renderLimit(category)}
       <button
-        class="np-button np-text np-small"
+        class="str-button str-text str-small"
         part="button"
         ?disabled=${usage.count === 0}
         @click=${() => {
@@ -226,32 +226,32 @@ export class NostrPostStorage extends NpElement {
   override render() {
     const m = this._m;
     return html`<div part="container">
-      <h3 class="np-title" part="title">${m.heading}</h3>
+      <h3 class="str-title" part="title">${m.heading}</h3>
       ${this._renderSummary()}
       <ul>
         ${this._store ? KEEP_CATEGORIES.map((c) => this._renderCategory(c)) : nothing}
-        <li class="np-list-item" part="card">
+        <li class="str-list-item" part="card">
           <span class="label" part="label">${m.outbox}</span>
           <span class="amount" part="hint"
             >${m.amount(this._outbox.count, m.size(this._outbox.bytes))}</span
           >
-          <span class="np-badge" part="badge">${m.alwaysKept}</span>
+          <span class="str-badge" part="badge">${m.alwaysKept}</span>
         </li>
         ${this._kept.map(
-          ({ data, usage }) => html`<li class="np-list-item" part="card">
+          ({ data, usage }) => html`<li class="str-list-item" part="card">
             <span class="label" part="label">${m.kept[data.id] ?? data.label}</span>
             <span class="amount" part="hint">${m.amount(usage.count, m.size(usage.bytes))}</span>
-            <span class="np-badge" part="badge">${m.alwaysKept}</span>
+            <span class="str-badge" part="badge">${m.alwaysKept}</span>
           </li>`
         )}
       </ul>
-      ${this._result ? html`<p class="np-message np-success" part="hint">${this._result}</p>` : nothing}
+      ${this._result ? html`<p class="str-message str-success" part="hint">${this._result}</p>` : nothing}
     </div>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-storage': NostrPostStorage;
+    'str-post-storage': NostrPostStorage;
   }
 }

@@ -1,4 +1,4 @@
-/** Template parts of <np-venue-input>: OpenStreetMap's search results and the picked venue's card */
+/** Template parts of <str-venue-input>: OpenStreetMap's search results and the picked venue's card */
 
 import { html, nothing } from 'lit';
 import { type NominatimResult, osmUrl, type VenueData } from '../core';
@@ -39,7 +39,7 @@ export const renderVenueCard = (v: VenueData, m: VenueInputMessages, onClear: ()
           : nothing
       }
     </div>
-    <button class="np-button np-text np-small np-danger" part="button" @click=${onClear}>
+    <button class="str-button str-text str-small str-danger" part="button" @click=${onClear}>
       ${m.clearVenue}
     </button>
   </div>

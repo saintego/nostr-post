@@ -1,4 +1,4 @@
-import { clearEventCache, fetchEvents, type SignedEvent } from '@nostr-post/signer';
+import { clearEventCache, fetchEvents, type SignedEvent } from '@stufftr/signer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memoryStore, versionKey } from './memoryStore';
 import { type EventStore, fail, ok, publishTo, readThrough, selectEvents } from './store';

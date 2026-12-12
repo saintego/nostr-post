@@ -1,5 +1,5 @@
 /**
- * @nostr-post/react - useNostrEvents hook
+ * @stufftr/react - useNostrEvents hook
  *
  * Fetches and manages Nostr events
  */

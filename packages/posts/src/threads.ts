@@ -1,11 +1,11 @@
-import { commentRootOf } from '@nostr-post/core/comments';
-import { filterLatestAddressableEvents } from '@nostr-post/core/nip33';
+import { commentRootOf } from '@stufftr/core/comments';
+import { filterLatestAddressableEvents } from '@stufftr/core/nip33';
 import {
   type NostrPostManifest,
   STANDARD_KIND1_POST_MANIFEST,
   type UnsignedNostrEvent,
-} from '@nostr-post/core/types';
-import type { SignedEvent } from '@nostr-post/signer';
+} from '@stufftr/core/types';
+import type { SignedEvent } from '@stufftr/signer';
 import type { ReplyTarget } from './replies';
 
 /** An addressable event's address (`kind:pubkey:d`); undefined for other events */

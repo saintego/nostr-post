@@ -24,9 +24,9 @@ export function ArtistComposer({
     <>
       <h2>{dTag ? 'Edit a musician' : 'Add an artist'}</h2>
       {additions && (
-        <p className="np-hint">Links from the gig are added below: check them and publish.</p>
+        <p className="str-hint">Links from the gig are added below: check them and publish.</p>
       )}
-      <nostr-wiki-composer
+      <str-wiki-composer
         manifest={ARTIST_MANIFEST}
         entityId={dTag}
         prefill={prefill}

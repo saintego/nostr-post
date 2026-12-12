@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Text normalization
+ * @stufftr/core - Text normalization
  *
  * One place for turning names into identifiers and words: NIP-54 d-tags (wiki entities), slugs
  * (list d-tags) and comparable words (finding similar titles). Identifiers made with these are

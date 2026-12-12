@@ -1,5 +1,5 @@
 /**
- * @nostr-post/article - Finding articles on relays, and what a list shows of one. No DOM
+ * @stufftr/article - Finding articles on relays, and what a list shows of one. No DOM
  * dependencies.
  */
 

@@ -1,5 +1,5 @@
 /**
- * <np-drop-zone>: where files are chosen or dropped. A Choose button (`label`) over a hint, in a
+ * <str-drop-zone>: where files are chosen or dropped. A Choose button (`label`) over a hint, in a
  * dashed area that takes dropped files. It opens the browser's file picker itself (`accept`,
  * `multiple`) and fires `files` (detail: File[]); with `pick="none"` the button fires `choose`
  * instead, for a caller that opens its own. No media logic: what the files are for is the
@@ -10,12 +10,12 @@ import { html } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { dropZoneStyles } from './dropZoneStyles';
 import { icon } from './icon';
-import { NpElement } from './npElement';
-import { npStyles } from './styles';
+import { StrElement } from './strElement';
+import { strStyles } from './styles';
 
-@customElement('np-drop-zone')
-export class NpDropZone extends NpElement {
-  static override styles = [...npStyles, dropZoneStyles];
+@customElement('str-drop-zone')
+export class StrDropZone extends StrElement {
+  static override styles = [...strStyles, dropZoneStyles];
 
   /** The button's text, e.g. "Choose photos or videos" */
   @property() label = '';
@@ -63,7 +63,7 @@ export class NpDropZone extends NpElement {
       ${icon('upload')}
       <button
         type="button"
-        class="np-button np-filled np-small"
+        class="str-button str-filled str-small"
         part="button primary"
         ?disabled=${this.disabled}
         @click=${() => this._choose()}
@@ -88,6 +88,6 @@ export class NpDropZone extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-drop-zone': NpDropZone;
+    'str-drop-zone': StrDropZone;
   }
 }

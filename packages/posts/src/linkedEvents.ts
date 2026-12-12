@@ -1,8 +1,8 @@
 /** A post's linked events: the author's events of the manifest's other kinds that refer to it */
 
-import { getManifestAvailableKinds } from '@nostr-post/core/manifestMappings';
-import type { DisplayableEvent, NostrPostManifest } from '@nostr-post/core/types';
-import { fetchEvents } from '@nostr-post/signer';
+import { getManifestAvailableKinds } from '@stufftr/core/manifestMappings';
+import type { DisplayableEvent, NostrPostManifest } from '@stufftr/core/types';
+import { fetchEvents } from '@stufftr/signer';
 
 // Module state: found events by post id, for the session
 const found = new Map<string, DisplayableEvent[]>();

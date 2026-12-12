@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-qr",
+  "name": "@stufftr/plugin-qr",
   "version": "0.1.0",
-  "description": "QR codes for nostr-post: payment and share URIs (lightning:, bitcoin:, nostr:, https:) as SVG, made locally",
+  "description": "QR codes for stufftr: payment and share URIs (lightning:, bitcoin:, nostr:, https:) as SVG, made locally",
   "type": "module",
   "exports": {
     ".": {
@@ -31,8 +31,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3",
     "uqr": "^0.1.3"
   },

@@ -1,7 +1,7 @@
 /**
- * @nostr-post/plugin-links - <np-links-view> and <np-links-input>
+ * @stufftr/plugin-links - <str-links-view> and <str-links-input>
  *
- * The view shows a field's links (`.value`: a link, an entry, or a list), each as <np-link>: a
+ * The view shows a field's links (`.value`: a link, an entry, or a list), each as <str-link>: a
  * player, a site's button, a QR code or a link, by the rules. With `metadata.layout: 'cards'`
  * (or `grid-items`, which also makes the cards items of the parent's grid) each link is a card.
  * The input edits them: each link as its preview with Edit and Remove; Edit shows its text box
@@ -9,8 +9,8 @@
  * its label, icon and description. "Add link" for more with `metadata.multiple`.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
@@ -27,9 +27,9 @@ import './link';
 import { DEFAULT_LINKS_MESSAGES, type LinksMessages } from './linksMessages';
 import { linksStyles } from './linksStyles';
 
-@customElement('np-links-view')
-export class NpLinksView extends NpElement {
-  static override styles = [...npStyles, linksStyles];
+@customElement('str-links-view')
+export class StrLinksView extends StrElement {
+  static override styles = [...strStyles, linksStyles];
 
   @property({ attribute: false }) value?: unknown;
   @property({ attribute: false }) field?: PostField;
@@ -43,13 +43,13 @@ export class NpLinksView extends NpElement {
     const cards = this.gridItems || this.field?.metadata?.layout === 'cards';
     return html`<div class=${cards ? 'cards' : 'embeds'}>
       ${entries.map(
-        (entry) => html`<np-link
+        (entry) => html`<str-link
           .entry=${entry}
           .field=${this.field}
           .card=${cards}
           .messages=${this.messages}
           exportparts="card, link, button, menu"
-        ></np-link>`
+        ></str-link>`
       )}
     </div>`;
   }
@@ -62,9 +62,9 @@ interface Row extends LinkEntry {
   details?: boolean;
 }
 
-@customElement('np-links-input')
-export class NpLinksInput extends NpElement {
-  static override styles = [...npStyles, linksStyles];
+@customElement('str-links-input')
+export class StrLinksInput extends StrElement {
+  static override styles = [...strStyles, linksStyles];
 
   @property({ attribute: false }) value?: unknown;
   @property({ attribute: false }) field?: PostField;
@@ -97,7 +97,7 @@ export class NpLinksInput extends NpElement {
       .map(({ editing: _, details: __, ...entry }) => storedEntry(entry));
     const value = kept.length === 0 ? undefined : this._multiple ? kept : kept[0];
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', { detail: { value }, bubbles: true, composed: true })
+      new CustomEvent('str-value-changed', { detail: { value }, bubbles: true, composed: true })
     );
   }
 
@@ -118,16 +118,16 @@ export class NpLinksInput extends NpElement {
     const m = this._m;
     const view = viewLink(row.url, linkRules(this.field));
     return html`<div class="link-row" part="item">
-      <np-link .entry=${row} .field=${this.field} .messages=${this.messages} hide-menu></np-link>
+      <str-link .entry=${row} .field=${this.field} .messages=${this.messages} hide-menu></str-link>
       ${
         view.rule?.provider === 'bandcamp' && view.format !== 'embed'
-          ? html`<p class="np-hint">${m.bandcampHint}</p>`
+          ? html`<p class="str-hint">${m.bandcampHint}</p>`
           : nothing
       }
-      <div class="np-toolbar">
+      <div class="str-toolbar">
         <button
           type="button"
-          class="np-button np-small"
+          class="str-button str-small"
           part="button"
           @click=${() => this._update(rows, index, { editing: true })}
         >
@@ -135,7 +135,7 @@ export class NpLinksInput extends NpElement {
         </button>
         <button
           type="button"
-          class="np-button np-small np-text np-danger"
+          class="str-button str-small str-text str-danger"
           part="button"
           @click=${() => this._emit(rows.filter((_, i) => i !== index))}
         >
@@ -149,7 +149,7 @@ export class NpLinksInput extends NpElement {
     const m = this._m;
     const text = (key: 'label' | 'icon' | 'description', placeholder: string, cls = '') =>
       html`<input
-        class="np-input ${cls}"
+        class="str-input ${cls}"
         part="input"
         placeholder=${placeholder}
         aria-label=${placeholder}
@@ -159,7 +159,7 @@ export class NpLinksInput extends NpElement {
     return html`<div class="link-row">
       <div class="row">
         <input
-          class="np-input"
+          class="str-input"
           part="input"
           type="text"
           inputmode="url"
@@ -185,13 +185,13 @@ export class NpLinksInput extends NpElement {
             </div>`
           : nothing
       }
-      <div class="np-toolbar">
+      <div class="str-toolbar">
         ${
           row.details
             ? nothing
             : html`<button
                 type="button"
-                class="np-button np-small np-text"
+                class="str-button str-small str-text"
                 part="button"
                 @click=${() => this._update(rows, index, { details: true })}
               >
@@ -202,7 +202,7 @@ export class NpLinksInput extends NpElement {
           row.url.trim()
             ? html`<button
                 type="button"
-                class="np-button np-small"
+                class="str-button str-small"
                 part="button"
                 @click=${() => this._update(rows, index, { editing: false, details: false })}
               >
@@ -214,7 +214,7 @@ export class NpLinksInput extends NpElement {
           rows.length > 1
             ? html`<button
                 type="button"
-                class="np-button np-small np-text np-danger"
+                class="str-button str-small str-text str-danger"
                 part="button"
                 @click=${() => this._emit(rows.filter((_, i) => i !== index))}
               >
@@ -240,7 +240,7 @@ export class NpLinksInput extends NpElement {
           ? html`<div>
               <button
                 type="button"
-                class="np-button np-small"
+                class="str-button str-small"
                 part="button"
                 @click=${() => {
                   this._rows = [...rows, { url: '', editing: true }];
@@ -257,7 +257,7 @@ export class NpLinksInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-links-view': NpLinksView;
-    'np-links-input': NpLinksInput;
+    'str-links-view': StrLinksView;
+    'str-links-input': StrLinksInput;
   }
 }

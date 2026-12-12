@@ -1,5 +1,5 @@
 /**
- * Standalone field rendering helpers for <nostr-post-composer>.
+ * Standalone field rendering helpers for <str-post-composer>.
  *
  * Extracted from the composer class so the HTML / plugin-dispatch logic lives
  * in its own file, separate from lifecycle, state, and event publishing.
@@ -7,16 +7,16 @@
 
 import type { Completer } from './composerCompletion';
 import './composerCompletion';
-import { fieldDescription, fieldLabel } from '@nostr-post/core/manifest';
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { fieldDescription, fieldLabel } from '@stufftr/core/manifest';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import type {
   FieldActionContext,
   FieldActionSetting,
   NostrUIPlugin,
   TextareaEventContext,
-} from '@nostr-post/plugins/types';
-import { iconOrText } from '@nostr-post/ui/web';
+} from '@stufftr/plugins/types';
+import { iconOrText } from '@stufftr/ui/web';
 import { html, nothing, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
@@ -140,7 +140,7 @@ export function renderFieldInput(
         .error=${ctx.errors[field.id]}
         .pubkey=${ctx.pubkey}
         .uploadLater=${ctx.uploadLater ?? false}
-        @np-value-changed=${(e: CustomEvent) => ctx.onFieldChange(field.id, e.detail.value)}
+        @str-value-changed=${(e: CustomEvent) => ctx.onFieldChange(field.id, e.detail.value)}
       ></${tag}>`;
     }
   }
@@ -199,14 +199,14 @@ function renderTextarea(
   const handlers = getTextareaEventHandlers(field, ctx);
   const completers = getTextareaCompleters(field, ctx);
   if (completers.length > 0) {
-    return html`<np-completing-textarea
+    return html`<str-completing-textarea
         .value=${String(value)}
         .completers=${completers}
         .onInput=${(text: string) => ctx.onFieldChange(field.id, text)}
         .onPaste=${handlers.onPaste}
         .onDrop=${handlers.onDrop}
         .messages=${ctx.completionMessages ?? {}}
-      ></np-completing-textarea>`;
+      ></str-completing-textarea>`;
   }
 
   return html`<textarea
@@ -346,11 +346,11 @@ function renderFieldToolbar(
       ${actions.map(({ setting, ...action }) =>
         // An action with a choice opens a panel with it (e.g. Add media and its photo quality)
         setting
-          ? html`<np-field-action-panel .action=${{ ...action, setting }}></np-field-action-panel>`
+          ? html`<str-field-action-panel .action=${{ ...action, setting }}></str-field-action-panel>`
           : html`
               <button
                 type="button"
-                class="field-action np-icon-button"
+                class="field-action str-icon-button"
                 part="button"
                 title=${action.label}
                 aria-label=${action.label}
@@ -365,7 +365,7 @@ function renderFieldToolbar(
         return html`
           <button
             type="button"
-            class="field-action np-icon-button ${isExpanded ? 'np-selected' : ''}"
+            class="field-action str-icon-button ${isExpanded ? 'str-selected' : ''}"
             part="button"
             aria-pressed=${isExpanded}
             title=${label}
@@ -417,12 +417,12 @@ export function renderField(
       class="field ${readonly ? 'field-readonly' : ''}"
       style="${isHidden ? 'display: none;' : ''}"
     >
-      <label class="np-label ${isRequired ? 'np-required' : ''}" part="label">${label}</label>
-      ${description ? html`<div class="np-hint" part="hint">${description}</div>` : nothing}
+      <label class="str-label ${isRequired ? 'str-required' : ''}" part="label">${label}</label>
+      ${description ? html`<div class="str-hint" part="hint">${description}</div>` : nothing}
       ${toolbar}
       ${readonly ? renderFieldView(field, value) : renderFieldInput(field, value, ctx)}
       ${readonly ? nothing : renderAttachedExpandedFields(field, ctx)}
-      ${error ? html`<div class="np-field-error" part="error">${error}</div>` : nothing}
+      ${error ? html`<div class="str-field-error" part="error">${error}</div>` : nothing}
     </div>
   `;
 }
@@ -440,7 +440,7 @@ export function renderExpandableField(field: PostField, ctx: FieldRenderContext)
     <div class="expandable-field">
       <button
         type="button"
-        class="np-chip ${isExpanded ? 'np-selected' : ''}"
+        class="str-chip ${isExpanded ? 'str-selected' : ''}"
         part="chip"
         aria-pressed=${isExpanded}
         @click=${() => ctx.onToggleExpanded(field.id)}

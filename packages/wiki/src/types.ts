@@ -1,4 +1,4 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 
 /**
  * Template configuration for auto-generating the wiki event's title tag and

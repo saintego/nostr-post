@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-reference",
+  "name": "@stufftr/plugin-reference",
   "version": "0.1.0",
-  "description": "Reference/link plugin for nostr-post (r tags + URL auto-extraction)",
+  "description": "Reference/link plugin for stufftr (r tags + URL auto-extraction)",
   "type": "module",
   "exports": {
     ".": {
@@ -29,9 +29,9 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/plugin-media": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/plugin-media": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3",
     "nostr-tools": "^2.26.0"
   },

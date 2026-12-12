@@ -1,12 +1,12 @@
-/** Styles of <nostr-post-storage> (colors from the --np-* tokens, light and dark) */
+/** Styles of <str-post-storage> (colors from the --str-* tokens, light and dark) */
 
 import { css } from 'lit';
 
 export const storageStyles = css`
   :host {
     display: block;
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface);
+    font-size: var(--str-text-md);
+    color: var(--str-color-on-surface);
   }
   ul {
     list-style: none;
@@ -18,7 +18,7 @@ export const storageStyles = css`
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
     padding-inline: 0;
   }
   .label {
@@ -26,14 +26,14 @@ export const storageStyles = css`
   }
   .amount,
   .note {
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
   }
   .summary {
     display: flex;
     flex-direction: column;
-    gap: var(--np-space-2);
-    margin-bottom: var(--np-space-3);
+    gap: var(--str-space-2);
+    margin-bottom: var(--str-space-3);
   }
   .confirm,
   .full {
@@ -42,9 +42,9 @@ export const storageStyles = css`
   .limit {
     display: flex;
     align-items: center;
-    gap: var(--np-space-1);
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    gap: var(--str-space-1);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
   }
   .limit input {
     width: 5rem;

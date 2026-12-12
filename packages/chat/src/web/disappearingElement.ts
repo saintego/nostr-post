@@ -1,35 +1,35 @@
 /**
- * <np-chat-disappearing>: how long a conversation's messages stay, and the user's choice where they
+ * <str-chat-disappearing>: how long a conversation's messages stay, and the user's choice where they
  * may change it. Parts: `error`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { Chat } from '../chat';
 import { DISAPPEAR_CHOICES, type Disappearing } from '../disappearing';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 
-@customElement('np-chat-disappearing')
-export class NpChatDisappearing extends NpElement {
+@customElement('str-chat-disappearing')
+export class StrChatDisappearing extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       p {
-        margin: 0 0 var(--np-space-3);
+        margin: 0 0 var(--str-space-3);
       }
       fieldset {
         display: flex;
         flex-direction: column;
-        gap: var(--np-space-2);
-        margin: 0 0 var(--np-space-3);
+        gap: var(--str-space-2);
+        margin: 0 0 var(--str-space-3);
         padding: 0;
         border: 0;
       }
       .option {
         display: flex;
         align-items: center;
-        gap: var(--np-space-2);
+        gap: var(--str-space-2);
       }
     `,
   ];
@@ -90,15 +90,15 @@ export class NpChatDisappearing extends NpElement {
                   >`
               )}
             </fieldset>`
-          : html`<p class="np-hint">${m.historyAdmins}</p>`
+          : html`<p class="str-hint">${m.historyAdmins}</p>`
       }
-      <p class="np-hint">${isPublic ? m.disappearPublic : m.disappearKept}</p>
-      ${this._error ? html`<div class="np-message np-error" part="error" role="alert">${this._error}</div>` : nothing}`;
+      <p class="str-hint">${isPublic ? m.disappearPublic : m.disappearKept}</p>
+      ${this._error ? html`<div class="str-message str-error" part="error" role="alert">${this._error}</div>` : nothing}`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-disappearing': NpChatDisappearing;
+    'str-chat-disappearing': StrChatDisappearing;
   }
 }

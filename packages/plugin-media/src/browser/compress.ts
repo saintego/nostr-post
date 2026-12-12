@@ -3,6 +3,7 @@
  * (remembered in localStorage across fields and visits).
  */
 
+import { moveLegacyKeys } from '@stufftr/signer';
 import {
   isCompressibleImage,
   isMediaQuality,
@@ -12,11 +13,12 @@ import {
   scaledSize,
 } from '../core';
 
-const QUALITY_KEY = 'nostr-post:media-quality';
+const QUALITY_KEY = 'stufftr:media-quality';
 
 /** The user's last quality choice, else the field's `quality`, else 'mid' */
 export function preferredQuality(config: MediaPluginConfig = {}): MediaQuality {
   try {
+    moveLegacyKeys();
     const saved = globalThis.localStorage?.getItem(QUALITY_KEY);
     if (isMediaQuality(saved)) return saved;
   } catch {

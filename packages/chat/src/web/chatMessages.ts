@@ -1,6 +1,6 @@
 /** User-facing text of the chat elements, with English defaults apps override (`messages`) */
 
-import type { MarkdownFormat } from '@nostr-post/plugin-markdown';
+import type { MarkdownFormat } from '@stufftr/plugin-markdown';
 import type { SecurityLevel } from '../types';
 
 export interface ChatMessages {
@@ -122,7 +122,7 @@ export interface ChatMessages {
   disappearPublic: string;
   disappearKept: string;
   history: string;
-  /** A group's private posts (`<np-chat-posts>`) */
+  /** A group's private posts (`<str-chat-posts>`) */
   posts: string;
   postsAbout: string;
   postsOpening: string;

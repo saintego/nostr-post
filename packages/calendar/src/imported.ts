@@ -1,5 +1,5 @@
 /**
- * @nostr-post/calendar - Events already imported from a page
+ * @stufftr/calendar - Events already imported from a page
  *
  * An imported event names its source with NIP-48's proxy tag and links it as an `r` tag
  * (CALENDAR_EVENT_MANIFEST's Source field). Relays only index single-letter tags, so they're
@@ -8,8 +8,8 @@
  * user can RSVP to the one already there instead. No DOM dependencies.
  */
 
-import { proxyOf } from '@nostr-post/core/proxy';
-import { ALL_DAY_EVENT_KIND, TIMED_EVENT_KIND } from '@nostr-post/plugin-date';
+import { proxyOf } from '@stufftr/core/proxy';
+import { ALL_DAY_EVENT_KIND, TIMED_EVENT_KIND } from '@stufftr/plugin-date';
 import { type CalendarEventLike, latestByAddress } from './agenda';
 
 /** A page's URL as compared: no `www.`, trailing slash or fragment, lowercase scheme and host */

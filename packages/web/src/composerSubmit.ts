@@ -1,14 +1,14 @@
 /**
- * <nostr-post-composer>'s submit area and plugins' publish summaries. The publishing itself is
- * `@nostr-post/posts` (validateAndCoordinate, publishWithHooks, …).
+ * <str-post-composer>'s submit area and plugins' publish summaries. The publishing itself is
+ * `@stufftr/posts` (validateAndCoordinate, publishWithHooks, …).
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { publishSummaries } from '@nostr-post/plugins/publish';
-import type { PublishWithHooksResult } from '@nostr-post/posts';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { publishSummaries } from '@stufftr/plugins/publish';
+import type { PublishWithHooksResult } from '@stufftr/posts';
 import { html, type TemplateResult } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
-import '@nostr-post/local/web/spaces';
+import '@stufftr/local/web/spaces';
 import type { ComposerMessages } from './composerMessages';
 import { composerSpace, type SpaceComposer } from './composerSpace';
 
@@ -30,7 +30,7 @@ export const renderPublishSummaries = (
     return staticHtml`<${tag}
       .value=${value}
       .field=${field}
-      @np-value-changed=${(e: CustomEvent) => onFieldChange(field.id, e.detail.value)}
+      @str-value-changed=${(e: CustomEvent) => onFieldChange(field.id, e.detail.value)}
     ></${tag}>`;
   });
 
@@ -74,7 +74,7 @@ const renderSendAt = (sendAt: NonNullable<SubmitAreaState['sendAt']>, m: Compose
   html`<label class="send-at">
     ${m.sendAt}
     <input
-      class="np-input"
+      class="str-input"
       part="input"
       type="datetime-local"
       .value=${sendAt.value === undefined ? '' : localInput(sendAt.value)}
@@ -83,7 +83,7 @@ const renderSendAt = (sendAt: NonNullable<SubmitAreaState['sendAt']>, m: Compose
         sendAt.onChange(value ? Math.floor(new Date(value).getTime() / 1000) : undefined);
       }}
     />
-    <span class="np-hint">${m.sendAtHint}</span>
+    <span class="str-hint">${m.sendAtHint}</span>
   </label>`;
 
 /** The submit button with the running step, the last error and invalid fields next to it */
@@ -95,18 +95,18 @@ export const renderSubmitArea = (state: SubmitAreaState) => {
   return html`
     ${
       composer?.autoPublish
-        ? html`<nostr-post-destination
+        ? html`<str-post-destination
             exportparts="container, label, input"
             .value=${composerSpace(composer)}
             @destination-change=${(e: CustomEvent<string>) => (composer.space = e.detail)}
-          ></nostr-post-destination>`
+          ></str-post-destination>`
         : ''
     }
     ${state.sendAt ? renderSendAt(state.sendAt, m) : ''}
-    <div class="composer-actions np-toolbar" part="actions">
+    <div class="composer-actions str-toolbar" part="actions">
       <button
         type="submit"
-        class="np-button np-filled"
+        class="str-button str-filled"
         part="button primary"
         ?disabled=${state.isSubmitting || state.isResolvingManifestRef}
       >
@@ -116,7 +116,7 @@ export const renderSubmitArea = (state: SubmitAreaState) => {
         state.onSaveDraft
           ? html`<button
               type="button"
-              class="np-button"
+              class="str-button"
               part="button"
               ?disabled=${state.isSubmitting}
               @click=${state.onSaveDraft}
@@ -125,15 +125,15 @@ export const renderSubmitArea = (state: SubmitAreaState) => {
             </button>`
           : ''
       }
-      ${state.isSubmitting && state.step ? html`<span class="np-hint">${state.step}</span>` : ''}
+      ${state.isSubmitting && state.step ? html`<span class="str-hint">${state.step}</span>` : ''}
     </div>
     ${
       state.invalidFields.length > 0
-        ? html`<div class="np-message np-error" part="error" role="alert">
+        ? html`<div class="str-message str-error" part="error" role="alert">
             ${m.invalidFields} ${state.invalidFields.join(', ')}
           </div>`
         : ''
     }
-    ${state.error ? html`<div class="np-message np-error" part="error" role="alert">${state.error}</div>` : ''}
+    ${state.error ? html`<div class="str-message str-error" part="error" role="alert">${state.error}</div>` : ''}
   `;
 };

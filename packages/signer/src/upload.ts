@@ -9,7 +9,7 @@ import {
   normalizeServer,
   nostrAuthorization,
   readBlobDescriptor,
-} from '@nostr-post/core/blossom';
+} from '@stufftr/core/blossom';
 
 /**
  * Why an upload failed: no connection (`network`), no progress for a while (`stalled`), the

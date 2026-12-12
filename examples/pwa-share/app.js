@@ -1,11 +1,11 @@
-// Share into a post: the app (plain JavaScript, nostr-post's split modules from this site's root:
-// GitHub Pages, PR previews; elsewhere https://saintego.github.io/nostr-post/split/…).
-// - Post presets (@nostr-post/posts, /web): a composer's setup under a name: its post type, the
+// Share into a post: the app (plain JavaScript, stufftr's split modules from this site's root:
+// GitHub Pages, PR previews; elsewhere https://stufftr-org.github.io/kit/split/…).
+// - Post presets (@stufftr/posts, /web): a composer's setup under a name: its post type, the
 //   values filled in first and the composer's options (fixed and hidden fields, relays, "Upload
 //   later"…), picked here and when something is shared into the app; synced between the user's
 //   devices with the drafts (split/sync.js), or kept on this one. The options form is generated
 //   from the composer's attributes, so a new attribute shows up here by itself.
-// - Shares (@nostr-post/pwa): the shared text and link go into the preset's fields, photos into
+// - Shares (@stufftr/pwa): the shared text and link go into the preset's fields, photos into
 //   its media field.
 import {
   addFilesToComposer,

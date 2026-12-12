@@ -3,8 +3,8 @@
  * (kind 1059), so relays see neither the author nor the text.
  */
 
-import { ok, type Result } from '@nostr-post/local';
-import type { SignedEvent } from '@nostr-post/signer';
+import { ok, type Result } from '@stufftr/local';
+import type { SignedEvent } from '@stufftr/signer';
 import * as nip44 from 'nostr-tools/nip44';
 import { finalizeEvent, generateSecretKey, verifyEvent } from 'nostr-tools/pure';
 import { now, parseRumor } from './rumor';

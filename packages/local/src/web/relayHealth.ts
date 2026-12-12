@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/web/relay-health - the relay health notice <nostr-post-relay-health>, on
+ * @stufftr/local/web/relay-health - the relay health notice <str-post-relay-health>, on
  * its own so apps that don't show it don't load it
  */
 

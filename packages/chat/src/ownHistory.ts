@@ -4,7 +4,7 @@
  * the user signs out, the browser's chat keys wait there too, for one browser to take back.
  */
 
-import type { Result, SettingsStore, SyncPart } from '@nostr-post/local';
+import type { Result, SettingsStore, SyncPart } from '@stufftr/local';
 import {
   currentSecret,
   deriveKey,
@@ -12,7 +12,7 @@ import {
   isGenerationSecret,
   type KeyRing,
   mergeRings,
-} from '@nostr-post/local/private';
+} from '@stufftr/local/private';
 import type { Chat } from './chat';
 import { isExpired } from './disappearing';
 import { type HistoryLog, historyLog, type OpenRows } from './historyLog';

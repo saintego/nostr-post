@@ -1,4 +1,4 @@
-// Entity manifests for plugins (@nostr-post/plugins/entities)
+// Entity manifests for plugins (@stufftr/plugins/entities)
 import './entityManifests';
 
 export { normalizeDTag } from './normalizeDTag';
@@ -15,12 +15,12 @@ export {
   entityCreatorFor,
   registerEntityCreator,
 } from './creators';
-// Event actions live in @nostr-post/plugins, where plugins register them
+// Event actions live in @stufftr/plugins, where plugins register them
 export {
   type EventAction,
   eventActionsFor,
   registerEventAction,
-} from '@nostr-post/plugins/entities';
+} from '@stufftr/plugins/entities';
 export { type ExternalIdLink, entityLinks, externalIdLink } from './externalIds';
 export { linkFromTemplate, manifestLinks } from './links';
 

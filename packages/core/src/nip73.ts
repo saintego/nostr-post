@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - NIP-73 external content IDs: the `k` tag next to `i` tags
+ * @stufftr/core - NIP-73 external content IDs: the `k` tag next to `i` tags
  *
  * NIP-73 pairs each `i` tag (an external ID) with a `k` tag naming its kind, so relays can
  * return every event about, e.g., any country (`#k: ["iso3166"]`). The kind is the ID's

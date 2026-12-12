@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/web - The browser's outbox and running it
+ * @stufftr/local/web - The browser's outbox and running it
  *
  * `browserOutbox()` is the page's one outbox, in IndexedDB, with the jobs packages register
  * (`registerOutboxJobs`, e.g. plugin-media's upload). `startOutboxRunner` sends what's due:
@@ -7,7 +7,7 @@
  * comes online or the connection changes.
  */
 
-import { getPublicKey } from '@nostr-post/signer';
+import { getPublicKey } from '@stufftr/signer';
 import { createOutbox, type Outbox, type OutboxJobs } from '../outbox';
 import { combineStorage, type OutboxItemStore } from '../storage';
 import { connectionConditions, networkInformation } from './connection';

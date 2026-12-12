@@ -1,5 +1,5 @@
 /**
- * @nostr-post/react - useNostrAuth hook
+ * @stufftr/react - useNostrAuth hook
  *
  * Manages authentication state with nostr-login or NIP-07 extensions
  */

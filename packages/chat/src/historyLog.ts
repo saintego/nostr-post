@@ -3,7 +3,7 @@
  * the keys reads. An entry has a name; writing it again replaces it.
  */
 
-import { fail, ok, type Result } from '@nostr-post/local';
+import { fail, ok, type Result } from '@stufftr/local';
 import {
   currentSecret,
   type GenerationKeys,
@@ -13,8 +13,8 @@ import {
   type SpaceKeyProvider,
   unwrapEvent,
   wrapEvent,
-} from '@nostr-post/local/private';
-import type { SignedEvent } from '@nostr-post/signer';
+} from '@stufftr/local/private';
+import type { SignedEvent } from '@stufftr/signer';
 import { finalizeEvent } from 'nostr-tools/pure';
 
 const ENTRY_KIND = 30078;

@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-media",
+  "name": "@stufftr/plugin-media",
   "version": "0.1.0",
-  "description": "Media upload & preview plugin for nostr-post",
+  "description": "Media upload & preview plugin for stufftr",
   "type": "module",
   "exports": {
     ".": {
@@ -35,12 +35,12 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/local": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/posts": "workspace:*",
-    "@nostr-post/signer": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/local": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/posts": "workspace:*",
+    "@stufftr/signer": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {

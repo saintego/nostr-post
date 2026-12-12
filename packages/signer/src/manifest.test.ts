@@ -1,5 +1,5 @@
-import { buildManifestATag, manifestLabelTags, manifestToEvent } from '@nostr-post/core/nip78';
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import { buildManifestATag, manifestLabelTags, manifestToEvent } from '@stufftr/core/nip78';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import type { Mock } from 'vitest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

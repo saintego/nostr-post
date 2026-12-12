@@ -8,15 +8,15 @@ import { String as EvoluString, id, NonEmptyTrimmedString100 } from '@evolu/comm
 
 export const localSyncSchema = {
   /** An outbox item (a draft by default), as JSON; `itemId` is the item's own id */
-  npOutboxItem: {
-    id: id('NpOutboxItem'),
+  strOutboxItem: {
+    id: id('StrOutboxItem'),
     itemId: NonEmptyTrimmedString100,
     pubkey: NonEmptyTrimmedString100,
     json: EvoluString,
   },
   /** A setting the app syncs: its name and JSON value */
-  npSetting: {
-    id: id('NpSetting'),
+  strSetting: {
+    id: id('StrSetting'),
     name: NonEmptyTrimmedString100,
     value: EvoluString,
   },

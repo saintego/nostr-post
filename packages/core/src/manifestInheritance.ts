@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Manifest inheritance (`extends`)
+ * @stufftr/core - Manifest inheritance (`extends`)
  *
  * Merges a child manifest onto its parent. Pure functions over immutable data.
  */

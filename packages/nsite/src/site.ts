@@ -1,7 +1,7 @@
 /** Site events (NIP-5A): their tags, aggregate hash and addresses. Pure, but for the hashing. */
 
-import type { NostrTag, UnsignedNostrEvent } from '@nostr-post/core/types';
-import { sha256Hex } from '@nostr-post/signer';
+import type { NostrTag, UnsignedNostrEvent } from '@stufftr/core/types';
+import { sha256Hex } from '@stufftr/signer';
 
 /** A named site: addressable, `d` is its name */
 export const NAMED_SITE_KIND = 35128;

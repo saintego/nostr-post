@@ -1,5 +1,5 @@
-import { decodeNaddr } from '@nostr-post/core/nip19';
-import type { SignedEvent } from '@nostr-post/signer';
+import { decodeNaddr } from '@stufftr/core/nip19';
+import type { SignedEvent } from '@stufftr/signer';
 import { describe, expect, it } from 'vitest';
 import { rawEventData } from './rawEvent';
 

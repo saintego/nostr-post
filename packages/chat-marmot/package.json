@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/chat-marmot",
+  "name": "@stufftr/chat-marmot",
   "version": "0.1.0",
-  "description": "Marmot (MLS) transport for @nostr-post/chat: end-to-end encrypted private chats and groups. Experimental: marmot-ts is alpha software",
+  "description": "Marmot (MLS) transport for @stufftr/chat: end-to-end encrypted private chats and groups. Experimental: marmot-ts is alpha software",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -38,9 +38,9 @@
   "license": "MIT",
   "dependencies": {
     "@internet-privacy/marmot-ts": "0.9.0",
-    "@nostr-post/chat": "workspace:*",
-    "@nostr-post/local": "workspace:*",
-    "@nostr-post/signer": "workspace:*"
+    "@stufftr/chat": "workspace:*",
+    "@stufftr/local": "workspace:*",
+    "@stufftr/signer": "workspace:*"
   },
   "devDependencies": {
     "nostr-tools": "^2.26.0",

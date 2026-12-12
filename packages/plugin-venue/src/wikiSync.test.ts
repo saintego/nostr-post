@@ -3,20 +3,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureVenuePlugin } from './googleEmbed';
 
 vi.mock('./osm', () => ({ fetchOsmElement: vi.fn() }));
-vi.mock('@nostr-post/signer', () => ({
+vi.mock('@stufftr/signer', () => ({
   fetchEvents: vi.fn(),
   signEvent: vi.fn(async (event: object) => ({ ...event, id: 'new', pubkey: 'me', sig: 'sig' })),
   publishToRelays: vi.fn(async () => ({ success: 1, failed: 0, results: [] })),
   getPublishRelays: vi.fn(async (_pk: string, relays: string[]) => relays),
 }));
-vi.mock('@nostr-post/wiki', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@nostr-post/wiki')>()),
+vi.mock('@stufftr/wiki', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@stufftr/wiki')>()),
   fetchEntityVersions: vi.fn(async () => []),
   checkEntityDTag: vi.fn(async () => 'free'),
 }));
 
-import { fetchEvents, signEvent } from '@nostr-post/signer';
-import { checkEntityDTag, fetchEntityVersions, registerEntityManifest } from '@nostr-post/wiki';
+import { fetchEvents, signEvent } from '@stufftr/signer';
+import { checkEntityDTag, fetchEntityVersions, registerEntityManifest } from '@stufftr/wiki';
 import { osm, venue, venueManifest } from './fixtures.testHelpers';
 import { fetchOsmElement } from './osm';
 import { syncVenueEntity } from './wikiSync';

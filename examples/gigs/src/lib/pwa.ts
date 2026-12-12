@@ -1,10 +1,10 @@
 /**
- * Gigs as an installed app (@nostr-post/pwa): the service worker (in the build; the dev server
+ * Gigs as an installed app (@stufftr/pwa): the service worker (in the build; the dev server
  * has none), and shares from other apps: a gig's post, link or poster opens Add a gig with it.
  */
 
-import { type SharedPayload, sharedText } from '@nostr-post/pwa';
-import { onShare, registerServiceWorker } from '@nostr-post/pwa/browser';
+import { type SharedPayload, sharedText } from '@stufftr/pwa';
+import { onShare, registerServiceWorker } from '@stufftr/pwa/browser';
 
 export interface GigShare {
   text: string;

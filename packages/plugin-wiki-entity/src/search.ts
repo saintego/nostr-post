@@ -1,13 +1,13 @@
-import { nip50Search } from '@nostr-post/core/nip50';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { fetchEvents } from '@nostr-post/signer';
+import { nip50Search } from '@stufftr/core/nip50';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { fetchEvents } from '@stufftr/signer';
 import {
   DEFAULT_WIKI_RELAYS,
   defaultResolver,
   groupByDTag,
   WIKI_KIND,
   type WikiEvent,
-} from '@nostr-post/wiki';
+} from '@stufftr/wiki';
 import { entityTypeAffixes, entityTypeDTag, matchesEntityQuery, matchesEntityType } from './core';
 
 /** One matching entity: its resolved (shown) version and how many versions were found */

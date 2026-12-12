@@ -1,9 +1,9 @@
-import { fieldDescription, fieldLabel } from '@nostr-post/core/manifest';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { eventActionsFor } from '@nostr-post/plugins/entities';
-import { loadPluginsFor } from '@nostr-post/plugins/registry';
-import { type EventManifest, fetchEvents, fetchManifestForEvent } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { fieldDescription, fieldLabel } from '@stufftr/core/manifest';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { eventActionsFor } from '@stufftr/plugins/entities';
+import { loadPluginsFor } from '@stufftr/plugins/registry';
+import { type EventManifest, fetchEvents, fetchManifestForEvent } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -29,9 +29,9 @@ import { viewStyles } from './wikiViewStyles';
 /** Resolving the newest version needs every relay's versions, not the first answer */
 const ALL_RELAYS = { waitForAll: true, relayTimeoutMs: 5000 };
 
-@customElement('nostr-wiki-view')
-export class NostrWikiView extends NpElement {
-  static override styles = [...npStyles, viewStyles];
+@customElement('str-wiki-view')
+export class NostrWikiView extends StrElement {
+  static override styles = [...strStyles, viewStyles];
   @property({ type: String, attribute: 'entity-id' })
   entityId?: string;
 
@@ -221,7 +221,7 @@ export class NostrWikiView extends NpElement {
   }
 
   /**
-   * The manifest's field plugins (where an app has `@nostr-post/web`'s autoload): the page is read
+   * The manifest's field plugins (where an app has `@stufftr/web`'s autoload): the page is read
    * again with them (their text formats, e.g. hashtags in the lead), and their views show it
    * (Markdown text, players)
    */
@@ -302,13 +302,13 @@ export class NostrWikiView extends NpElement {
   }
 
   /**
-   * The page's "⋯" menu, as posts have. The element is `@nostr-post/web`'s, which this package
+   * The page's "⋯" menu, as posts have. The element is `@stufftr/web`'s, which this package
    * doesn't depend on: without it nothing shows
    */
   private _renderMenu(event: WikiEvent) {
     return this.hideMenu || !event.sig
       ? nothing
-      : html`<nostr-post-menu .event=${event}></nostr-post-menu>`;
+      : html`<str-post-menu .event=${event}></str-post-menu>`;
   }
 
   /** Plugins' controls for this entity type (registerEventAction), e.g. Save to a list */
@@ -361,7 +361,7 @@ export class NostrWikiView extends NpElement {
       <div class="wiki-view" part="container">
         <header class="wiki-header" part="header">
           <h2>${titleValue}</h2>
-          <span class="wiki-badge np-badge" part="badge">${
+          <span class="wiki-badge str-badge" part="badge">${
             this.event
               ? `${this.event.pubkey.slice(0, 8)}… · ${new Date(this.event.created_at * 1000).toLocaleString()}`
               : m.contributors(countContributors(_allEvents))
@@ -450,6 +450,6 @@ export class NostrWikiView extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-wiki-view': NostrWikiView;
+    'str-wiki-view': NostrWikiView;
   }
 }

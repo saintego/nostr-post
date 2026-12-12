@@ -11,7 +11,7 @@ import {
   matchesFilter,
   type SignedEvent,
   subscribeToRelay,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 
 /** How long a quorum read waits at most (ms) */
 export const QUERY_WAIT_MS = 4000;

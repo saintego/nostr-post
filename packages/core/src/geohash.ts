@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Geohash values in posts
+ * @stufftr/core - Geohash values in posts
  *
  * Validates geohashes, encodes a point and decodes one back to the centre of its box, and turns
  * one into the `g` tags of every prefix, so relays can find a post by a coarser area (NIP-52

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-links - Core
+ * @stufftr/plugin-links - Core
  *
  * The `links` field plugin: a field's links, one or several (`metadata.multiple`), each shown by the rules (`rules.ts`): a
  * player, a site's button, a QR code or a link. A value is a link (`r` tags, for example) or an
@@ -8,7 +8,7 @@
  * No DOM dependencies.
  */
 
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 import { DEFAULT_LINK_RULES } from './defaultRules';
 import { profileLink, profileUrls } from './profileLinks';
 import { isShowableLink, normalizeLink, viewLink } from './rules';

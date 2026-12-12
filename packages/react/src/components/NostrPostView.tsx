@@ -1,17 +1,17 @@
 /**
- * @nostr-post/react - NostrPostView component
+ * @stufftr/react - NostrPostView component
  *
- * React wrapper around the <nostr-post-view> web component
+ * React wrapper around the <str-post-view> web component
  */
 
-import type { SignedEvent } from '@nostr-post/web';
-import '@nostr-post/web'; // Register web components
+import type { SignedEvent } from '@stufftr/web';
+import '@stufftr/web'; // Register web components
 import { useEffect, useRef } from 'react';
 
 // Extend HTMLElement for the web component
 interface NostrPostViewElement extends HTMLElement {
   event?: SignedEvent;
-  manifest?: import('@nostr-post/core/types').NostrPostManifest;
+  manifest?: import('@stufftr/core/types').NostrPostManifest;
   linkedEvents?: SignedEvent[];
   interactionEvents?: SignedEvent[];
   showKind?: boolean;
@@ -19,7 +19,7 @@ interface NostrPostViewElement extends HTMLElement {
   showId?: boolean;
   editable?: boolean;
   hideMenu?: boolean;
-  menuMessages?: Partial<import('@nostr-post/web').PostMenuMessages>;
+  menuMessages?: Partial<import('@stufftr/web').PostMenuMessages>;
   excludeFields?: string[];
 }
 
@@ -27,7 +27,7 @@ interface NostrPostViewElement extends HTMLElement {
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nostr-post-view': React.DetailedHTMLProps<
+      'str-post-view': React.DetailedHTMLProps<
         React.HTMLAttributes<NostrPostViewElement>,
         NostrPostViewElement
       > & {
@@ -43,7 +43,7 @@ export interface NostrPostViewProps {
   /** The primary event to display */
   event: SignedEvent;
   /** Manifest for plugin-aware rendering */
-  manifest?: import('@nostr-post/core/types').NostrPostManifest;
+  manifest?: import('@stufftr/core/types').NostrPostManifest;
   /** Linked events (e.g. NIP-78 data) that are part of this multi-event post */
   linkedEvents?: SignedEvent[];
   /** Interaction events (e.g. kind 1 update comments) related to the primary event */
@@ -59,7 +59,7 @@ export interface NostrPostViewProps {
   /** Without the "⋯" menu (copy npub, naddr/nevent, JSON; raw data) */
   hideMenu?: boolean;
   /** Overrides of the "⋯" menu's text (e.g. translations) */
-  menuMessages?: Partial<import('@nostr-post/web').PostMenuMessages>;
+  menuMessages?: Partial<import('@stufftr/web').PostMenuMessages>;
   /** Called when the user clicks Edit on an addressable event */
   onEditRequest?: (event: SignedEvent, dTag: string | undefined) => void;
   /** Field IDs to exclude from the rendered view */
@@ -73,7 +73,7 @@ export interface NostrPostViewProps {
 /**
  * Display a single Nostr event
  *
- * React wrapper around <nostr-post-view> web component
+ * React wrapper around <str-post-view> web component
  */
 export function NostrPostView({
   event,
@@ -136,13 +136,13 @@ export function NostrPostView({
       const detail = (e as CustomEvent<{ event: SignedEvent; dTag?: string }>).detail;
       onEditRequest(detail.event, detail.dTag);
     };
-    element.addEventListener('nostr-post-edit-request', handler);
-    return () => element.removeEventListener('nostr-post-edit-request', handler);
+    element.addEventListener('str-post-edit-request', handler);
+    return () => element.removeEventListener('str-post-edit-request', handler);
   }, [onEditRequest]);
 
   return (
     <div className={wrapperClassName}>
-      <nostr-post-view
+      <str-post-view
         ref={elementRef as React.RefObject<HTMLElement>}
         className={className}
         show-kind={showKind}

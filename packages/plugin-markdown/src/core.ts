@@ -1,11 +1,11 @@
 /**
- * @nostr-post/plugin-markdown - Core
+ * @stufftr/plugin-markdown - Core
  *
  * Markdown editor plugin: validation, serialization.
  * No DOM dependencies — safe for SSR/Node.
  */
 
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 
 export interface MarkdownPluginConfig {
   /** Minimum length (default: 0) */

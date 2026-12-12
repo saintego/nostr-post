@@ -3,7 +3,7 @@
  * memory here; a private Evolu store later, Local 7), and the record it keeps.
  */
 
-import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
+import type { FetchFilter, SignedEvent } from '@stufftr/signer';
 import { KEEP_CATEGORIES, type KeepCategory } from './keepPlan';
 
 /** A kept event */

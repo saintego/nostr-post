@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/calendar",
+  "name": "@stufftr/calendar",
   "version": "0.1.0",
-  "description": "NIP-52 calendars for nostr-post: event manifest, agenda and month views, RSVP, calendars (31924), iCalendar import/export",
+  "description": "NIP-52 calendars for stufftr: event manifest, agenda and month views, RSVP, calendars (31924), iCalendar import/export",
   "type": "module",
   "exports": {
     ".": {
@@ -36,15 +36,15 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/list": "workspace:*",
-    "@nostr-post/plugin-date": "workspace:*",
-    "@nostr-post/plugin-media": "workspace:*",
-    "@nostr-post/plugin-profile": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/signer": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
-    "@nostr-post/web": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/list": "workspace:*",
+    "@stufftr/plugin-date": "workspace:*",
+    "@stufftr/plugin-media": "workspace:*",
+    "@stufftr/plugin-profile": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/signer": "workspace:*",
+    "@stufftr/ui": "workspace:*",
+    "@stufftr/web": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {

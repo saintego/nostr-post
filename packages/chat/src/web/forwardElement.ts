@@ -1,9 +1,9 @@
 /**
- * <np-chat-forward>: the chats a message can be forwarded to. Fires `close` once it's sent.
+ * <str-chat-forward>: the chats a message can be forwarded to. Fires `close` once it's sent.
  * Parts: `card`, `error`, `input`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { forwardMessage } from '../browser/forward';
@@ -16,9 +16,9 @@ import type { SecurityLevel } from '../types';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import { avatar } from './parts';
 
-@customElement('np-chat-forward')
-export class NpChatForward extends NpElement {
-  static override styles = [...npStyles];
+@customElement('str-chat-forward')
+export class StrChatForward extends StrElement {
+  static override styles = [...strStyles];
 
   @property({ attribute: false }) chat?: Chat;
   @property({ attribute: false }) entry?: TimelineEntry;
@@ -52,7 +52,7 @@ export class NpChatForward extends NpElement {
     if (!chat) return nothing;
     const shown = this._list.filter((s) => matchesSearch(s, this._query, chat.pubkey));
     return html`<input
-        class="np-input"
+        class="str-input"
         part="input"
         type="search"
         aria-label=${m.search}
@@ -61,20 +61,20 @@ export class NpChatForward extends NpElement {
           this._query = (e.target as HTMLInputElement).value;
         }}
       />
-      ${this._error ? html`<div class="np-message np-error" part="error" role="alert">${this._error}</div>` : nothing}
+      ${this._error ? html`<div class="str-message str-error" part="error" role="alert">${this._error}</div>` : nothing}
       ${shown.map((summary) => {
         const { conversation, level } = summary;
         const name = conversationName(conversation, chat.pubkey, m.you);
         return html`<button
           type="button"
-          class="np-list-item"
+          class="str-list-item"
           part="card"
           aria-label=${m.forwardTo(name)}
           ?disabled=${this._busy}
           @click=${() => void this._forward(summary)}
         >
           ${avatar(name, conversationPicture(conversation, chat.pubkey))}
-          <span>${name}<br /><span class="np-hint">${m.levels[level]}</span></span>
+          <span>${name}<br /><span class="str-hint">${m.levels[level]}</span></span>
         </button>`;
       })}`;
   }
@@ -82,6 +82,6 @@ export class NpChatForward extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-forward': NpChatForward;
+    'str-chat-forward': StrChatForward;
   }
 }

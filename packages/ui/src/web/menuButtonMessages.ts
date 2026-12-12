@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-menu-button>, with English defaults. Apps override any of it with its
+ * User-facing text of <str-menu-button>, with English defaults. Apps override any of it with its
  * `messages` property (e.g. translations).
  */
 export interface MenuButtonMessages {

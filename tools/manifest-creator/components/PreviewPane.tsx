@@ -1,10 +1,10 @@
 'use client';
 
-import { coordinateEvents } from '@nostr-post/core/coordinator';
-import { prepareFormData } from '@nostr-post/core/enrichment';
-import { getManifestAvailableKinds } from '@nostr-post/core/manifestMappings';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { coordinateEvents } from '@stufftr/core/coordinator';
+import { prepareFormData } from '@stufftr/core/enrichment';
+import { getManifestAvailableKinds } from '@stufftr/core/manifestMappings';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import {
   NostrPostFeed,
   type NostrPostFeedRef,
@@ -12,7 +12,7 @@ import {
   type OutboxItem,
   openDraft,
   type SignedEvent,
-} from '@nostr-post/react';
+} from '@stufftr/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { registerEntityManifests } from '../lib/entityManifests';
@@ -55,22 +55,22 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
   // Dynamically import web components and plugins (client-only, avoids SSR issues)
   useEffect(() => {
     // Every composer, also the "Add" dialogs of page sections, offers the outbox
-    void import('@nostr-post/web').then(({ setComposerDefaults }) =>
+    void import('@stufftr/web').then(({ setComposerDefaults }) =>
       setComposerDefaults({ drafts: true, schedule: true, uploadLater: true })
     );
-    import('@nostr-post/plugin-identifier/web');
-    import('@nostr-post/plugin-stars/web');
-    import('@nostr-post/plugin-geo/web');
-    import('@nostr-post/plugin-media/web');
-    import('@nostr-post/plugin-reference/web');
-    import('@nostr-post/plugin-markdown/web');
-    import('@nostr-post/plugin-hashtag/web');
-    import('@nostr-post/plugin-venue/web');
+    import('@stufftr/plugin-identifier/web');
+    import('@stufftr/plugin-stars/web');
+    import('@stufftr/plugin-geo/web');
+    import('@stufftr/plugin-media/web');
+    import('@stufftr/plugin-reference/web');
+    import('@stufftr/plugin-markdown/web');
+    import('@stufftr/plugin-hashtag/web');
+    import('@stufftr/plugin-venue/web');
     // RSVP, Add to calendar and .ics on calendar events
-    import('@nostr-post/calendar/web');
+    import('@stufftr/calendar/web');
     // The article view (kind view of 30023)
-    import('@nostr-post/article/web');
-    import('@nostr-post/plugin-wiki-entity/web');
+    import('@stufftr/article/web');
+    import('@stufftr/plugin-wiki-entity/web');
   }, []);
 
   // Let entity pickers ("+ Create") open a composer for the referenced entity manifest
@@ -89,7 +89,7 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
 
   const reloadCurrentPubkey = useCallback(async () => {
     try {
-      const { getPublicKey, fetchEvents, fetchUserRelays } = await import('@nostr-post/signer');
+      const { getPublicKey, fetchEvents, fetchUserRelays } = await import('@stufftr/signer');
       let pubkey: string | undefined;
       try {
         pubkey = await getPublicKey();
@@ -127,7 +127,7 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
   useEffect(() => {
     const onAuth = (e: WindowEventMap['nostr-bridge:auth']) => {
       // Another account (or none): the signer's pubkey is asked again
-      void import('@nostr-post/signer').then(({ clearPublicKeyCache }) => clearPublicKeyCache());
+      void import('@stufftr/signer').then(({ clearPublicKeyCache }) => clearPublicKeyCache());
       if (e.detail.loggedIn) void reloadCurrentPubkey();
       else setCurrentPubkey('');
     };
@@ -188,8 +188,8 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
       setPreviewValidationErrors(uniqueErrors);
     };
 
-    composer.addEventListener('nostr-post-form-change', handleFormChange);
-    return () => composer.removeEventListener('nostr-post-form-change', handleFormChange);
+    composer.addEventListener('str-post-form-change', handleFormChange);
+    return () => composer.removeEventListener('str-post-form-change', handleFormChange);
   }, [manifest, manifestRef]);
 
   const handlePublished = useCallback((eventDetail: unknown) => {
@@ -228,8 +228,8 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
     const composer = composerRef.current;
     if (!composer) return;
     const handle = (e: Event) => handlePublished((e as CustomEvent).detail);
-    composer.addEventListener('nostr-post-published', handle);
-    return () => composer.removeEventListener('nostr-post-published', handle);
+    composer.addEventListener('str-post-published', handle);
+    return () => composer.removeEventListener('str-post-published', handle);
   }, [handlePublished]);
 
   const clearEvents = () => {
@@ -249,10 +249,10 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
           style={{
             padding: '0.5rem 0.75rem',
             marginBottom: '1rem',
-            borderRadius: 'var(--np-radius-sm)',
-            background: 'var(--np-color-primary-container)',
-            color: 'var(--np-color-primary)',
-            fontSize: 'var(--np-text-md)',
+            borderRadius: 'var(--str-radius-sm)',
+            background: 'var(--str-color-primary-container)',
+            color: 'var(--str-color-primary)',
+            fontSize: 'var(--str-text-md)',
           }}
         >
           Fetching parent manifests…
@@ -283,7 +283,7 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
       <div style={activeTab !== 'preview' ? styles.hidden : undefined}>
         <div className="composer-scroll">
           <h3 style={styles.feedHeader}>Composer</h3>
-          <nostr-post-composer
+          <str-post-composer
             key={manifest.id}
             ref={composerRef}
             auto-publish
@@ -305,13 +305,13 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
               marginTop: '2rem',
               marginBottom: '2rem',
               padding: '1rem',
-              background: 'var(--np-color-warning-container)',
-              borderRadius: 'var(--np-radius-sm)',
-              border: '1px solid color-mix(in srgb, var(--np-color-warning) 40%, transparent)',
+              background: 'var(--str-color-warning-container)',
+              borderRadius: 'var(--str-radius-sm)',
+              border: '1px solid color-mix(in srgb, var(--str-color-warning) 40%, transparent)',
             }}
           >
             <p style={styles.eventPreviewLabel}>Preview pending. Fix these fields:</p>
-            <ul style={{ margin: '0.5rem 0 0 1.25rem', color: 'var(--np-color-warning)' }}>
+            <ul style={{ margin: '0.5rem 0 0 1.25rem', color: 'var(--str-color-warning)' }}>
               {previewValidationErrors.slice(0, 6).map((error) => (
                 <li key={error}>{error}</li>
               ))}
@@ -332,11 +332,11 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
                 style={{
                   marginTop: '0.75rem',
                   padding: '0.5rem 1.25rem',
-                  background: 'var(--np-color-primary)',
-                  color: 'var(--np-color-on-primary)',
+                  background: 'var(--str-color-primary)',
+                  color: 'var(--str-color-on-primary)',
                   border: 'none',
-                  borderRadius: 'var(--np-radius-sm)',
-                  fontSize: 'var(--np-text-md)',
+                  borderRadius: 'var(--str-radius-sm)',
+                  fontSize: 'var(--str-text-md)',
                   fontWeight: 500,
                   cursor: 'pointer',
                 }}
@@ -395,7 +395,11 @@ export const PreviewPane = ({ manifest, manifestRef, isResolvingParents }: Previ
             <div>
               <div style={styles.headerRow}>
                 <h3 style={styles.feedHeader}>Published Events ({publishedEvents.length})</h3>
-                <button type="button" className="np-button np-text np-small" onClick={clearEvents}>
+                <button
+                  type="button"
+                  className="str-button str-text str-small"
+                  onClick={clearEvents}
+                >
                   Clear all
                 </button>
               </div>

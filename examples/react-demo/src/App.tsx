@@ -1,11 +1,11 @@
-import '@nostr-post/chat-marmot/register';
-import { NostrChatPanel } from '@nostr-post/chat/react';
+import '@stufftr/chat-marmot/register';
+import { NostrChatPanel } from '@stufftr/chat/react';
 import {
   NostrPostComposer,
   NostrPostFeed,
   type NostrPostFeedRef,
   useNostrAuth,
-} from '@nostr-post/react';
+} from '@stufftr/react';
 import { useEffect, useRef, useState } from 'react';
 
 const styles = {
@@ -83,7 +83,7 @@ export default function App() {
   return (
     <div style={styles.container}>
       <header style={styles.header}>
-        <h1 style={styles.title}>@nostr-post/react</h1>
+        <h1 style={styles.title}>@stufftr/react</h1>
         {isLoading ? (
           <span>Loading...</span>
         ) : isLoggedIn ? (

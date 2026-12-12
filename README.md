@@ -4,15 +4,15 @@ This project is in active development. Expect breaking changes to the API, manif
 
 ---
 
-# nostr-post
+# stufftr
 
 > An easy-to-use library for showing and creating Nostr posts on any web page, with a deeper plugin + manifest system for complex structured content.
 
 Use it in plain HTML through the CDN bundle, drop in Web Components, use the React wrappers, or run it headless. Start with simple post creation and viewing, then scale up to manifest-driven structured content like reviews, articles, events, venues, and multi-event workflows.
 
-## 🎯 What is nostr-post?
+## 🎯 What is stufftr?
 
-**nostr-post** enables you to:
+**stufftr** enables you to:
 
 ✅ **Use it fast** - Add Nostr post creation, viewing, and feeds to almost any site with Web Components or the CDN bundle  
 ✅ **Stay simple when you want** - Works for basic kind 1 posts without needing manifests or custom plugins  
@@ -33,29 +33,29 @@ Use it in plain HTML through the CDN bundle, drop in Web Components, use the Rea
 └────────────────┬───────────────────┘
                  │
     ┌────────────▼──────────────┐
-    │ @nostr-post/react         │  (Hooks + React Components)
+    │ @stufftr/react         │  (Hooks + React Components)
     │ + Plugin Packages          │  (plugin-geo, plugin-media, etc.)
     └────────────┬──────────────┘
                  │
     ┌────────────▼──────────────────┐
-    │ @nostr-post/web               │  (Lit Web Components)
-    │ <nostr-post-composer>         │
-    │ <nostr-post-view>             │
-    │ <nostr-post-feed>             │
+    │ @stufftr/web               │  (Lit Web Components)
+    │ <str-post-composer>         │
+    │ <str-post-view>             │
+    │ <str-post-feed>             │
     └────────────┬──────────────────┘
                  │
     ┌────────────▼──────────────────┐
-    │ @nostr-post/posts             │  (Publishing and reading posts,
+    │ @stufftr/posts             │  (Publishing and reading posts,
     │ publish, threads, feeds       │   no UI: for any UI)
     └────────────┬──────────────────┘
                  │
     ┌────────────▼──────────────────┐
-    │ @nostr-post/signer            │  (NIP-07, Relay Publish/Fetch)
-    │ @nostr-post/plugins (Registry)│
+    │ @stufftr/signer            │  (NIP-07, Relay Publish/Fetch)
+    │ @stufftr/plugins (Registry)│
     └────────────┬──────────────────┘
                  │
     ┌────────────▼──────────────────┐
-    │ @nostr-post/core              │  (Zero Dependencies)
+    │ @stufftr/core              │  (Zero Dependencies)
     │ Manifest validation           │  Pure TypeScript Logic
     │ Event coordination            │
     │ NIP-78 storage               │
@@ -63,7 +63,7 @@ Use it in plain HTML through the CDN bundle, drop in Web Components, use the Rea
 
 ### Manifest fetching
 
-- Manifest resolution and relay fetch logic lives in `@nostr-post/signer`.
+- Manifest resolution and relay fetch logic lives in `@stufftr/signer`.
 - There is a single centralized, cached helper `fetchManifestByATag` that consumer
   components (`view`, `composer`, `feed`) use to resolve an `a` tag (NIP-01 format
   for NIP-78 manifests). The helper deduplicates in-flight requests and optionally
@@ -78,18 +78,18 @@ This keeps relay I/O in one place and avoids duplicate network requests.
 
 | Package                 | Status          | Purpose                                                               |
 | ----------------------- | --------------- | --------------------------------------------------------------------- |
-| **@nostr-post/core**    | ✅ **Complete** | Manifest validation, event coordination, NIP-78 storage               |
-| **@nostr-post/signer**  | ✅ **Complete** | NIP-07 signing, relay publish/fetch                                   |
-| **@nostr-post/plugins** | ✅ **Complete** | Plugin registry + types (extraTags, resolveFromTags)                  |
-| **@nostr-post/posts**   | ✅ **Complete** | Publishing and reading posts without a UI (bundles, threads, feeds) — [README](./packages/posts/README.md) |
-| **@nostr-post/local**   | 🚧 **In progress** | Events on the device: the outbox (drafts, timed posts, upload later), an offline cache, sync, private spaces — [README](./packages/local/README.md) |
-| **@nostr-post/chat**    | 🚧 **In progress** | Private chats, groups and public channels; Marmot groups (experimental) with `@nostr-post/chat-marmot` — [README](./packages/chat/README.md) |
-| **@nostr-post/embed**   | 🚧 **In progress** | Any component as a copy-paste snippet or a page to share — [README](./packages/embed/README.md) |
-| **@nostr-post/nsite**   | 🚧 **In progress** | Static sites on Nostr (NIP-5A), deployed from the browser — [README](./packages/nsite/README.md) |
-| **@nostr-post/pwa**     | 🚧 **In progress** | Installable apps: manifest from the tokens, service worker (offline, shares from other apps), install, update and offline elements, Vite plugin — [README](./packages/pwa/README.md) |
-| **@nostr-post/web**     | ✅ **Complete** | Lit web components (composer, view, feed)                             |
-| **@nostr-post/react**   | ✅ **Complete** | React hooks + wrapper components                                      |
-| **@nostr-post/cdn**     | ✅ **Complete** | Single-file CDN bundle (ESM + IIFE, no npm required)                  |
+| **@stufftr/core**    | ✅ **Complete** | Manifest validation, event coordination, NIP-78 storage               |
+| **@stufftr/signer**  | ✅ **Complete** | NIP-07 signing, relay publish/fetch                                   |
+| **@stufftr/plugins** | ✅ **Complete** | Plugin registry + types (extraTags, resolveFromTags)                  |
+| **@stufftr/posts**   | ✅ **Complete** | Publishing and reading posts without a UI (bundles, threads, feeds) — [README](./packages/posts/README.md) |
+| **@stufftr/local**   | 🚧 **In progress** | Events on the device: the outbox (drafts, timed posts, upload later), an offline cache, sync, private spaces — [README](./packages/local/README.md) |
+| **@stufftr/chat**    | 🚧 **In progress** | Private chats, groups and public channels; Marmot groups (experimental) with `@stufftr/chat-marmot` — [README](./packages/chat/README.md) |
+| **@stufftr/embed**   | 🚧 **In progress** | Any component as a copy-paste snippet or a page to share — [README](./packages/embed/README.md) |
+| **@stufftr/nsite**   | 🚧 **In progress** | Static sites on Nostr (NIP-5A), deployed from the browser — [README](./packages/nsite/README.md) |
+| **@stufftr/pwa**     | 🚧 **In progress** | Installable apps: manifest from the tokens, service worker (offline, shares from other apps), install, update and offline elements, Vite plugin — [README](./packages/pwa/README.md) |
+| **@stufftr/web**     | ✅ **Complete** | Lit web components (composer, view, feed)                             |
+| **@stufftr/react**   | ✅ **Complete** | React hooks + wrapper components                                      |
+| **@stufftr/cdn**     | ✅ **Complete** | Single-file CDN bundle (ESM + IIFE, no npm required)                  |
 | **plugin-stars**        | ✅ **Complete** | Star rating (1-5 scale, customizable)                                 |
 | **plugin-geo**          | ✅ **Complete** | Geohash location picker with NIP-52 prefix tags                       |
 | **plugin-profile**      | ✅ **Complete** | People picker: profile search or npub, `p` tags with roles             |
@@ -261,12 +261,12 @@ The fastest way to get started — add one script tag:
   <head>
     <script
       type="module"
-      src="https://saintego.github.io/nostr-post/nostr-post.js"
+      src="https://stufftr-org.github.io/kit/stufftr.js"
     ></script>
   </head>
   <body>
     <h1>Create a Post</h1>
-    <nostr-post-composer auto-publish></nostr-post-composer>
+    <str-post-composer auto-publish></str-post-composer>
   </body>
 </html>
 ```
@@ -274,10 +274,10 @@ The fastest way to get started — add one script tag:
 Or use the IIFE build for older browsers:
 
 ```html
-<script src="https://saintego.github.io/nostr-post/nostr-post.iife.js"></script>
+<script src="https://stufftr-org.github.io/kit/stufftr.iife.js"></script>
 ```
 
-**📦 What's included:** All web components (`<nostr-post-composer>`, `<nostr-post-view>`, `<nostr-post-feed>`) + all 6 plugins are automatically registered. [Full CDN docs →](./packages/cdn/README.md)
+**📦 What's included:** All web components (`<str-post-composer>`, `<str-post-view>`, `<str-post-feed>`) + all 6 plugins are automatically registered. [Full CDN docs →](./packages/cdn/README.md)
 
 ---
 
@@ -288,11 +288,11 @@ Or use the IIFE build for older browsers:
 <html>
   <head>
     <script type="module">
-      import "@nostr-post/web";
+      import "@stufftr/web";
     </script>
   </head>
   <body>
-    <nostr-post-composer></nostr-post-composer>
+    <str-post-composer></str-post-composer>
   </body>
 </html>
 ```
@@ -300,7 +300,7 @@ Or use the IIFE build for older browsers:
 ### React
 
 ```tsx
-import { NostrPostComposer, useNostrAuth } from "@nostr-post/react";
+import { NostrPostComposer, useNostrAuth } from "@stufftr/react";
 
 export default function App() {
   const { pubkey, login } = useNostrAuth();
@@ -316,25 +316,25 @@ export default function App() {
 Detailed setup: [QUICKSTART.md](./QUICKSTART.md)
 
 ```typescript
-import { coordinateEvents } from "@nostr-post/core/coordinator";
-import { validateManifest, getFieldsByKind } from "@nostr-post/core/manifest";
-import type { NostrPostManifest, PostField } from "@nostr-post/core/types";
+import { coordinateEvents } from "@stufftr/core/coordinator";
+import { validateManifest, getFieldsByKind } from "@stufftr/core/manifest";
+import type { NostrPostManifest, PostField } from "@stufftr/core/types";
 ```
 
-### [@nostr-post/signer](./packages/signer) ✅
+### [@stufftr/signer](./packages/signer) ✅
 
 **Status:** Complete
 
 NIP-07 browser extension integration and relay communication.
 
 ```typescript
-import { NostrSigner } from "@nostr-post/signer";
+import { NostrSigner } from "@stufftr/signer";
 
 const signer = new NostrSigner();
 await signer.signEvent(event);
 ```
 
-### [@nostr-post/plugins](./packages/plugins) ✅
+### [@stufftr/plugins](./packages/plugins) ✅
 
 **Status:** Complete
 
@@ -348,81 +348,81 @@ Framework-agnostic plugin definitions and registry. Includes plugins for:
 - Venues
 
 ```typescript
-import { getPlugin } from "@nostr-post/plugins/registry";
+import { getPlugin } from "@stufftr/plugins/registry";
 
 const starsPlugin = getPlugin("stars");
 ```
 
-### [@nostr-post/web](./packages/web) ✅
+### [@stufftr/web](./packages/web) ✅
 
 **Status:** Complete
 
 Universal Web Components that work in any framework or vanilla HTML.
 
 ```html
-<nostr-post-composer></nostr-post-composer>
-<nostr-post-view></nostr-post-view>
-<nostr-post-feed></nostr-post-feed>
+<str-post-composer></str-post-composer>
+<str-post-view></str-post-view>
+<str-post-feed></str-post-feed>
 ```
 
 Built-in plugin loading:
 
-- `@nostr-post/web` lazy-loads built-in plugin UI modules when a manifest uses them.
+- `@stufftr/web` lazy-loads built-in plugin UI modules when a manifest uses them.
 - This keeps SSR safe while still making built-in manifest plugins work automatically.
 - Built-in plugin ids supported automatically: `media`, `hashtag`, `stars`, `geo`, `date`, `profile`, `embed`, `venue`, `markdown`, `list`.
 - You only need manual plugin imports for custom or external plugin packages.
 
 Default behavior when no `manifest` is provided:
 
-- `nostr-post-composer` uses `STANDARD_KIND1_POST_MANIFEST`
-- `nostr-post-view` uses `STANDARD_KIND1_POST_MANIFEST`
+- `str-post-composer` uses `STANDARD_KIND1_POST_MANIFEST`
+- `str-post-view` uses `STANDARD_KIND1_POST_MANIFEST`
 
 This means text, media (`r` tags), and hashtags (`t` tags) render out of the box for standard kind 1 posts.
 
-`<nostr-post-view>` shows a note's text the way other Nostr clients do: links, images and videos
+`<str-post-view>` shows a note's text the way other Nostr clients do: links, images and videos
 (by file extension or the event's `imeta` tags), `#hashtags` and `nostr:` references in place;
 `nostr:npub…` / `nostr:nprofile…` mentions show the person's name once their profile loads.
 Tag values the text already shows (`r` URLs, `t` hashtags) aren't repeated below it.
 `nostr-link-base` (default `https://njump.me/`) sets where `nostr:` references link to.
 
-`<nostr-post-composer>` extended reply context API:
+`<str-post-composer>` extended reply context API:
 
 - `reply-to-event-id`, `reply-to-pubkey`, `root-event-id`, `root-pubkey`, `root-address` (an addressable root: the reply is a NIP-22 comment, kind 1111, naming it by address)
 - `show-reply-target` to show current reply target (event ids and pubkeys; hidden otherwise)
-- `hide-header` to leave out the manifest's name and description (`<nostr-post-feed>`'s reply box
+- `hide-header` to leave out the manifest's name and description (`<str-post-feed>`'s reply box
   does, with the send button `FeedMessages.sendComment`, "Comment", and no "Publish at")
 - `hide-menu` to leave out the "⋯" menu in its header (what's on this device, Embed / Share)
 - `editable-reply-target` to allow editing reply target directly in the composer
 
-`<nostr-post-composer>` submit feedback: next to the submit button it shows the running step
+`<str-post-composer>` submit feedback: next to the submit button it shows the running step
 (publishing linked pages such as a venue's wiki page, then signing and publishing the post, and
 "waiting for your signer to approve" while a signature is pending), the
 fields that failed validation (the first one is scrolled into view) and why a submit failed (also
-dispatched as `nostr-post-error`). Publish hooks that take longer than 90 s fail the submit. After the
+dispatched as `str-post-error`). Publish hooks that take longer than 90 s fail the submit. After the
 post is out, plugins' after-publish steps run (e.g. saving its venue to lists); one that fails is shown
 next to the button but doesn't undo the post. A publish format with `kinds: []` publishes no post, only
 the plugins' steps ("Done!"). The text, the `@` mention list's "Searching…" and "Nothing found"
 included, comes from `messages` (`ComposerMessages`, defaults in `DEFAULT_COMPOSER_MESSAGES`), which apps can
 override, e.g. for translations.
 
-`<nostr-post-view>` metadata visibility defaults:
+`<str-post-view>` metadata visibility defaults:
 
 - Technical metadata is hidden by default (`show-kind=false`, `show-tags=false`)
 - Enable manifest/debug mode with `show-kind` and/or `show-tags`
 - Author name/avatar still render by default when profile metadata is available
 
-`<nostr-post-feed>` interaction API:
+`<str-post-feed>` interaction API:
 
 - `comments-enabled` (default `true`)
 - `reactions-enabled` (default `true`)
 - `commentManifest` (defaults to standard kind 1 manifest)
 - `reactionOptions` (defaults to `['+', '❤️', '🔥', '😂']`)
 
-`<nostr-post-feed>` supports direct Nostr filtering (`authors`, `kinds`, `ids`, `since`, `until`, `limit`, `search`) plus universal tag filters via `tagFilters` / `filter-tags` (for example `#g` geohash and `#i` OSM identity tags). It also supports advanced multi-filter `REQ` queries through the `filters` property, a `layout` hook (how posts are laid out) and `trustedEditors`. NIP-52 calendars are [`@nostr-post/calendar`](./packages/calendar/README.md): `<nostr-calendar-agenda>` (a date window or a month, by day), RSVP, calendars and iCalendar.
+`<str-post-feed>` supports direct Nostr filtering (`authors`, `kinds`, `ids`, `since`, `until`, `limit`, `search`) plus universal tag filters via `tagFilters` / `filter-tags` (for example `#g` geohash and `#i` OSM identity tags). It also supports advanced multi-filter `REQ` queries through the `filters` property, a `layout` hook (how posts are laid out) and `trustedEditors`. NIP-52 calendars are [`@stufftr/calendar`](./packages/calendar/README.md): `<str-calendar-agenda>` (a date window or a month, by day), RSVP, calendars and iCalendar.
 
 Detailed examples: [packages/cdn/README.md](./packages/cdn/README.md)
 
-### [@nostr-post/react](./packages/react) ✅
+### [@stufftr/react](./packages/react) ✅
 
 **Status:** Complete
 
@@ -433,7 +433,7 @@ import {
   NostrPostComposer,
   NostrPostFeed,
   useNostrAuth,
-} from "@nostr-post/react";
+} from "@stufftr/react";
 
 function App() {
   const { pubkey, login } = useNostrAuth();
@@ -441,7 +441,7 @@ function App() {
 }
 ```
 
-`@nostr-post/react` wrappers expose the same interaction capabilities as web components:
+`@stufftr/react` wrappers expose the same interaction capabilities as web components:
 
 - `NostrPostFeed`: `commentsEnabled`, `reactionsEnabled`, `commentManifest`, `reactionOptions`
 - `NostrPostView`: `showKind`, `showTags` (technical metadata off by default in view)
@@ -452,7 +452,7 @@ function App() {
 `NostrPostFeed` supports the same advanced filtering options as the web component:
 
 ```tsx
-import { NostrPostFeed } from "@nostr-post/react";
+import { NostrPostFeed } from "@stufftr/react";
 
 export function VenueFeed({ placeId }: { placeId: string }) {
   return (
@@ -482,26 +482,26 @@ You can also use object/advanced forms:
 />
 ```
 
-### [@nostr-post/cdn](./packages/cdn) ✅
+### [@stufftr/cdn](./packages/cdn) ✅
 
 **Status:** Complete
 
 Single-file CDN bundle with all components and plugins — no npm required.
 
-**Deployed at:** https://saintego.github.io/nostr-post/
+**Deployed at:** https://stufftr-org.github.io/kit/
 
 ```html
 <!-- ESM (recommended) -->
 <script
   type="module"
-  src="https://saintego.github.io/nostr-post/nostr-post.js"
+  src="https://stufftr-org.github.io/kit/stufftr.js"
 ></script>
 
 <!-- IIFE (classic) -->
-<script src="https://saintego.github.io/nostr-post/nostr-post.iife.js"></script>
+<script src="https://stufftr-org.github.io/kit/stufftr.iife.js"></script>
 
 <!-- Use components -->
-<nostr-post-composer auto-publish></nostr-post-composer>
+<str-post-composer auto-publish></str-post-composer>
 ```
 
 **Bundle size:** ~1.2 MB raw / under 400 KB gzipped
@@ -543,8 +543,8 @@ Core logic works in any JavaScript environment. UI layers available for Web Comp
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/nostr-post.git
-cd nostr-post
+git clone https://github.com/stufftr-org/kit.git
+cd kit
 
 # Install dependencies
 pnpm install
@@ -563,7 +563,7 @@ pnpm format
 ### Project Structure
 
 ```
-nostr-post/
+kit/
 ├── packages/
 │   └── core/              ✅ Headless logic
 │       ├── src/
@@ -589,7 +589,7 @@ nostr-post/
 
 ## 🎯 Roadmap
 
-Planned and finished work is tracked in [GitHub Issues](https://github.com/saintego/nostr-post/issues).
+Planned and finished work is tracked in [GitHub Issues](https://github.com/stufftr-org/kit/issues).
 
 ## 🚀 Getting Started
 

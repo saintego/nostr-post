@@ -1,7 +1,7 @@
 /**
- * @nostr-post/ui - Token values for targets without CSS custom properties
+ * @stufftr/ui - Token values for targets without CSS custom properties
  *
- * Canvas drawing, React Native, or another UI library's theme object can't read `--np-*`.
+ * Canvas drawing, React Native, or another UI library's theme object can't read `--str-*`.
  * `resolveTokens` computes every token (derived ones included) to a plain value, with the
  * same overrides a page would set in CSS.
  */
@@ -43,11 +43,11 @@ export interface ResolvedTokens {
 export interface TokenOverrides {
   /** Base colors (`#rgb` or `#rrggbb`); containers follow them */
   color?: Partial<Record<BaseColorRole, string>>;
-  /** Base font size in px (`--np-font-size`) */
+  /** Base font size in px (`--str-font-size`) */
   fontSize?: number;
-  /** Base radius in px (`--np-radius`) */
+  /** Base radius in px (`--str-radius`) */
   radius?: number;
-  /** Base spacing unit in px (`--np-space`) */
+  /** Base spacing unit in px (`--str-space`) */
   space?: number;
   fontFamily?: string;
 }

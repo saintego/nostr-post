@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { FeedThread, FeedThreadContext } from '@nostr-post/web';
+import type { FeedThread, FeedThreadContext } from '@stufftr/web';
 import { html } from 'lit';
 import { describe, expect, it } from 'vitest';
 import './agendaDays';
@@ -45,7 +45,7 @@ const ctx: FeedThreadContext = {
 const october = { from: '2026-10-01', days: 31, tzid: 'UTC' };
 
 const show = async (threads: FeedThread[], props: Record<string, unknown> = {}) => {
-  const days = document.createElement('nostr-calendar-days');
+  const days = document.createElement('str-calendar-days');
   Object.assign(days, { threads, ctx, window: october, ...props });
   document.body.appendChild(days);
   await days.updateComplete;
@@ -62,7 +62,7 @@ const show = async (threads: FeedThread[], props: Record<string, unknown> = {}) 
   };
 };
 
-describe('<nostr-calendar-days>', () => {
+describe('<str-calendar-days>', () => {
   it('groups the posts by day', async () => {
     const shown = await show([thread('b', '2026-10-05'), thread('a', '2026-10-02')]);
     expect(shown).toMatchObject({

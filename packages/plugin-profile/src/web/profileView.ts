@@ -1,21 +1,21 @@
 /**
- * @nostr-post/plugin-profile - <np-profile-view>
+ * @stufftr/plugin-profile - <str-profile-view>
  *
  * The people of a field: avatar, name and role. Accepts .value (Person[]) and .field.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { fetchProfiles, type NostrProfile } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { fetchProfiles, type NostrProfile } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type Person, peopleOf } from '../core';
 import { renderPersonName } from './profileParts';
 import { profileStyles } from './profileStyles';
 
-@customElement('np-profile-view')
-export class NpProfileView extends NpElement {
-  static override styles = [...npStyles, profileStyles];
+@customElement('str-profile-view')
+export class StrProfileView extends StrElement {
+  static override styles = [...strStyles, profileStyles];
 
   @property({ type: Array }) value?: Person[];
   @property({ type: Object }) field?: PostField;
@@ -49,6 +49,6 @@ export class NpProfileView extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-profile-view': NpProfileView;
+    'str-profile-view': StrProfileView;
   }
 }

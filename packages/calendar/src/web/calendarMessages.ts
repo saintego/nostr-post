@@ -1,7 +1,7 @@
-import type { ListMessages } from '@nostr-post/list/web';
+import type { ListMessages } from '@stufftr/list/web';
 
 /**
- * Calendar wording of <np-calendar-save> over the list messages it is built on. Apps can
+ * Calendar wording of <str-calendar-save> over the list messages it is built on. Apps can
  * override any of it with the component's `messages` property (e.g. for translations).
  */
 export const DEFAULT_CALENDAR_SAVE_MESSAGES: Partial<ListMessages> = {

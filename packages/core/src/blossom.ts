@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Blossom (media servers addressed by hash), without dependencies
+ * @stufftr/core - Blossom (media servers addressed by hash), without dependencies
  *
  * A Blossom server stores a file under its sha256: `<server>/<sha256>.<ext>` (BUD-01), so its URL
  * is known before the upload and the same file can be found on any other server by its hash.

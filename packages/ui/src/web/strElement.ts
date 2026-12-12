@@ -1,5 +1,5 @@
 /**
- * @nostr-post/ui/web - Base class of nostr-post custom elements
+ * @stufftr/ui/web - Base class of stufftr custom elements
  *
  * Installs the tokens and applies the style overrides registry (`registerStyles`) to the
  * element's shadow root, also when overrides change after the element is on the page.
@@ -10,14 +10,14 @@ import { onStylesChange, stylesFor } from '../styleOverrides';
 import { applyOverrides, type RootStyles } from './applyOverrides';
 import { installTokens } from './styles';
 
-const connected = new Set<NpElement>();
+const connected = new Set<StrElement>();
 let subscribed = false;
 
 const refreshAll = (): void => {
   for (const element of connected) element._applyStyleOverrides();
 };
 
-export class NpElement extends LitElement {
+export class StrElement extends LitElement {
   private _rootStyles: RootStyles | undefined;
 
   protected override createRenderRoot(): HTMLElement | DocumentFragment {

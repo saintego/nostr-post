@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-copy>, with English defaults. Apps override any of it with its
+ * User-facing text of <str-copy>, with English defaults. Apps override any of it with its
  * `messages` property (e.g. translations).
  */
 export interface CopyMessages {

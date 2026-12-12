@@ -1,8 +1,8 @@
 /** Starting a chat: with people, or a public channel */
 
-import '@nostr-post/plugin-profile/web/people-search';
-import type { PickedPerson } from '@nostr-post/plugin-profile/web/people-search';
-import '@nostr-post/ui/web/dialog';
+import '@stufftr/plugin-profile/web/people-search';
+import type { PickedPerson } from '@stufftr/plugin-profile/web/people-search';
+import '@stufftr/ui/web/dialog';
 import { html, nothing } from 'lit';
 import { nameOf, pictureOf } from '../people';
 import type { ChatTransport, TransportId } from '../types';
@@ -41,14 +41,14 @@ const submit = (run: (values: (name: string) => string) => void) => (e: SubmitEv
 };
 
 const field = (name: string, label: string, hint = '', required = false) =>
-  html`<label class="np-field">
-    <span class="np-label">${label}</span>
-    <input class="np-input" part="input" name=${name} ?required=${required} />
-    ${hint ? html`<span class="np-hint">${hint}</span>` : nothing}
+  html`<label class="str-field">
+    <span class="str-label">${label}</span>
+    <input class="str-input" part="input" name=${name} ?required=${required} />
+    ${hint ? html`<span class="str-hint">${hint}</span>` : nothing}
   </label>`;
 
 const button = (label: string) =>
-  html`<button type="submit" class="np-button np-filled" part="button primary">${label}</button>`;
+  html`<button type="submit" class="str-button str-filled" part="button primary">${label}</button>`;
 
 const shownName = ({ pubkey, profile }: PickedPerson, self: string, m: ChatMessages): string =>
   pubkey === self
@@ -57,8 +57,8 @@ const shownName = ({ pubkey, profile }: PickedPerson, self: string, m: ChatMessa
 
 /** Who the chat is with: the people picked, and a search for more */
 const peopleField = ({ messages: m, picked, known, self, on }: NewChatContext) =>
-  html`<div class="np-field">
-    <span class="np-label">${m.people}</span>
+  html`<div class="str-field">
+    <span class="str-label">${m.people}</span>
     ${
       picked.length > 0
         ? html`<div class="picked">
@@ -67,11 +67,11 @@ const peopleField = ({ messages: m, picked, known, self, on }: NewChatContext) =
             const picture = person.profile?.picture?.startsWith('https://')
               ? person.profile.picture
               : pictureOf(person.pubkey);
-            return html`<span class="np-chip person">
+            return html`<span class="str-chip person">
               ${avatar(name, picture)} <span>${name}</span>
               <button
                 type="button"
-                class="np-icon-button"
+                class="str-icon-button"
                 part="button"
                 aria-label=${m.removePerson(name)}
                 @click=${() => on.unpick(person.pubkey)}
@@ -81,7 +81,7 @@ const peopleField = ({ messages: m, picked, known, self, on }: NewChatContext) =
         </div>`
         : nothing
     }
-    <np-people-search
+    <str-people-search
       .known=${known}
       selfLabel=${m.noteToSelf}
       knownLabel=${m.inYourChats}
@@ -89,8 +89,8 @@ const peopleField = ({ messages: m, picked, known, self, on }: NewChatContext) =
       self=${self}
       placeholder=${m.peopleHint}
       exportparts="input, menu"
-      @np-person-pick=${(e: CustomEvent<PickedPerson>) => on.pick(e.detail)}
-    ></np-people-search>
+      @str-person-pick=${(e: CustomEvent<PickedPerson>) => on.pick(e.detail)}
+    ></str-people-search>
   </div>`;
 
 const people = (context: NewChatContext) => {
@@ -98,10 +98,10 @@ const people = (context: NewChatContext) => {
   return html`<form class="form" @submit=${submit((v) => on.start(v('title')))}>
     ${peopleField(context)}
     ${create.includes('group') ? field('title', m.groupTitle) : nothing}
-    <label class="np-field">
-      <span class="np-label">${m.defaultTransport}</span>
+    <label class="str-field">
+      <span class="str-label">${m.defaultTransport}</span>
       <select
-        class="np-input"
+        class="str-input"
         part="input"
         @change=${(e: Event) => on.prefer((e.target as HTMLSelectElement).value)}
       >
@@ -124,7 +124,7 @@ const channels = ({ messages: m, on }: NewChatContext) =>
   html`<form class="form" @submit=${submit((v) => on.open(v('target')))}>
       ${field('target', m.openChannel, m.channelHint, true)} ${button(m.openChannel)}
     </form>
-    <hr class="np-divider" />
+    <hr class="str-divider" />
     <form class="form" @submit=${submit((v) => on.channel(v('title'), v('about')))}>
       ${field('title', m.newChannel, '', true)} ${field('about', m.about)} ${button(m.newChannel)}
     </form>`;
@@ -132,10 +132,10 @@ const channels = ({ messages: m, on }: NewChatContext) =>
 export const newChatDialog = (context: NewChatContext) => {
   const { messages: m, create, error, hidden, on } = context;
   const isPrivate = create.includes('dm') || create.includes('group');
-  return html`<np-dialog .open=${!hidden} heading=${m.newChat} @close=${on.close}>
-    ${error ? html`<div class="np-message np-error" role="alert">${error}</div>` : nothing}
+  return html`<str-dialog .open=${!hidden} heading=${m.newChat} @close=${on.close}>
+    ${error ? html`<div class="str-message str-error" role="alert">${error}</div>` : nothing}
     ${isPrivate ? people(context) : nothing}
-    ${isPrivate && create.includes('channel') ? html`<hr class="np-divider" />` : nothing}
+    ${isPrivate && create.includes('channel') ? html`<hr class="str-divider" />` : nothing}
     ${create.includes('channel') ? channels(context) : nothing}
-  </np-dialog>`;
+  </str-dialog>`;
 };

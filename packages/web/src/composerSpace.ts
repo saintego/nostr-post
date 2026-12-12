@@ -1,4 +1,4 @@
-import { spaceOf } from '@nostr-post/local/private';
+import { spaceOf } from '@stufftr/local/private';
 
 export interface SpaceComposer {
   /** The chosen private space's id, '' for everyone */

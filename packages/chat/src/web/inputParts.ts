@@ -1,31 +1,31 @@
 /**
- * Parts of <np-chat-input> from its form: the + menu (each item with its icon and name; photos and
+ * Parts of <str-chat-input> from its form: the + menu (each item with its icon and name; photos and
  * files first), the dialog of a value to attach, photos and files (the long text field's panel:
  * choose or drop them, the photo quality; they're kept to be sent encrypted; in the menu, or as a
  * button of their own with `files-button`) and the files waiting to be sent.
  */
 
-import type { MediaPluginConfig } from '@nostr-post/plugin-media';
-import { deferredFile } from '@nostr-post/plugin-media/browser';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import '@nostr-post/web/field-action-panel';
-import type { NpIconName } from '@nostr-post/ui';
-import { icon, iconOrText } from '@nostr-post/ui/web';
-import '@nostr-post/ui/web/choice-list';
-import '@nostr-post/ui/web/drop-zone';
-import type { PanelFieldAction } from '@nostr-post/web/field-action-panel';
+import type { MediaPluginConfig } from '@stufftr/plugin-media';
+import { deferredFile } from '@stufftr/plugin-media/browser';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import '@stufftr/web/field-action-panel';
+import type { StrIconName } from '@stufftr/ui';
+import { icon, iconOrText } from '@stufftr/ui/web';
+import '@stufftr/ui/web/choice-list';
+import '@stufftr/ui/web/drop-zone';
+import type { PanelFieldAction } from '@stufftr/web/field-action-panel';
 import { html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { type ChatField, formParts, writesMarkdown } from '../chatForm';
 import { fieldForm } from '../fieldMessages';
-import type { NpChatInput } from './inputElement';
+import type { StrChatInput } from './inputElement';
 
 /** The field's name in the + menu: its label, the plugin's name, its id */
-export const fieldLabel = (input: NpChatInput, field: ChatField): string =>
+export const fieldLabel = (input: StrChatInput, field: ChatField): string =>
   field.metadata?.label ?? input.messages.plugins[field.uiPlugin] ?? field.id;
 
 /** The + menu's icon of each field plugin; others show their name only */
-const PLUGIN_ICONS: Record<string, NpIconName> = {
+const PLUGIN_ICONS: Record<string, StrIconName> = {
   media: 'image',
   geo: 'location',
   date: 'date',
@@ -36,13 +36,13 @@ const PLUGIN_ICONS: Record<string, NpIconName> = {
   payment: 'payment',
 };
 
-const menuItem = (label: string, onClick: () => void, iconName?: NpIconName) =>
-  html`<button type="button" class="np-menu-item" role="menuitem" @click=${onClick}>
+const menuItem = (label: string, onClick: () => void, iconName?: StrIconName) =>
+  html`<button type="button" class="str-menu-item" role="menuitem" @click=${onClick}>
     ${iconName ? icon(iconName) : nothing}${label}
   </button>`;
 
 /** The media plugin's action for the form's files field, once the plugin has loaded */
-function mediaAction(input: NpChatInput) {
+function mediaAction(input: StrChatInput) {
   const files = formParts(input.form).files;
   if (!files || !input._mediaReady) return undefined;
   const label = fieldLabel(input, files);
@@ -53,7 +53,7 @@ function mediaAction(input: NpChatInput) {
   return { media, label, run: () => pickFiles(input, config?.accept) };
 }
 
-export function attachMenu(input: NpChatInput) {
+export function attachMenu(input: StrChatInput) {
   const { messages: m, form } = input;
   const { attach } = formParts(form);
   const markdown = writesMarkdown(form);
@@ -64,7 +64,7 @@ export function attachMenu(input: NpChatInput) {
     if (files?.media.setting) input._filesOpen = true;
     else files?.run();
   };
-  return html`<np-menu-button label=${m.attach}>
+  return html`<str-menu-button label=${m.attach}>
     <span slot="icon">${icon('add')}</span>
     ${files ? menuItem(files.label, openFiles, 'image') : nothing}
     ${
@@ -86,11 +86,11 @@ export function attachMenu(input: NpChatInput) {
         PLUGIN_ICONS[field.uiPlugin]
       )
     )}
-  </np-menu-button>`;
+  </str-menu-button>`;
 }
 
 /** The open field's input in a dialog, with what the value is about */
-export function fieldDialog(input: NpChatInput) {
+export function fieldDialog(input: StrChatInput) {
   const { _field: field, messages: m } = input;
   if (!field) return nothing;
   const label = fieldLabel(input, field);
@@ -102,22 +102,22 @@ export function fieldDialog(input: NpChatInput) {
     const named = e.detail?.label;
     if (named && !input._about) input._about = named;
   };
-  return html`<np-dialog
+  return html`<str-dialog
     open
     heading=${label}
     @close=${() => {
       input._field = undefined;
     }}
   >
-    <nostr-post-fields
+    <str-post-fields
       .manifest=${fieldForm(field.uiPlugin, label, field)}
       @change=${onChange}
-      @np-value-changed=${onValue}
-    ></nostr-post-fields>
-    <label class="np-field">
-      <span class="np-label">${m.fieldAbout}</span>
+      @str-value-changed=${onValue}
+    ></str-post-fields>
+    <label class="str-field">
+      <span class="str-label">${m.fieldAbout}</span>
       <input
-        class="np-input"
+        class="str-input"
         part="input"
         .value=${live(input._about)}
         @input=${(e: Event) => {
@@ -125,21 +125,21 @@ export function fieldDialog(input: NpChatInput) {
         }}
       />
     </label>
-    <div class="np-dialog-actions">
+    <div class="str-dialog-actions">
       <button
         type="button"
-        class="np-button np-filled"
+        class="str-button str-filled"
         ?disabled=${input._value === undefined || input._value === ''}
         @click=${() => input._sendField(field, label)}
       >
         ${m.send}
       </button>
     </div>
-  </np-dialog>`;
+  </str-dialog>`;
 }
 
 /** The system's file picker; the files picked wait with the message */
-function pickFiles(input: NpChatInput, accept?: readonly string[]): void {
+function pickFiles(input: StrChatInput, accept?: readonly string[]): void {
   const picker = document.createElement('input');
   picker.type = 'file';
   picker.multiple = true;
@@ -153,14 +153,14 @@ function pickFiles(input: NpChatInput, accept?: readonly string[]): void {
  * as the long text field shows it (its icon, button, drop zone and photo quality), but the files
  * wait with the message instead of uploading
  */
-export function filesPanel(input: NpChatInput) {
+export function filesPanel(input: StrChatInput) {
   const files = input.filesButton ? mediaAction(input) : undefined;
   if (!files) return nothing;
   const { media, label, run } = files;
   if (!media.setting) {
     return html`<button
       type="button"
-      class="files np-icon-button"
+      class="files str-icon-button"
       part="button"
       title=${label}
       aria-label=${label}
@@ -178,19 +178,19 @@ export function filesPanel(input: NpChatInput) {
     dropLabel: media.dropLabel,
     dropFiles: (dropped) => input._keep(dropped),
   };
-  return html`<np-field-action-panel .action=${action}></np-field-action-panel>`;
+  return html`<str-field-action-panel .action=${action}></str-field-action-panel>`;
 }
 
 /** Photos and files from the + menu: the same panel's drop zone and photo quality, in a dialog */
-export function filesDialog(input: NpChatInput) {
+export function filesDialog(input: StrChatInput) {
   const files = input._filesOpen ? mediaAction(input) : undefined;
   const setting = files?.media.setting;
   if (!files || !setting) return nothing;
   const close = () => {
     input._filesOpen = false;
   };
-  return html`<np-dialog open heading=${files.label} @close=${close}>
-    <np-drop-zone
+  return html`<str-dialog open heading=${files.label} @close=${close}>
+    <str-drop-zone
       pick="none"
       label=${files.media.runLabel ?? files.label}
       hint=${files.media.dropLabel ?? ''}
@@ -202,19 +202,19 @@ export function filesDialog(input: NpChatInput) {
         close();
         void input._keep(e.detail);
       }}
-    ></np-drop-zone>
-    <np-choice-list
+    ></str-drop-zone>
+    <str-choice-list
       label=${setting.label}
       hint=${setting.hint ?? ''}
       value=${setting.value}
       .options=${setting.options}
       @change=${(e: CustomEvent<string>) => setting.onChange(e.detail)}
-    ></np-choice-list>
-  </np-dialog>`;
+    ></str-choice-list>
+  </str-dialog>`;
 }
 
 /** The files waiting to go with the message: a preview each, and remove */
-export function stagedFiles(input: NpChatInput) {
+export function stagedFiles(input: StrChatInput) {
   if (input._staged.length === 0) return nothing;
   const m = input.messages;
   return html`<div class="staged">
@@ -228,7 +228,7 @@ export function stagedFiles(input: NpChatInput) {
         ${preview}
         <button
           type="button"
-          class="np-icon-button np-small"
+          class="str-icon-button str-small"
           part="button"
           title=${m.removeFile(name)}
           aria-label=${m.removeFile(name)}

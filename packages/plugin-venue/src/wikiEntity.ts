@@ -7,8 +7,8 @@
  * `@city` and `@name` are derived from the picked venue's address.
  */
 
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { decodeGeohash } from '@nostr-post/plugin-geo';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { decodeGeohash } from '@stufftr/plugin-geo';
 import {
   type EntityManifestRef,
   type EntityTypeAffixes,
@@ -17,7 +17,7 @@ import {
   getEntityManifest,
   normalizeDTag,
   type WikiEvent,
-} from '@nostr-post/wiki';
+} from '@stufftr/wiki';
 import type { VenueData } from './core';
 import { venueSettings } from './googleEmbed';
 import { geohashTags } from './levels';

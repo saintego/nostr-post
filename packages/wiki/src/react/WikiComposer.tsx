@@ -1,7 +1,7 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { useEffect, useRef } from 'react';
-import '@nostr-post/wiki/web';
-import type { WikiResolverFunction } from '@nostr-post/wiki';
+import '@stufftr/wiki/web';
+import type { WikiResolverFunction } from '@stufftr/wiki';
 
 interface NostrWikiComposerElement extends HTMLElement {
   manifest?: NostrPostManifest;
@@ -13,7 +13,7 @@ interface NostrWikiComposerElement extends HTMLElement {
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nostr-wiki-composer': React.DetailedHTMLProps<
+      'str-wiki-composer': React.DetailedHTMLProps<
         React.HTMLAttributes<NostrWikiComposerElement>,
         NostrWikiComposerElement
       > & {
@@ -71,18 +71,18 @@ export function WikiComposer({
           : new Error(typeof error === 'string' ? error : String(error))
       );
     };
-    el.addEventListener('nostr-wiki-published', handlePublished);
-    el.addEventListener('nostr-wiki-submit', handleSubmit);
-    el.addEventListener('nostr-wiki-error', handleError);
+    el.addEventListener('str-wiki-published', handlePublished);
+    el.addEventListener('str-wiki-submit', handleSubmit);
+    el.addEventListener('str-wiki-error', handleError);
     return () => {
-      el.removeEventListener('nostr-wiki-published', handlePublished);
-      el.removeEventListener('nostr-wiki-submit', handleSubmit);
-      el.removeEventListener('nostr-wiki-error', handleError);
+      el.removeEventListener('str-wiki-published', handlePublished);
+      el.removeEventListener('str-wiki-submit', handleSubmit);
+      el.removeEventListener('str-wiki-error', handleError);
     };
   }, [onPublished, onSubmit, onError]);
 
   return (
-    <nostr-wiki-composer
+    <str-wiki-composer
       ref={ref}
       className={className}
       entity-id={entityId}

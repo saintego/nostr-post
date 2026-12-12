@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-links - <np-embed>
+ * @stufftr/plugin-links - <str-embed>
  *
  * One link as a player, by the rules (`.rules`; default: the app's and the built-in ones): its
  * provider's player behind a "Play" button (the player, and with it the provider, loads only
@@ -8,7 +8,7 @@
  * hides it; default: `showsUrl`, the app's setting).
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type LinkRule, type LinkView, viewLink } from '../rules';
@@ -16,9 +16,9 @@ import { linkRules, linkText, showsUrl } from '../settings';
 import { DEFAULT_LINKS_MESSAGES, type LinksMessages } from './linksMessages';
 import { linksStyles } from './linksStyles';
 
-@customElement('np-embed')
-export class NpEmbed extends NpElement {
-  static override styles = [...npStyles, linksStyles];
+@customElement('str-embed')
+export class StrEmbed extends StrElement {
+  static override styles = [...strStyles, linksStyles];
 
   @property() url = '';
   /** Load the player without waiting for a click */
@@ -94,6 +94,6 @@ export class NpEmbed extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-embed': NpEmbed;
+    'str-embed': StrEmbed;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * The DOM side of <np-markdown-live>: the formatted runs as HTML, the text back from what the
+ * The DOM side of <str-markdown-live>: the formatted runs as HTML, the text back from what the
  * browser made of it, and the caret as an offset into the text.
  */
 

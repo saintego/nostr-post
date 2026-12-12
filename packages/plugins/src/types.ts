@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugins - Type definitions
+ * @stufftr/plugins - Type definitions
  *
  * Core types for the plugin system. Each plugin is a separate package
  * that registers itself with the shared PluginRegistry.
@@ -11,7 +11,7 @@ import type {
   FieldType,
   NostrPostManifest,
   NostrTarget,
-} from '@nostr-post/core/types';
+} from '@stufftr/core/types';
 
 export type {
   EnumOption,
@@ -19,7 +19,7 @@ export type {
   FieldOption,
   FieldType,
   NostrTarget,
-} from '@nostr-post/core/types';
+} from '@stufftr/core/types';
 
 export interface FieldVisibility {
   edit?: 'visible' | 'hidden' | 'readonly';
@@ -99,7 +99,7 @@ export interface FieldActionSetting {
  */
 export interface FieldAction {
   id: string;
-  /** The button's icon: a name of `@nostr-post/ui`'s icons (`image`), or an emoji or short text. */
+  /** The button's icon: a name of `@stufftr/ui`'s icons (`image`), or an emoji or short text. */
   icon: string;
   /** Accessible label and tooltip text. */
   label: string;
@@ -232,7 +232,7 @@ export interface NostrUIPlugin {
    * Custom element tag name for the input component.
    * Set automatically when the plugin's /web entrypoint is imported.
    * The element must accept .value and .field properties
-   * and dispatch 'np-value-changed' CustomEvent with { detail: { value } }.
+   * and dispatch 'str-value-changed' CustomEvent with { detail: { value } }.
    * The composer also sets .manifest, .pubkey, .activeKinds (the kinds the
    * selected publish format writes) and .error (its error for the field, shown
    * under it), for inputs that need them.
@@ -244,7 +244,7 @@ export interface NostrUIPlugin {
    * composer publishes itself, for fields with a value. Lets the plugin show
    * and confirm what its beforePublish hook will publish (e.g. the venue's wiki
    * page and its slug). Same contract as inputTagName: .value and .field in,
-   * 'np-value-changed' out (updates the field's value).
+   * 'str-value-changed' out (updates the field's value).
    */
   publishSummaryTagName?: string;
 
@@ -313,7 +313,7 @@ export interface NostrUIPlugin {
 
   /**
    * The JSON Schema of this field's value, for filling a post in from JSON (e.g. an AI's
-   * structured output; `formJsonSchema` in `@nostr-post/plugins/formJson`). `null` leaves the
+   * structured output; `formJsonSchema` in `@stufftr/plugins/formJson`). `null` leaves the
    * field out. Without this hook the field is left out, as its value's shape is unknown.
    * Strict like structured outputs: objects list every property in `required` (optional ones
    * accept `null`) and set `additionalProperties: false`.

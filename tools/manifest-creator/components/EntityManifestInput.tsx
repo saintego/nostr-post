@@ -2,12 +2,12 @@ import { EXAMPLE_MANIFESTS } from '../lib/examples';
 
 const styles = {
   formGroup: { display: 'flex', flexDirection: 'column' as const, gap: '0.25rem' },
-  label: { fontSize: 'var(--np-text-md)', fontWeight: 500, color: 'var(--np-color-on-surface)' },
+  label: { fontSize: 'var(--str-text-md)', fontWeight: 500, color: 'var(--str-color-on-surface)' },
   input: {
     padding: '0.5rem',
-    border: '1px solid var(--np-color-outline-variant)',
-    borderRadius: 'var(--np-radius-sm)',
-    fontSize: 'var(--np-text-md)',
+    border: '1px solid var(--str-color-outline-variant)',
+    borderRadius: 'var(--str-radius-sm)',
+    fontSize: 'var(--str-text-md)',
   },
 };
 

@@ -1,15 +1,15 @@
 /**
- * <nostr-post-embed>: any component as a snippet to paste, or as a page put online (#435). With
+ * <str-post-embed>: any component as a snippet to paste, or as a page put online (#435). With
  * `.event` it starts from that event (the "⋯" menu's "Embed / Share"), else with a choice of
  * components. `preview` shows the component live. Parts: `container`, `input`, `button`,
  * `primary`, `hint`, `error`, `content`.
  */
 
-import { type Deployment, type DeployStep, deploySite, SITE_EXISTS } from '@nostr-post/nsite';
-import { npExportParts } from '@nostr-post/ui';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import '@nostr-post/ui/web/copy';
-import '@nostr-post/web';
+import { type Deployment, type DeployStep, deploySite, SITE_EXISTS } from '@stufftr/nsite';
+import { strExportParts } from '@stufftr/ui';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import '@stufftr/ui/web/copy';
+import '@stufftr/web';
 import { html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import {
@@ -33,11 +33,11 @@ import { embedStyles } from './embedStyles';
 
 /** Loads a component's element, so its attributes are known and it can be previewed */
 const LOAD: Readonly<Record<string, () => Promise<unknown>>> = {
-  calendar: () => import('@nostr-post/calendar/web'),
-  article: () => import('@nostr-post/article/web'),
-  list: () => import('@nostr-post/list/web'),
-  chat: () => import('@nostr-post/chat/web'),
-  wiki: () => import('@nostr-post/wiki/web'),
+  calendar: () => import('@stufftr/calendar/web'),
+  article: () => import('@stufftr/article/web'),
+  list: () => import('@stufftr/list/web'),
+  chat: () => import('@stufftr/chat/web'),
+  wiki: () => import('@stufftr/wiki/web'),
 };
 
 type Switch = 'signIn' | 'offline' | 'sync' | 'preview' | 'installable' | 'reuse';
@@ -46,9 +46,9 @@ type Text = 'title' | 'description' | 'image' | 'sourceLabel' | 'sourceUrl' | 'o
 /** A new page's short name: random, so it never meets one the user has */
 const newName = () => `p${crypto.randomUUID().replace(/-/g, '').slice(0, 11)}`;
 
-@customElement('nostr-post-embed')
-export class NostrPostEmbed extends NpElement {
-  static override styles = [...npStyles, embedStyles];
+@customElement('str-post-embed')
+export class NostrPostEmbed extends StrElement {
+  static override styles = [...strStyles, embedStyles];
 
   /** What to embed; without it the user picks a component */
   @property({ attribute: false }) event?: EmbeddableEvent & { content: string };
@@ -166,7 +166,7 @@ export class NostrPostEmbed extends NpElement {
   }
 
   _switch(name: Switch) {
-    return html`<label class="np-checkbox" part="label"
+    return html`<label class="str-checkbox" part="label"
       ><input
         type="checkbox"
         .checked=${this._on[name]}
@@ -181,49 +181,49 @@ export class NostrPostEmbed extends NpElement {
     return html`<label part="label"
       >${this._m[name]}
       <input
-        class="np-input"
+        class="str-input"
         part="input"
         .value=${this._text[name] ?? ''}
         @input=${(e: Event) => {
           this._text = { ...this._text, [name]: (e.target as HTMLInputElement).value };
         }}
-      />${hint ? html`<span class="np-hint" part="hint">${hint}</span>` : nothing}</label
+      />${hint ? html`<span class="str-hint" part="hint">${hint}</span>` : nothing}</label
     >`;
   }
 
   _renderSnippet() {
     const snippet = buildEmbed(this._embed);
     if (!snippet.success) {
-      return html`<div class="np-message np-error" part="error">${snippet.error.message}</div>`;
+      return html`<div class="str-message str-error" part="error">${snippet.error.message}</div>`;
     }
-    return html`<span class="np-hint" part="hint">${this._m.snippetHint}</span>
+    return html`<span class="str-hint" part="hint">${this._m.snippetHint}</span>
       <pre part="content">${snippet.data}</pre>
-      <np-copy .text=${snippet.data} exportparts="button"></np-copy>`;
+      <str-copy .text=${snippet.data} exportparts="button"></str-copy>`;
   }
 
   _renderResult() {
     const m = this._m;
-    if (this._step) return html`<span class="np-hint" role="status">${m.steps[this._step]}</span>`;
+    if (this._step) return html`<span class="str-hint" role="status">${m.steps[this._step]}</span>`;
     if (this._error === SITE_EXISTS) {
-      return html`<div class="np-message np-warning" part="error">${m.exists}</div>
-        <button type="button" class="np-button" part="button" @click=${() => this._deploy(true)}>
+      return html`<div class="str-message str-warning" part="error">${m.exists}</div>
+        <button type="button" class="str-button" part="button" @click=${() => this._deploy(true)}>
           ${m.replace}
         </button>`;
     }
     if (this._error)
-      return html`<div class="np-message np-error" part="error">${this._error}</div>`;
+      return html`<div class="str-message str-error" part="error">${this._error}</div>`;
     if (!this._done) return nothing;
     const { url, reused, dryRun } = this._done;
     const text = dryRun ? m.testMode : reused ? m.reused : m.deployed;
-    return html`<div class="np-message np-success" role="status">
+    return html`<div class="str-message str-success" role="status">
         ${text} <a class="url" href=${url} target="_blank" rel="noopener">${url}</a>
       </div>
-      <np-copy .text=${url} exportparts="button"></np-copy>`;
+      <str-copy .text=${url} exportparts="button"></str-copy>`;
   }
 
   _renderPage() {
     const m = this._m;
-    return html`<span class="np-hint" part="hint">${m.pageHint}</span>
+    return html`<span class="str-hint" part="hint">${m.pageHint}</span>
       ${this._input('title')} ${this._input('description')} ${this._input('image')}
       <details part="content">
         <summary>${m.more}</summary>
@@ -233,10 +233,10 @@ export class NostrPostEmbed extends NpElement {
           ${this._input('name', m.nameHint)}
         </div>
       </details>
-      <div class="np-toolbar" part="actions">
+      <div class="str-toolbar" part="actions">
         <button
           type="button"
-          class="np-button np-filled"
+          class="str-button str-filled"
           part="button primary"
           ?disabled=${!!this._step}
           @click=${() => this._deploy()}
@@ -252,18 +252,18 @@ export class NostrPostEmbed extends NpElement {
     return html`<details part="content">
       <summary>${m.options}</summary>
       <div class="group">
-        <nostr-post-fields
-          exportparts=${npExportParts}
+        <str-post-fields
+          exportparts=${strExportParts}
           .manifest=${optionsManifest(this._options)}
           .value=${this._value}
           @change=${(e: CustomEvent<{ value: Record<string, unknown> }>) => {
             if (e.detail?.value) this._value = e.detail.value;
           }}
-        ></nostr-post-fields>
+        ></str-post-fields>
         <label part="label"
           >${m.moreAttributes}
           <textarea
-            class="np-input"
+            class="str-input"
             part="input"
             rows="3"
             .value=${this._more}
@@ -271,7 +271,7 @@ export class NostrPostEmbed extends NpElement {
               this._more = (e.target as HTMLTextAreaElement).value;
             }}
           ></textarea>
-          <span class="np-hint" part="hint">${m.moreAttributesHint}</span></label
+          <span class="str-hint" part="hint">${m.moreAttributesHint}</span></label
         >
       </div>
     </details>`;
@@ -281,7 +281,7 @@ export class NostrPostEmbed extends NpElement {
     const m = this._m;
     const tab = (name: 'snippet' | 'page') => html`<button
       type="button"
-      class="np-segment"
+      class="str-segment"
       part="button"
       aria-pressed=${this._tab === name}
       @click=${() => {
@@ -297,7 +297,7 @@ export class NostrPostEmbed extends NpElement {
           : html`<label part="label"
               >${m.component}
               <select
-                class="np-input"
+                class="str-input"
                 part="input"
                 @change=${(e: Event) => {
                   this.component = (e.target as HTMLSelectElement).value;
@@ -314,11 +314,11 @@ export class NostrPostEmbed extends NpElement {
       <fieldset class="group">
         ${this._switch('signIn')} ${this._switch('offline')} ${this._switch('sync')}
       </fieldset>
-      <div class="np-segmented" role="group">${tab('snippet')} ${tab('page')}</div>
+      <div class="str-segmented" role="group">${tab('snippet')} ${tab('page')}</div>
       ${this._tab === 'snippet' ? this._renderSnippet() : this._renderPage()}
       ${
         this.preview
-          ? html`<h3 class="np-title" part="title">${m.livePreview}</h3>
+          ? html`<h3 class="str-title" part="title">${m.livePreview}</h3>
               <div class="preview"></div>`
           : nothing
       }
@@ -328,6 +328,6 @@ export class NostrPostEmbed extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-embed': NostrPostEmbed;
+    'str-post-embed': NostrPostEmbed;
   }
 }

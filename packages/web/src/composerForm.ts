@@ -1,7 +1,7 @@
-/** The composer's hidden-field errors (the form logic is `@nostr-post/posts`' formData) */
+/** The composer's hidden-field errors (the form logic is `@stufftr/posts`' formData) */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { hiddenFieldErrorEntries } from '@nostr-post/posts';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { hiddenFieldErrorEntries } from '@stufftr/posts';
 import { html } from 'lit';
 
 export const renderHiddenFieldErrors = (
@@ -14,7 +14,7 @@ export const renderHiddenFieldErrors = (
   if (hiddenErrors.length === 0) return '';
 
   return html`
-    <div class="hidden-field-errors np-message np-error" part="error" role="alert" aria-live="polite">
+    <div class="hidden-field-errors str-message str-error" part="error" role="alert" aria-live="polite">
       <div class="hidden-field-errors-title">Some hidden fields failed validation:</div>
       <ul>
         ${hiddenErrors.map(

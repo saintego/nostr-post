@@ -1,8 +1,8 @@
-import { fieldDescription, fieldLabel } from '@nostr-post/core/manifest';
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import { SIGNING_EVENT, type SigningDetail } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { fieldDescription, fieldLabel } from '@stufftr/core/manifest';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import { SIGNING_EVENT, type SigningDetail } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -33,9 +33,9 @@ import { DEFAULT_WIKI_COMPOSER_MESSAGES, type WikiComposerMessages } from './wik
 import { renderSlugCheck, type SlugStatus } from './wikiComposerSlug';
 import { composerStyles } from './wikiComposerStyles';
 
-@customElement('nostr-wiki-composer')
-export class NostrWikiComposer extends NpElement {
-  static override styles = [...npStyles, composerStyles];
+@customElement('str-wiki-composer')
+export class NostrWikiComposer extends StrElement {
+  static override styles = [...strStyles, composerStyles];
   @property({ type: String, attribute: 'entity-id' })
   entityId?: string;
 
@@ -60,7 +60,7 @@ export class NostrWikiComposer extends NpElement {
   @property({ attribute: false })
   messages?: Partial<WikiComposerMessages>;
 
-  /** The published manifest's address (`30078:<pubkey>:nostr-post:<id>`), linked from the page */
+  /** The published manifest's address (`30078:<pubkey>:stufftr:<id>`), linked from the page */
   @property({ type: String, attribute: 'manifest-ref' })
   manifestRef?: string;
 
@@ -250,7 +250,7 @@ export class NostrWikiComposer extends NpElement {
     this._formData = { ...this._formData, [fieldId]: value };
     this._scheduleDTagCheck();
     this.dispatchEvent(
-      new CustomEvent('nostr-wiki-field-change', {
+      new CustomEvent('str-wiki-field-change', {
         detail: { fieldId, value, formData: this._formData },
         bubbles: true,
         composed: true,
@@ -302,7 +302,7 @@ export class NostrWikiComposer extends NpElement {
         if (errors.length > 0)
           this._error = this._m.afterPublishFailed(errors.map((e) => e.message));
         this.dispatchEvent(
-          new CustomEvent('nostr-wiki-published', {
+          new CustomEvent('str-wiki-published', {
             detail: {
               event: published.unsignedEvent,
               results: { signedEvent, publishResults },
@@ -316,7 +316,7 @@ export class NostrWikiComposer extends NpElement {
       } else {
         this.dispatchEvent(
           // formData + manifest let the app run plugin hooks itself (runBeforePublish)
-          new CustomEvent('nostr-wiki-submit', {
+          new CustomEvent('str-wiki-submit', {
             detail: {
               event: unsignedEvent,
               dTag,
@@ -331,7 +331,7 @@ export class NostrWikiComposer extends NpElement {
     } catch (err) {
       this._error = err instanceof Error ? err.message : String(err);
       this.dispatchEvent(
-        new CustomEvent('nostr-wiki-error', {
+        new CustomEvent('str-wiki-error', {
           detail: { error: err },
           bubbles: true,
           composed: true,
@@ -375,7 +375,7 @@ export class NostrWikiComposer extends NpElement {
     }
 
     return html`
-      <form novalidate class="nostr-wiki-composer np-card np-outlined" part="container" @submit=${(
+      <form novalidate class="str-wiki-composer str-card str-outlined" part="container" @submit=${(
         e: Event
       ) => {
         e.preventDefault();
@@ -387,7 +387,7 @@ export class NostrWikiComposer extends NpElement {
           ${
             this._wikiConfig
               ? html`
-            <div class="wiki-identity-preview np-message np-info">
+            <div class="wiki-identity-preview str-message str-info">
               <span class="preview-item">
                 <span class="preview-label">${m.titleLabel}</span>
                 <span class="preview-value">${this._previewTitle ?? html`<em>—</em>`}</span>
@@ -410,7 +410,7 @@ export class NostrWikiComposer extends NpElement {
             .map((f) => this._renderField(f))}
         </div>
 
-        ${this._error ? html`<p class="wiki-error np-message np-error" part="error" role="alert">${this._error}</p>` : nothing}
+        ${this._error ? html`<p class="wiki-error str-message str-error" part="error" role="alert">${this._error}</p>` : nothing}
 
         ${renderPublishSummaries(this.manifest, this._formData, (id, value) =>
           this._onFieldChange(id, value)
@@ -419,14 +419,14 @@ export class NostrWikiComposer extends NpElement {
         <div class="wiki-composer-actions" part="actions">
           <button
             type="submit"
-            class="np-button np-filled"
+            class="str-button str-filled"
             part="button primary"
             ?disabled=${this._publishing || !!this._dTagError()}>
             ${this._publishing ? m.publishing : m.publish}
           </button>
           ${
             this._publishing && this._signing
-              ? html`<span class="wiki-signing np-hint">${m.waitingForSigner}</span>`
+              ? html`<span class="wiki-signing str-hint">${m.waitingForSigner}</span>`
               : nothing
           }
         </div>
@@ -444,12 +444,12 @@ export class NostrWikiComposer extends NpElement {
     const value = this._formData[f.id];
     const label = fieldLabel(f);
     const description = fieldDescription(f);
-    const help = description ? html`<div class="np-hint">${description}</div>` : nothing;
+    const help = description ? html`<div class="str-hint">${description}</div>` : nothing;
 
     if (f.visibility?.edit === 'readonly') {
       return html`
-        <div class="wiki-field np-field">
-          <label class="np-label">${label}</label>
+        <div class="wiki-field str-field">
+          <label class="str-label">${label}</label>
           <span>${String(value ?? '')}</span>
         </div>
       `;
@@ -461,9 +461,9 @@ export class NostrWikiComposer extends NpElement {
       ? this._renderPluginControl(f, value, plugin.inputTagName)
       : renderNativeControl(f, value, (v) => this._onFieldChange(f.id, v), this._m);
     return html`
-      <div class="wiki-field np-field">
+      <div class="wiki-field str-field">
         <label
-          class="np-label ${f.required ? 'np-required' : ''}"
+          class="str-label ${f.required ? 'str-required' : ''}"
           for=${ifDefined(plugin?.inputTagName ? undefined : `field-${f.id}`)}>
           ${label}
         </label>
@@ -480,13 +480,13 @@ export class NostrWikiComposer extends NpElement {
       .value=${value}
       .field=${f}
       .manifest=${this.manifest}
-      @np-value-changed=${(e: CustomEvent) => this._onFieldChange(f.id, e.detail.value)}
+      @str-value-changed=${(e: CustomEvent) => this._onFieldChange(f.id, e.detail.value)}
     ></${tag}>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-wiki-composer': NostrWikiComposer;
+    'str-wiki-composer': NostrWikiComposer;
   }
 }

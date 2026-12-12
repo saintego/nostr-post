@@ -1,11 +1,11 @@
 /**
- * @nostr-post/plugin-date - RSVPs (NIP-52 kind 31925)
+ * @stufftr/plugin-date - RSVPs (NIP-52 kind 31925)
  *
  * Answers to a calendar event: going, maybe or can't go. One RSVP per person and event: its
  * `d` tag is the event's address, so a new answer replaces the old one. No DOM dependencies.
  */
 
-import { ALL_DAY_EVENT_KIND, TIMED_EVENT_KIND } from '@nostr-post/plugin-date';
+import { ALL_DAY_EVENT_KIND, TIMED_EVENT_KIND } from '@stufftr/plugin-date';
 
 export const RSVP_KIND = 31925;
 

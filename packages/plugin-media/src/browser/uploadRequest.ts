@@ -1,10 +1,10 @@
 /**
- * The upload requests of @nostr-post/plugin-media, in the browser: the NIP-96 upload (nostr.build)
+ * The upload requests of @stufftr/plugin-media, in the browser: the NIP-96 upload (nostr.build)
  * and signing through the browser's signer (`window.nostr`). Sending, retries and the Blossom
- * upload are `@nostr-post/signer`'s, shared with other packages.
+ * upload are `@stufftr/signer`'s, shared with other packages.
  */
 
-import { nostrAuthorization } from '@nostr-post/core/blossom';
+import { nostrAuthorization } from '@stufftr/core/blossom';
 import {
   type UploadOptions as SharedOptions,
   type RetryOptions as SharedRetryOptions,
@@ -12,7 +12,7 @@ import {
   UPLOAD_STALL_MS,
   uploadFailure,
   withRetries,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { NOSTR_BUILD_UPLOAD, nip96Result, nip98AuthEvent } from '../uploadServers';
 
 export {
@@ -21,7 +21,7 @@ export {
   uploadBlossom,
   uploadFailureKind,
   withRetries,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 export { NOSTR_BUILD_UPLOAD };
 
 export interface UploadOptions extends SharedOptions {

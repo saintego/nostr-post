@@ -49,22 +49,22 @@ const lines = Object.entries(ICONS).map(([name, symbol]) => `  ${name}: '${pathO
 writeFileSync(
   new URL('../src/icons.ts', import.meta.url),
   `/**
- * @nostr-post/ui - Icons as data: SVG paths of Material Symbols (Outlined, weight 400; Apache 2.0) on
+ * @stufftr/ui - Icons as data: SVG paths of Material Symbols (Outlined, weight 400; Apache 2.0) on
  * their 960×960 grid, drawn in \`currentColor\`. \`iconSvg\` makes the markup for any UI; \`/web\`
  * has \`icon()\` for Lit. Written by \`pnpm icons\` (scripts/icons.mjs): add icons there.
  */
 
-export const npIcons = {
+export const strIcons = {
 ${lines.join('\n')}
 } as const;
 
-export type NpIconName = keyof typeof npIcons;
+export type StrIconName = keyof typeof strIcons;
 
 /** The icons' viewBox (Material Symbols' grid) */
 export const NP_ICON_VIEW_BOX = '0 -960 960 960';
 
 /** An icon's SVG markup: decorative (\`aria-hidden\`); the button around it carries the name */
-export const iconSvg = (name: NpIconName): string =>
-  \`<svg class="np-icon" viewBox="\${NP_ICON_VIEW_BOX}" aria-hidden="true" focusable="false"><path d="\${npIcons[name]}"/></svg>\`;
+export const iconSvg = (name: StrIconName): string =>
+  \`<svg class="str-icon" viewBox="\${NP_ICON_VIEW_BOX}" aria-hidden="true" focusable="false"><path d="\${strIcons[name]}"/></svg>\`;
 `
 );

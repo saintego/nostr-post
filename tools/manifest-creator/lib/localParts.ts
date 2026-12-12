@@ -4,11 +4,11 @@
  * "Embed / Share" to posts' menus.
  */
 
-import { startEvolustrSync } from '@nostr-post/local/evolustr';
-import { startOfflineCache } from '@nostr-post/local/idb';
+import { startEvolustrSync } from '@stufftr/local/evolustr';
+import { startOfflineCache } from '@stufftr/local/idb';
 
 if (typeof window !== 'undefined') {
   startOfflineCache();
   startEvolustrSync({ gateways: ['nsite.lol'] });
-  void import('@nostr-post/embed/web');
+  void import('@stufftr/embed/web');
 }

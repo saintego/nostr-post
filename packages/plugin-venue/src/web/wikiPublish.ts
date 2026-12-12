@@ -1,5 +1,5 @@
 /**
- * <np-venue-wiki-publish>: next to the publish button (publishSummaryTagName),
+ * <str-venue-wiki-publish>: next to the publish button (publishSummaryTagName),
  * for a venue field with `metadata.wikiEntity`: whether the venue's wiki page
  * will be created, updated or just linked, with the checkbox to opt out. For a
  * new page it shows the slug (it can't be changed later) as an editable input
@@ -7,9 +7,9 @@
  * an optional Google Maps link for a venue from OpenStreetMap.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import {
   type DTagAvailability,
   type EntityManifestRef,
@@ -17,7 +17,7 @@ import {
   getEntityManifest,
   normalizeDTag,
   resolveEntityManifest,
-} from '@nostr-post/wiki';
+} from '@stufftr/wiki';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { VenueData } from '../core';
@@ -42,9 +42,9 @@ type Plan =
   | { kind: 'create'; data: Record<string, unknown> }
   | { kind: 'update' | 'none'; title: string };
 
-@customElement('np-venue-wiki-publish')
-export class NpVenueWikiPublish extends NpElement {
-  static override styles = [...npStyles, wikiPublishStyles];
+@customElement('str-venue-wiki-publish')
+export class StrVenueWikiPublish extends StrElement {
+  static override styles = [...strStyles, wikiPublishStyles];
 
   /** One venue, or a list (`metadata.multiple`): then one panel per venue */
   @property({ attribute: false }) value: VenueData | VenueData[] | null = null;
@@ -146,7 +146,7 @@ export class NpVenueWikiPublish extends NpElement {
     this._slug = 'checking';
     this._slugTimer = setTimeout(async () => {
       const { slugAvailability } = await import('../wikiSync');
-      const { DEFAULT_WIKI_RELAYS } = await import('@nostr-post/wiki');
+      const { DEFAULT_WIKI_RELAYS } = await import('@stufftr/wiki');
       const status = await slugAvailability(dTag, DEFAULT_WIKI_RELAYS).catch(
         () => 'unknown' as const
       );
@@ -157,7 +157,7 @@ export class NpVenueWikiPublish extends NpElement {
   private _emit(change: Partial<VenueData>): void {
     if (!this._venue) return;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', {
+      new CustomEvent('str-value-changed', {
         detail: { value: { ...this._venue, ...change } },
         bubbles: true,
         composed: true,
@@ -221,7 +221,7 @@ export class NpVenueWikiPublish extends NpElement {
       <label class="extra-link">
         ${m.googleLinkLabel}
         <input
-          class="np-input"
+          class="str-input"
           part="input"
           type="url"
           .value=${text}
@@ -258,7 +258,7 @@ export class NpVenueWikiPublish extends NpElement {
       <div class="qualifier">
         ${venueQualifierSuggestions(this._venue).map(
           (text) =>
-            html`<button type="button" class="np-chip" part="chip" @click=${() => this._emit({ wikiSlug: `${body}-${normalizeDTag(text)}` })}>
+            html`<button type="button" class="str-chip" part="chip" @click=${() => this._emit({ wikiSlug: `${body}-${normalizeDTag(text)}` })}>
               + ${text}
             </button>`
         )}
@@ -269,22 +269,22 @@ export class NpVenueWikiPublish extends NpElement {
   /** A panel per venue of a list; each one's changes (opt-out, slug) go back into the list */
   private _renderList(venues: VenueData[]) {
     return venues.map(
-      (venue, index) => html`<np-venue-wiki-publish
+      (venue, index) => html`<str-venue-wiki-publish
         .value=${venue}
         .field=${this.field}
         .messages=${this.messages}
-        @np-value-changed=${(e: CustomEvent) => {
+        @str-value-changed=${(e: CustomEvent) => {
           e.stopPropagation();
           const value = venues.map((v, i) => (i === index ? e.detail.value : v));
           this.dispatchEvent(
-            new CustomEvent('np-value-changed', {
+            new CustomEvent('str-value-changed', {
               detail: { value },
               bubbles: true,
               composed: true,
             })
           );
         }}
-      ></np-venue-wiki-publish>`
+      ></str-venue-wiki-publish>`
     );
   }
 
@@ -296,11 +296,11 @@ export class NpVenueWikiPublish extends NpElement {
     const required = !!this.field && venuePageRequired(this.field);
     const checked = !!this.field && syncsVenuePage(this._venue, this.field);
     return html`
-      <div class="wiki-publish np-card" part="card">
+      <div class="wiki-publish str-card" part="card">
         ${
           required
             ? nothing
-            : html`<label class="sync np-checkbox">
+            : html`<label class="sync str-checkbox">
                 <input
                   type="checkbox"
                   .checked=${checked}
@@ -325,6 +325,6 @@ export class NpVenueWikiPublish extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-venue-wiki-publish': NpVenueWikiPublish;
+    'str-venue-wiki-publish': StrVenueWikiPublish;
   }
 }

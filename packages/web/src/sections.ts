@@ -1,15 +1,15 @@
 /**
- * @nostr-post/web - <nostr-post-sections>
+ * @stufftr/web - <str-post-sections>
  *
  * A page's sections (`sections` of its manifest, `PostSection`): for each, the posts referencing
- * the page or event that match it (`fetchSection`, `@nostr-post/posts`), shown by its view
+ * the page or event that match it (`fetchSection`, `@stufftr/posts`), shown by its view
  * (`list` here; `gallery`, `agenda`… registered by other packages, `registerSectionView`), with
  * stats and an optional "Add" composer linking the page. Wiki pages and calendar events' pages
  * show their manifest's sections with it.
  */
 
-import type { NostrPostManifest, PostSection } from '@nostr-post/core/types';
-import { entityManifests } from '@nostr-post/plugins/entities';
+import type { NostrPostManifest, PostSection } from '@stufftr/core/types';
+import { entityManifests } from '@stufftr/plugins/entities';
 import {
   type AlsoLinkOption,
   alsoLinkTags,
@@ -17,18 +17,18 @@ import {
   loadAlsoLinks,
   type SectionTarget,
   sectionStats,
-} from '@nostr-post/posts';
+} from '@stufftr/posts';
 import {
   DEFAULT_RELAYS,
   fetchManifestByATag,
   fetchProfiles,
   type SignedEvent,
-} from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+} from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
-import '@nostr-post/ui/web/dialog';
-import type { NpDialog } from '@nostr-post/ui/web/dialog';
+import '@stufftr/ui/web/dialog';
+import type { StrDialog } from '@stufftr/ui/web/dialog';
 import './composer';
 import { ensurePluginsForManifest } from './pluginAutoLoad';
 import { DEFAULT_SECTIONS_MESSAGES, type SectionsMessages } from './sectionsMessages';
@@ -47,9 +47,9 @@ const resolveManifest = async (
   return entityManifests()?.resolve(ref);
 };
 
-@customElement('nostr-post-sections')
-export class NostrPostSections extends NpElement {
-  static override styles = [...npStyles, sectionsStyles];
+@customElement('str-post-sections')
+export class NostrPostSections extends StrElement {
+  static override styles = [...strStyles, sectionsStyles];
 
   @property({ attribute: false }) sections: PostSection[] = [];
   /** What the sections reference: the page's or event's addresses (every version), ids, links */
@@ -82,7 +82,7 @@ export class NostrPostSections extends NpElement {
   @state() _alsoTicked: ReadonlySet<string> = new Set();
   /** The section whose "Add" just queued a post (files uploading later) */
   @state() _queuedIn?: number;
-  @query('np-dialog') _dialog?: NpDialog;
+  @query('str-dialog') _dialog?: StrDialog;
   _loadedFor = '';
 
   get _m(): SectionsMessages {
@@ -196,14 +196,14 @@ export class NostrPostSections extends NpElement {
     if (!adding || !section) return nothing;
     if (!adding.manifest) return html`<p class="status">${this._m.noComposer}</p>`;
     return html`${renderAlso(this._also, this._alsoTicked, this._m, (a, on) => this._tickAlso(a, on))}
-      <nostr-post-composer
+      <str-post-composer
       auto-publish
       .manifest=${adding.manifest}
       .prefill=${addPrefill(section, adding.manifest, this.linkValue)}
       .extraTags=${alsoLinkTags([...this._alsoTicked]) || undefined}
-      @nostr-post-published=${() => this._published(adding.index)}
-      @nostr-post-queued=${() => this._queued(adding.index)}
-    ></nostr-post-composer>`;
+      @str-post-published=${() => this._published(adding.index)}
+      @str-post-queued=${() => this._queued(adding.index)}
+    ></str-post-composer>`;
   }
 
   _renderSection(section: PostSection, index: number) {
@@ -215,7 +215,7 @@ export class NostrPostSections extends NpElement {
       ${renderList((items ?? []).slice(0, shown), this._names, m)}
       ${
         items && items.length > shown
-          ? html`<button type="button" class="more np-button np-text np-small" part="button" @click=${() => {
+          ? html`<button type="button" class="more str-button str-text str-small" part="button" @click=${() => {
               this._shown = this._shown.map((n, i) => (i === index ? n * 2 : n));
             }}>${m.showMore}</button>`
           : nothing
@@ -223,10 +223,10 @@ export class NostrPostSections extends NpElement {
     `;
     return html`<section>
       <div class="head" part="header">
-        <h3 class="np-title" part="title">${section.label}</h3>
+        <h3 class="str-title" part="title">${section.label}</h3>
         ${
           section.add
-            ? html`<button type="button" class="np-button np-tonal np-small" part="button" @click=${() => void this._openAdd(index)}>
+            ? html`<button type="button" class="str-button str-tonal str-small" part="button" @click=${() => void this._openAdd(index)}>
                 ${m.add(section.label)}
               </button>`
             : nothing
@@ -236,7 +236,7 @@ export class NostrPostSections extends NpElement {
       ${items?.length === 0 ? html`<div class="status">${m.empty}</div>` : nothing}
       ${
         this._queuedIn === index
-          ? html`<div class="np-message np-info" part="message" role="status">${m.queued}</div>`
+          ? html`<div class="str-message str-info" part="message" role="status">${m.queued}</div>`
           : nothing
       }
       ${renderStats(section, stats, m)}
@@ -249,7 +249,7 @@ export class NostrPostSections extends NpElement {
     const adding = this._adding ? this.sections[this._adding.index] : undefined;
     return html`
       ${this.sections.map((section, i) => this._renderSection(section, i))}
-      <np-dialog
+      <str-dialog
         exportparts="dialog, header, button"
         heading=${adding ? `${m.add(adding.label)}: ${adding.label}` : ''}
         .messages=${{ close: m.close }}
@@ -258,13 +258,13 @@ export class NostrPostSections extends NpElement {
         }}
       >
         ${this._renderComposer()}
-      </np-dialog>
+      </str-dialog>
     `;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-sections': NostrPostSections;
+    'str-post-sections': NostrPostSections;
   }
 }

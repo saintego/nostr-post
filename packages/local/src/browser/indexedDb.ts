@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/web - The outbox in the browser's IndexedDB
+ * @stufftr/local/web - The outbox in the browser's IndexedDB
  *
  * Items and their files (photos are far too big for localStorage). Browsers may still clear
  * a site's data: `requestPersistentStorage` asks to keep it, and Safari clears it after 7 days
@@ -8,6 +8,7 @@
 
 import type { OutboxItem } from '../item';
 import type { OutboxStorage } from '../storage';
+import { moveLegacyDatabase } from './legacyDatabase';
 
 const ITEMS = 'items';
 const FILES = 'files';
@@ -18,7 +19,8 @@ const request = <T>(req: IDBRequest<T>): Promise<T> =>
     req.onerror = () => reject(req.error);
   });
 
-const openDb = (name: string): Promise<IDBDatabase> => {
+const openDb = async (name: string): Promise<IDBDatabase> => {
+  await moveLegacyDatabase(name);
   const req = indexedDB.open(name, 1);
   req.onupgradeneeded = () => {
     const db = req.result;
@@ -31,7 +33,7 @@ const openDb = (name: string): Promise<IDBDatabase> => {
 };
 
 /** The outbox's storage in IndexedDB database `name` */
-export function indexedDbStorage(name = 'nostr-post-outbox'): OutboxStorage {
+export function indexedDbStorage(name = 'stufftr-outbox'): OutboxStorage {
   let db: Promise<IDBDatabase> | undefined;
   const store = async (storeName: string, mode: IDBTransactionMode) => {
     db ??= openDb(name);

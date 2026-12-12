@@ -1,5 +1,5 @@
 /**
- * Files kept on the device until the app sends them, the way `<np-media-input defer>` keeps them:
+ * Files kept on the device until the app sends them, the way `<str-media-input defer>` keeps them:
  * photos shrunk to the user's quality, too large ones and those over `maxFiles` left out. For an
  * app with its own picker or drop target, e.g. a chat that sends them encrypted with the message.
  */

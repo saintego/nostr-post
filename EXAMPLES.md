@@ -1,6 +1,6 @@
-# nostr-post Examples
+# stufftr Examples
 
-This document provides comprehensive examples for using nostr-post across different packages and use cases.
+This document provides comprehensive examples for using stufftr across different packages and use cases.
 
 ## Table of Contents
 
@@ -13,15 +13,15 @@ This document provides comprehensive examples for using nostr-post across differ
 
 ## Core Package Examples
 
-The `@nostr-post/core` package provides headless logic for manifest-driven event coordination.
+The `@stufftr/core` package provides headless logic for manifest-driven event coordination.
 
 ### Example 1: Simple Post (Kind 1)
 
 The simplest use case - creating a basic text post.
 
 ```typescript
-import { coordinateEvents, validateManifest } from "@nostr-post/core";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { coordinateEvents, validateManifest } from "@stufftr/core";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 // Define manifest
 const simplePostManifest: NostrPostManifest = {
@@ -49,7 +49,7 @@ if (!validation.success) {
 
 // Create post
 const formData = {
-  content: "Hello, Nostr! This is my first post using nostr-post.",
+  content: "Hello, Nostr! This is my first post using stufftr.",
 };
 
 const result = coordinateEvents(simplePostManifest, formData, {
@@ -69,8 +69,8 @@ if (result.success) {
 A complete example showing how to create a restaurant review that splits data across Kind 1 (social) and Kind 30078 (structured data).
 
 ```typescript
-import { coordinateEvents } from "@nostr-post/core/coordinator";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { coordinateEvents } from "@stufftr/core/coordinator";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 const restaurantReviewManifest: NostrPostManifest = {
   id: "restaurant-review-v1",
@@ -157,7 +157,7 @@ if (result.success) {
 ### Example 3: Long-Form Article (Kind 30023)
 
 ```typescript
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 const articleManifest: NostrPostManifest = {
   id: "article-v1",
@@ -206,7 +206,7 @@ const articleManifest: NostrPostManifest = {
 
 ## Web Components Examples
 
-The `@nostr-post/web` package provides framework-independent Web Components.
+The `@stufftr/web` package provides framework-independent Web Components.
 
 Built-in plugins are lazy-loaded when a manifest uses them, so manifests using `media`, `hashtag`, `reference`, `stars`, `geo`, `venue`, `markdown`, or `list` work without separate plugin imports and stay SSR-safe.
 
@@ -216,9 +216,9 @@ Built-in plugins are lazy-loaded when a manifest uses them, so manifests using `
 <!DOCTYPE html>
 <html lang="en">
   ## PWA Web Share Target Example This repository includes a small PWA example
-  that demonstrates using the Web Share Target API with `nostr-post`'s CDN
+  that demonstrates using the Web Share Target API with stufftr's CDN
   bundle. The example registers a share target, receives shared text/files, and
-  forwards the payload into a `nostr-post-composer` instance (you can save a
+  forwards the payload into a `str-post-composer` instance (you can save a
   manifest id or paste manifest JSON which will be stored locally and used by
   the composer). Run locally: ```bash npx serve examples/pwa-share -l 8080 #
   open http://localhost:8080/examples/pwa-share/ ``` The example also
@@ -231,24 +231,24 @@ Built-in plugins are lazy-loaded when a manifest uses them, so manifests using `
   </head>
   <body>
     <h1>Create a Post</h1>
-    <nostr-post-composer></nostr-post-composer>
+    <str-post-composer></str-post-composer>
 
     <h1>View Posts</h1>
-    <nostr-post-feed kinds="[1]" limit="10"></nostr-post-feed>
+    <str-post-feed kinds="[1]" limit="10"></str-post-feed>
 
     <script type="module">
-      import "@nostr-post/web";
+      import "@stufftr/web";
 
-      const composer = document.querySelector("nostr-post-composer");
+      const composer = document.querySelector("str-post-composer");
 
       // Listen for published events
-      composer.addEventListener("nostr-post-submit", (e) => {
+      composer.addEventListener("str-post-submit", (e) => {
         console.log("Published events:", e.detail.events);
         alert("Post published successfully!");
       });
 
       // Listen for errors
-      composer.addEventListener("nostr-post-error", (e) => {
+      composer.addEventListener("str-post-error", (e) => {
         console.error("Error:", e.detail.error);
         alert("Error: " + e.detail.error);
       });
@@ -260,27 +260,27 @@ Built-in plugins are lazy-loaded when a manifest uses them, so manifests using `
 feed at a manifest stored on Nostr by providing an `a`-tag-style manifest
 reference. ```html
 <!-- a manifestRef is the NIP-01 `a` tag: <kind>:<pubkey>:<d-tag> -->
-<nostr-post-composer
-  manifest-ref="30078:abcdef...:nostr-post:my-manifest-id"
-></nostr-post-composer>
+<str-post-composer
+  manifest-ref="30078:abcdef...:stufftr:my-manifest-id"
+></str-post-composer>
 
-<nostr-post-feed
-  manifest-ref="30078:abcdef...:nostr-post:my-manifest-id"
+<str-post-feed
+  manifest-ref="30078:abcdef...:stufftr:my-manifest-id"
   kinds="[1]"
   limit="10"
-></nostr-post-feed>
+></str-post-feed>
 ````
 
 Or set it from JavaScript:
 
 ```js
-import "@nostr-post/web";
+import "@stufftr/web";
 
-const composer = document.querySelector("nostr-post-composer");
-composer.manifestRef = "30078:abcdef...:nostr-post:my-manifest-id";
+const composer = document.querySelector("str-post-composer");
+composer.manifestRef = "30078:abcdef...:stufftr:my-manifest-id";
 
-const feed = document.querySelector("nostr-post-feed");
-feed.manifestRef = "30078:abcdef...:nostr-post:my-manifest-id";
+const feed = document.querySelector("str-post-feed");
+feed.manifestRef = "30078:abcdef...:stufftr:my-manifest-id";
 ```
 
 When a `manifestRef` is provided the components will fetch the manifest (once, centrally cached) and use it to render fields and plugins. Pass `relays` if you want to override relay list.
@@ -291,16 +291,16 @@ When a `manifestRef` is provided the components will fetch the manifest (once, c
 
 ```html
 <style>
-  /* The design tokens of @nostr-post/ui: see packages/ui/README.md */
+  /* The design tokens of @stufftr/ui: see packages/ui/README.md */
   :root {
-    --np-color-primary: #8b5cf6;
-    --np-radius: 12px;
+    --str-color-primary: #8b5cf6;
+    --str-radius: 12px;
   }
 </style>
-<nostr-post-composer id="my-composer"></nostr-post-composer>
+<str-post-composer id="my-composer"></str-post-composer>
 
 <script type="module">
-  import "@nostr-post/web";
+  import "@stufftr/web";
 
   const composer = document.getElementById("my-composer");
 
@@ -330,23 +330,23 @@ When a `manifestRef` is provided the components will fetch the manifest (once, c
 
 ```html
 <!-- Show posts from specific authors -->
-<nostr-post-feed
+<str-post-feed
   authors='["pubkey1", "pubkey2"]'
   kinds="[1]"
   limit="20"
-></nostr-post-feed>
+></str-post-feed>
 
 <!-- Show posts with specific hashtags -->
-<nostr-post-feed
+<str-post-feed
   kinds="[1]"
   tags='{"t": ["nostr", "bitcoin"]}'
   limit="10"
-></nostr-post-feed>
+></str-post-feed>
 
 <script type="module">
-  import "@nostr-post/web";
+  import "@stufftr/web";
 
-  const feed = document.querySelector("nostr-post-feed");
+  const feed = document.querySelector("str-post-feed");
 
   // Listen for events loaded
   feed.addEventListener("nostr-feed-loaded", (e) => {
@@ -358,13 +358,13 @@ When a `manifestRef` is provided the components will fetch the manifest (once, c
 ### Example 3b: Feed with standard comments/reactions
 
 ```html
-<nostr-post-feed
+<str-post-feed
   authors='["your-pubkey-hex"]'
   kinds="[1]"
   limit="20"
   comments-enabled
   reactions-enabled
-></nostr-post-feed>
+></str-post-feed>
 ```
 
 Notes:
@@ -375,14 +375,14 @@ Notes:
 ### Example 4: View Single Event
 
 ```html
-<nostr-post-view
+<str-post-view
   id="event-viewer"
   show-tags="true"
   show-kind="true"
-></nostr-post-view>
+></str-post-view>
 
 <script type="module">
-  import "@nostr-post/web";
+  import "@stufftr/web";
 
   const viewer = document.getElementById("event-viewer");
 
@@ -407,7 +407,7 @@ Notes:
 ### Example 5: Composer reply context panel
 
 ```html
-<nostr-post-composer
+<str-post-composer
   auto-publish
   show-reply-target
   editable-reply-target
@@ -415,7 +415,7 @@ Notes:
   reply-to-pubkey="<parent-pubkey>"
   root-event-id="<root-event-id>"
   root-pubkey="<root-pubkey>"
-></nostr-post-composer>
+></str-post-composer>
 ```
 
 When no `manifest` is set, composer defaults to `STANDARD_KIND1_POST_MANIFEST`.
@@ -424,12 +424,12 @@ When no `manifest` is set, composer defaults to `STANDARD_KIND1_POST_MANIFEST`.
 
 ## React Package Examples
 
-The `@nostr-post/react` package provides React hooks and components.
+The `@stufftr/react` package provides React hooks and components.
 
 ### Example 1: Basic Authentication and Posting
 
 ```tsx
-import { NostrPostComposer, useNostrAuth } from "@nostr-post/react";
+import { NostrPostComposer, useNostrAuth } from "@stufftr/react";
 
 function App() {
   const { pubkey, login, logout, isLoading } = useNostrAuth();
@@ -472,8 +472,8 @@ export default App;
 ### Example 2: Feed with Custom Manifest
 
 ```tsx
-import { NostrPostFeed, NostrPostComposer } from "@nostr-post/react";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { NostrPostFeed, NostrPostComposer } from "@stufftr/react";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 const customManifest: NostrPostManifest = {
   id: "blog-post-v1",
@@ -524,10 +524,10 @@ function BlogApp({ pubkey }: { pubkey: string }) {
 ### Example 3: Custom Styling
 
 ```tsx
-import { NostrPostComposer } from "@nostr-post/react";
+import { NostrPostComposer } from "@stufftr/react";
 
-// Colors, type and shape come from the --np-* tokens: set them in your CSS
-// (:root { --np-color-primary: #8b5cf6; --np-radius: 12px; })
+// Colors, type and shape come from the --str-* tokens: set them in your CSS
+// (:root { --str-color-primary: #8b5cf6; --str-radius: 12px; })
 function StyledComposer({ pubkey }: { pubkey: string }) {
   return (
     <NostrPostComposer
@@ -545,8 +545,8 @@ function StyledComposer({ pubkey }: { pubkey: string }) {
 ### Example 4: Using Hooks Directly
 
 ```tsx
-import { useNostrAuth, useNostrSigner } from "@nostr-post/react";
-import { coordinateEvents } from "@nostr-post/core/coordinator";
+import { useNostrAuth, useNostrSigner } from "@stufftr/react";
+import { coordinateEvents } from "@stufftr/core/coordinator";
 
 function CustomPostForm() {
   const { pubkey } = useNostrAuth();
@@ -635,8 +635,8 @@ import {
   NostrPostComposer,
   NostrPostFeed,
   useNostrAuth,
-} from "@nostr-post/react";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+} from "@stufftr/react";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 const reviewManifest: NostrPostManifest = {
   id: "product-review-v1",
@@ -722,8 +722,8 @@ export function ReviewApp() {
 ```tsx
 // App.tsx
 import { useState } from "react";
-import { NostrPostComposer, useNostrAuth } from "@nostr-post/react";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { NostrPostComposer, useNostrAuth } from "@stufftr/react";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 const manifests: Record<string, NostrPostManifest> = {
   simplePost: {
@@ -846,7 +846,7 @@ A simpler example using just Kind 30023 (long-form content).
 ### Manifest
 
 ```typescript
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 export const articleManifest: NostrPostManifest = {
   id: "article-v1",
@@ -885,7 +885,7 @@ export const articleManifest: NostrPostManifest = {
   metadata: {
     name: "Article",
     description: "Long-form content using NIP-23",
-    author: "nostr-post",
+    author: "stufftr",
     tags: ["article", "blog", "writing"],
   },
 };
@@ -894,13 +894,13 @@ export const articleManifest: NostrPostManifest = {
 ### Usage
 
 ```typescript
-import { coordinateEvents } from "@nostr-post/core/coordinator";
+import { coordinateEvents } from "@stufftr/core/coordinator";
 import { articleManifest } from "./article-manifest";
 
 const formData = {
   title: "My First Nostr Article",
   summary: "An introduction to structured content on Nostr",
-  content: "# Introduction\n\nThis is my first article using nostr-post...",
+  content: "# Introduction\n\nThis is my first article using stufftr...",
   coverImage: "https://example.com/cover.jpg",
 };
 
@@ -916,7 +916,7 @@ if (result.success) {
 A manifest for storing venue information (restaurants, cafes, etc.).
 
 ```typescript
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 export const venueManifest: NostrPostManifest = {
   id: "venue-v1",
@@ -987,7 +987,7 @@ export const venueManifest: NostrPostManifest = {
   metadata: {
     name: "Venue",
     description: "Structured venue/location data",
-    author: "nostr-post",
+    author: "stufftr",
     tags: ["venue", "location", "poi"],
   },
 };
@@ -998,7 +998,7 @@ export const venueManifest: NostrPostManifest = {
 ### Helper: Validate Manifest
 
 ```typescript
-import { validateManifest } from "@nostr-post/core/manifest";
+import { validateManifest } from "@stufftr/core/manifest";
 
 const validation = validateManifest(myManifest);
 
@@ -1013,7 +1013,7 @@ if (!validation.success) {
 ### Helper: Get Required Fields
 
 ```typescript
-import { getRequiredFields } from "@nostr-post/core/manifest";
+import { getRequiredFields } from "@stufftr/core/manifest";
 
 const requiredFields = getRequiredFields(restaurantReviewManifest);
 console.log(
@@ -1026,7 +1026,7 @@ console.log(
 ### Helper: Get Fields by Kind
 
 ```typescript
-import { getFieldsByKind } from "@nostr-post/core/manifest";
+import { getFieldsByKind } from "@stufftr/core/manifest";
 
 const kind1Fields = getFieldsByKind(restaurantReviewManifest, 1);
 console.log(
@@ -1046,7 +1046,7 @@ console.log(
 ### Helper: Working with NIP-78 Paths
 
 ```typescript
-import { setNip78Value, getNip78Value } from "@nostr-post/core/nip78";
+import { setNip78Value, getNip78Value } from "@stufftr/core/nip78";
 
 // Set a nested value
 const data = {};
@@ -1130,8 +1130,8 @@ pnpm dev
 
 ```tsx
 import { useState } from "react";
-import { coordinateEvents } from "@nostr-post/core/coordinator";
-import { useNostrSigner } from "@nostr-post/react";
+import { coordinateEvents } from "@stufftr/core/coordinator";
+import { useNostrSigner } from "@stufftr/react";
 
 function MultiStepForm({ pubkey }: { pubkey: string }) {
   const [step, setStep] = useState(1);
@@ -1172,7 +1172,7 @@ function MultiStepForm({ pubkey }: { pubkey: string }) {
 
 ```tsx
 import { useState, useEffect } from "react";
-import { NostrPostComposer } from "@nostr-post/react";
+import { NostrPostComposer } from "@stufftr/react";
 
 function DraftComposer({ pubkey }: { pubkey: string }) {
   const [draft, setDraft] = useState<Record<string, unknown>>({});
@@ -1209,7 +1209,7 @@ function DraftComposer({ pubkey }: { pubkey: string }) {
 ### Pattern 3: Event Validation Before Publishing
 
 ```tsx
-import { coordinateEvents, validateManifest } from "@nostr-post/core";
+import { coordinateEvents, validateManifest } from "@stufftr/core";
 
 async function publishWithValidation(manifest, formData, pubkey) {
   // 1. Validate manifest
@@ -1250,6 +1250,6 @@ async function publishWithValidation(manifest, formData, pubkey) {
 
 ## Need Help?
 
-- 🐛 [Report bugs](https://github.com/saintego/nostr-post/issues)
-- 💬 [Discussions](https://github.com/saintego/nostr-post/discussions)
+- 🐛 [Report bugs](https://github.com/stufftr-org/kit/issues)
+- 💬 [Discussions](https://github.com/stufftr-org/kit/discussions)
 - 📚 [Full documentation](./README.md)

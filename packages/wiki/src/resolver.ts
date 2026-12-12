@@ -1,5 +1,5 @@
 /**
- * @nostr-post/wiki - Entity resolver
+ * @stufftr/wiki - Entity resolver
  *
  * Multiple pubkeys can publish kind:30818 events with the same d-tag.
  * The resolver picks the "canonical" event from the set.

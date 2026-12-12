@@ -1,18 +1,18 @@
 import { css } from 'lit';
 
-/** Styles shared by <np-list-save> and <np-list-view> */
+/** Styles shared by <str-list-save> and <str-list-view> */
 export const listStyles = css`
   :host {
     display: inline-block;
     position: relative;
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface);
+    font-size: var(--str-text-md);
+    color: var(--str-color-on-surface);
   }
 
   .save-btn[aria-pressed='true'] {
-    background: var(--np-color-secondary-container);
+    background: var(--str-color-secondary-container);
     border-color: transparent;
-    color: var(--np-color-on-secondary-container);
+    color: var(--str-color-on-secondary-container);
   }
 
   .panel {
@@ -21,12 +21,12 @@ export const listStyles = css`
     top: calc(100% + 0.25rem);
     left: 0;
     min-width: 16rem;
-    padding: var(--np-space-3);
+    padding: var(--str-space-3);
     border: 0;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
   }
 
-  /* Shown as a popover (top layer): placed by <np-list-save> next to its button */
+  /* Shown as a popover (top layer): placed by <str-list-save> next to its button */
   .panel[popover] {
     position: fixed;
     inset: auto;
@@ -53,7 +53,7 @@ export const listStyles = css`
     margin-left: auto;
   }
 
-  .new-list .np-input {
+  .new-list .str-input {
     flex: 1;
     min-width: 0;
     min-height: 2.25em;
@@ -64,9 +64,9 @@ export const listStyles = css`
     justify-content: flex-end;
   }
 
-  /* <np-list-view>, <np-list-input> */
-  :host(np-list-view),
-  :host(np-list-input) {
+  /* <str-list-view>, <str-list-input> */
+  :host(str-list-view),
+  :host(str-list-input) {
     display: block;
   }
 
@@ -82,13 +82,13 @@ export const listStyles = css`
 
   .list-header h3 {
     margin: 0 0 0.375rem;
-    font-size: var(--np-text-lg);
+    font-size: var(--str-text-lg);
     font-weight: 500;
   }
 
   .list-description {
     margin: 0 0 0.375rem;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
 
   ul {
@@ -102,7 +102,7 @@ export const listStyles = css`
     align-items: center;
     gap: 0.5rem;
     padding: 0.25rem 0;
-    border-bottom: 1px solid var(--np-color-outline-variant);
+    border-bottom: 1px solid var(--str-color-outline-variant);
   }
 
   .item-title {
@@ -110,7 +110,7 @@ export const listStyles = css`
     padding: 0;
     border: 0;
     background: none;
-    color: var(--np-color-primary);
+    color: var(--str-color-primary);
     font: inherit;
     text-align: left;
     cursor: pointer;

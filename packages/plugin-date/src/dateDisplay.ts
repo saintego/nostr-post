@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-date - How a value reads
+ * @stufftr/plugin-date - How a value reads
  *
  * A timed value reads in its own zone (an event's `start_tzid`: the venue's time for every
  * reader), with the viewer's time next to it when their zone is another. A value without a zone

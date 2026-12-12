@@ -1,5 +1,5 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { describe, expect, it } from 'vitest';
 import { selectedFormatFor } from './formatSelect';
 

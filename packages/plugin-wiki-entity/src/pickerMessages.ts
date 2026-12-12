@@ -68,7 +68,7 @@ export const DEFAULT_WIKI_ENTITY_PICKER_MESSAGES: WikiEntityPickerMessages = {
   checkFound: (name) => `Check that the page found for ${name} is theirs (👁 next to it)`,
 };
 
-/** User-facing text of <np-wiki-entity-view>, with English defaults */
+/** User-facing text of <str-wiki-entity-view>, with English defaults */
 export interface WikiEntityViewMessages {
   /** The link to an entity's own page in the app (`setEntityPageHref`) */
   openPage: string;

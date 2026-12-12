@@ -1,8 +1,8 @@
 'use client';
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { entitySnippet } from '@nostr-post/plugin-wiki-entity';
-import { defaultResolver, fetchEntityVersions, type WikiEvent } from '@nostr-post/wiki';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { entitySnippet } from '@stufftr/plugin-wiki-entity';
+import { defaultResolver, fetchEntityVersions, type WikiEvent } from '@stufftr/wiki';
 import { useEffect, useState } from 'react';
 import { WikiView } from './WikiElements';
 import { styles } from './wikiPanelStyles';
@@ -55,7 +55,7 @@ export function EntityVersions({ manifest, dTag, onEditFrom }: EntityVersionsPro
                       style={{
                         ...styles.mono,
                         marginLeft: '0.5rem',
-                        color: 'var(--np-color-primary)',
+                        color: 'var(--str-color-primary)',
                       }}
                     >
                       shown
@@ -70,14 +70,14 @@ export function EntityVersions({ manifest, dTag, onEditFrom }: EntityVersionsPro
               </div>
               <button
                 type="button"
-                className="np-button np-small"
+                className="str-button str-small"
                 onClick={() => setOpened(version)}
               >
                 Open
               </button>
               <button
                 type="button"
-                className="np-button np-small"
+                className="str-button str-small"
                 onClick={() => onEditFrom(version)}
               >
                 Edit from this

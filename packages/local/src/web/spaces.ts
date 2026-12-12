@@ -1,6 +1,6 @@
 /**
- * @nostr-post/local/web/spaces - <nostr-post-destination> (where a post goes) and
- * <nostr-post-private> (marks private events)
+ * @stufftr/local/web/spaces - <str-post-destination> (where a post goes) and
+ * <str-post-private> (marks private events)
  */
 
 export { NostrPostDestination } from './destinationElement';

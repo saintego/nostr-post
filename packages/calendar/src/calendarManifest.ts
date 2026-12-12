@@ -1,12 +1,12 @@
 /**
- * @nostr-post/plugin-date - NIP-52 calendar event manifest
+ * @stufftr/plugin-date - NIP-52 calendar event manifest
  *
  * One manifest for both calendar event kinds: its publish formats pick all-day (31922)
  * or timed (31923), and the date field writes the matching `start`/`end` tags.
  */
 
-import type { NostrPostManifest, NostrTarget } from '@nostr-post/core/types';
-import { ALL_DAY_EVENT_KIND, TIMED_EVENT_KIND } from '@nostr-post/plugin-date';
+import type { NostrPostManifest, NostrTarget } from '@stufftr/core/types';
+import { ALL_DAY_EVENT_KIND, TIMED_EVENT_KIND } from '@stufftr/plugin-date';
 
 const bothKinds = (target: Omit<NostrTarget, 'kind'>): NostrTarget[] => [
   { kind: ALL_DAY_EVENT_KIND, ...target },

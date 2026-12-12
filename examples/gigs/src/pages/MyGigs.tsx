@@ -4,7 +4,7 @@
  * browse page.
  */
 
-import { answersByAddress, fetchRsvpsBy, type RsvpStatus } from '@nostr-post/calendar';
+import { answersByAddress, fetchRsvpsBy, type RsvpStatus } from '@stufftr/calendar';
 import { useEffect, useMemo, useState } from 'react';
 import { GIG_MANIFEST } from '../lib/manifests';
 import { eventLink } from '../lib/routes';
@@ -63,10 +63,10 @@ export function MyGigs() {
     return (
       <>
         <h2>My gigs</h2>
-        <p className="np-hint">Sign in to see the gigs you added and the ones you're going to.</p>
+        <p className="str-hint">Sign in to see the gigs you added and the ones you're going to.</p>
         <button
           type="button"
-          className="np-button np-filled"
+          className="str-button str-filled"
           onClick={() => window.NostrBridge?.login().catch(console.error)}
         >
           Sign in
@@ -78,7 +78,7 @@ export function MyGigs() {
     <>
       <h2>My gigs</h2>
       <h3>Added by me</h3>
-      <nostr-calendar-agenda
+      <str-calendar-agenda
         manifest={GIG_MANIFEST}
         authors={authors}
         eventHref={eventLink}
@@ -89,7 +89,7 @@ export function MyGigs() {
       <label>
         Show{' '}
         <select
-          className="np-input"
+          className="str-input"
           value={going}
           onChange={(e) => {
             const id = e.target.value;
@@ -105,15 +105,15 @@ export function MyGigs() {
           ))}
         </select>
       </label>
-      {answers === undefined && <p className="np-hint">Loading your answers…</p>}
+      {answers === undefined && <p className="str-hint">Loading your answers…</p>}
       {answers && addresses.length === 0 && (
-        <p className="np-hint">
+        <p className="str-hint">
           No gigs yet: answer Going or Maybe on a gig's page (in test mode, answers aren't sent to
           relays, so they don't show here).
         </p>
       )}
       {addresses.length > 0 && (
-        <nostr-calendar-agenda
+        <str-calendar-agenda
           manifest={GIG_MANIFEST}
           addresses={addresses}
           eventHref={eventLink}

@@ -1,6 +1,6 @@
-import { resolveManifest } from '@nostr-post/core/manifest';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { fetchManifestByATag } from '@nostr-post/signer';
+import { resolveManifest } from '@stufftr/core/manifest';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { fetchManifestByATag } from '@stufftr/signer';
 
 /** Entity manifests by id, and by the `30078:` address they were fetched from */
 const entityManifests = new Map<string, NostrPostManifest>();
@@ -98,7 +98,7 @@ const pending = new Map<string, Promise<NostrPostManifest | undefined>>();
 
 /**
  * Like getEntityManifest, but also fetches a published manifest from relays
- * when the reference is its address (`30078:<pubkey>:nostr-post:<id>`), so any
+ * when the reference is its address (`30078:<pubkey>:stufftr:<id>`), so any
  * app can use custom entity manifests without registering them in code, and
  * looks up `extends` parents that aren't registered (by address or bare id).
  * Fetched manifests are remembered, so getEntityManifest finds them afterwards.

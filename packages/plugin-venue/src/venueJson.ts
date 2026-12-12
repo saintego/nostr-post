@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-venue - Venues in form JSON
+ * @stufftr/plugin-venue - Venues in form JSON
  *
  * A venue field asks for a place as text ("JAM, Bangkok"), and reads it back as the first place
  * OpenStreetMap finds for it, at the field's levels. A single exact place may also come as
@@ -11,7 +11,7 @@
  * (the map shows it). No DOM dependencies.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
+import type { PostField } from '@stufftr/plugins/types';
 import {
   type NominatimResult,
   nominatimToVenue,

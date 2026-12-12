@@ -1,20 +1,20 @@
 /**
- * @nostr-post/plugin-wiki-entity - The picker's overlay (create dialog, preview): an
- * <np-dialog> that also closes on a click on the backdrop, and keeps its content's events from
+ * @stufftr/plugin-wiki-entity - The picker's overlay (create dialog, preview): an
+ * <str-dialog> that also closes on a click on the backdrop, and keeps its content's events from
  * reaching the form around the picker.
  */
 
-import '@nostr-post/ui/web/dialog';
+import '@stufftr/ui/web/dialog';
 import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 
 /** Events from the create dialog's composer that must not reach the form around the picker */
 const DIALOG_EVENTS = [
-  'np-value-changed',
-  'nostr-wiki-field-change',
-  'nostr-wiki-submit',
-  'nostr-wiki-published',
-  'nostr-wiki-error',
+  'str-value-changed',
+  'str-wiki-field-change',
+  'str-wiki-submit',
+  'str-wiki-published',
+  'str-wiki-error',
   'wiki-entity-create',
 ];
 
@@ -36,7 +36,7 @@ export interface ModalOptions {
 }
 
 export const renderModal = ({ title, body, closeLabel, onClose }: ModalOptions) => html`
-  <np-dialog
+  <str-dialog
     open
     backdrop-close
     exportparts="dialog, header, button"
@@ -46,5 +46,5 @@ export const renderModal = ({ title, body, closeLabel, onClose }: ModalOptions) 
     ${ref(isolate)}
   >
     ${body}
-  </np-dialog>
+  </str-dialog>
 `;

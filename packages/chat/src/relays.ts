@@ -10,7 +10,7 @@ import {
   type RelayLogin,
   type SignedEvent,
   subscribeToRelay,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { finalizeEvent, generateSecretKey, getPublicKey, verifyEvent } from 'nostr-tools/pure';
 import { now } from './rumor';
 import type { ChatSigner } from './types';

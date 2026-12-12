@@ -1,4 +1,4 @@
-/** Styles of <nostr-post-update> (tokens only; the snackbar is `np-snackbar` of @nostr-post/ui) */
+/** Styles of <str-post-update> (tokens only; the snackbar is `str-snackbar` of @stufftr/ui) */
 
 import { css } from 'lit';
 

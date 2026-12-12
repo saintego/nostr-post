@@ -1,6 +1,6 @@
-# @nostr-post/plugin-payment
+# @stufftr/plugin-payment
 
-Payments for nostr-post: ways to pay as a **registry of payment methods**. Built in:
+Payments for stufftr: ways to pay as a **registry of payment methods**. Built in:
 - **Lightning**: a Lightning address (`alice@getalby.com`), an LNURL or an npub, paid as a NIP-57
   zap or a plain invoice, with the browser's WebLN wallet or a QR code.
 - **On-chain Bitcoin**: an address, as a QR code, with an amount when the payer sets one.
@@ -11,7 +11,7 @@ use it with `uiPlugin: 'payment'`. It works without the app registering anything
 ## Payment methods
 
 ```ts
-import { detectPayment, registerPaymentMethod } from '@nostr-post/plugin-payment';
+import { detectPayment, registerPaymentMethod } from '@stufftr/plugin-payment';
 
 detectPayment('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4');
 // { method: bitcoinMethod, value: 'bitcoin:bc1qw508…' }
@@ -39,7 +39,7 @@ with `{ first: true }`), so `alice@getalby.com` in a payment field is a Lightnin
 ## Lightning (no UI)
 
 ```ts
-import { defaultPayDeps, requestPayment, resolvePayee } from '@nostr-post/plugin-payment';
+import { defaultPayDeps, requestPayment, resolvePayee } from '@stufftr/plugin-payment';
 
 const deps = defaultPayDeps();
 const payee = await resolvePayee('npub1…', undefined, deps); // the profile's lud16 / lud06
@@ -72,7 +72,7 @@ receipt names the payer, the payee, the amount and the message.
 | `buildZapRequest(options)`, `isZapReceiptFor(receipt, check)`, `zapReceiptFilter(recipient, since)` | NIP-57 pieces: the request to sign, the receipt checks (signed by the service's key, for the payee, invoice, request and amount) and the filter |
 | `bolt11AmountMsat(invoice)` | An invoice's amount in msat, from its prefix |
 | `hasWebln()`, `payWithWebln(invoice)` | The browser's WebLN wallet (e.g. Alby): pays and returns the preimage |
-| `defaultPayDeps()`, `PayDeps` | Requests (`fetch`), profiles, relays, signing (only with a NIP-07/NIP-46 signer) and receipts from `@nostr-post/signer`; replace them for tests or other apps |
+| `defaultPayDeps()`, `PayDeps` | Requests (`fetch`), profiles, relays, signing (only with a NIP-07/NIP-46 signer) and receipts from `@stufftr/signer`; replace them for tests or other apps |
 
 Results are `Result` values; errors (`LightningError`) have a `code`: `invalid-target`,
 `no-lightning`, `network`, `service`, `amount`, `bad-response`.
@@ -80,31 +80,31 @@ Results are `Result` values; errors (`LightningError`) have a `code`: `invalid-t
 ## `/web`
 
 ```ts
-import '@nostr-post/plugin-payment/web';
+import '@stufftr/plugin-payment/web';
 ```
 
-Defines the elements below and registers the plugin with `<np-payment-input>` and
-`<np-payment-view>`. The composer and view load it by themselves.
+Defines the elements below and registers the plugin with `<str-payment-input>` and
+`<str-payment-view>`. The composer and view load it by themselves.
 
-- `<np-payment-view>`: each value as a card of its method, with the field's preset amounts.
+- `<str-payment-view>`: each value as a card of its method, with the field's preset amounts.
   - A view passes the event's author (`.author`; also `.recipient`) and address (`.address`), so a
     Lightning address on someone's page zaps them.
   - The cards are a grid; with `grid-items` they become items of the parent's grid (a view's
     `viewLayout: 'cards'`).
-- `<np-lightning>`: a Lightning card.
+- `<str-lightning>`: a Lightning card.
   - It shows the payee's LNURL as a QR code right away (`payUri(url)`: `lightning:LNURL1…`; any
     wallet pays it and asks for the amount; tap for full screen).
   - "Pay or zap a set amount" offers preset amounts and another amount, a message, and "Send as a
     zap" when possible.
   - Then the invoice: paid with WebLN when the browser has a wallet, else a QR code with "Open in
-    wallet" (`@nostr-post/plugin-qr`), and "Waiting for the payment…" until the zap receipt (or the
+    wallet" (`@stufftr/plugin-qr`), and "Waiting for the payment…" until the zap receipt (or the
     LUD-21 verify link) says it was paid.
   - Properties: `target`, `recipient`, `address`, `amounts`, `private-context` (in a private
     conversation: says the zap's receipt shows who paid whom), `messages`, `deps`.
   - Parts: `card`, `button`, `input`.
-- `<np-payment-qr>`: a static method's card: its QR (the address under it, Copy, Open in wallet),
+- `<str-payment-qr>`: a static method's card: its QR (the address under it, Copy, Open in wallet),
   and "Set an amount" for methods whose QR takes one. `.value`: a stored value.
-- `<np-payment-input>`: one box per value ("Add" with `metadata.multiple`). Each box says what it
+- `<str-payment-input>`: one box per value ("Add" with `metadata.multiple`). Each box says what it
   recognised ("₿ Bitcoin ✓") and is stored in its method's form.
 - Messages: `PaymentMessages` (defaults `DEFAULT_PAYMENT_MESSAGES`) includes Lightning's
   `LightningMessages`, and `methods` renames a method's name and line by id.

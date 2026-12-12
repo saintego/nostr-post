@@ -3,9 +3,9 @@
  * formats as a long text field, and a close button
  */
 
-import type { MarkdownFormat } from '@nostr-post/plugin-markdown';
-import '@nostr-post/plugin-markdown/web/toolbar';
-import { icon } from '@nostr-post/ui/web';
+import type { MarkdownFormat } from '@stufftr/plugin-markdown';
+import '@stufftr/plugin-markdown/web/toolbar';
+import { icon } from '@stufftr/ui/web';
 import { html } from 'lit';
 import type { ChatMessages } from './chatMessages';
 
@@ -15,13 +15,13 @@ export const formatBar = (
   onClose: () => void
 ) =>
   html`<div class="format">
-    <np-markdown-toolbar
+    <str-markdown-toolbar
       .messages=${{ toolbar: m.formatting, formats: m.formats }}
       @markdown-format=${(e: CustomEvent<MarkdownFormat>) => onFormat(e.detail)}
-    ></np-markdown-toolbar>
+    ></str-markdown-toolbar>
     <button
       type="button"
-      class="np-icon-button close"
+      class="str-icon-button close"
       part="button"
       title=${m.hideFormatting}
       aria-label=${m.hideFormatting}

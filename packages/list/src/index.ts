@@ -67,7 +67,7 @@ export {
 } from './types';
 
 // Register the list field plugin (the /web entry adds its input)
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { listFieldPlugin } from './listField';
 
 pluginRegistry.register(listFieldPlugin);

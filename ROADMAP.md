@@ -1,7 +1,7 @@
-> **Obsolete.** Work is tracked in [GitHub Issues](https://github.com/saintego/nostr-post/issues) now. Every item below is an issue
-> labelled [`roadmap`](https://github.com/saintego/nostr-post/issues?q=label%3Aroadmap) (done items closed, nested items as sub-issues).
+> **Obsolete.** Work is tracked in [GitHub Issues](https://github.com/stufftr-org/kit/issues) now. Every item below is an issue
+> labelled [`roadmap`](https://github.com/stufftr-org/kit/issues?q=label%3Aroadmap) (done items closed, nested items as sub-issues).
 > This file is kept for a while in case an item was missed or imported wrongly, and isn't updated
-> anymore; deleting it is [#251](https://github.com/saintego/nostr-post/issues/251).
+> anymore; deleting it is [#251](https://github.com/stufftr-org/kit/issues/251).
 
 ## 🎯 Roadmap
 
@@ -14,7 +14,7 @@
 - [x] manifest creator or feed should show the latest version of a user's manifest after updates, even when some relays still return older versions. Filter out stale manifests, and consider using our feed components for the user-manifest list so the logic and UI stay consistent.
 - [x] A manifest can inherit from another manifest
 - [x] add kind:30818 for objects that are used for review (beer, product, map venue detail)
-- [ ] add multi-language support (i18n) for built-in plugins UI components(maybe Lingui.js style). Started: `<nostr-wiki-composer>` and `<wiki-entity-picker>` take their text from overridable messages objects (`WikiComposerMessages`, `WikiEntityPickerMessages`); still inline: other web components (view, composer/feed in @nostr-post/web), validation messages (`validateWikiForm`), manifest-creator UI
+- [ ] add multi-language support (i18n) for built-in plugins UI components(maybe Lingui.js style). Started: `<nostr-wiki-composer>` and `<wiki-entity-picker>` take their text from overridable messages objects (`WikiComposerMessages`, `WikiEntityPickerMessages`); still inline: other web components (view, composer/feed in @stufftr/web), validation messages (`validateWikiForm`), manifest-creator UI
 - [ ] add multi-language support (i18n) for manifest via NIP-78 or kind:30818, d = "{manifestId}:i18n:{locale}", we would need to address version in translations (labels, placeholders and field descriptions)
 - [ ] add style customization options for web components (CSS custom properties, theming)
 - [ ] Dark mode in the manifest creator (follow `prefers-color-scheme`, with a toggle); the web components' colors need CSS custom properties for it (see theming above)
@@ -23,19 +23,19 @@
 - [ ] custom nostr-post relay(paid or run) or reupload(similar as shard-signer)
 - [x] fix list plugin to use lists(nip-51?) instead of manifests (NIP-51 bookmark lists, see the rewrite below)
 - [x] Rewrite `plugin-list` and test it as a whole: it's now save-to-list for wiki entities and other events, on NIP-51 bookmark lists (the bookmarks list, kind 10003, and bookmark sets, kind 30003; items as `a`/`e` tags). `<np-list-save target=…>` adds/removes the target in the user's lists or starts a new one; `<np-list-view>` shows lists with item titles, removing items and deleting sets. Wiki entities are one item whichever author's version was saved (compared and shown by d-tag); edits start from the newest copy on relays and keep other clients' tags and content; deleting sends a NIP-09 request. Publishes through the signer (`signAndPublish`: test mode, the user's relays). `<np-venue-view>` shows Save for a venue with a wiki page. The old audience-picker composer field (`np-list-input`, made-up `i list:` tags, never used) is gone. Tested with an in-memory relay (core, publishing, both components)
-- [x] plugin-list in manifests: any manifest names lists for its events (`lists`; d-tag `nostr-post:<listType>:<id>`, `listType` default the manifest id, set it for versioned ids so versions and extending manifests share the user's lists; or a fixed `dTag` to share one across manifests; `lists` merge by id with `extends`). Save shows only for such events and offers them first: `<nostr-post-view>`, `<nostr-wiki-view>`, `<np-venue-view>` render plugins' event actions (`@nostr-post/plugins/entities`, `registerEventAction`). `list` field: `metadata.saveField` saves that field's entity (its manifest's lists), without it the post itself (the post manifest's lists); value: list addresses and `new:<title>`; saved after publishing by the new `afterPublish` plugin hook (`runAfterPublish`; both composers run it, a failure is shown and doesn't undo the post). Publish formats may have `kinds: []` (hooks only): the "Save a place" example finds a place, creates its page if needed and saves it. Plugins meet the wiki package through the hub: plugin-list depends on neither the wiki nor the venue plugin, the venue plugin not on plugin-list. The list components show each loading step (signer with a 20 s timeout, relays) with a retry, and take the composer's `pubkey` (composers pass `.manifest` and `.pubkey` to plugin inputs); the signer asks `getPublicKey` once (`clearPublicKeyCache` on sign-in changes); relay reads end on `CLOSED`; the plugin auto-loader loads a web entry also when the main entry registered the plugin first
-- [ ] `@nostr-post/list`: try it with a real signer and relays (save a venue from a review, the lists in another client such as one showing NIP-51 bookmark sets), and show `<np-list-view>` somewhere in the manifest creator
-- [ ] `@nostr-post/list`: private items (NIP-51 encrypted `content`, NIP-44 through the signer's `nip44`), with a fallback when the signer lacks it; Google Maps-style lists are private by default. Edits already keep the content as it is
-- [ ] `@nostr-post/list`: make a private list public (republish its encrypted items as public tags); sharing a private list with chosen people has no standard yet (a copy encrypted to each, or a per-list key), later. After private items
-- [ ] `@nostr-post/list`: lists of lists instead of lists edited by several people: a set's items can already be other users' sets (`a` tags `30003:<pubkey>:<d-tag>`); `<np-list-view>` shows such items as nested lists (merged, or expandable)
-- [ ] `<np-list-view>` titles wiki items by their newest version; use the wiki resolver's canonical version like `<nostr-wiki-view>` (through `@nostr-post/plugins/entities`, plugin-list doesn't depend on the wiki)
+- [x] plugin-list in manifests: any manifest names lists for its events (`lists`; d-tag `nostr-post:<listType>:<id>`, `listType` default the manifest id, set it for versioned ids so versions and extending manifests share the user's lists; or a fixed `dTag` to share one across manifests; `lists` merge by id with `extends`). Save shows only for such events and offers them first: `<nostr-post-view>`, `<nostr-wiki-view>`, `<np-venue-view>` render plugins' event actions (`@stufftr/plugins/entities`, `registerEventAction`). `list` field: `metadata.saveField` saves that field's entity (its manifest's lists), without it the post itself (the post manifest's lists); value: list addresses and `new:<title>`; saved after publishing by the new `afterPublish` plugin hook (`runAfterPublish`; both composers run it, a failure is shown and doesn't undo the post). Publish formats may have `kinds: []` (hooks only): the "Save a place" example finds a place, creates its page if needed and saves it. Plugins meet the wiki package through the hub: plugin-list depends on neither the wiki nor the venue plugin, the venue plugin not on plugin-list. The list components show each loading step (signer with a 20 s timeout, relays) with a retry, and take the composer's `pubkey` (composers pass `.manifest` and `.pubkey` to plugin inputs); the signer asks `getPublicKey` once (`clearPublicKeyCache` on sign-in changes); relay reads end on `CLOSED`; the plugin auto-loader loads a web entry also when the main entry registered the plugin first
+- [ ] `@stufftr/list`: try it with a real signer and relays (save a venue from a review, the lists in another client such as one showing NIP-51 bookmark sets), and show `<np-list-view>` somewhere in the manifest creator
+- [ ] `@stufftr/list`: private items (NIP-51 encrypted `content`, NIP-44 through the signer's `nip44`), with a fallback when the signer lacks it; Google Maps-style lists are private by default. Edits already keep the content as it is
+- [ ] `@stufftr/list`: make a private list public (republish its encrypted items as public tags); sharing a private list with chosen people has no standard yet (a copy encrypted to each, or a per-list key), later. After private items
+- [ ] `@stufftr/list`: lists of lists instead of lists edited by several people: a set's items can already be other users' sets (`a` tags `30003:<pubkey>:<d-tag>`); `<np-list-view>` shows such items as nested lists (merged, or expandable)
+- [ ] `<np-list-view>` titles wiki items by their newest version; use the wiki resolver's canonical version like `<nostr-wiki-view>` (through `@stufftr/plugins/entities`, plugin-list doesn't depend on the wiki)
 - [x] Lists created by name: d-tag `nostr-post:<slug>` instead of a random suffix, so the same name is the same list everywhere (creating it again adds to it; "Favourites" is the shared preset); typing an existing list's name ticks it; lists shown together with the same title get their type ("Liked (beer)")
 - [ ] `<np-list-input>` keeps the item counts it loaded before publishing; reload the lists after the field saved to them
 - [ ] User mention support: mention autocomplete, user tagging
 - [ ] Show user names on posts and comments reliably. Done: one profile loader in the signer (`fetchProfile`, `fetchProfiles`) for view authors, feed names and mentions: newest kind 0 per pubkey, one `limit: 1` filter per pubkey (a single multi-author filter hit purplepag.es's result cap), the `INDEXER_RELAYS` (purplepag.es) besides the app's relays, `nprofile` relay hints, a shared cache, in-flight deduplication and one batched request per tick. Left: the author's NIP-65 relays (outbox model); fallback to a short `npub`, not hex; show the NIP-05 identifier when verified
 - [ ] User profile view: a `<nostr-profile>` web component (+ React wrapper) with picture, name, about, NIP-05, website and the user's posts (optionally filtered by manifest, e.g. their reviews); post and comment author names link to it (app-overridable link target)
-- [x] `<nostr-post-view>` shows kind 1 text like other clients: links, images/videos (extension or `imeta`), `#hashtags` and `nostr:` references in place (`@nostr-post/core/noteContent`), HTML-escaped; `r`/`t` tag values the text already shows aren't repeated below it
-- [x] Inline note text: `nostr:npub`/`nprofile` mentions show the profile name (`@name`), fetched in one batch per post, newest kind 0 per pubkey (`fetchProfiles`); core decodes them without dependencies (`@nostr-post/core/nip19`, which now also holds the `naddr` helpers)
+- [x] `<nostr-post-view>` shows kind 1 text like other clients: links, images/videos (extension or `imeta`), `#hashtags` and `nostr:` references in place (`@stufftr/core/noteContent`), HTML-escaped; `r`/`t` tag values the text already shows aren't repeated below it
+- [x] Inline note text: `nostr:npub`/`nprofile` mentions show the profile name (`@name`), fetched in one batch per post, newest kind 0 per pubkey (`fetchProfiles`); core decodes them without dependencies (`@stufftr/core/nip19`, which now also holds the `naddr` helpers)
 - [ ] Inline note text, follow-ups: `nevent` links out instead of embedding the quoted event, and so does
       `naddr` of kinds without a registered kind view (lists and wiki pages show in place: `registerKindView`); hashtags aren't clickable (app-overridable target, e.g. a `#t` feed filter); image galleries for several images in a row
 - [ ] add link to library in web component footers for better discoverability
@@ -64,7 +64,7 @@
 - [x] Comments support (kind 1) with manifest presets, examples, and protocol-standard reply tags
 - [ ] pool plugin
 - [ ] Calendar events support (NIP-52) with agenda-oriented rendering
-  - [x] Date field plugin (`@nostr-post/plugin-date`): all-day (kind 31922, `start`/`end` as `YYYY-MM-DD`) or timed (kind 31923,
+  - [x] Date field plugin (`@stufftr/plugin-date`): all-day (kind 31922, `start`/`end` as `YYYY-MM-DD`) or timed (kind 31923,
         unix `start`/`end`, `start_tzid`/`end_tzid`), writing one `D` tag per covered day (unix days)
         on both kinds. NIP-52 only defines `D` for 31922's timed sibling; on 31922 it is an extra tag
         so relays can return our all-day events by day too. All-day or timed is the manifest's
@@ -72,10 +72,10 @@
   - [x] Date input: time zone picker. A text field searchable through the zones the browser knows
         (`timeZones()`, a datalist); an unknown zone gets a message and blocks publishing
         (`INVALID_TIME_ZONE`)
-  - [x] Event manifest for 31922/31923, `CALENDAR_EVENT_MANIFEST` in `@nostr-post/plugin-date` (title, date,
+  - [x] Event manifest for 31922/31923, `CALENDAR_EVENT_MANIFEST` in `@stufftr/plugin-date` (title, date,
         location/`g` via plugin-venue, description, summary, image, `t`); in the manifest creator's examples
   - [x] Event participants: NIP-52 lists people on an event as `p` tags with a role, e.g. `speaker` or
-        `host`. New `@nostr-post/plugin-profile` (field type `profile`): search profiles by name (NIP-50
+        `host`. New `@stufftr/plugin-profile` (field type `profile`): search profiles by name (NIP-50
         search relays) or paste an npub, a role each; `CALENDAR_EVENT_MANIFEST` has a Participants field
   - [x] Mentions with the people picker: `@` in the text field searching profiles, inserting
         `nostr:npub…` (plugin `textareaCompletion` hook, core `textCompletion`); the standard kind 1
@@ -133,7 +133,7 @@
 - [x] calendar view: month grid on the same day-grouping functions as the agenda
       (`<nostr-post-feed agenda agenda-view="month">`, `monthGrid`)
 - [ ] rich media preview - youtube with play, spotify/bandcamp/soundcloud with playlist if possible.
-      Done for link fields: `@nostr-post/plugin-embed` (`uiPlugin: 'embed'`, click-to-load players).
+      Done for link fields: `@stufftr/plugin-embed` (`uiPlugin: 'embed'`, click-to-load players).
       Bandcamp: its embed code (Share / Embed) pasted into the field becomes the player link.
       Left: players for links inside note text; Bandcamp page links (the album number is only on the
       page, also for direct album links: read it through a proxy, e.g. the cron)
@@ -150,7 +150,7 @@
         with its own SDK loaded on demand and its structured-output format for `gigSchema()`
         (`aiProviders.ts`). Done for Google Gemini (`@google/genai`, `responseJsonSchema`). Left:
         OpenAI/ChatGPT, which works only through the copied prompt today
-  - [x] Create performers' artist pages together with the gig (`@nostr-post/plugin-wiki-entity`, like the
+  - [x] Create performers' artist pages together with the gig (`@stufftr/plugin-wiki-entity`, like the
         venue hub): the picker's `beforePublish` hook (`createEntityPage`) creates the pages of
         unlinked values, so the gig links them (`a` tags). Always optional, no manifest key to
         require them: `<np-wiki-entity-publish>` next to the publish button has a checkbox per
@@ -173,7 +173,7 @@
   - [x] Rewritten in React (Vite, TypeScript), still a static nsite: logic in `src/lib`, a component
         per page; the packages' custom elements used in JSX directly (React 19 sets their properties
         and listens to their events), typed from their `HTMLElementTagNameMap` entries
-        (`<nostr-post-composer>` got its entry). `@nostr-post/react` only wraps the composer, view
+        (`<nostr-post-composer>` got its entry). `@stufftr/react` only wraps the composer, view
         and feed, so the app doesn't use its wrappers
   - [x] Preview / test mode: the whole app usable without publishing (the signer's dry run,
         `setDryRun`): events are signed and shown as they would be, nothing reaches relays; a banner
@@ -182,7 +182,7 @@
   - [x] In `build:pages`, so `preview:pages` and PR previews show it (`/examples/gigs/`)
   - [ ] Its own nsite (deploy separately from the library's pages)
   - [x] Share the current filter (city, genre, week) as a link plus text, and as an image
-        (`agendaText`, `agendaImage` in `@nostr-post/calendar`; the filter is in the page's link)
+        (`agendaText`, `agendaImage` in `@stufftr/calendar`; the filter is in the page's link)
   - [x] Times in a shared city's agenda (and the agenda itself) show in the viewer's time zone: show a
         city's gigs in its own zone (the window's `eventZones`: each event in its `start_tzid`)
   - [x] Gigs in the agenda link to their page (`#/event/<naddr>`): `<nostr-calendar-agenda>`'s `eventHref`
@@ -261,7 +261,7 @@
 - [x] Templates can use a reference field's name: `{brewery}` renders the referenced entity's name without its type ("Russian River Brewing"), e.g. `{title}-{brewery}-(beer)` → `pliny-russian-river-brewing-beer`
 - [x] Controlled vocabularies, part 1: enum options with value, label, group, description and an unpublished `code`; one published value per field (readable values like `american-ipa` in `t`), infobox rows show the label; options editor in the manifest creator; BJCP 2021 beer styles (121, category 27 split into its beers) as the `beer-style-bjcp-2021` base manifest (imported once from beerjson/bjcp-json), which the beer entity extends; brewery type (Brewers Association segments)
 - [x] Controlled vocabularies, part 2: brewery location from OpenStreetMap instead of free-text country and city. A venue field with `metadata.levels` (country, city, place) searches those levels; every level gets `i` `iso3166:CZ` (NIP-73) and `i` `wikidata:Q…` when OSM has one, so "breweries in Czechia" is one `#i` query; a city a 4-character geohash, a country none; geohash prefixes on wiki pages too. Cities and countries are not wiki entities: they're identities with existing authorities (ISO 3166, OSM, Wikidata), and community-made country pages would invite fake or disputed ones; disputed territories follow OSM. Venue pages also get their country and Wikidata `i` tags
-- [x] Brewery location at an exact place creates/links the venue wiki page from the brewery's form: the wiki composer runs plugin `beforePublish` hooks and renders `publishSummaryTagName` (shared via `@nostr-post/plugins/publish`); cities and countries get no venue page
+- [x] Brewery location at an exact place creates/links the venue wiki page from the brewery's form: the wiki composer runs plugin `beforePublish` hooks and renders `publishSummaryTagName` (shared via `@stufftr/plugins/publish`); cities and countries get no venue page
 - [x] Creating wiki pages while publishing is the user's choice (a page is one more event to sign, and
       many signers don't sign it on their own; without it the post keeps its own identifiers, so a
       page made later still finds it):
@@ -279,7 +279,7 @@
 - [x] Venue fields in "link only" mode (`metadata.linkOnly`) for venues in a role: OSM search and map as before, the venue hub creates/links the venue page, the post gets only the `a` tag and the role (mention line / JSON key), no `i`/`g`/`location` tags. The post composer builds the post again after its hooks ran (`runPublishHooks`), with the linked page in the role. The beer review's `tasting_at` and `purchase_at` use it
 - [x] Link-only venues on wiki pages: venue fields with `multiple` (a list, shown as removable entries plus the OSM search; one venue-page panel per venue; hooks run per venue) and `linkOnly` write role rows; the wiki composer builds the page again after its hooks. The brewery's `brewing_sites`/`taprooms` use them instead of pickers
 - [x] Link-only venues show their place: a review stores just the link to the venue page, so the venue view and the venue input load the page and take its name (title), area (`g`) and OSM ID from its tags. The post view's role rows render the field's own view ("Tasted at" with the venue's name and map), and editing fills the venue field
-- [x] Related items on a wiki entity's page, defined by its manifest (`wikiConfig.related`): each section lists wiki entities of a type (`dTagSuffix`, optionally in a `role`: "Beers" vs. "Brewed here for others") or posts of given kinds (optionally linking a `manifest`), found by the `a` tags of every version of the entity, in batches; newest version per entity, "Show more". `<nostr-wiki-related>` in `@nostr-post/wiki`, shown by `<nostr-wiki-view>` unless `hide-related` (React `hideRelated`); replaces the manifest creator's app-only Reviews tab. Examples: a brewery's beers, a beer's reviews, a venue's reviews and breweries with a taproom there
+- [x] Related items on a wiki entity's page, defined by its manifest (`wikiConfig.related`): each section lists wiki entities of a type (`dTagSuffix`, optionally in a `role`: "Beers" vs. "Brewed here for others") or posts of given kinds (optionally linking a `manifest`), found by the `a` tags of every version of the entity, in batches; newest version per entity, "Show more". `<nostr-wiki-related>` in `@stufftr/wiki`, shown by `<nostr-wiki-view>` unless `hide-related` (React `hideRelated`); replaces the manifest creator's app-only Reviews tab. Examples: a brewery's beers, a beer's reviews, a venue's reviews and breweries with a taproom there
 - [x] Searchable select for long enum lists: more than 20 options (or `metadata.searchable`) get a search input with a `<datalist>` in the post and wiki composers
 - [x] Entity manifests registered by an app or given inline resolve `extends`: parents by registered id first, then from relays (by address or bare id)
 - [x] Link a BJCP style to its bjcp.org page: enum options carry unpublished extra keys (`code`, `category`), link templates read them as `{fieldId.key}`; local styles (X1…) have no bjcp.org page and get no link
@@ -328,19 +328,19 @@
 ### Quality, Tooling & Docs (from DEVELOPMENT_GUIDE.md)
 
 - [ ] Package taxonomy, decided (AGENTS.md "Package tiers"): field plugins `plugin-*`, domains
-      `@nostr-post/<domain>` next to the wiki, `web` knows only posts and the registries
-      (`registerKindView` done). Done: `@nostr-post/calendar` (calendar code out of plugin-date;
+      `@stufftr/<domain>` next to the wiki, `web` knows only posts and the registries
+      (`registerKindView` done). Done: `@stufftr/calendar` (calendar code out of plugin-date;
       the agenda out of `<nostr-post-feed>` into `<nostr-calendar-agenda>`, a feed `layout`; the event card
-      `<nostr-calendar-event>` as kind view of 31922/31923). Done: plugin-list → `@nostr-post/list` (the `list` field stays in it). Moves left: plugin-venue →
-      `@nostr-post/venue` (it depends on the wiki domain and most of it is the venue hub: OSM/Google search,
+      `<nostr-calendar-event>` as kind view of 31922/31923). Done: plugin-list → `@stufftr/list` (the `list` field stays in it). Moves left: plugin-venue →
+      `@stufftr/venue` (it depends on the wiki domain and most of it is the venue hub: OSM/Google search,
       wiki page sync; it keeps providing the `venue` field, as list provides `list`). Background: plugin-date has grown into NIP-52 calendar code
       (manifest, agenda/month, RSVP, calendars, iCalendar, duplicates) next to its date field. Decide
-      the tier between field plugins (`plugin-*` with one `uiPlugin`) and engines (`@nostr-post/wiki`:
+      the tier between field plugins (`plugin-*` with one `uiPlugin`) and engines (`@stufftr/wiki`:
       own composer, view, versioning): list, venue and calendar mix domain logic, fields, event
       actions and `/web` components. A starting idea: "domain plugins" (`plugin-calendar` next to
       `plugin-list`, `plugin-venue`), plugin-date back to the date field only, iCalendar as a subpath
       (`…/ics`). Do the move right after the decision
-- [x] One text normalization in core (`@nostr-post/core/textNormalize`: `slugify`, `nip54DTag`,
+- [x] One text normalization in core (`@stufftr/core/textNormalize`: `slugify`, `nip54DTag`,
       `textWords`, `foldAccents`): wiki's `normalizeDTag` (now `nip54DTag`), plugin-list's
       `newSetDTag` and plugin-date's `titleSimilarity` use it; their outputs are unchanged
 - [ ] Who may update a post (update comments, kind 1 and addressable alike), in layers: - the post decides what's allowed: the author, editors it names (`p` + role, done), and an open
@@ -353,7 +353,7 @@
       as on kind 1
 
 - [x] Set up Vitest for unit testing
-- [x] Unit tests for validation functions in @nostr-post/core
+- [x] Unit tests for validation functions in @stufftr/core
 - [x] Test EventCoordinator edge cases
 - [ ] Comprehensive unit test suite (core, signer, wiki and 4 plugins have tests; web, react and 6 plugins have none)
 - [ ] Integration tests for plugin rendering
@@ -376,20 +376,20 @@
 - [x] Fix build, lint and test issues so `pnpm build`, `pnpm lint` and `pnpm -r test` pass cleanly. Done: `pnpm build` passes and Next exports (`**/out`) are ignored by Biome; `pnpm lint` passes with no errors or warnings (example HTML a11y and `sw.js`, unused variables, unsafe optional chaining in tests, accumulating spread in signer, stable keys instead of array indexes in manifest-creator lists, complex functions split: core `validateFieldRelationships` and `resolveManifest`, composer submit, `extractPrefillFromEvent`, `FieldEditor`). `pnpm test:e2e` passes (514 tests; fixed: `runBeforePublish` import, the venue's kind 1 `g` tag, hashtag extraction through an attached hashtag field).
 - [x] Update libraries: Biome 1.9 → 2.5 (config migrated; one-time import sort; import sorting off for package entry points, where it separated section comments from their exports), vitest 5 in all packages, TypeScript 6.0, vite 8 with @vitejs/plugin-react 6, happy-dom 21, jsdom 30, React 19 (react package, wiki, demos, manifest creator; `JSX.IntrinsicElements` moved into `declare module 'react'`), @testing-library/react 16, Next 16.4, nostr-tools 2.25, lit 3.3.3, esbuild 0.28, lefthook 2.2 (`install --force` for the `.husky/_` hooks path). Node ≥ 22.12 (vitest 5), also in CI
 - [ ] TypeScript 7 (native compiler): ships no classic JS API (`typescript` exports only its version), which `next build` uses for type checking; update once Next.js supports it
-- [ ] Plugin packages list `lit` as a regular dependency, so it's installed for apps using only their main entry (the logic, no UI; e.g. a React UI on `@nostr-post/list`). Make it an optional peer dependency (`peerDependenciesMeta`) of the plugins with a `/web` entry (geo, venue, stars, media, markdown, hashtag, reference, identifier, list, wiki-entity), keeping it a dev dependency for their builds
+- [ ] Plugin packages list `lit` as a regular dependency, so it's installed for apps using only their main entry (the logic, no UI; e.g. a React UI on `@stufftr/list`). Make it an optional peer dependency (`peerDependenciesMeta`) of the plugins with a `/web` entry (geo, venue, stars, media, markdown, hashtag, reference, identifier, list, wiki-entity), keeping it a dev dependency for their builds
 - [ ] Package builds emit `*.test.ts` into `dist/` (tsconfigs include all of `src/`; only core and wiki exclude tests), so tests get published; test scripts use `vitest run --dir src` since vitest 4+ no longer skips `dist/`. Exclude tests from the emit while keeping them type-checked (e.g. a separate `tsconfig.build.json`)
 - [ ] Publish the examples and the manifest creator as an nsite (static sites hosted on Nostr/Blossom), e.g. from CI on release. Done: PR previews as named nsites (`.github/workflows/pr-preview.yml`, d tag `pr-<number>`). Left: a release or `main` site; Blossom blobs of closed previews stay on the servers (shared with other previews, so not deleted)
 - [ ] Add `llms.txt` (and `llms-full.txt`): a short index of the packages, CDN usage, manifest format and plugin API for AI agents and tools, published with the docs/nsite, add rule to keep them updated
 - [ ] Pin `next` in nextjs-demo and manifest-creator (`"latest"` re-resolves on every lockfile change)
 - [x] Rename kebab-case source files to camelCase (AGENTS.md "File names"): `packages/wiki/src/web/wiki-composer*.ts` and `wiki-view*.ts` (now `wikiComposer*.ts`, `wikiView*.ts`), `packages/web/src/base-component.ts` (`baseComponent.ts`), `packages/plugin-venue/src/fixtures.test-helpers.ts` (`fixtures.testHelpers.ts`), `tools/manifest-creator/tests/e2e/*-*.test.ts`; imports and the docs that name them updated
 - [ ] Rename the remaining kebab-case files outside the packages: root `tests/e2e/*-*.test.ts`, `tests/helpers/mock-relay.ts`, `scripts/build-pages-preview.mjs` (named in package.json's `build:pages`), `types/nostr-bridge.d.ts`; update tests/README.md
-- [x] `pnpm test:e2e` failed on `packages/wiki/src/web/wikiComposerSigning.test.ts` and `wikiViewManifest.test.ts` (SyntaxError: the root `tests/vitest.config.ts` picked up every package's tests but doesn't compile Lit decorators) and reported unhandled errors from a `@nostr-post/signer` mock without `fetchManifestForEvent`. Fixed: `test:e2e` runs only `tests/` (package tests run with their own configs in `pnpm -r test`), and the plugin-wiki-entity test mocks `fetchManifestForEvent`
+- [x] `pnpm test:e2e` failed on `packages/wiki/src/web/wikiComposerSigning.test.ts` and `wikiViewManifest.test.ts` (SyntaxError: the root `tests/vitest.config.ts` picked up every package's tests but doesn't compile Lit decorators) and reported unhandled errors from a `@stufftr/signer` mock without `fetchManifestForEvent`. Fixed: `test:e2e` runs only `tests/` (package tests run with their own configs in `pnpm -r test`), and the plugin-wiki-entity test mocks `fetchManifestForEvent`
 - [ ] Replace the `PluginRegistry` class (`packages/plugins/src/registry.ts`, the only class that isn't a custom element) with a module-level map and functions; update plugins, CDN exports and READMEs
-- [ ] Main entries free of UI (AGENTS.md "Dependencies"): `@nostr-post/web` holds framework-free composer, feed and view logic that any UI needs: building and publishing posts (`validateAndCoordinate`, `publishWithHooks`, `signAndPublishBundle`, `withTags`, `resolveAddressableDTag`, `buildInitialFormData`, `parseExtraTags`), replies (`buildReplyTags`, `applyReplyTargetToBundle`), feeds (`feedData` filters, `feedStandard` threads and reactions, `publishReaction`, `fetchFeedEvents`), names (`userProfile`), update comments (`extractPrefillFromEvent`, `formatPrefillAsUpdateComment`), `postRoleView`, `ensurePluginsForManifest`. Several sit in files with Lit templates (`composerSubmit`, `composerReply`, `composerForm`, `viewUpdates`, `feedComments`), and `@nostr-post/react` re-exports them from `@nostr-post/web`, so a React or custom UI pulls in Lit. Move them into framework-free modules (core, `@nostr-post/plugins/publish`, signer, or a UI-free main entry of web), keep web to components, templates and styles, and split the mixed files
-- [ ] `@nostr-post/wiki`: `publishWikiPage` (`src/web/wikiPublish.ts`) is framework-free but in the web entry, and `<nostr-wiki-view>` does its own manifest lookup and version loading (`_findManifest`, `_load`); move them to the main entry so other UIs get the same page publishing and loading
+- [ ] Main entries free of UI (AGENTS.md "Dependencies"): `@stufftr/web` holds framework-free composer, feed and view logic that any UI needs: building and publishing posts (`validateAndCoordinate`, `publishWithHooks`, `signAndPublishBundle`, `withTags`, `resolveAddressableDTag`, `buildInitialFormData`, `parseExtraTags`), replies (`buildReplyTags`, `applyReplyTargetToBundle`), feeds (`feedData` filters, `feedStandard` threads and reactions, `publishReaction`, `fetchFeedEvents`), names (`userProfile`), update comments (`extractPrefillFromEvent`, `formatPrefillAsUpdateComment`), `postRoleView`, `ensurePluginsForManifest`. Several sit in files with Lit templates (`composerSubmit`, `composerReply`, `composerForm`, `viewUpdates`, `feedComments`), and `@stufftr/react` re-exports them from `@stufftr/web`, so a React or custom UI pulls in Lit. Move them into framework-free modules (core, `@stufftr/plugins/publish`, signer, or a UI-free main entry of web), keep web to components, templates and styles, and split the mixed files
+- [ ] `@stufftr/wiki`: `publishWikiPage` (`src/web/wikiPublish.ts`) is framework-free but in the web entry, and `<nostr-wiki-view>` does its own manifest lookup and version loading (`_findManifest`, `_load`); move them to the main entry so other UIs get the same page publishing and loading
 - [ ] `plugin-media`: the NIP-98 upload (`createNip98…`, `uploadToNostrBuild` in `src/web/upload.ts`) is framework-free; move it to the main entry (the paste and drop handlers stay in web)
 - [ ] `plugin-wiki-entity`: `src/webStyles.ts` (Lit styles of the picker) sits outside the web entry's folder; move it into `src/web/` with the picker
-- [ ] `@nostr-post/plugins/types`: the plugin contract's `renderInput`/`renderView` return `HTMLElement`, DOM types in the main types; move web-only hooks to a web types module, or document them as the web entry's
+- [ ] `@stufftr/plugins/types`: the plugin contract's `renderInput`/`renderView` return `HTMLElement`, DOM types in the main types; move web-only hooks to a web types module, or document them as the web entry's
 - [ ] READMEs by entry point (AGENTS.md "Dependencies"): the wiki README documents its web components and React wrappers before the API of its main entry; put the main entry first. Packages other than plugin-list, wiki and cdn have no README (the CDN README links plugin-geo's and plugin-venue's); add them with the main entry first
 - [ ] Prefix private members of custom elements with `_` (AGENTS.md "Style"): the venue input, the post composer and view, and others without it; best together with thinning them
 - [ ] Thin the largest web components (AGENTS.md "Style": state and render only): `wikiComposer` (446 lines), `wiki-entity-picker` (444), `nostr-post-composer` (435); move logic and template parts into function modules

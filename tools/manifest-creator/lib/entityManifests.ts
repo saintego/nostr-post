@@ -1,4 +1,4 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { EXAMPLE_MANIFESTS } from './examples';
 
 let examplesRegistered = false;
@@ -12,7 +12,7 @@ let examplesRegistered = false;
  * switching to another one.
  */
 export async function registerEntityManifests(current?: NostrPostManifest): Promise<void> {
-  const { registerEntityManifest } = await import('@nostr-post/plugin-wiki-entity');
+  const { registerEntityManifest } = await import('@stufftr/plugin-wiki-entity');
   if (!examplesRegistered) {
     examplesRegistered = true;
     for (const manifest of Object.values(EXAMPLE_MANIFESTS)) registerEntityManifest(manifest);

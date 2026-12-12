@@ -1,6 +1,6 @@
-# @nostr-post/cdn
+# @stufftr/cdn
 
-A single-file CDN bundle that includes **all** nostr-post web components and plugins — no npm install, no bundler required — and the same split into modules for smaller pages ([split build](#split-build-smaller-pages-esm)). Works like [nostr-login](https://github.com/nicknstr/nostr-login), or [window.nostr.js](https://github.com/fiatjaf/window.nostr.js/): add one `<script>` tag and start using components.
+A single-file CDN bundle that includes **all** stufftr web components and plugins — no npm install, no bundler required — and the same split into modules for smaller pages ([split build](#split-build-smaller-pages-esm)). Works like [nostr-login](https://github.com/nicknstr/nostr-login), or [window.nostr.js](https://github.com/fiatjaf/window.nostr.js/): add one `<script>` tag and start using components.
 
 ## Quick Start
 
@@ -9,21 +9,26 @@ A single-file CDN bundle that includes **all** nostr-post web components and plu
 ```html
 <script
   type="module"
-  src="https://saintego.github.io/nostr-post/nostr-post.js"
+  src="https://stufftr-org.github.io/kit/stufftr.js"
 ></script>
 
-<nostr-post-composer auto-publish></nostr-post-composer>
+<str-post-composer auto-publish></str-post-composer>
 ```
 
 ### Classic `<script>` (IIFE)
 
 ```html
-<script src="https://saintego.github.io/nostr-post/nostr-post.iife.js"></script>
+<script src="https://stufftr-org.github.io/kit/stufftr.iife.js"></script>
 
-<nostr-post-composer auto-publish></nostr-post-composer>
+<str-post-composer auto-publish></str-post-composer>
 ```
 
-The IIFE build exposes a global `NostrPost` object for programmatic access.
+The IIFE build exposes a global `Stufftr` object for programmatic access.
+
+**Before the rename** (#648) the bundle was `nostr-post.js` (global `NostrPost`) at
+`saintego.github.io/nostr-post/`, with elements and classes named `nostr-*` and `np-*`. A frozen copy
+stays there for pages that still load it; new pages use the addresses above, with `str-*` elements,
+`str-*` classes and `--str-*` tokens.
 
 ### Split build (smaller pages, ESM)
 
@@ -33,8 +38,8 @@ with a map field):
 
 ```html
 <script type="module">
-  import { pluginRegistry } from 'https://saintego.github.io/nostr-post/split/base.js';
-  import 'https://saintego.github.io/nostr-post/split/calendar.js';
+  import { pluginRegistry } from 'https://stufftr-org.github.io/kit/split/base.js';
+  import 'https://stufftr-org.github.io/kit/split/calendar.js';
 </script>
 ```
 
@@ -47,11 +52,11 @@ with a map field):
 | `split/article.js` | long-form articles (NIP-23) | +2 KB |
 | `split/list.js` | bookmark lists (NIP-51) | +9 KB |
 | `split/pwa.js` | an installable app: install, update and offline elements, the service worker's registration, shares from other apps | +4 KB |
-| `split/sync.js` | drafts and settings synced between the user's devices (`startEvolustrSync`, `<nostr-post-sync>`); Evolu loads only when sync turns on | +4 KB (+about 1.5 MB at turn-on) |
+| `split/sync.js` | drafts and settings synced between the user's devices (`startEvolustrSync`, `<str-post-sync>`); Evolu loads only when sync turns on | +4 KB (+about 1.5 MB at turn-on) |
 | `split/chat.js` | private chats, groups and public channels, several accounts ([Chat](#chat)) | about 90 KB |
 
-The all-in-one `nostr-post.js` is about 420 KB gzipped. Each part exports its own names (the
-lists below, by part); `nostr-post.js` exports all of them. Use either the all-in-one file or the
+The all-in-one `stufftr.js` is about 420 KB gzipped. Each part exports its own names (the
+lists below, by part); `stufftr.js` exports all of them. Use either the all-in-one file or the
 split modules on a page, not both: the components would be defined twice. The IIFE build stays
 all-in-one (classic scripts can't share code).
 
@@ -63,47 +68,47 @@ workers with a wasm file, which the single-file builds can't carry. They're file
 sync on:
 
 ```html
-<nostr-post-sync></nostr-post-sync>
+<str-post-sync></str-post-sync>
 <script type="module">
-  import 'https://saintego.github.io/nostr-post/split/base.js';
-  import { startEvolustrSync } from 'https://saintego.github.io/nostr-post/split/sync.js';
-  document.querySelector('nostr-post-sync').sync = startEvolustrSync();
+  import 'https://stufftr-org.github.io/kit/split/base.js';
+  import { startEvolustrSync } from 'https://stufftr-org.github.io/kit/split/sync.js';
+  document.querySelector('str-post-sync').sync = startEvolustrSync();
 </script>
 ```
 
 Where `split/chunks/sqlite3.wasm` doesn't load from where the page got the split build (an nsite
 whose Blossom servers refuse `.wasm` files), the worker loads the main CDN's copy, used only if it's
-the same build (its SHA-256; `@nostr-post/local/build`).
+the same build (its SHA-256; `@stufftr/local/build`).
 
 Browsers start a worker only from the page's own site, so on a page elsewhere than the CDN each
 worker starts through a one-line `blob:` worker that imports it (the CDN must send CORS headers:
 GitHub Pages, jsDelivr and unpkg do). The app's tabs share Evolu's shared worker: the first tab
 keeps its `blob:` URL in localStorage and the others start the worker from it. Where they can't
 (no localStorage, or two tabs starting at the same moment), one tab syncs at a time: the other
-waits, and `<nostr-post-sync>` says so, until that tab closes. An app built with npm (Vite) serves
+waits, and `<str-post-sync>` says so, until that tab closes. An app built with npm (Vite) serves
 the files from its own site and needs none of this.
 
 ### Chat
 
 ```html
-<link rel="stylesheet" href="https://saintego.github.io/nostr-post/ui.css" />
-<script type="module" src="https://saintego.github.io/nostr-post/nostr-post-chat.js"></script>
-<nostr-chat-panel style="height: 600px"></nostr-chat-panel>
+<link rel="stylesheet" href="https://stufftr-org.github.io/kit/ui.css" />
+<script type="module" src="https://stufftr-org.github.io/kit/stufftr-chat.js"></script>
+<str-chat-panel style="height: 600px"></str-chat-panel>
 ```
 
-- `nostr-post-chat.js`: the chat alone, also next to `nostr-post.js`. Marmot loads with the first chat.
-- `nostr-post-chat.iife.js`: the same for a classic `<script>`, all in one file (about 600 KB
+- `stufftr-chat.js`: the chat alone, also next to `stufftr.js`. Marmot loads with the first chat.
+- `stufftr-chat.iife.js`: the same for a classic `<script>`, all in one file (about 600 KB
   gzipped), as `NostrPostChat`.
 - `split/chat.js`: shares its code with the other split modules. Private posts need it.
 
-They register `<nostr-chat>`, `<nostr-chat-list>`, `<nostr-chat-panel>` and `<np-account-switcher>`.
+They register `<str-chat>`, `<str-chat-list>`, `<str-chat-panel>` and `<str-account-switcher>`.
 Exports: `accountChat`, `addChatTransport`, `allowNotifications`, `browserChatSigner`, `bunkerBackend`,
 `canSaveChat`, `chatHistoryPart`, `closeChat`, `connectBunker`, `createAccounts`, `createChat`, `DEFAULT_CHAT_MESSAGES`, `fetchProfiles`,
 `followColorScheme`, `followPageSigner`, `forgetChat`, `keepChatInAddress`, `groupSpace`, `messageActionsFor`, `nameOf`,
 `notificationsAllowed`, `notifyMessages`, `openConversation`, `pageBackend`, `pageChat`, `parsePeople`,
 `pictureOf`, `registerMessageAction`, `registerMessageView`, `saveChat`, `showNotifications`,
 `startChatHistory`, `startOfflineCache`, `textMessage`,
-`typedContent`, `typedMessage`. See [@nostr-post/chat](../chat/README.md).
+`typedContent`, `typedMessage`. See [@stufftr/chat](../chat/README.md).
 
 ## What's Included
 
@@ -111,23 +116,23 @@ Loading the bundle automatically registers every custom element:
 
 | Component | Tag                     |
 | --------- | ----------------------- |
-| Composer  | `<nostr-post-composer>` |
-| Fields    | `<nostr-post-fields>` (a manifest's fields as a form, without publishing or sign-in: `manifest` or `manifest-ref`, `.value`, `change`; e.g. a preset's values and the composer's options) |
-| View      | `<nostr-post-view>`     |
-| Feed      | `<nostr-post-feed>`     |
-| Post menu | `<nostr-post-menu>` (the "⋯" menu of every post and wiki page, venues' pages too; `hide-menu` on the view, feed or wiki view turns it off; a post in the test-mode log also gets "Publish for real…"; "On this device" and "Embed / Share" open their dialogs, `no-local` and `no-embed` leave them out) |
-| Embed | `<nostr-post-embed>` after `loadEmbed()` (a component as a snippet or a page to share; see [@nostr-post/embed](../embed/README.md)) |
-| Outbox | `<nostr-post-outbox>` (posts published later: drafts, timed posts, upload later; see [@nostr-post/local](../local/README.md)) |
-| Storage | `<nostr-post-storage>` (what is kept on the device and how much space is left; free space; see [@nostr-post/local](../local/README.md)) |
-| Sync | `<nostr-post-sync>` (drafts and settings between the user's devices; `split/sync.js` only, see [Sync from the CDN](#sync-from-the-cdn)) |
-| Installable app | `<nostr-post-install>`, `<nostr-post-update>`, `<nostr-post-offline>` (install, a new version, offline; see [@nostr-post/pwa](../pwa/README.md)) |
-| Relay health | `<nostr-post-relay-health>` (relays that dropped the user's events: send them again, use another relay; see [@nostr-post/local](../local/README.md)) |
-| Publish a test post | `<nostr-dry-run-publish event-id="…">` (a post from the test-mode log with the logged events it links, e.g. the pages it created: lists them, sends them for real, fires `dry-run-published`; `messages`: `DEFAULT_DRY_RUN_PUBLISH_MESSAGES`) |
+| Composer  | `<str-post-composer>` |
+| Fields    | `<str-post-fields>` (a manifest's fields as a form, without publishing or sign-in: `manifest` or `manifest-ref`, `.value`, `change`; e.g. a preset's values and the composer's options) |
+| View      | `<str-post-view>`     |
+| Feed      | `<str-post-feed>`     |
+| Post menu | `<str-post-menu>` (the "⋯" menu of every post and wiki page, venues' pages too; `hide-menu` on the view, feed or wiki view turns it off; a post in the test-mode log also gets "Publish for real…"; "On this device" and "Embed / Share" open their dialogs, `no-local` and `no-embed` leave them out) |
+| Embed | `<str-post-embed>` after `loadEmbed()` (a component as a snippet or a page to share; see [@stufftr/embed](../embed/README.md)) |
+| Outbox | `<str-post-outbox>` (posts published later: drafts, timed posts, upload later; see [@stufftr/local](../local/README.md)) |
+| Storage | `<str-post-storage>` (what is kept on the device and how much space is left; free space; see [@stufftr/local](../local/README.md)) |
+| Sync | `<str-post-sync>` (drafts and settings between the user's devices; `split/sync.js` only, see [Sync from the CDN](#sync-from-the-cdn)) |
+| Installable app | `<str-post-install>`, `<str-post-update>`, `<str-post-offline>` (install, a new version, offline; see [@stufftr/pwa](../pwa/README.md)) |
+| Relay health | `<str-post-relay-health>` (relays that dropped the user's events: send them again, use another relay; see [@stufftr/local](../local/README.md)) |
+| Publish a test post | `<str-dry-run-publish event-id="…">` (a post from the test-mode log with the logged events it links, e.g. the pages it created: lists them, sends them for real, fires `dry-run-published`; `messages`: `DEFAULT_DRY_RUN_PUBLISH_MESSAGES`) |
 
-Every component shares the look of `@nostr-post/ui` (Material 3 style tokens and primitives) and
-follows the page's `--np-*` tokens, `::part()` rules and the `dark` class: see
+Every component shares the look of `@stufftr/ui` (Material 3 style tokens and primitives) and
+follows the page's `--str-*` tokens, `::part()` rules and the `dark` class: see
 [packages/ui](../ui/README.md). For your own elements, load its stylesheet too:
-`<link rel="stylesheet" href="…/@nostr-post/ui/dist/ui.css">` gives `np-button`, `np-input`, ….
+`<link rel="stylesheet" href="…/@stufftr/ui/dist/ui.css">` gives `str-button`, `str-input`, ….
 This site serves it at `ui.css` (and the tokens alone at `tokens.css`), the latest, and each
 release pinned at `ui/<version>/ui.css` with its SHA-256 sums and SRI hashes:
 
@@ -140,26 +145,26 @@ See [Pinned stylesheets](../ui/README.md#pinned-stylesheets).
 
 The plugins and their UI elements are also registered:
 
-- **Stars** — `@nostr-post/plugin-stars`
-- **Geo** — `@nostr-post/plugin-geo`
-- **Date** — `@nostr-post/plugin-date`: dates and times, NIP-52 date tags
-- **Calendar** — `@nostr-post/calendar`: `<nostr-calendar-agenda>`, `<nostr-calendar-event>`, RSVP,
+- **Stars** — `@stufftr/plugin-stars`
+- **Geo** — `@stufftr/plugin-geo`
+- **Date** — `@stufftr/plugin-date`: dates and times, NIP-52 date tags
+- **Calendar** — `@stufftr/calendar`: `<str-calendar-agenda>`, `<str-calendar-event>`, RSVP,
   Add to calendar and `.ics` on calendar events
-- **Profile** — `@nostr-post/plugin-profile`: people picker (`p` tags with roles)
-- **Venue** — `@nostr-post/plugin-venue`
-- **Media** — `@nostr-post/plugin-media`
-- **Markdown** — `@nostr-post/plugin-markdown`
-- **Hashtag** — `@nostr-post/plugin-hashtag`
-- **QR** — `@nostr-post/plugin-qr`: `<np-qr text="lightning:…">`, QR codes made locally
-- **Payment** — `@nostr-post/plugin-payment`: `<np-lightning target="alice@getalby.com">` (zaps,
+- **Profile** — `@stufftr/plugin-profile`: people picker (`p` tags with roles)
+- **Venue** — `@stufftr/plugin-venue`
+- **Media** — `@stufftr/plugin-media`
+- **Markdown** — `@stufftr/plugin-markdown`
+- **Hashtag** — `@stufftr/plugin-hashtag`
+- **QR** — `@stufftr/plugin-qr`: `<str-qr text="lightning:…">`, QR codes made locally
+- **Payment** — `@stufftr/plugin-payment`: `<str-lightning target="alice@getalby.com">` (zaps,
   NIP-57, and invoices, WebLN or a QR code), on-chain Bitcoin QR codes, methods apps add
-- **Links** — `@nostr-post/plugin-links`: `<np-link url="…">`, links as players, sites' buttons, QR
+- **Links** — `@stufftr/plugin-links`: `<str-link url="…">`, links as players, sites' buttons, QR
   codes or links by JSON rules, with a ⋯ menu
-- **Shared components** — `<np-dialog-button label="…">` (its children in a dialog),
-  `<np-menu-button>` (a ⋯ menu of its children), from `@nostr-post/ui`
-- **Lists** — `@nostr-post/list`: the `list` field, `<np-list-save target="30818:<pubkey>:<d-tag>">`
+- **Shared components** — `<str-dialog-button label="…">` (its children in a dialog),
+  `<str-menu-button>` (a ⋯ menu of its children), from `@stufftr/ui`
+- **Lists** — `@stufftr/list`: the `list` field, `<str-list-save target="30818:<pubkey>:<d-tag>">`
   (Save to the user's lists; also on events made with manifests that have `lists`) and
-  `<np-list-view>` (the user's lists, or one list by `address`)
+  `<str-list-view>` (the user's lists, or one list by `address`)
 
 ## Programmatic API
 
@@ -175,7 +180,7 @@ The bundle re-exports utilities for advanced usage:
     getUserRelays,
     validateManifest,
     encodeGeohash,
-  } from "https://saintego.github.io/nostr-post/nostr-post.js";
+  } from "https://stufftr-org.github.io/kit/stufftr.js";
 
   const relays = await getUserRelays();
   console.log("User relays:", relays);
@@ -186,7 +191,7 @@ The bundle re-exports utilities for advanced usage:
 ### IIFE
 
 ```html
-<script src="https://saintego.github.io/nostr-post/nostr-post.iife.js"></script>
+<script src="https://stufftr-org.github.io/kit/stufftr.iife.js"></script>
 <script>
   const { pluginRegistry, signAndPublish, getUserRelays, decodeGeohash } =
     NostrPost;
@@ -244,7 +249,7 @@ The bundle re-exports utilities for advanced usage:
   text fields with an attached `profile` field (the standard kind 1 post has one)
 - `searchProfiles(query, { relays? })`, `profileName(pubkey, profile?)`, `DEFAULT_SEARCH_RELAYS`, `FoundProfile`
 - `findPeople(query, sources?)`, `nearPeople(query, sources?)`, `fetchFollows(pubkey)`, `PeopleSources`:
-  people the user knows and follows first, then found by name; `<np-people-search>` picks one
+  people the user knows and follows first, then found by name; `<str-people-search>` picks one
 
 **Payments** (see [plugin-payment](../plugin-payment/README.md), [plugin-qr](../plugin-qr/README.md))
 
@@ -269,20 +274,20 @@ The bundle re-exports utilities for advanced usage:
 **Articles** (NIP-23, see [article](../article/README.md))
 
 - `renderMarkdown(text)`: Markdown as safe HTML (raw HTML shown as text, no script links), as
-  `<np-markdown-view>` shows it
+  `<str-markdown-view>` shows it
 - `formatMarkdown({ text, start, end }, format)`: a text box's selection made bold, italic, … in
   Markdown (or not anymore); `shortcutFormat(keyEvent)` gives the format of Ctrl/⌘ B, I, E, K, Shift X
 - `MARKDOWN_FORMATS`, `MARKDOWN_FORMAT_INFO`, `DEFAULT_MARKDOWN_TOOLBAR_MESSAGES`: the formats, each
-  one's icon, shortcut and group, and their names, for a toolbar of your own (`<np-markdown-toolbar>`
+  one's icon, shortcut and group, and their names, for a toolbar of your own (`<str-markdown-toolbar>`
   is the elements' one)
 
 - `ARTICLE_MANIFEST`: a long-form article (kind 30023): title, summary, image, Markdown text,
   topics, `published_at` (the first publishing, kept by edits)
-- `<nostr-article address>`: one article by address, formatted (also how a post linking one
+- `<str-article address>`: one article by address, formatted (also how a post linking one
   shows it); `thread` for its comments and reactions
 - `articleFilter({ authors?, topics?, limit? })`, `articleCard(event)`, `isArticleAddress`,
   `ARTICLE_KIND`
-- `<nostr-post-address address .manifest>` (web): any addressable event by address, shown with a
+- `<str-post-address address .manifest>` (web): any addressable event by address, shown with a
   manifest; `thread`, `editable`, `hide-sections`
 
 **Calendars** (NIP-52, see [calendar](../calendar/README.md))
@@ -319,7 +324,7 @@ The bundle re-exports utilities for advanced usage:
 
 - `proxyTag(id, protocol?)`: `["proxy", <id>, "web" | "activitypub" | "rss" | "atproto"]`, marking an
   event as coming from elsewhere; `proxyOf(tags)`: its `{ id, protocol }`; `sourceUrl(source)`: a link
-  a browser opens; `siteOf(url)`: `facebook.com`. `<nostr-post-view>` shows "Imported from <site>"
+  a browser opens; `siteOf(url)`: `facebook.com`. `<str-post-view>` shows "Imported from <site>"
   (`messages.importedFrom`)
 
 **Signing & Relays**
@@ -328,12 +333,12 @@ The bundle re-exports utilities for advanced usage:
   relays publishes to `getPublishRelays` of the signer's pubkey). `publishToRelays` resolves as soon
   as one relay accepted the event; the other relays keep going, and its `all` resolves with every
   relay's answer
-- `RELAYS_PENDING_EVENT` (`'nostr-post:relays-pending'`): `window` gets it while events are still
+- `RELAYS_PENDING_EVENT` (`'stufftr:relays-pending'`): `window` gets it while events are still
   being sent to relays and when the last send ends (detail `{ pending, sent, failed }`);
-  `getRelaysPending()` reads it. `<np-activity>` shows it
+  `getRelaysPending()` reads it. `<str-activity>` shows it
 - `knownPublicKey()`: who is signed in as far as the app knows, without asking the signer (set by
   `getPublicKey`'s answer, nostr-login's `nlAuth`, or the app: `setKnownPublicKey(pubkey)`);
-  `onKnownPublicKeyChange(listener)`, `KNOWN_PUBKEY_EVENT`. `<np-rsvp>` marks the user's answer by it
+  `onKnownPublicKeyChange(listener)`, `KNOWN_PUBKEY_EVENT`. `<str-rsvp>` marks the user's answer by it
 - `getPublicKey` (gives up after `PUBKEY_TIMEOUT_MS`, 30 s, when the signer doesn't answer: `isSignerTimeout(error)`), `hasNostrSigner`, `fetchEvents`, `fetchEventsFromRelay`, `relaysSeenOn(id)` (the relays an event was fetched from this session)
 - Loading: one shared connection per relay; every event fetched is kept for the session
   (`cachedEvents(filters)`, `clearEventCache()`). `fetchEvents` answers from that cache first and
@@ -342,31 +347,31 @@ The bundle re-exports utilities for advanced usage:
   (for reads a write builds on, e.g. a list or a page's newest version)
 - Read sources: `addReadSource({ name, query, keep? })` adds a store every `fetchEvents` also
   asks beside the relays (offline: alone) and that keeps what relays return and the user
-  publishes; `sourcesFoundIn(id)` names the sources an event came from. `@nostr-post/local`'s
+  publishes; `sourcesFoundIn(id)` names the sources an event came from. `@stufftr/local`'s
   `readThrough(store)` adds an event store this way
 - Offline cache: `startOfflineCache({ plan?, precache?, budget?, name? })` keeps in IndexedDB what
   the user reads (their own events, what they answered, the people they follow; `plan.kinds`
   narrows it to the app's kinds), and every read goes through it, offline too. Loading the user's
   own events ahead is off unless `precache` asks (on wifi by default). Returns
   `{ store, budget, setBudget, precache, stop }`. Also `cacheStore`, `indexedDbCache`,
-  `precacheOwnEvents`, `KeepPlan` (see `@nostr-post/local`)
+  `precacheOwnEvents`, `KeepPlan` (see `@stufftr/local`)
 - Sync between the user's devices, in `split/sync.js` only ([Sync from the CDN](#sync-from-the-cdn)):
   `startEvolustrSync(options?)`, `watchSignIn`, `whoIsSignedIn`, `DEFAULT_SYNC_PARTS`, `evoluItemStore`, `evoluSettingsStore`,
-  `localSyncSchema` and `<nostr-post-sync>` (see `@nostr-post/local/evolustr`)
+  `localSyncSchema` and `<str-post-sync>` (see `@stufftr/local/evolustr`)
 - Private spaces, posts only a group can read: `addSpace`, `spaces`, `spaceOf`, `publishToSpace`,
   `makePublic`; `evoluRows`, `openSpaceDatabase` and `spaceRows` in `split/sync.js` (see
-  [@nostr-post/local](../local/README.md#private-spaces))
+  [@stufftr/local](../local/README.md#private-spaces))
 - Storage budget: `applyBudget(store, budget)`, `budgetFromQuota(quota)` (the default: a share of
-  the browser's quota) (`startOfflineCache({ budget })` applies it; `<nostr-post-storage>` shows
+  the browser's quota) (`startOfflineCache({ budget })` applies it; `<str-post-storage>` shows
   it and lets the user change it)
 - Relay health: `runRelayHealth(store, pubkey)`, `healthCheckDue`, `planReupload(report, { relays? })`,
-  `reupload(plan)` (shown by `<nostr-post-relay-health>`)
+  `reupload(plan)` (shown by `<str-post-relay-health>`)
 - `getUserRelays`, `getDefaultRelays`
 - `setDryRun(on)`, `isDryRun()`: test mode. Events are still signed, but publishing only logs them
   (every relay reports success), and reads (`fetchEvents`, feeds, pickers) also return logged
   events that match. `getDryRunEntries()` lists `{ event, relays }` newest first,
   `clearDryRunEntries()` empties the log, `removeDryRunEntries(ids)` removes some; `window` fires
-  `DRY_RUN_CHANGE_EVENT` (`'nostr-post:dry-run'`, detail `{ enabled, entries }`) on every change.
+  `DRY_RUN_CHANGE_EVENT` (`'stufftr:dry-run'`, detail `{ enabled, entries }`) on every change.
   The log is kept in the browser (localStorage, the newest 300 entries), so a reload keeps it.
   Blossom media uploads are not affected.
 - Publishing logged events for real (they're signed, so they go as they are): `dryRunEvents()`
@@ -381,7 +386,7 @@ The bundle re-exports utilities for advanced usage:
 - `fetchUserRelays(pubkeys, relays?)`: the NIP-65 relays of one or more users plus `relays`
   (default: `DEFAULT_RELAYS`); falls back to `relays` when no list is found
 - `getPublishRelays(pubkey, relays?)`: where to publish: the signer's write relays, the user's NIP-65 write relays and `relays` (default: `DEFAULT_RELAYS`)
-- `SIGNING_EVENT` (`'nostr-post:signing'`): `window` gets it when `signEvent` starts or stops waiting
+- `SIGNING_EVENT` (`'stufftr:signing'`): `window` gets it when `signEvent` starts or stops waiting
   for the signer (detail `{ pending, kind? }`, `pending` 0 when done), e.g. to show "waiting for
   approval"; the composer uses it
 - `fetchProfile(pubkey, { relays?, hints? })`, `fetchProfiles(pubkeys, { relays?, hints? })`: user
@@ -393,7 +398,7 @@ The bundle re-exports utilities for advanced usage:
 
 **Background activity**
 
-- `<np-activity>`: uploads with their progress and relay sends still running, in a corner of the
+- `<str-activity>`: uploads with their progress and relay sends still running, in a corner of the
   page, which stays usable. Added to the page by itself when something starts; place one yourself
   (e.g. inside your `dark` container) to choose where it lives. While relay sends run, leaving the
   page asks first (`beforeunload`; mobile browsers may not ask)
@@ -433,7 +438,7 @@ The bundle re-exports utilities for advanced usage:
   server (nostr.build chooses the URL) the photo gets a placeholder URL (`pending:<sha256>.<ext>`)
   and nothing is signed: the post is queued unsigned and signed once the photos are up (the
   signer is asked then). Publishing queues the post with its files in the outbox
-  (`<nostr-post-outbox>`, composer event `nostr-post-queued`), which uploads them on wifi or on
+  (`<str-post-outbox>`, composer event `str-post-queued`), which uploads them on wifi or on
   "Upload now" and publishes the post after. `prepareUploadLater(file, config)` and `uploadPrepared(upload, file)`
   (the outbox's upload job, registered by the media plugin) do it from your own code
 
@@ -443,7 +448,7 @@ The bundle re-exports utilities for advanced usage:
   shared from another app); false when its manifest has none
 - `composer.restart(prefill?)`: starts the form again from `prefill` (another preset, a new
   share); a plain `prefill` change keeps what the user typed
-- Post presets ([@nostr-post/posts](../posts/README.md#post-presets)): a post type and the
+- Post presets ([@stufftr/posts](../posts/README.md#post-presets)): a post type and the
   composer's attributes under a name. `newPreset`, `duplicatePreset`, `validatePreset`,
   `presetFromForm`, `sharedFormData`, `presetFormData`, `settingsPresetStore(settings)` (on
   `localStorageSettings()` for this device, or a sync's `settings`), `presetSyncPart(label?)` (with
@@ -455,18 +460,18 @@ The bundle re-exports utilities for advanced usage:
   component itself (an attribute added later shows up by itself): a checkbox per yes/no one, a text
   input per text one, a list one per line, and with a post type a "Fixed" and "Hidden" checkbox
   per field of it; per-post ones stay out (`NOT_PRESET_OPTIONS`). Show it with
-  `<nostr-post-fields>`; `composerOptionsFromForm(value)` and `composerOptionsToForm(options)` turn
+  `<str-post-fields>`; `composerOptionsFromForm(value)` and `composerOptionsToForm(options)` turn
   its values into a preset's `composer` and back. Labels: `COMPOSER_OPTION_LABELS`, else the
   attribute's name. `STANDARD_KIND1_POST_MANIFEST`: the plain note's manifest
 
-**Installable app** (`split/pwa.js`; [@nostr-post/pwa](../pwa/README.md))
+**Installable app** (`split/pwa.js`; [@stufftr/pwa](../pwa/README.md))
 
 - `registerServiceWorker(url?)`, `pwaUpdates()`, `onShare(listener)`, `takeSharedPayload()`,
   `shareIntoPage(payload)`, `SHARE_EVENT`, `sharedText`, `sharedLinks`, `isEmptyShare`,
   `installState()`, `promptInstall()`, `isStandalone()`, `buildWebManifest`, `shareTargetEntry`,
   `themeColorMeta`, `DEFAULT_INSTALL_MESSAGES`, `DEFAULT_UPDATE_MESSAGES`, `DEFAULT_OFFLINE_MESSAGES`
 - `pwa-sw.js`: the service worker's parts as a classic script, for an app's own `sw.js`:
-  `importScripts('https://saintego.github.io/nostr-post/pwa-sw.js')`, then
+  `importScripts('https://stufftr-org.github.io/kit/pwa-sw.js')`, then
   `NostrPostPwa.startServiceWorker({ plan: NostrPostPwa.precachePlan([...], 'v1') })` (see
   `examples/pwa-share`)
 
@@ -493,12 +498,12 @@ The bundle re-exports utilities for advanced usage:
   `runPublishHooks` returned; returns the errors of those that failed
 - `extractPrefillFromEvent(event, manifest)`: an event's values as form data, to edit it in a
   composer (`prefill`, with the event's `dTag`)
-- `rawEventData(event, relays?)`: what a post's "⋯" menu (`<nostr-post-menu>`) copies and shows:
+- `rawEventData(event, relays?)`: what a post's "⋯" menu (`<str-post-menu>`) copies and shows:
   npub, kind, d tag, tags, naddr/nevent with relay hints, the relays it was found on
   (`relaysSeenOn(id)`), JSON, signature; `eventTitle(event)` a short name for lists (title,
   name, d tag or text)
 
-**Posts without the components** (see [@nostr-post/posts](../posts/README.md))
+**Posts without the components** (see [@stufftr/posts](../posts/README.md))
 
 - `validateAndCoordinate`, `publishWithHooks`, `signAndPublishBundle`, `DEFAULT_PUBLISH_MESSAGES`,
   `PublishMessages`: publishing a post made with a manifest
@@ -511,16 +516,16 @@ The bundle re-exports utilities for advanced usage:
 
 - `registerStyles(tag, css, { mode })`, `unstyled(tag?)`, `clearStyles(tag?)`: add CSS to a
   component (or `'*'`, every component), or replace all its styles
-- `installTokens(document?)`: put the `--np-*` tokens into a document (components do it when they
+- `installTokens(document?)`: put the `--str-*` tokens into a document (components do it when they
   connect)
 - `tokensCss()`, `primitivesCss()`, `uiCss()`: the token and primitive stylesheets as text
 - `resolveTokens(mode, overrides?)`: every token as a plain value (for canvas or other UI libraries)
-- `npClass`, `npPart`: the primitives' class names and the components' part names
-- `npIcons`, `NP_ICON_VIEW_BOX`, `iconSvg(name)`: the icon set's SVG paths (Material Symbols), their viewBox, and an icon's markup (class `np-icon`)
-- `<np-dialog heading open backdrop-close>`: a modal dialog with a title, Close and its children;
+- `strClass`, `strPart`: the primitives' class names and the components' part names
+- `strIcons`, `NP_ICON_VIEW_BOX`, `iconSvg(name)`: the icon set's SVG paths (Material Symbols), their viewBox, and an icon's markup (class `str-icon`)
+- `<str-dialog heading open backdrop-close>`: a modal dialog with a title, Close and its children;
   `showModal()`, `close()`, a `close` event; parts `dialog`, `header`, `button`
-- `<np-lightbox .slides>` with `open(index)`: photos and videos large, with previous/next
-  (buttons, arrow keys, swiping), full screen and close (the media gallery and `<np-media-view>`
+- `<str-lightbox .slides>` with `open(index)`: photos and videos large, with previous/next
+  (buttons, arrow keys, swiping), full screen and close (the media gallery and `<str-media-view>`
   open theirs in it; parts `dialog`, `button`)
 
 **Wiki (NIP-54)**: see [packages/wiki](../wiki/README.md)
@@ -535,7 +540,7 @@ The bundle re-exports utilities for advanced usage:
   a page come from `fetchSection` with `sectionTarget(versions)`
 - Sections (`sections` of a manifest, MANIFEST.md): `fetchSection(section, target)`,
   `sectionFilters`, `matchesSection`, `sectionStats`, `sectionTarget(events)`, `postSnippet(event)`;
-  `<nostr-post-sections .sections .target>` shows them (wiki pages and calendar events' pages do;
+  `<str-post-sections .sections .target>` shows them (wiki pages and calendar events' pages do;
   `hide-sections` hides them); `registerSectionView({ view, tagName })` adds a view. With
   `.manifest` (the page's or event's own), "Add" offers the pages its fields link (`add.also`) as
   "Also show on" checkboxes: `loadAlsoLinks(section, manifest, address)`, `alsoLinkOptions`,
@@ -544,19 +549,19 @@ The bundle re-exports utilities for advanced usage:
   `select`, the plugins' `describeMedia`); the composer switches to it until the author picks one
 - `eventMedia(event)`, `mediaOfEvents(events)`: the photos and videos of posts, wherever their kind
   keeps them (`imeta`, `image`, `r`, links, JSON), each file once; `fetchReferences(targets)`: the
-  posts referencing addresses or event ids (comments included); `<np-media-gallery>` shows their
-  media (a section's `gallery` view); a photo opens in `<np-lightbox>` (see the design system)
+  posts referencing addresses or event ids (comments included); `<str-media-gallery>` shows their
+  media (a section's `gallery` view); a photo opens in `<str-lightbox>` (see the design system)
 - `registerEntityCreator({ tagName, matches })`, `entityCreatorFor(manifest)`: a plugin's own "+ Create"
   form in the entity picker for the types it can fill (the venue plugin creates venue pages from OSM)
-- `buildEmbed`, `buildPage`, `EMBED_COMPONENTS`, `embedForEvent`, `loadEmbed` (see `@nostr-post/embed`);
-  `deploySite(files, options)` (see `@nostr-post/nsite`)
+- `buildEmbed`, `buildPage`, `EMBED_COMPONENTS`, `embedForEvent`, `loadEmbed` (see `@stufftr/embed`);
+  `deploySite(files, options)` (see `@stufftr/nsite`)
 - `registerEventMenuItem({ id, label, tagName, load?, attributes? })`: an item in posts' "⋯" menu (see
   [PLUGINS.md](../../PLUGINS.md))
 - `registerEventAction({ tagName, matches })`, `eventActionsFor(manifest)`: a plugin's control shown with
-  events made with a manifest, in `<nostr-post-view>` and `<nostr-wiki-view>` (the list plugin's Save button)
+  events made with a manifest, in `<str-post-view>` and `<str-wiki-view>` (the list plugin's Save button)
 - `searchEntities`, `entityTypeAffixes`
 - `setEntityPageHref((entity, manifest) => href)`: where an entity's own page opens in your app;
-  a post's view (`<np-wiki-entity-view>`, e.g. a gig's performers) links each page there ("Open page")
+  a post's view (`<str-wiki-entity-view>`, e.g. a gig's performers) links each page there ("Open page")
 - `entityJsonSchema(manifest)`, `resolveEntities(items, { entityManifest, relays })`: entities in form JSON
   (name and links) and their wiki pages, found by link (`#i`) or name; the others as unlinked values
 - `createsPage(entity)`, `createEntityPage(entity, field)`: the picker's publish hook: an unlinked
@@ -579,7 +584,7 @@ The bundle re-exports utilities for advanced usage:
   searched by the share text's name and address (or a name the author types), the author picks among
   several, and it's matched on OpenStreetMap like a long link. Only Google's place id is kept
   (`i gplace:`); Google's point only centres the search and the map (Google's terms allow keeping
-  coordinates 30 days at most). The key is never stored, published or logged by nostr-post. Also
+  coordinates 30 days at most). The key is never stored, published or logged by stufftr. Also
   `parseGoogleMapsUrl(text)` (a link or a share text), `lookUpShortLink(link)`,
   `searchGooglePlaces(query, key)`, `googlePlaceIdForVenue(venue)`
 
@@ -607,17 +612,17 @@ The bundle re-exports utilities for advanced usage:
 - `getCachedManifest(aTag)` — Synchronously read the in-memory manifest cache.
 - `clearManifestCache(aTag?)` — Clear cache for a specific `aTag` or the whole cache.
 
-These are re-exported from `@nostr-post/signer` and are available from both the ESM and IIFE CDN bundles.
+These are re-exported from `@stufftr/signer` and are available from both the ESM and IIFE CDN bundles.
 
 ### Preloading a manifest (recommended)
 
-If your page programmatically inserts a `<nostr-post-composer>` (for example when using `innerHTML` or client-side rendering), preload the manifest first.
+If your page programmatically inserts a `<str-post-composer>` (for example when using `innerHTML` or client-side rendering), preload the manifest first.
 
 ESM example (recommended):
 
 ```html
 <script type="module">
-  import { fetchManifestByATag } from "https://saintego.github.io/nostr-post/nostr-post.js";
+  import { fetchManifestByATag } from "https://stufftr-org.github.io/kit/stufftr.js";
 
   // Optional: preload the manifest into the in-memory cache so the composer
   // can resolve it synchronously from `manifest-ref` when created.
@@ -629,7 +634,7 @@ ESM example (recommended):
 IIFE/global example:
 
 ```html
-<script src="https://saintego.github.io/nostr-post/nostr-post.iife.js"></script>
+<script src="https://stufftr-org.github.io/kit/stufftr.iife.js"></script>
 <script>
   const { fetchManifestByATag } = window.NostrPost;
   // Optional: preload into the cache first so the composer reads it from cache.
@@ -647,10 +652,10 @@ Note: importing the same ESM bundle URL multiple times is safe — the browser w
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>nostr-post CDN Demo</title>
+    <title>stufftr CDN Demo</title>
     <script
       type="module"
-      src="https://saintego.github.io/nostr-post/nostr-post.js"
+      src="https://stufftr-org.github.io/kit/stufftr.js"
     ></script>
     <style>
       body {
@@ -662,10 +667,10 @@ Note: importing the same ESM bundle URL multiple times is safe — the browser w
   </head>
   <body>
     <h1>Compose a Post</h1>
-    <nostr-post-composer auto-publish></nostr-post-composer>
+    <str-post-composer auto-publish></str-post-composer>
 
     <h2>Recent Posts</h2>
-    <nostr-post-feed></nostr-post-feed>
+    <str-post-feed></str-post-feed>
   </body>
 </html>
 ```
@@ -678,7 +683,7 @@ Build the bundle locally:
 pnpm install
 pnpm build            # build all workspace packages
 cd packages/cdn
-pnpm build            # outputs dist/nostr-post.js + dist/nostr-post.iife.js
+pnpm build            # outputs dist/stufftr.js + dist/stufftr.iife.js
 ```
 
 Serve the `dist/` folder from any static host. For sync, it must send `.wasm` files as
@@ -694,7 +699,7 @@ pnpm build:pages
 
 This creates `.pages-local/` with:
 
-- CDN bundles (`nostr-post.js`, `nostr-post.iife.js`)
+- CDN bundles (`stufftr.js`, `stufftr.iife.js`)
 - `manifest-creator/`
 - `examples/basic/`
 - `examples/react-demo/`
@@ -727,7 +732,7 @@ PRs from forks get no preview.
 ## nsite (main)
 
 `.github/workflows/nsite.yml` publishes `main` on each push (not for Markdown-only changes) under
-its own key, as named sites whose addresses stay the same on every deploy: `nostr-post`, the same
+its own key, as named sites whose addresses stay the same on every deploy: `kit` (`nostr-post` before the rename), the same
 `.pages-local/` tree (examples at `examples/`, the manifest creator at `manifest-creator/`), and
 `gigs`, gigs on its own. The run's summary lists the URLs; without its secret it's skipped.
 
@@ -746,7 +751,7 @@ site, upload it as an artifact, then
 ```yaml
 deploy:
   needs: build
-  uses: saintego/nostr-post/.github/workflows/nsite-deploy.yml@<commit sha>  # it runs with your secret
+  uses: stufftr-org/kit/.github/workflows/nsite-deploy.yml@<commit sha>  # it runs with your secret
   with: { artifact: site, name: docs, pubkey: npub1… }  # name: the d tag; empty: the root site
   secrets: { sec: ${{ secrets.NSITE_SEC }} }
 ```
@@ -774,9 +779,9 @@ pnpm dev
 | ESM    | ~1.2 MB | about 420 KB |
 | IIFE   | ~1.2 MB | about 420 KB |
 
-## Filtering <nostr-post-feed>
+## Filtering <str-post-feed>
 
-`<nostr-post-feed>` now forwards feed filters directly into Nostr `REQ` filters.
+`<str-post-feed>` now forwards feed filters directly into Nostr `REQ` filters.
 
 ### Supported Filters
 
@@ -796,17 +801,17 @@ pnpm dev
 Use either `tagFilters` (object) or `filter-tags` (attribute string):
 
 ```html
-<nostr-post-feed
+<str-post-feed
   .tagFilters=${{ '#g': ['u09tvw'], '#i': ['osm:node:123'] }}
   limit="20"
-></nostr-post-feed>
+></str-post-feed>
 ```
 
 ```html
-<nostr-post-feed
+<str-post-feed
   filter-tags="#g:u09tvw,#i:osm:node:123"
   limit="20"
-></nostr-post-feed>
+></str-post-feed>
 ```
 
 This rewrites to a relay query like:
@@ -818,34 +823,34 @@ This rewrites to a relay query like:
 ### Geohash and OSM Examples
 
 ```html
-<nostr-post-feed filter-tags="#g:u09tvw" limit="20"></nostr-post-feed>
-<nostr-post-feed filter-tags="#i:osm:node:123" limit="20"></nostr-post-feed>
+<str-post-feed filter-tags="#g:u09tvw" limit="20"></str-post-feed>
+<str-post-feed filter-tags="#i:osm:node:123" limit="20"></str-post-feed>
 ```
 
 ### Agenda (NIP-52 calendar events)
 
-`<nostr-calendar-agenda>` (from `@nostr-post/calendar`, in the bundle) shows calendar events of a
+`<str-calendar-agenda>` (from `@stufftr/calendar`, in the bundle) shows calendar events of a
 date window under day headings, sorted by when they start, or a month as a grid:
 
 ```html
-<nostr-calendar-agenda from="2026-10-21" days="7"></nostr-calendar-agenda>
-<nostr-calendar-agenda view="month" .tagFilters=${{ '#g': ['u09t'], '#t': ['punk'] }}></nostr-calendar-agenda>
-<nostr-calendar-agenda calendar="31924:<pubkey>:<d-tag>"></nostr-calendar-agenda>
+<str-calendar-agenda from="2026-10-21" days="7"></str-calendar-agenda>
+<str-calendar-agenda view="month" .tagFilters=${{ '#g': ['u09t'], '#t': ['punk'] }}></str-calendar-agenda>
+<str-calendar-agenda calendar="31924:<pubkey>:<d-tag>"></str-calendar-agenda>
 ```
 
-The days become a `#D` filter, the day tags `@nostr-post/plugin-date` writes, or with `calendar`
+The days become a `#D` filter, the day tags `@stufftr/plugin-date` writes, or with `calendar`
 the calendar's events are asked for by address. See the [calendar README](../calendar/README.md)
 for its attributes. Events keep their comments, reactions and actions: RSVP, Add to calendar and
-`.ics`. A post linking a calendar event (`nostr:naddr…`) shows it as `<nostr-calendar-event>`.
+`.ics`. A post linking a calendar event (`nostr:naddr…`) shows it as `<str-calendar-event>`.
 
-`<nostr-post-feed>` itself takes `layout` (how posts are laid out; the agenda is one) and
+`<str-post-feed>` itself takes `layout` (how posts are laid out; the agenda is one) and
 `trustedEditors` (whose update comments apply besides each post's author and named editors).
 
 ### Advanced: Multiple REQ Filters
 
 ```html
 <script type="module">
-  const feed = document.querySelector("nostr-post-feed");
+  const feed = document.querySelector("str-post-feed");
   feed.filters = [
     { kinds: [1], "#g": ["u09tvw"], limit: 20 },
     { kinds: [30023], "#t": ["review"], limit: 20 },

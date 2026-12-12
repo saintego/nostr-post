@@ -1,6 +1,6 @@
 /**
- * @nostr-post/embed - Any nostr-post component as a copy-paste snippet, or as the files of a
- * one-page site with a link preview (deployed by `@nostr-post/nsite`). No UI; that's `/web`.
+ * @stufftr/embed - Any stufftr component as a copy-paste snippet, or as the files of a
+ * one-page site with a link preview (deployed by `@stufftr/nsite`). No UI; that's `/web`.
  */
 
 export {

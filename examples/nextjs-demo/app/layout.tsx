@@ -3,7 +3,7 @@ import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'NostrPost Next.js Demo',
-  description: 'Demo of nostr-post React components with Next.js App Router',
+  description: 'Demo of stufftr React components with Next.js App Router',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

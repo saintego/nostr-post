@@ -1,7 +1,7 @@
 /**
- * @nostr-post/article - <nostr-article>
+ * @stufftr/article - <str-article>
  *
- * One article by its address (`.address`, `30023:<pubkey>:<d-tag>`): web's <nostr-post-address>
+ * One article by its address (`.address`, `30023:<pubkey>:<d-tag>`): web's <str-post-address>
  * with the article manifest, which loads the newest version and shows it (title, image,
  * summary, the formatted text, topics, publishing date). The kind view of 30023: a post linking
  * an article (`nostr:naddr…`) shows it like this. With `thread`, the article's own page: its
@@ -9,19 +9,19 @@
  * topics, date) load when the view needs them (web's plugin autoload).
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { npExportParts } from '@nostr-post/ui';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import '@nostr-post/web';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { strExportParts } from '@stufftr/ui';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import '@stufftr/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ARTICLE_MANIFEST } from '../articleManifest';
 import { isArticleAddress } from '../articles';
 
-@customElement('nostr-article')
-export class NostrArticle extends NpElement {
+@customElement('str-article')
+export class NostrArticle extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: block;
@@ -40,19 +40,19 @@ export class NostrArticle extends NpElement {
 
   override render() {
     if (!isArticleAddress(this.address)) return nothing;
-    return html`<nostr-post-address
-      exportparts=${npExportParts}
+    return html`<str-post-address
+      exportparts=${strExportParts}
       .address=${this.address}
       .relays=${this.relays}
       .manifest=${this.manifest}
       .thread=${this.thread}
       .editable=${this.editable}
-    ></nostr-post-address>`;
+    ></str-post-address>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-article': NostrArticle;
+    'str-article': NostrArticle;
   }
 }

@@ -1,8 +1,8 @@
-import type { PostField } from '@nostr-post/plugins/types';
+import type { PostField } from '@stufftr/plugins/types';
 import { describe, expect, it, vi } from 'vitest';
 
 const fetchEvents = vi.fn();
-vi.mock('@nostr-post/signer', async (original) => ({
+vi.mock('@stufftr/signer', async (original) => ({
   ...(await original<object>()),
   fetchEvents: (...args: unknown[]) => fetchEvents(...args),
 }));

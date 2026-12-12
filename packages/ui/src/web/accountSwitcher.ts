@@ -1,5 +1,5 @@
 /**
- * <np-account-switcher>: the active account's picture as a button; it opens the list of accounts
+ * <str-account-switcher>: the active account's picture as a button; it opens the list of accounts
  * (`.accounts`), the active one marked (`active`, its id). Fires `account-select` and
  * `account-remove` (detail: the id) and `account-add`. Parts: `avatar`, `button`, `dialog`,
  * `card`, `badge`.
@@ -12,8 +12,8 @@ import {
   DEFAULT_ACCOUNT_SWITCHER_MESSAGES,
 } from './accountSwitcherMessages';
 import './dialog';
-import { NpElement } from './npElement';
-import { npStyles } from './styles';
+import { StrElement } from './strElement';
+import { strStyles } from './styles';
 
 export {
   type AccountSwitcherMessages,
@@ -30,10 +30,10 @@ export interface AccountItem {
   unread?: number;
 }
 
-@customElement('np-account-switcher')
-export class NpAccountSwitcher extends NpElement {
+@customElement('str-account-switcher')
+export class StrAccountSwitcher extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: inline-block;
@@ -42,16 +42,16 @@ export class NpAccountSwitcher extends NpElement {
         position: relative;
         padding: 0;
         border: 0;
-        border-radius: var(--np-radius-full);
+        border-radius: var(--str-radius-full);
         background: none;
         font: inherit;
         cursor: pointer;
       }
       .open:focus-visible {
         outline: none;
-        box-shadow: var(--np-focus-ring);
+        box-shadow: var(--str-focus-ring);
       }
-      .open .np-badge {
+      .open .str-badge {
         position: absolute;
         inset-block-start: -0.3em;
         inset-inline-end: -0.3em;
@@ -83,15 +83,15 @@ export class NpAccountSwitcher extends NpElement {
 
   _avatar({ name, picture }: AccountItem): TemplateResult {
     return picture
-      ? html`<img class="np-avatar" part="avatar" src=${picture} alt="" referrerpolicy="no-referrer" />`
-      : html`<span class="np-avatar" part="avatar" aria-hidden="true"
+      ? html`<img class="str-avatar" part="avatar" src=${picture} alt="" referrerpolicy="no-referrer" />`
+      : html`<span class="str-avatar" part="avatar" aria-hidden="true"
           >${[...name][0]?.toUpperCase() ?? ''}</span
         >`;
   }
 
   _badge(unread: number | undefined, m: AccountSwitcherMessages) {
     return unread
-      ? html`<span class="np-badge np-primary" part="badge" aria-label=${m.unread(unread)}
+      ? html`<span class="str-badge str-primary" part="badge" aria-label=${m.unread(unread)}
           >${unread}</span
         >`
       : nothing;
@@ -102,7 +102,7 @@ export class NpAccountSwitcher extends NpElement {
     return html`<div class="row">
       <button
         type="button"
-        class="np-list-item ${isActive ? 'np-active' : ''}"
+        class="str-list-item ${isActive ? 'str-active' : ''}"
         part="card"
         aria-current=${isActive ? 'true' : 'false'}
         @click=${() => this._fire('account-select', account.id)}
@@ -111,14 +111,14 @@ export class NpAccountSwitcher extends NpElement {
         <span class="text"
           >${account.name}${account.detail ? html`<br /><small>${account.detail}</small>` : nothing}</span
         >
-        ${isActive ? html`<span class="np-badge" part="badge">${m.active}</span>` : this._badge(account.unread, m)}
+        ${isActive ? html`<span class="str-badge" part="badge">${m.active}</span>` : this._badge(account.unread, m)}
       </button>
       ${
         this.noEdit
           ? nothing
           : html`<button
               type="button"
-              class="np-icon-button"
+              class="str-icon-button"
               part="button"
               aria-label=${m.remove(account.name)}
               title=${m.remove(account.name)}
@@ -147,7 +147,7 @@ export class NpAccountSwitcher extends NpElement {
       >
         ${this._avatar(active ?? { id: '', name: '?' })} ${this._badge(unread, m)}
       </button>
-      <np-dialog
+      <str-dialog
         heading=${m.accounts}
         backdrop-close
         .open=${this._open}
@@ -160,10 +160,10 @@ export class NpAccountSwitcher extends NpElement {
         ${
           this.noEdit
             ? nothing
-            : html`<div class="np-dialog-actions">
+            : html`<div class="str-dialog-actions">
                 <button
                   type="button"
-                  class="np-button np-tonal"
+                  class="str-button str-tonal"
                   part="button"
                   @click=${() => this._fire('account-add')}
                 >
@@ -171,12 +171,12 @@ export class NpAccountSwitcher extends NpElement {
                 </button>
               </div>`
         }
-      </np-dialog>`;
+      </str-dialog>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-account-switcher': NpAccountSwitcher;
+    'str-account-switcher': StrAccountSwitcher;
   }
 }

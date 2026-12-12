@@ -1,9 +1,9 @@
 /**
- * User-facing text of <nostr-post-embed>, with English defaults. Apps override any of it through
+ * User-facing text of <str-post-embed>, with English defaults. Apps override any of it through
  * its `messages` property (e.g. translations).
  */
 
-import type { DeployStep } from '@nostr-post/nsite';
+import type { DeployStep } from '@stufftr/nsite';
 
 export interface EmbedMessages {
   component: string;

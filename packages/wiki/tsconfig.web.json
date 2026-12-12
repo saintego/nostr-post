@@ -7,11 +7,11 @@
     "useDefineForClassFields": false,
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "paths": {
-      "@nostr-post/core/types": ["../core/dist/types.d.ts"],
-      "@nostr-post/plugins/registry": ["../plugins/dist/registry.d.ts"],
-      "@nostr-post/plugins/types": ["../plugins/dist/types.d.ts"],
-      "@nostr-post/plugins/entities": ["../plugins/dist/entities.d.ts"],
-      "@nostr-post/signer": ["../signer/dist/index.d.ts"]
+      "@stufftr/core/types": ["../core/dist/types.d.ts"],
+      "@stufftr/plugins/registry": ["../plugins/dist/registry.d.ts"],
+      "@stufftr/plugins/types": ["../plugins/dist/types.d.ts"],
+      "@stufftr/plugins/entities": ["../plugins/dist/entities.d.ts"],
+      "@stufftr/signer": ["../signer/dist/index.d.ts"]
     }
   },
   "include": ["src/web/**/*", "src/normalizeDTag.ts", "src/resolver.ts", "src/nip54.ts"],

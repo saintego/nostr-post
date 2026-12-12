@@ -13,7 +13,7 @@ export function ArtistPage({ dTag }: { dTag: string }) {
         <ActionLink href={artistEditLink(dTag)}>Edit</ActionLink>
         <ActionLink href="#/artist-new">Add an artist</ActionLink>
       </PageActions>
-      <nostr-wiki-view manifest={ARTIST_PAGE_MANIFEST} entityId={dTag} />
+      <str-wiki-view manifest={ARTIST_PAGE_MANIFEST} entityId={dTag} />
     </>
   );
 }

@@ -1,13 +1,13 @@
 /**
- * <nostr-post-install>: "Install app" where the app can be installed: the browser's prompt
+ * <str-post-install>: "Install app" where the app can be installed: the browser's prompt
  * (Chrome, Edge, Android), or how to do it by hand on iOS. Hidden once installed, and where the
  * browser can't install it. `variant`: the button's look (`tonal` default, `filled`, `outlined`,
  * `text`). Fires `installed`. Parts: `button` (also in the iOS dialog: `dialog`, `header`).
  */
 
-import { npExportParts } from '@nostr-post/ui';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import '@nostr-post/ui/web/dialog-button';
+import { strExportParts } from '@stufftr/ui';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import '@stufftr/ui/web/dialog-button';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import {
@@ -19,9 +19,9 @@ import {
 import { DEFAULT_INSTALL_MESSAGES, type InstallMessages } from './installMessages';
 import { installStyles } from './installStyles';
 
-@customElement('nostr-post-install')
-export class NostrPostInstall extends NpElement {
-  static override styles = [...npStyles, installStyles];
+@customElement('str-post-install')
+export class NostrPostInstall extends StrElement {
+  static override styles = [...strStyles, installStyles];
 
   @property({ attribute: false }) messages: Partial<InstallMessages> = {};
   @property() variant: 'tonal' | 'filled' | 'outlined' | 'text' = 'tonal';
@@ -55,7 +55,7 @@ export class NostrPostInstall extends NpElement {
     if (this._state === 'available') {
       return html`<button
         type="button"
-        class="np-button np-${this.variant}"
+        class="str-button str-${this.variant}"
         part="button"
         @click=${() => void promptInstall()}
       >
@@ -63,16 +63,16 @@ export class NostrPostInstall extends NpElement {
       </button>`;
     }
     if (this._state === 'manual-ios') {
-      return html`<np-dialog-button
+      return html`<str-dialog-button
         label=${m.install}
         heading=${m.iosHeading}
         variant=${this.variant}
-        exportparts=${npExportParts}
+        exportparts=${strExportParts}
       >
         <ol>
           ${m.iosSteps.map((step) => html`<li>${step}</li>`)}
         </ol>
-      </np-dialog-button>`;
+      </str-dialog-button>`;
     }
     return nothing;
   }
@@ -80,6 +80,6 @@ export class NostrPostInstall extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-install': NostrPostInstall;
+    'str-post-install': NostrPostInstall;
   }
 }

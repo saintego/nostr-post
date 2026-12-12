@@ -1,5 +1,5 @@
 /**
- * <np-completing-textarea>: the composer's text field when attached plugins offer completions
+ * <str-completing-textarea>: the composer's text field when attached plugins offer completions
  * while typing (`textareaCompletion`, e.g. `@name` mentions). Typing after a trigger shows
  * what the plugin finds; ↑/↓ choose, Enter or Tab inserts, Esc closes.
  *
@@ -20,9 +20,9 @@ import {
   type ShownMention,
   showMentions,
   unshowMentions,
-} from '@nostr-post/core/textCompletion';
-import type { PostField, TextCompletion } from '@nostr-post/plugins/types';
-import { NpElement } from '@nostr-post/ui/web';
+} from '@stufftr/core/textCompletion';
+import type { PostField, TextCompletion } from '@stufftr/plugins/types';
+import { StrElement } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
@@ -39,8 +39,8 @@ export interface Completer {
 const SEARCH_DELAY_MS = 300;
 const MIN_QUERY = 2;
 
-@customElement('np-completing-textarea')
-export class NpCompletingTextarea extends NpElement {
+@customElement('str-completing-textarea')
+export class StrCompletingTextarea extends StrElement {
   @property({ attribute: false }) value = '';
   @property({ attribute: false }) completers: Completer[] = [];
   @property({ attribute: false }) onInput?: (value: string) => void;
@@ -237,6 +237,6 @@ export class NpCompletingTextarea extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-completing-textarea': NpCompletingTextarea;
+    'str-completing-textarea': StrCompletingTextarea;
   }
 }

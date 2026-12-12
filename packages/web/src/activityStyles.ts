@@ -1,5 +1,5 @@
 /**
- * @nostr-post/web - Styles of <np-activity>: progress of long tasks, bottom right
+ * @stufftr/web - Styles of <str-activity>: progress of long tasks, bottom right
  */
 
 import { css } from 'lit';
@@ -23,18 +23,18 @@ export const activityStyles = css`
     grid-template-columns: 1fr auto;
     gap: 0.25rem 0.5rem;
     padding: 0.625rem 0.75rem;
-    background: var(--np-color-surface-container-high);
-    color: var(--np-color-on-surface);
-    border: 1px solid var(--np-color-outline-variant);
-    border-radius: var(--np-radius-sm);
-    box-shadow: var(--np-elevation-2);
-    font-size: var(--np-text-md);
+    background: var(--str-color-surface-container-high);
+    color: var(--str-color-on-surface);
+    border: 1px solid var(--str-color-outline-variant);
+    border-radius: var(--str-radius-sm);
+    box-shadow: var(--str-elevation-2);
+    font-size: var(--str-text-md);
   }
   .item.done {
-    border-color: color-mix(in srgb, var(--np-color-success) 40%, transparent);
+    border-color: color-mix(in srgb, var(--str-color-success) 40%, transparent);
   }
   .item.failed {
-    border-color: color-mix(in srgb, var(--np-color-error) 40%, transparent);
+    border-color: color-mix(in srgb, var(--str-color-error) 40%, transparent);
   }
   .label {
     font-weight: 600;
@@ -42,23 +42,23 @@ export const activityStyles = css`
   }
   .detail {
     grid-column: 1 / -1;
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
     overflow-wrap: anywhere;
   }
   .item.failed .detail {
-    color: var(--np-color-error);
+    color: var(--str-color-error);
   }
   .bar {
     grid-column: 1 / -1;
     height: 4px;
-    background: var(--np-color-secondary-container);
-    border-radius: var(--np-radius-full);
+    background: var(--str-color-secondary-container);
+    border-radius: var(--str-radius-full);
     overflow: hidden;
   }
   .fill {
     height: 100%;
-    background: var(--np-color-primary);
+    background: var(--str-color-primary);
     transition: width 0.3s;
   }
   .bar.unknown .fill {

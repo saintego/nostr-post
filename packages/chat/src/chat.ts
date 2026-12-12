@@ -3,7 +3,7 @@
  * DOM: `/web`, React or an app's own UI build on it.
  */
 
-import { fail, memorySettings, ok, type Result, type SettingsStore } from '@nostr-post/local';
+import { fail, memorySettings, ok, type Result, type SettingsStore } from '@stufftr/local';
 import { type Disappearing, expirationTags, isExpired } from './disappearing';
 import { createInbox, type InboxOptions } from './inbox';
 import { draftToRumor, now } from './rumor';

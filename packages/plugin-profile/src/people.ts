@@ -1,9 +1,9 @@
 /**
- * @nostr-post/plugin-profile - finding people to pick or mention
+ * @stufftr/plugin-profile - finding people to pick or mention
  *
  * People the user knows come first: those the app names (`known`, e.g. the people they chat
  * with), then those they follow (their kind 3 list), then anyone found by name (NIP-50 search,
- * `searchProfiles`). Used by the composer's `@` mentions, <np-profile-input> and chats' "New
+ * `searchProfiles`). Used by the composer's `@` mentions, <str-profile-input> and chats' "New
  * chat". No DOM dependencies.
  */
 
@@ -14,7 +14,7 @@ import {
   knownPublicKey,
   type NostrProfile,
   type SignedEvent,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { type FoundProfile, profileName, searchProfiles } from './search';
 
 /** Where to look for people */

@@ -1,14 +1,10 @@
 /**
- * One post of <nostr-post-feed> with its reactions, actions, reply composer and replies.
+ * One post of <str-post-feed> with its reactions, actions, reply composer and replies.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import {
-  type FeedThread,
-  type ReplyTarget,
-  summarizeReactionsWithAuthors,
-} from '@nostr-post/posts';
-import { npExportParts } from '@nostr-post/ui';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { type FeedThread, type ReplyTarget, summarizeReactionsWithAuthors } from '@stufftr/posts';
+import { strExportParts } from '@stufftr/ui';
 import { html, type TemplateResult } from 'lit';
 import { renderReactionSummary } from './feedActions';
 import { isReplyComposerOpen, renderReplies } from './feedComments';
@@ -36,7 +32,7 @@ export interface FeedThreadContext {
 }
 
 /**
- * A feed's layout (`<nostr-post-feed .layout>`): renders the loaded threads, e.g. under day
+ * A feed's layout (`<str-post-feed .layout>`): renders the loaded threads, e.g. under day
  * headings, with `renderFeedThread` for each. `loading`: newer posts are on their way (the
  * threads are the previous ones until then).
  */
@@ -55,8 +51,8 @@ export const renderFeedThread = (thread: FeedThread, ctx: FeedThreadContext): Te
 
   return html`
     <div class="event-item">
-      <nostr-post-view
-        exportparts=${npExportParts}
+      <str-post-view
+        exportparts=${strExportParts}
         .event=${thread.root}
         .manifest=${ctx.manifest}
         .interactionEvents=${thread.replies}
@@ -67,14 +63,14 @@ export const renderFeedThread = (thread: FeedThread, ctx: FeedThreadContext): Te
         .trustedEditors=${ctx.trustedEditors}
         ?hide-menu=${ctx.hideMenu}
         .menuMessages=${ctx.menuMessages}
-      ></nostr-post-view>
+      ></str-post-view>
       ${renderReactionSummary(reactionSummaryWithAuthors)}
       ${ctx.renderEventActions(thread.root, thread.root)}
       ${
         isReplyComposerVisible
           ? html`
             <div class="reply-composer">
-              <nostr-post-composer
+              <str-post-composer
                 auto-publish
                 hide-header
                 .schedule=${false}
@@ -86,8 +82,8 @@ export const renderFeedThread = (thread: FeedThread, ctx: FeedThreadContext): Te
                 .rootEventId=${ctx.activeReplyTarget?.rootEventId}
                 .rootPubkey=${ctx.activeReplyTarget?.rootPubkey}
                 .rootAddress=${ctx.activeReplyTarget?.rootAddress}
-                @nostr-post-published=${ctx.onCommentPublished}
-              ></nostr-post-composer>
+                @str-post-published=${ctx.onCommentPublished}
+              ></str-post-composer>
             </div>
           `
           : ''

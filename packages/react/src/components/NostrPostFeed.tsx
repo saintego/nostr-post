@@ -1,12 +1,12 @@
 /**
- * @nostr-post/react - NostrPostFeed component
+ * @stufftr/react - NostrPostFeed component
  *
- * React wrapper around the <nostr-post-feed> web component
+ * React wrapper around the <str-post-feed> web component
  */
 
-import '@nostr-post/web'; // Register web components
-import type { FetchFilter } from '@nostr-post/signer';
-import type { SignedEvent } from '@nostr-post/web';
+import '@stufftr/web'; // Register web components
+import type { FetchFilter } from '@stufftr/signer';
+import type { SignedEvent } from '@stufftr/web';
 import { forwardRef, useEffect, useRef } from 'react';
 
 // Extend HTMLElement for the web component
@@ -23,8 +23,8 @@ interface NostrPostFeedElement extends HTMLElement {
   tagFilters?: Record<string, string[]>;
   excludeFields?: string[];
   filters?: FetchFilter[];
-  manifest?: import('@nostr-post/core/types').NostrPostManifest;
-  commentManifest?: import('@nostr-post/core/types').NostrPostManifest;
+  manifest?: import('@stufftr/core/types').NostrPostManifest;
+  commentManifest?: import('@stufftr/core/types').NostrPostManifest;
   showKind?: boolean;
   showTags?: boolean;
   commentsEnabled?: boolean;
@@ -32,10 +32,10 @@ interface NostrPostFeedElement extends HTMLElement {
   reactionOptions?: string[];
   editable?: boolean;
   hideMenu?: boolean;
-  menuMessages?: Partial<import('@nostr-post/web').PostMenuMessages>;
-  layout?: import('@nostr-post/web').FeedLayout;
+  menuMessages?: Partial<import('@stufftr/web').PostMenuMessages>;
+  layout?: import('@stufftr/web').FeedLayout;
   trustedEditors?: string[];
-  messages?: Partial<import('@nostr-post/web').FeedMessages>;
+  messages?: Partial<import('@stufftr/web').FeedMessages>;
   refresh?: () => Promise<void>;
 }
 
@@ -43,7 +43,7 @@ interface NostrPostFeedElement extends HTMLElement {
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nostr-post-feed': React.DetailedHTMLProps<
+      'str-post-feed': React.DetailedHTMLProps<
         React.HTMLAttributes<NostrPostFeedElement>,
         NostrPostFeedElement
       > & {
@@ -88,9 +88,9 @@ export interface NostrPostFeedProps {
   /** Advanced: multiple REQ filter objects sent in a single subscription */
   filters?: FetchFilter[];
   /** Manifest for plugin-aware rendering */
-  manifest?: import('@nostr-post/core/types').NostrPostManifest;
+  manifest?: import('@stufftr/core/types').NostrPostManifest;
   /** Manifest used for standard kind 1 comment composer in the feed */
-  commentManifest?: import('@nostr-post/core/types').NostrPostManifest;
+  commentManifest?: import('@stufftr/core/types').NostrPostManifest;
   /** Show each post's collapsed "All data" section (kind, author, ID, time, all tags, content) */
   showKind?: boolean;
   /** Same as showKind */
@@ -106,15 +106,15 @@ export interface NostrPostFeedProps {
   /** Posts without their "⋯" menu (copy npub, naddr/nevent, JSON; raw data) */
   hideMenu?: boolean;
   /** Overrides of the posts' "⋯" menu text (e.g. translations) */
-  menuMessages?: Partial<import('@nostr-post/web').PostMenuMessages>;
-  /** How the posts are laid out (e.g. @nostr-post/calendar's agenda); default one under another */
-  layout?: import('@nostr-post/web').FeedLayout;
+  menuMessages?: Partial<import('@stufftr/web').PostMenuMessages>;
+  /** How the posts are laid out (e.g. @stufftr/calendar's agenda); default one under another */
+  layout?: import('@stufftr/web').FeedLayout;
   /** Whose update comments apply besides each post's author and named editors */
   trustedEditors?: string[];
   /** Overrides of the feed's text (e.g. translations) */
-  messages?: Partial<import('@nostr-post/web').FeedMessages>;
+  messages?: Partial<import('@stufftr/web').FeedMessages>;
   /** Called when the user clicks Edit on an addressable event */
-  onEditRequest?: (event: import('@nostr-post/web').SignedEvent, dTag: string | undefined) => void;
+  onEditRequest?: (event: import('@stufftr/web').SignedEvent, dTag: string | undefined) => void;
   /** Custom class name */
   className?: string;
   /** Dark mode */
@@ -132,7 +132,7 @@ export type NostrPostFeedRef = NostrPostFeedElement;
 /**
  * Display a feed of Nostr events
  *
- * React wrapper around <nostr-post-feed> web component
+ * React wrapper around <str-post-feed> web component
  */
 export const NostrPostFeed = forwardRef<NostrPostFeedElement, NostrPostFeedProps>(
   function NostrPostFeed(props, forwardedRef) {
@@ -229,15 +229,15 @@ export const NostrPostFeed = forwardRef<NostrPostFeedElement, NostrPostFeedProps
         const detail = (e as CustomEvent<{ event: SignedEvent; dTag?: string }>).detail;
         onEditRequest(detail.event, detail.dTag);
       };
-      wrapper.addEventListener('nostr-post-edit-request', handler);
+      wrapper.addEventListener('str-post-edit-request', handler);
       return () => {
-        wrapper.removeEventListener('nostr-post-edit-request', handler);
+        wrapper.removeEventListener('str-post-edit-request', handler);
       };
     }, [onEditRequest]);
 
     return (
       <div className={wrapperClassName} ref={onEditRequest ? wrapperRef : undefined}>
-        <nostr-post-feed
+        <str-post-feed
           ref={feedElementRef}
           className={className}
           filter-tags={filterTags}

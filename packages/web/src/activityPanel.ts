@@ -1,9 +1,9 @@
 /**
- * <np-activity> - background work in a corner of the page: uploads with their progress,
+ * <str-activity> - background work in a corner of the page: uploads with their progress,
  * events still being sent to relays after publishing. The page stays usable meanwhile.
  *
- * Shows the activities of `@nostr-post/plugins/activity`; relay sends (the signer's
- * RELAYS_PENDING_EVENT) become one activity. Importing this module adds an <np-activity> to
+ * Shows the activities of `@stufftr/plugins/activity`; relay sends (the signer's
+ * RELAYS_PENDING_EVENT) become one activity. Importing this module adds an <str-activity> to
  * the page when the first activity starts, unless the app placed one (e.g. inside its
  * `dark` container). While an activity with `warnOnLeave` runs (relay sends), the browser asks
  * before the user leaves the page.
@@ -16,17 +16,17 @@ import {
   getActivities,
   startActivity,
   subscribeActivities,
-} from '@nostr-post/plugins/activity';
-import { RELAYS_PENDING_EVENT, type RelaysPendingDetail } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+} from '@stufftr/plugins/activity';
+import { RELAYS_PENDING_EVENT, type RelaysPendingDetail } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { type ActivityMessages, activityMessages } from './activityMessages';
 import { activityStyles } from './activityStyles';
 
-@customElement('np-activity')
-export class NpActivity extends NpElement {
-  static override styles = [...npStyles, activityStyles];
+@customElement('str-activity')
+export class StrActivity extends StrElement {
+  static override styles = [...strStyles, activityStyles];
 
   @property({ type: Object }) messages: Partial<ActivityMessages> = {};
 
@@ -66,7 +66,7 @@ const renderActivityButton = (activity: Activity, m: ActivityMessages) => {
   const label = cancel ? m.cancel : m.dismiss;
   return html`<button
     type="button"
-    class="dismiss np-icon-button"
+    class="dismiss str-icon-button"
     part="button"
     title=${label}
     aria-label=${label}
@@ -112,10 +112,10 @@ const onRelaysPending = (e: CustomEvent<RelaysPendingDetail>): void => {
   relayActivity = undefined;
 };
 
-/** Add an <np-activity> to the page when something shown runs and the app placed none */
+/** Add an <str-activity> to the page when something shown runs and the app placed none */
 const mountWhenNeeded = (activities: readonly Activity[]): void => {
-  if (!activities.some((a) => !a.hidden) || document.querySelector('np-activity')) return;
-  const panel = document.createElement('np-activity');
+  if (!activities.some((a) => !a.hidden) || document.querySelector('str-activity')) return;
+  const panel = document.createElement('str-activity');
   // The app's dark theme: a `dark` class somewhere on the page
   if (document.querySelector('.dark')) panel.classList.add('dark');
   document.body.append(panel);
@@ -144,6 +144,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-activity': NpActivity;
+    'str-activity': StrActivity;
   }
 }

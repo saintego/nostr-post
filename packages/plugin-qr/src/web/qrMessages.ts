@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-qr> and the QR field's input, with English defaults. Apps override any
+ * User-facing text of <str-qr> and the QR field's input, with English defaults. Apps override any
  * of it with the `messages` property (e.g. translations).
  */
 export interface QrMessages {

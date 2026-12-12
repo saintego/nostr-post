@@ -1,13 +1,13 @@
 /**
- * Note text for <nostr-post-view>: links, images, videos, #hashtags and `nostr:`
+ * Note text for <str-post-view>: links, images, videos, #hashtags and `nostr:`
  * references in place, the way other Nostr clients show a kind 1 note.
  */
 
-import { blossomFallbacks, blossomHash } from '@nostr-post/core/blossom';
-import { decodeNaddr } from '@nostr-post/core/nip19';
-import type { NoteToken } from '@nostr-post/core/noteContent';
-import { kindViewFor, linkViewFor } from '@nostr-post/plugins/entities';
-import { fetchBlossomServers, type NostrProfile } from '@nostr-post/signer';
+import { blossomFallbacks, blossomHash } from '@stufftr/core/blossom';
+import { decodeNaddr } from '@stufftr/core/nip19';
+import type { NoteToken } from '@stufftr/core/noteContent';
+import { kindViewFor, linkViewFor } from '@stufftr/plugins/entities';
+import { fetchBlossomServers, type NostrProfile } from '@stufftr/signer';
 import { html, type TemplateResult } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';

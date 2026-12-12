@@ -1,15 +1,15 @@
 /**
- * nostr-post's custom elements in JSX: React 19 sets each prop as the element's property when it
+ * stufftr's custom elements in JSX: React 19 sets each prop as the element's property when it
  * has one (objects and functions too), and `on<event-name>` listens to that event, e.g.
- * `onnostr-post-published`. The elements' own types come from the packages
+ * `onstr-post-published`. The elements' own types come from the packages
  * (`HTMLElementTagNameMap`).
  */
 
-import type {} from '@nostr-post/local/web';
-import type {} from '@nostr-post/local/web/relay-health';
-import type {} from '@nostr-post/local/web/storage';
-import type {} from '@nostr-post/local/web/sync';
-import type {} from '@nostr-post/pwa/web';
+import type {} from '@stufftr/local/web';
+import type {} from '@stufftr/local/web/relay-health';
+import type {} from '@stufftr/local/web/storage';
+import type {} from '@stufftr/local/web/sync';
+import type {} from '@stufftr/pwa/web';
 import type { HTMLAttributes, Ref } from 'react';
 
 type ElementProps<E extends HTMLElement> = Partial<Omit<E, keyof HTMLElement>> &
@@ -19,21 +19,21 @@ type ElementProps<E extends HTMLElement> = Partial<Omit<E, keyof HTMLElement>> &
   };
 
 type Tags =
-  | 'nostr-calendar-agenda'
-  | 'nostr-calendar-event'
-  | 'nostr-post-composer'
-  | 'nostr-post-feed'
-  | 'nostr-post-install'
-  | 'nostr-post-offline'
-  | 'nostr-post-outbox'
-  | 'nostr-post-relay-health'
-  | 'nostr-post-storage'
-  | 'nostr-post-sync'
-  | 'nostr-post-update'
-  | 'nostr-post-view'
-  | 'nostr-wiki-composer'
-  | 'nostr-wiki-view'
-  | 'np-embed';
+  | 'str-calendar-agenda'
+  | 'str-calendar-event'
+  | 'str-post-composer'
+  | 'str-post-feed'
+  | 'str-post-install'
+  | 'str-post-offline'
+  | 'str-post-outbox'
+  | 'str-post-relay-health'
+  | 'str-post-storage'
+  | 'str-post-sync'
+  | 'str-post-update'
+  | 'str-post-view'
+  | 'str-wiki-composer'
+  | 'str-wiki-view'
+  | 'str-embed';
 
 type NostrPostElements = { [Tag in Tags]: ElementProps<HTMLElementTagNameMap[Tag]> };
 

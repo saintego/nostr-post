@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-wiki-entity - Entities to their pages
+ * @stufftr/plugin-wiki-entity - Entities to their pages
  *
  * Finds the wiki pages of entities given by name and links (`entityItems`): first by the
  * NIP-73 ids of their links (`#i`, e.g. the same Instagram profile), then by the d-tag an entity
@@ -10,8 +10,8 @@
  * from a post.
  */
 
-import type { FormJsonSuggestion } from '@nostr-post/plugins/types';
-import { fetchEvents } from '@nostr-post/signer';
+import type { FormJsonSuggestion } from '@stufftr/plugins/types';
+import { fetchEvents } from '@stufftr/signer';
 import {
   DEFAULT_WIKI_RELAYS,
   defaultResolver,
@@ -20,7 +20,7 @@ import {
   resolveEntityManifest,
   WIKI_KIND,
   type WikiEvent,
-} from '@nostr-post/wiki';
+} from '@stufftr/wiki';
 import {
   entityDataOf,
   entityTypeDTag,

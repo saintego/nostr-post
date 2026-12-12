@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-payment - Core
+ * @stufftr/plugin-payment - Core
  *
  * The `payment` field plugin: ways to pay, one or a list
  * (`metadata.multiple`), each a value a payment method recognises: a Lightning address
@@ -7,7 +7,7 @@
  * methods add. `metadata.amounts`: the preset amounts in sats. No DOM dependencies.
  */
 
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 import { detectPayment } from './methods';
 
 /** Preset amounts in sats when a field sets none */

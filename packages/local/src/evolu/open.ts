@@ -9,15 +9,17 @@ import {
   type SyncState,
 } from '@evolu/common';
 import { createEvoluDeps, createRun } from '@evolu/web';
+import { moveLegacyKeys } from '@stufftr/signer';
 import type { GroupRows } from '../private/groupStore';
 import { type GenerationKeys, toHex } from '../private/keys';
 import { evoluRows, type SpaceEvolu } from './rows';
 import { spaceSchema } from './schema';
 
-const KEY = 'nostr-post:spaces-owner';
+const KEY = 'stufftr:spaces-owner';
 
 /** The database's own owner: only on this device, never synced */
 const deviceSecret = (): Uint8Array => {
+  moveLegacyKeys();
   const kept = localStorage.getItem(KEY);
   if (kept) return Uint8Array.from(kept.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
   const made = crypto.getRandomValues(new Uint8Array(32));
@@ -37,7 +39,7 @@ const open = async (): Promise<SpaceDatabase> => {
   const deps = createEvoluDeps();
   const evolu = await createRun(deps).ok(
     createEvolu(spaceSchema, {
-      appName: AppName.orThrow('nostr-post-spaces'),
+      appName: AppName.orThrow('stufftr-spaces'),
       appOwner: createAppOwner(OwnerSecret.orThrow(deviceSecret())),
       transports: [],
     })

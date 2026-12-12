@@ -1,14 +1,14 @@
 import { parse, renderDjot } from '@djot/djot';
-import { fieldOptionLabel, matchFieldOption } from '@nostr-post/core/enumOptions';
-import { withExternalIdKinds } from '@nostr-post/core/nip73';
-import { manifestLabelTags } from '@nostr-post/core/nip78';
+import { fieldOptionLabel, matchFieldOption } from '@stufftr/core/enumOptions';
+import { withExternalIdKinds } from '@stufftr/core/nip73';
+import { manifestLabelTags } from '@stufftr/core/nip78';
 import type {
   NostrPostManifest,
   NostrTarget,
   PostField,
   UnsignedNostrEvent,
-} from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+} from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { escapeInline } from './djotText';
 import { interpolateTemplate } from './identity';
 import {
@@ -43,7 +43,7 @@ export const DEFAULT_WIKI_RELAYS = [
 /**
  * Generic wiki manifest: just the article text. Used to show any wiki entity
  * when its own manifest isn't known (the wiki counterpart of core's
- * STANDARD_KIND1_POST_MANIFEST); <nostr-wiki-view> falls back to it.
+ * STANDARD_KIND1_POST_MANIFEST); <str-wiki-view> falls back to it.
  */
 export const STANDARD_WIKI_MANIFEST: NostrPostManifest = {
   id: 'standard-wiki-v1',
@@ -89,7 +89,7 @@ export interface WikiEventConfig {
   title?: string;
   pubkey?: string;
   createdAt?: number;
-  /** The published manifest's address (`30078:<pubkey>:nostr-post:<id>`), linked with an `a` tag */
+  /** The published manifest's address (`30078:<pubkey>:stufftr:<id>`), linked with an `a` tag */
   manifestRef?: string;
 }
 

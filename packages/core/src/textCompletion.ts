@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - Completions while typing (e.g. `@name` mentions)
+ * @stufftr/core - Completions while typing (e.g. `@name` mentions)
  *
  * Finds what's being typed after a trigger character at the caret (a name of up to three
  * words), and replaces it with the picked completion. A picked mention can be shown by its name

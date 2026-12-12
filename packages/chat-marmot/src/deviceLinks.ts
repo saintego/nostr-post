@@ -21,9 +21,9 @@ import {
   type Rumor,
   sendTo,
   type TransportContext,
-} from '@nostr-post/chat';
-import { fail, ok } from '@nostr-post/local';
-import type { SignedEvent } from '@nostr-post/signer';
+} from '@stufftr/chat';
+import { fail, ok } from '@stufftr/local';
+import type { SignedEvent } from '@stufftr/signer';
 import { KEY_PACKAGE_KIND } from './keyPackages';
 import type { MarmotStorage } from './storage';
 

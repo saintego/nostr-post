@@ -3,8 +3,8 @@
  * page's link, so it can be shared, as text or an image.
  */
 
-import { encodeGeohash } from '@nostr-post/plugin-geo';
-import { searchNominatim } from '@nostr-post/plugin-venue';
+import { encodeGeohash } from '@stufftr/plugin-geo';
+import { searchNominatim } from '@stufftr/plugin-venue';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   cityName,
@@ -70,7 +70,7 @@ export function Browse({ query }: { query: string }) {
   const [genre, setGenre] = useState(initial.genre.trim().toLowerCase());
   const [view, setView] = useState<ViewId>(initial.view);
   const [status, setStatus] = useState('');
-  const agenda = useRef<HTMLElementTagNameMap['nostr-calendar-agenda']>(null);
+  const agenda = useRef<HTMLElementTagNameMap['str-calendar-agenda']>(null);
 
   const tagFilters = useMemo(() => {
     const filters: Record<string, string[]> = {};
@@ -105,7 +105,7 @@ export function Browse({ query }: { query: string }) {
         <label>
           City
           <input
-            className="np-input"
+            className="str-input"
             list="cities"
             value={input}
             placeholder="Anywhere"
@@ -116,7 +116,7 @@ export function Browse({ query }: { query: string }) {
         <label>
           Genre
           <input
-            className="np-input"
+            className="str-input"
             list="genres"
             value={genreInput}
             placeholder="any"
@@ -132,7 +132,7 @@ export function Browse({ query }: { query: string }) {
         <label>
           View
           <select
-            className="np-input"
+            className="str-input"
             value={view}
             onChange={(e) => setView(e.target.value as ViewId)}
           >
@@ -146,21 +146,21 @@ export function Browse({ query }: { query: string }) {
         <span className="share-buttons">
           <button
             type="button"
-            className="np-button"
+            className="str-button"
             onClick={() => shareText(shareOptions(), setStatus)}
           >
             Share
           </button>
           <button
             type="button"
-            className="np-button"
+            className="str-button"
             onClick={() => shareImage(shareOptions(), setStatus)}
           >
             Image
           </button>
         </span>
       </form>
-      <p className="np-hint" role="status">
+      <p className="str-hint" role="status">
         {status}
       </p>
       <datalist id="cities">
@@ -173,7 +173,7 @@ export function Browse({ query }: { query: string }) {
           <option key={g} value={g} />
         ))}
       </datalist>
-      <nostr-calendar-agenda
+      <str-calendar-agenda
         ref={agenda}
         manifest={GIG_MANIFEST}
         // A city's gigs at the city's times, wherever the viewer is

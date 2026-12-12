@@ -6,8 +6,8 @@
  * waiting for their poster stay on the device that has the poster.
  */
 
-import { DEFAULT_SYNC_PARTS } from '@nostr-post/local';
-import { startEvolustrSync } from '@nostr-post/local/evolustr';
+import { DEFAULT_SYNC_PARTS } from '@stufftr/local';
+import { startEvolustrSync } from '@stufftr/local/evolustr';
 
 /** The settings that sync (the others, like test mode and the theme, are this device's) */
 export const SYNCED_SETTINGS: ReadonlySet<string> = new Set([

@@ -1,5 +1,5 @@
 /**
- * Where <nostr-post-feed> reads from: explicit relays, else the default relays
+ * Where <str-post-feed> reads from: explicit relays, else the default relays
  * right away and, once looked up, the authors' NIP-65 relays as well, so the
  * relay list lookup doesn't hold up the first events.
  */
@@ -10,7 +10,7 @@ import {
   fetchEvents,
   fetchUserRelays,
   type SignedEvent,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { mergeUniqueEventsById } from './feedFilters';
 
 /** Above this many authors, the feed skips per-author relay list lookups */

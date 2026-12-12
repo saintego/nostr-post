@@ -1,15 +1,15 @@
 /**
- * A wiki page's sections in <nostr-wiki-view> (`sections` of its manifest): `<nostr-post-sections>`
- * (`@nostr-post/web`, loaded by the app: the wiki package can't depend on it, web depends on the
+ * A wiki page's sections in <str-wiki-view> (`sections` of its manifest): `<str-post-sections>`
+ * (`@stufftr/web`, loaded by the app: the wiki package can't depend on it, web depends on the
  * wiki through the venue plugin) over every version of the page, with the page itself for
  * `self` sections, the wiki's roles as its own rule, and "Add" linking the page. The gallery
- * view comes from `@nostr-post/plugin-media`.
+ * view comes from `@stufftr/plugin-media`.
  */
 
-import '@nostr-post/plugin-media/web';
-import type { PostSection } from '@nostr-post/core/types';
-import { sectionTarget } from '@nostr-post/posts';
-import type { SignedEvent } from '@nostr-post/signer';
+import '@stufftr/plugin-media/web';
+import type { PostSection } from '@stufftr/core/types';
+import { sectionTarget } from '@stufftr/posts';
+import type { SignedEvent } from '@stufftr/signer';
 import { html, nothing, type TemplateResult } from 'lit';
 import { infoboxRowLinks, WIKI_KIND } from '../nip54';
 import { pageLinkValue } from '../pageLink';
@@ -37,12 +37,12 @@ export const renderWikiSections = ({
 }): TemplateResult | typeof nothing => {
   const dTag = page?.tags.find((t) => t[0] === 'd')?.[1];
   if (!sections?.length || !page || !dTag) return nothing;
-  return html`<nostr-post-sections
+  return html`<str-post-sections
     .sections=${sections}
     .target=${sectionTarget((versions.length > 0 ? versions : [page]) as SignedEvent[])}
     .self=${[page]}
     .linkValue=${pageLinkValue(page)}
     .itemFilter=${roleFilter(dTag)}
     .relays=${relays}
-  ></nostr-post-sections>`;
+  ></str-post-sections>`;
 };

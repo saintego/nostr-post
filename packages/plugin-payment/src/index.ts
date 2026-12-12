@@ -1,9 +1,9 @@
 /**
- * @nostr-post/plugin-payment - Core entrypoint
+ * @stufftr/plugin-payment - Core entrypoint
  *
  * Import this for payments without a UI: the payment methods (Lightning, on-chain Bitcoin, and
  * what apps register), Lightning's LNURL-pay, invoices, NIP-57 zap requests and receipts, WebLN,
- * and the field plugin. Import '@nostr-post/plugin-payment/web' for the elements.
+ * and the field plugin. Import '@stufftr/plugin-payment/web' for the elements.
  */
 export { bitcoinAddress, bitcoinMethod, bitcoinUri, btcAmount } from './bitcoin';
 export {

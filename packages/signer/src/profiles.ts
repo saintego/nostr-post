@@ -1,5 +1,5 @@
 /**
- * @nostr-post/signer - User profiles (kind 0)
+ * @stufftr/signer - User profiles (kind 0)
  *
  * One cache for every component that shows names. Lookups made in the same tick
  * (e.g. every post and comment of a feed rendering) go out as one batched request;

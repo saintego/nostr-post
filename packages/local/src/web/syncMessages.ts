@@ -1,5 +1,5 @@
 /**
- * User-facing text of <nostr-post-sync>, with English defaults. Apps override any of it through
+ * User-facing text of <str-post-sync>, with English defaults. Apps override any of it through
  * its `messages` property (e.g. translations).
  */
 

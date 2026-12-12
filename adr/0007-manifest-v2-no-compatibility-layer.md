@@ -1,6 +1,6 @@
 # ADR-0007: Manifest v2 without a compatibility layer
 
-- **Status:** Accepted (code not built yet)
+- **Status:** Accepted (code not built yet); "updated in place" superseded by ADR-0018
 - **Date:** 2026-12-08
 - **Issues:** #219, #557
 

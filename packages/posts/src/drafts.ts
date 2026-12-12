@@ -1,12 +1,12 @@
 /**
- * @nostr-post/posts - Drafts in an outbox (@nostr-post/local)
+ * @stufftr/posts - Drafts in an outbox (@stufftr/local)
  *
  * A draft is a form, unsigned, with its manifest: saved, reopened in a composer, removed once
  * published. Its photos prepared to upload later are kept with it, so reopening it restores
- * them. The outbox is passed in (in a browser `browserOutbox()` of @nostr-post/local/web).
+ * them. The outbox is passed in (in a browser `browserOutbox()` of @stufftr/local/web).
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import {
   deferredUploadsIn,
   deferUpload,
@@ -16,7 +16,7 @@ import {
   type Outbox,
   type OutboxItem,
   type OutboxUpload,
-} from '@nostr-post/local';
+} from '@stufftr/local';
 
 /** A draft's name: the form's first text */
 export const draftTitle = (formData: Record<string, unknown>, maxLength = 60): string => {

@@ -1,21 +1,21 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@nostr-post/signer', () => import('../testRelay.testHelpers').then((m) => m.signerMock));
+vi.mock('@stufftr/signer', () => import('../testRelay.testHelpers').then((m) => m.signerMock));
 
-import { provideEntityManifests } from '@nostr-post/plugins/entities';
+import { provideEntityManifests } from '@stufftr/plugins/entities';
 import { createList } from '../lists';
 import { relay } from '../testRelay.testHelpers';
 import './listSave';
 import './listView';
-import type { NpListSave } from './listSave';
-import type { NpListView } from './listView';
+import type { StrListSave } from './listSave';
+import type { StrListView } from './listView';
 
 const venue = '30818:pk1:tap-house-venue';
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-async function openSave(target = venue): Promise<NpListSave> {
-  const el = document.createElement('np-list-save');
+async function openSave(target = venue): Promise<StrListSave> {
+  const el = document.createElement('str-list-save');
   el.target = target;
   document.body.append(el);
   await el.updateComplete;
@@ -34,7 +34,7 @@ beforeEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('<np-list-save>', () => {
+describe('<str-list-save>', () => {
   it("lists the user's lists and saves the target to one", async () => {
     await createList({ title: 'Want to go' });
     const el = await openSave();
@@ -42,7 +42,7 @@ describe('<np-list-save>', () => {
     expect(texts.map((s) => s.textContent)).toEqual(['Bookmarks', 'Want to go']);
 
     const changes: unknown[] = [];
-    el.addEventListener('np-list-change', (e) => changes.push((e as CustomEvent).detail.list));
+    el.addEventListener('str-list-change', (e) => changes.push((e as CustomEvent).detail.list));
     checkboxes(el)[1]?.dispatchEvent(new Event('change'));
     await settle();
     await el.updateComplete;
@@ -76,7 +76,7 @@ describe('<np-list-save>', () => {
   });
 });
 
-describe('<np-list-view>', () => {
+describe('<str-list-view>', () => {
   it('shows items by their wiki title and lets the owner remove them', async () => {
     relay.events.push({
       id: 'w1',
@@ -91,7 +91,7 @@ describe('<np-list-view>', () => {
       ],
     });
     await createList({ title: 'Want to go', items: [{ tag: 'a', value: venue }] });
-    const el = document.createElement('np-list-view') as NpListView;
+    const el = document.createElement('str-list-view') as StrListView;
     document.body.append(el);
     await settle();
     await el.updateComplete;
@@ -104,14 +104,14 @@ describe('<np-list-view>', () => {
     expect(title?.textContent?.trim()).toBe('Tap House (Venue)');
 
     const selected: unknown[] = [];
-    el.addEventListener('np-list-item-select', (e) => selected.push((e as CustomEvent).detail));
+    el.addEventListener('str-list-item-select', (e) => selected.push((e as CustomEvent).detail));
     title?.click();
     expect(selected).toMatchObject([{ item: { value: venue }, title: 'Tap House (Venue)' }]);
 
     el.shadowRoot?.querySelector<HTMLButtonElement>('li button:not(.item-title)')?.click();
     await settle();
     await el.updateComplete;
-    expect(el.shadowRoot?.querySelector('.np-hint')?.textContent).toBe('Nothing saved yet');
+    expect(el.shadowRoot?.querySelector('.str-hint')?.textContent).toBe('Nothing saved yet');
   });
 });
 
@@ -123,14 +123,14 @@ const venueManifest = {
   fields: [],
 };
 
-// What @nostr-post/wiki provides: inline manifests resolve to themselves
+// What @stufftr/wiki provides: inline manifests resolve to themselves
 provideEntityManifests({
   resolve: async (ref) => (typeof ref === 'object' ? (ref as never) : undefined),
 });
 
 describe('preset lists', () => {
-  it('<np-list-save> offers the manifest presets first and creates one when ticked', async () => {
-    const el = document.createElement('np-list-save');
+  it('<str-list-save> offers the manifest presets first and creates one when ticked', async () => {
+    const el = document.createElement('str-list-save');
     el.target = venue;
     el.manifest = venueManifest as never;
     document.body.append(el);
@@ -146,15 +146,15 @@ describe('preset lists', () => {
     await el.updateComplete;
     const set = relay.events.find((e) => e.kind === 30003);
     expect(set?.tags).toEqual([
-      ['d', 'nostr-post:venue:visited'],
+      ['d', 'stufftr:venue:visited'],
       ['title', 'Visited'],
       ['a', venue],
     ]);
   });
 
-  it("<np-list-input> offers the saved field's presets and emits the choices", async () => {
+  it("<str-list-input> offers the saved field's presets and emits the choices", async () => {
     await import('./listInput');
-    const el = document.createElement('np-list-input');
+    const el = document.createElement('str-list-input');
     el.field = { id: 'lists', metadata: { saveField: 'venue' } } as never;
     el.manifest = {
       id: 'review',
@@ -168,7 +168,7 @@ describe('preset lists', () => {
     expect(texts.map((s) => s.textContent)).toEqual(['Visited', 'Bookmarks']);
 
     const values: unknown[] = [];
-    el.addEventListener('np-value-changed', (e) => values.push((e as CustomEvent).detail.value));
+    el.addEventListener('str-value-changed', (e) => values.push((e as CustomEvent).detail.value));
     const boxes = checkboxes(el);
     if (boxes[0]) boxes[0].checked = true;
     boxes[0]?.dispatchEvent(new Event('change'));
@@ -179,7 +179,7 @@ describe('preset lists', () => {
     await el.updateComplete;
     el.shadowRoot?.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
 
-    expect(values.at(-1)).toEqual(['30003:me:nostr-post:venue:visited', 'new:Date night']);
+    expect(values.at(-1)).toEqual(['30003:me:stufftr:venue:visited', 'new:Date night']);
     // Nothing is published before the post
     expect(relay.events).toEqual([]);
   });
@@ -198,7 +198,7 @@ describe('loading', () => {
       () => new Promise((resolve) => (answerRelays = resolve as never))
     );
     await import('./listInput');
-    const el = document.createElement('np-list-input');
+    const el = document.createElement('str-list-input');
     el.field = { id: 'lists', metadata: { saveField: 'venue' } } as never;
     el.manifest = {
       id: 'review',
@@ -235,7 +235,7 @@ describe('lists with the same title', () => {
       listType: 'beer',
       fields: [],
     };
-    const el = document.createElement('np-list-save');
+    const el = document.createElement('str-list-save');
     el.target = '30818:pk1:pliny-beer';
     el.manifest = beerManifest as never;
     document.body.append(el);

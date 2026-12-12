@@ -1,25 +1,25 @@
 import { css } from 'lit';
 
-/** <nostr-calendar-agenda>'s buttons, day headings and month grid */
+/** <str-calendar-agenda>'s buttons, day headings and month grid */
 export const agendaStyles = css`
   :host {
     display: block;
   }
 
   .agenda-nav {
-    margin-bottom: var(--np-space-3);
+    margin-bottom: var(--str-space-3);
   }
 
 
   .agenda-range {
     margin-left: 0.25rem;
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-md);
+    color: var(--str-color-on-surface-variant);
   }
 
   .agenda-loading {
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-md);
+    color: var(--str-color-on-surface-variant);
   }
 
   /* The previous window's days, while the next window loads */
@@ -33,25 +33,25 @@ export const agendaStyles = css`
     table-layout: fixed;
     border-collapse: collapse;
     margin-bottom: 1rem;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
 
   .month-grid th {
     padding: 0.25rem;
     font-weight: 600;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
 
   .month-grid td {
     height: 4.5rem;
     vertical-align: top;
-    border: 1px solid var(--np-color-outline-variant);
+    border: 1px solid var(--str-color-outline-variant);
     padding: 0.125rem;
   }
 
   .month-grid td.outside {
-    color: var(--np-color-on-surface-variant);
-    background: var(--np-color-surface-container-low);
+    color: var(--str-color-on-surface-variant);
+    background: var(--str-color-surface-container-low);
   }
 
   .month-grid .day-number {
@@ -59,9 +59,9 @@ export const agendaStyles = css`
   }
 
   .month-grid td.today .day-number {
-    color: var(--np-color-on-primary);
-    background: var(--np-color-primary);
-    border-radius: var(--np-radius-full);
+    color: var(--str-color-on-primary);
+    background: var(--str-color-primary);
+    border-radius: var(--str-radius-full);
     padding: 0 0.375rem;
   }
 
@@ -86,14 +86,14 @@ export const agendaStyles = css`
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    background: var(--np-color-primary-container);
-    color: var(--np-color-on-primary-container);
-    border-radius: var(--np-radius-xs);
+    background: var(--str-color-primary-container);
+    color: var(--str-color-on-primary-container);
+    border-radius: var(--str-radius-xs);
     padding: 0 0.25rem;
   }
 
   .month-grid .day-more {
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
 
   .agenda-row {
@@ -102,19 +102,19 @@ export const agendaStyles = css`
     align-items: baseline;
     gap: 0.25rem 0.75rem;
     padding: 0.375rem 0.25rem;
-    border-bottom: 1px solid var(--np-color-outline-variant);
+    border-bottom: 1px solid var(--str-color-outline-variant);
   }
 
   .agenda-row.open {
-    background: var(--np-color-primary-container);
+    background: var(--str-color-primary-container);
   }
 
   .agenda-time {
     flex: none;
     width: 4.5rem;
     font-variant-numeric: tabular-nums;
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-md);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-md);
   }
 
   .agenda-main {
@@ -127,7 +127,7 @@ export const agendaStyles = css`
   .agenda-title {
     font: inherit;
     font-weight: 600;
-    color: var(--np-color-on-surface);
+    color: var(--str-color-on-surface);
     text-align: left;
     background: none;
     border: none;
@@ -148,8 +148,8 @@ export const agendaStyles = css`
 
   .agenda-place,
   .agenda-topics {
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
   }
 
   .agenda-topics {
@@ -159,10 +159,10 @@ export const agendaStyles = css`
 
   .agenda-more {
     font: inherit;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
     background: none;
     border: none;
-    color: var(--np-color-primary);
+    color: var(--str-color-primary);
     cursor: pointer;
   }
 
@@ -171,12 +171,12 @@ export const agendaStyles = css`
   }
 
   .agenda-date {
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
     font-weight: 600;
     margin: 1.25rem 0 0.5rem;
     padding-bottom: 0.25rem;
-    border-bottom: 1px solid var(--np-color-outline-variant);
-    color: var(--np-color-on-surface);
+    border-bottom: 1px solid var(--str-color-outline-variant);
+    color: var(--str-color-on-surface);
   }
 
 `;

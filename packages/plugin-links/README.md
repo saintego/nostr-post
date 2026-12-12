@@ -1,18 +1,18 @@
-# @nostr-post/plugin-links
+# @stufftr/plugin-links
 
-Links in nostr-post, each shown the way its **rule** says:
+Links in stufftr, each shown the way its **rule** says:
 - a **player** (YouTube, Spotify, SoundCloud, Vimeo, Bandcamp);
 - a site's own **button** (Buy Me a Coffee, GitHub Sponsors, Ko-fi, …, in their colours);
 - a **QR code** (`bitcoin:`, `lightning:`, `nostr:` links);
 - a plain **link**.
 
 Every link has a ⋯ menu: QR code (full screen), Copy link, Share, Open. The rules are JSON, so apps
-and manifests add their own. Fields use it with `uiPlugin: 'links'` (it was `@nostr-post/plugin-embed`, `uiPlugin: 'embed'`).
+and manifests add their own. Fields use it with `uiPlugin: 'links'` (it was `@stufftr/plugin-embed`, `uiPlugin: 'embed'`).
 
 ## Main entry (no UI)
 
 ```ts
-import { configureLinks, embedFor, linkEntries, viewLink, linkRules } from '@nostr-post/plugin-links';
+import { configureLinks, embedFor, linkEntries, viewLink, linkRules } from '@stufftr/plugin-links';
 
 viewLink('coff.ee/alice', linkRules());
 // { url: 'https://coff.ee/alice', format: 'button', rule: { name: 'Buy Me a Coffee', … } }
@@ -121,31 +121,31 @@ musician with the same name) gets the first free one, e.g. `doomsday-doomsdayban
 ## `/web`
 
 ```ts
-import '@nostr-post/plugin-links/web';
+import '@stufftr/plugin-links/web';
 ```
 
-Defines `<np-link>`, `<np-embed>`, `<np-links-view>` and `<np-links-input>`, and registers the
-plugin with the last two. The composer and view load it by themselves for manifests that use it. It also registers `<np-embed>` as the link view (`registerLinkView`,
-`@nostr-post/plugins/entities`) for links with a player, so a post's or comment's YouTube link
+Defines `<str-link>`, `<str-embed>`, `<str-links-view>` and `<str-links-input>`, and registers the
+plugin with the last two. The composer and view load it by themselves for manifests that use it. It also registers `<str-embed>` as the link view (`registerLinkView`,
+`@stufftr/plugins/entities`) for links with a player, so a post's or comment's YouTube link
 shows as the player.
 
-- `<np-link>`: one link (`.url`, or `.entry` with a label, icon and description), as its rule
+- `<str-link>`: one link (`.url`, or `.entry` with a label, icon and description), as its rule
   says.
-  - Next to it, a ⋯ menu (`<np-menu-button>` of `@nostr-post/ui`): QR code (full screen), Copy
+  - Next to it, a ⋯ menu (`<str-menu-button>` of `@stufftr/ui`): QR code (full screen), Copy
     link, Share (where the system has a share sheet) and Open. `hide-menu` leaves it out.
   - With `card`, a card of one shape: icon, name, a line under it (the description, else the link),
     then the link.
   - `.field` gives its rules; `.rules` overrides them.
   - Parts: `card`, `link`, `button`, `menu`.
-- `<np-embed>`: one link as a player.
+- `<str-embed>`: one link as a player.
   - A "▶ Play on …" button comes first: the player, and with it the provider, loads only when
     asked. `autoplay-load` loads it right away.
   - The link shows under the player: `show-url="false"` / `.showUrl = false` hides it; unset,
     `showsUrl` decides.
   - Links without a player show as links.
-- `<np-links-view>`: a field's links as `<np-link>`s; cards with `metadata.layout: 'cards'` or
+- `<str-links-view>`: a field's links as `<str-link>`s; cards with `metadata.layout: 'cards'` or
   `grid-items`, which also makes them items of the parent's grid (a view's `viewLayout: 'cards'`).
-- `<np-links-input>`: each link as its preview with Edit and Remove.
+- `<str-links-input>`: each link as its preview with Edit and Remove.
   - Edit shows its text box: `https://` may be left out, and pasted embed code becomes its link.
   - "Label and description" opens its label, icon and description boxes.
   - "Add link" adds a link with `metadata.multiple`.

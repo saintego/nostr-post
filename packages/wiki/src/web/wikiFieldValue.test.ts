@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import type { PostField } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import type { PostField } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { render } from 'lit';
 import { describe, expect, it } from 'vitest';
 import { renderFieldValue } from './wikiFieldValue';

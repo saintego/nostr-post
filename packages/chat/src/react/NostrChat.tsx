@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import '../web/chatElement'; // Register <nostr-chat>
+import '../web/chatElement'; // Register <str-chat>
 import type { Chat } from '../chat';
 import type { ChatForm } from '../chatForm';
 import type { Conversation, SecurityLevel } from '../types';
@@ -37,5 +37,5 @@ export function NostrChat({ onOpen, onLeft, className, ...properties }: NostrCha
     'chat-open': onOpen,
     'chat-left': onLeft,
   });
-  return createElement('nostr-chat', { ref, class: className });
+  return createElement('str-chat', { ref, class: className });
 }

@@ -1,16 +1,16 @@
 /**
- * @nostr-post/chat-marmot/register - Adds Marmot to the page's chats (`accountChat`, the chat
+ * @stufftr/chat-marmot/register - Adds Marmot to the page's chats (`accountChat`, the chat
  * elements). Its code (MLS) loads with the first chat.
  */
 
-import { addChatTransport } from '@nostr-post/chat/browser';
-import { addKeptData, indexedDbUsage } from '@nostr-post/local/browser';
+import { addChatTransport } from '@stufftr/chat/browser';
+import { addKeptData, indexedDbUsage } from '@stufftr/local/browser';
 
 // "On this device" lists them with their size; without them Marmot chats can't be read
 addKeptData({
   id: 'marmot',
   label: 'Marmot groups and keys',
-  usage: () => indexedDbUsage(['nostr-post-marmot:']),
+  usage: () => indexedDbUsage(['stufftr-marmot:']),
 });
 
 addChatTransport('marmot', async () => {

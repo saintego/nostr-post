@@ -1,6 +1,6 @@
-/** <np-chat-media>: a conversation's photos and files, the newest first. Parts: `media`, `button`. */
+/** <str-chat-media>: a conversation's photos and files, the newest first. Parts: `media`, `button`. */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { Chat } from '../chat';
@@ -8,15 +8,15 @@ import { timeline } from '../timeline';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 import './fileElement';
 
-@customElement('np-chat-media')
-export class NpChatMedia extends NpElement {
+@customElement('str-chat-media')
+export class StrChatMedia extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       .files {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-        gap: var(--np-space-2);
+        gap: var(--str-space-2);
         align-items: center;
       }
     `,
@@ -39,18 +39,18 @@ export class NpChatMedia extends NpElement {
       .filter((e) => !e.deleted)
       .reverse()
       .flatMap(({ message }) => chat.attachments(message).map((file) => ({ message, file })));
-    if (files.length === 0) return html`<div class="np-empty">${m.noMedia}</div>`;
+    if (files.length === 0) return html`<div class="str-empty">${m.noMedia}</div>`;
     return html`<div class="files">
       ${files.map(
         ({ message, file }) =>
-          html`<np-chat-file
+          html`<str-chat-file
             exportparts="media, button"
             .chat=${chat}
             .message=${message}
             .attachment=${file}
             .messages=${m}
             ?auto=${auto}
-          ></np-chat-file>`
+          ></str-chat-file>`
       )}
     </div>`;
   }
@@ -58,6 +58,6 @@ export class NpChatMedia extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-media': NpChatMedia;
+    'str-chat-media': StrChatMedia;
   }
 }

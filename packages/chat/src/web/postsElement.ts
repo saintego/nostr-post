@@ -1,13 +1,13 @@
 /**
- * <np-chat-posts>: a group's private posts, from the chat's "⋯" menu. A composer that publishes to
+ * <str-chat-posts>: a group's private posts, from the chat's "⋯" menu. A composer that publishes to
  * the group's space, and its posts. Only for groups whose keys come from the chat (Marmot), with
  * rows the app opens (`startChatHistory({ open })`). Parts: `error`, `button`.
  */
 
-import '@nostr-post/web/composer';
-import '@nostr-post/web/view';
-import type { SignedEvent } from '@nostr-post/signer';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import '@stufftr/web/composer';
+import '@stufftr/web/view';
+import type { SignedEvent } from '@stufftr/signer';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { groupRows } from '../browser/history';
@@ -39,19 +39,19 @@ async function spaceOf(
   return space;
 }
 
-@customElement('np-chat-posts')
-export class NpChatPosts extends NpElement {
+@customElement('str-chat-posts')
+export class StrChatPosts extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: flex;
         flex-direction: column;
-        gap: var(--np-space-3);
+        gap: var(--str-space-3);
       }
       p {
         margin: 0;
-        color: var(--np-color-on-surface-variant);
+        color: var(--str-color-on-surface-variant);
       }
     `,
   ];
@@ -99,19 +99,19 @@ export class NpChatPosts extends NpElement {
     const { messages: m, _status: status } = this;
     if (status === 'opening') return html`<p role="status">${m.postsOpening}</p>`;
     if (status === 'notOpen') {
-      return html`<div class="np-message np-error" part="error" role="alert">${m.postsNotOpen}</div>
-        <button type="button" class="np-button np-outlined" part="button" @click=${() => void this._open()}>
+      return html`<div class="str-message str-error" part="error" role="alert">${m.postsNotOpen}</div>
+        <button type="button" class="str-button str-outlined" part="button" @click=${() => void this._open()}>
           ${m.retry}
         </button>`;
     }
     return html`<p>${m.postsAbout}</p>
-      <nostr-post-composer auto-publish hide-header .space=${this.conversation}></nostr-post-composer>
-      ${this._posts.length ? this._posts.map((event) => html`<nostr-post-view .event=${event}></nostr-post-view>`) : nothing}`;
+      <str-post-composer auto-publish hide-header .space=${this.conversation}></str-post-composer>
+      ${this._posts.length ? this._posts.map((event) => html`<str-post-view .event=${event}></str-post-view>`) : nothing}`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-posts': NpChatPosts;
+    'str-chat-posts': StrChatPosts;
   }
 }

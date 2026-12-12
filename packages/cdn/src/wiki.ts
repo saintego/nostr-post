@@ -1,10 +1,10 @@
 /**
- * @nostr-post/cdn - wiki: NIP-54 wiki pages (<nostr-wiki-view>, <nostr-wiki-composer>), the
+ * @stufftr/cdn - wiki: NIP-54 wiki pages (<str-wiki-view>, <str-wiki-composer>), the
  * wiki entity picker and venues (the venue hub).
  */
 
-import '@nostr-post/wiki/web';
-import '@nostr-post/plugin-wiki-entity/web';
+import '@stufftr/wiki/web';
+import '@stufftr/plugin-wiki-entity/web';
 
 // Venues and the venue hub (wiki entity filled from OpenStreetMap)
 export {
@@ -18,7 +18,7 @@ export {
   searchGooglePlaces,
   searchNominatim,
   syncVenueEntity,
-} from '@nostr-post/plugin-venue';
+} from '@stufftr/plugin-venue';
 // Wiki entity picker (search, create)
 export {
   createEntityPage,
@@ -29,7 +29,7 @@ export {
   searchEntities,
   setEntityPageHref,
   withPageLinks,
-} from '@nostr-post/plugin-wiki-entity';
+} from '@stufftr/plugin-wiki-entity';
 // Wiki (NIP-54 kind:30818)
 export {
   buildWikiATag,
@@ -60,4 +60,4 @@ export {
   unmappedTableRows,
   WIKI_KIND,
   wikiEventToManifestData,
-} from '@nostr-post/wiki';
+} from '@stufftr/wiki';

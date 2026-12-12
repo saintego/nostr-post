@@ -1,9 +1,9 @@
 /**
- * @nostr-post/calendar - Core entrypoint
+ * @stufftr/calendar - Core entrypoint
  *
  * NIP-52 calendars without UI: the calendar event manifest, agenda and month windows, RSVPs
- * (31925), calendars (31924), duplicate checks. iCalendar is '@nostr-post/calendar/ics';
- * the elements are '@nostr-post/calendar/web'. The date field itself is @nostr-post/plugin-date.
+ * (31925), calendars (31924), duplicate checks. iCalendar is '@stufftr/calendar/ics';
+ * the elements are '@stufftr/calendar/web'. The date field itself is @stufftr/plugin-date.
  */
 export {
   type AgendaDay,

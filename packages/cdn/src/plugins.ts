@@ -1,5 +1,5 @@
 /**
- * @nostr-post/cdn - plugins: the field plugins' helpers (geohashes, people, link players, dates,
+ * @stufftr/cdn - plugins: the field plugins' helpers (geohashes, people, link players, dates,
  * Markdown, media upload and galleries, QR codes, payments). The plugins' inputs and views load on demand without
  * this; import it for their functions.
  */
@@ -15,7 +15,7 @@ export {
   guessTimeZone,
   guessTimeZoneOfTags,
   TIMED_EVENT_KIND,
-} from '@nostr-post/plugin-date';
+} from '@stufftr/plugin-date';
 // Geo helpers
 export {
   decodeGeohash,
@@ -23,7 +23,7 @@ export {
   type GeoCoordinates,
   type GeoPluginConfig,
   geoPlugin,
-} from '@nostr-post/plugin-geo';
+} from '@stufftr/plugin-geo';
 // Links: players (YouTube, Spotify, SoundCloud, Vimeo, Bandcamp), sites' buttons, QR codes, by rules
 export {
   checkLink,
@@ -48,7 +48,7 @@ export {
   profileLink,
   profileUrls,
   viewLink,
-} from '@nostr-post/plugin-links';
+} from '@stufftr/plugin-links';
 // Markdown as safe HTML (raw HTML shown as text, no script links)
 export {
   DEFAULT_MARKDOWN_TOOLBAR_MESSAGES,
@@ -57,7 +57,7 @@ export {
   MARKDOWN_FORMATS,
   renderMarkdown,
   shortcutFormat,
-} from '@nostr-post/plugin-markdown';
+} from '@stufftr/plugin-markdown';
 // Photos and videos of posts (galleries), and the posts referencing events
 export {
   eventMedia,
@@ -66,7 +66,7 @@ export {
   PICTURE_KIND,
   SHORT_VIDEO_KIND,
   VIDEO_KIND,
-} from '@nostr-post/plugin-media';
+} from '@stufftr/plugin-media';
 // Media upload (the user's Blossom servers, then nostr.build) and its text (Add media, photo
 // quality, progress)
 export {
@@ -74,14 +74,14 @@ export {
   type UploadMediaOptions,
   uploadMedia,
   uploadPrepared,
-} from '@nostr-post/plugin-media/browser';
+} from '@stufftr/plugin-media/browser';
 export {
   DEFAULT_MEDIA_GALLERY_MESSAGES,
   DEFAULT_MEDIA_MESSAGES,
   type MediaGalleryMessages,
   type MediaMessages,
   setMediaMessages,
-} from '@nostr-post/plugin-media/web';
+} from '@stufftr/plugin-media/web';
 // Payments: Lightning (LNURL-pay, NIP-57 zaps, WebLN), on-chain Bitcoin, and methods apps add
 export {
   bitcoinAddress,
@@ -106,7 +106,7 @@ export {
   requestInvoice,
   requestPayment,
   resolvePayee,
-} from '@nostr-post/plugin-payment';
+} from '@stufftr/plugin-payment';
 // People fields: `p` tags with roles, profile search (NIP-50)
 export {
   DEFAULT_SEARCH_RELAYS,
@@ -123,6 +123,6 @@ export {
   profileName,
   profilePlugin,
   searchProfiles,
-} from '@nostr-post/plugin-profile';
+} from '@stufftr/plugin-profile';
 // QR codes of payment and share URIs (lightning:, bitcoin:, nostr:, https:), made locally
-export { isQrPayload, QR_SCHEMES, qrSvg } from '@nostr-post/plugin-qr';
+export { isQrPayload, QR_SCHEMES, qrSvg } from '@stufftr/plugin-qr';

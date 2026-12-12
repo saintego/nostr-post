@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-date - Agenda
+ * @stufftr/plugin-date - Agenda
  *
  * NIP-52 calendar events by day: the relay filter for a date window (`#D` day tags) and the
  * events of each day of the window, in the viewer's time zone or each event's own. Works on any window, so an
@@ -17,7 +17,7 @@ import {
   TIMED_EVENT_KIND,
   unixToWall,
   wallToUnix,
-} from '@nostr-post/plugin-date';
+} from '@stufftr/plugin-date';
 
 const SECONDS_PER_DAY = 86400;
 const UNIX_PATTERN = /^\d+$/;

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-links - Link rules
+ * @stufftr/plugin-links - Link rules
  *
  * How a link shows is data: a list of rules (`LinkRule`), the first one a link matches deciding
  * its format: `embed` (a player in an iframe), `button` (the site's own button), `qr` (a QR code)

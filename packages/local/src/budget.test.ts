@@ -1,4 +1,4 @@
-import type { SignedEvent } from '@nostr-post/signer';
+import type { SignedEvent } from '@stufftr/signer';
 import { describe, expect, it } from 'vitest';
 import {
   applyBudget,

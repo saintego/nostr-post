@@ -1,5 +1,5 @@
 /**
- * Markdown from the visual editor's HTML (`<np-markdown-wysiwyg>`): headings, bold, italic,
+ * Markdown from the visual editor's HTML (`<str-markdown-wysiwyg>`): headings, bold, italic,
  * strikethrough, code, links, images, quotes, lists (nested), rules, tables and mentions (an
  * element with `data-uri`, e.g. a `nostr:npub1…` chip). Takes nodes, not a string, and needs no
  * DOM of its own: any tree with the DOM's node fields works.

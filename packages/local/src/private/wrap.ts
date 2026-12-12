@@ -6,7 +6,7 @@
  * Content: `{"v":1,"g":<generation>,"c":<NIP-44 payload of the inner event's JSON>}`.
  */
 
-import type { SignedEvent } from '@nostr-post/signer';
+import type { SignedEvent } from '@stufftr/signer';
 import { v2 as nip44 } from 'nostr-tools/nip44';
 import { finalizeEvent, verifyEvent } from 'nostr-tools/pure';
 import { versionKey } from '../memoryStore';
@@ -15,7 +15,7 @@ import { type GenerationKeys, toHex } from './keys';
 import { isProtected } from './protected';
 
 export const WRAPPER_KIND = 30078;
-const D_PREFIX = 'nostr-post/private/';
+const D_PREFIX = 'stufftr/private/';
 const VERSION = 1;
 
 /** NIP-44's limit, in bytes */

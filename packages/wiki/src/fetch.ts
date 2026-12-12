@@ -1,5 +1,5 @@
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { fetchEvents, fetchEventsFromRelay } from '@nostr-post/signer';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { fetchEvents, fetchEventsFromRelay } from '@stufftr/signer';
 import { entityDTagFor } from './disambiguation';
 import { DEFAULT_WIKI_RELAYS, WIKI_KIND } from './nip54';
 import type { WikiEvent } from './resolver';

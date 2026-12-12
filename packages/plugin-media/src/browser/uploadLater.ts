@@ -4,7 +4,7 @@
  * Preparing (`prepareUploadLater`): its metadata removed, hashed, its Blossom authorization
  * (kind 24242, scoped to the hash) signed now and valid for a few days. A Blossom file's URL
  * is its hash, so the URL is final before the upload and the post can be signed with it. The
- * file is deferred (`deferUpload`, @nostr-post/local): the composer then queues the post with
+ * file is deferred (`deferUpload`, @stufftr/local): the composer then queues the post with
  * it in the outbox.
  *
  * Without a Blossom server (nostr.build chooses the URL itself), the URL is a placeholder
@@ -16,9 +16,10 @@
  * upload (`uploadMedia`, signing then). Resolves with the file's URL.
  */
 
-import { blobUrl, blossomUploadAuth, extensionOf } from '@nostr-post/core/blossom';
-import type { MediaFileInfo } from '@nostr-post/core/imeta';
-import { deferredUpload, deferUpload, type OutboxUpload } from '@nostr-post/local';
+import { blobUrl, blossomUploadAuth, extensionOf } from '@stufftr/core/blossom';
+import type { MediaFileInfo } from '@stufftr/core/imeta';
+import { deferredUpload, deferUpload, type OutboxUpload } from '@stufftr/local';
+import { moveLegacyKeys } from '@stufftr/signer';
 import type { MediaPluginConfig } from '../core';
 import { sha256Hex } from '../hash';
 import { rememberMediaFile } from '../mediaFiles';
@@ -29,11 +30,12 @@ import { signWithBrowser, uploadBlossom, withRetries } from './uploadRequest';
 /** How long an upload-later authorization is valid (s): the file may wait days for wifi */
 export const UPLOAD_LATER_AUTH_SECONDS = 7 * 24 * 60 * 60;
 
-const UPLOAD_LATER_KEY = 'nostr-post:upload-later';
+const UPLOAD_LATER_KEY = 'stufftr:upload-later';
 
 /** Whether the user chose to upload later (remembered in the browser) */
 export function prefersUploadLater(): boolean {
   try {
+    moveLegacyKeys();
     return localStorage.getItem(UPLOAD_LATER_KEY) === '1';
   } catch {
     return false;

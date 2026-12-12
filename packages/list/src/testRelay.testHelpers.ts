@@ -2,8 +2,8 @@ import { vi } from 'vitest';
 import type { ListEvent } from './types';
 
 /**
- * An in-memory relay and signer for tests, in place of @nostr-post/signer:
- * `vi.mock('@nostr-post/signer', () => import('./testRelay.testHelpers').then((m) => m.signerMock))`
+ * An in-memory relay and signer for tests, in place of @stufftr/signer:
+ * `vi.mock('@stufftr/signer', () => import('./testRelay.testHelpers').then((m) => m.signerMock))`
  */
 export const relay = {
   events: [] as Array<ListEvent & { id: string; sig: string }>,

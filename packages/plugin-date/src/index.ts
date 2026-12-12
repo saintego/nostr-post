@@ -1,9 +1,9 @@
 /**
- * @nostr-post/plugin-date - Core entrypoint
+ * @stufftr/plugin-date - Core entrypoint
  *
  * Import this for headless usage (validation, serialization, NIP-52 date tags).
- * Import '@nostr-post/plugin-date/web' for the input and view components.
- * Calendar events themselves (agenda, RSVP, calendars, iCalendar) are @nostr-post/calendar.
+ * Import '@stufftr/plugin-date/web' for the input and view components.
+ * Calendar events themselves (agenda, RSVP, calendars, iCalendar) are @stufftr/calendar.
  */
 export {
   ALL_DAY_EVENT_KIND,

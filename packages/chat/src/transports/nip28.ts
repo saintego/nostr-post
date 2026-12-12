@@ -1,7 +1,7 @@
 /** NIP-28: public channels anyone can read and write. `target` is the channel's kind 40 event. */
 
-import { fail, ok } from '@nostr-post/local';
-import { DEFAULT_RELAYS, fetchEvents } from '@nostr-post/signer';
+import { fail, ok } from '@stufftr/local';
+import { DEFAULT_RELAYS, fetchEvents } from '@stufftr/signer';
 import { publicFiles } from '../files';
 import { DELETION_KIND, HIDE_KIND, MUTE_KIND, REACTION_KIND } from '../messages';
 import { now } from '../rumor';

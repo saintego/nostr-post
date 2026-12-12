@@ -1,10 +1,10 @@
 /**
- * <np-markdown-toolbar>: buttons that format Markdown, for the chat box and the long text field
+ * <str-markdown-toolbar>: buttons that format Markdown, for the chat box and the long text field
  * alike. `formats` chooses which (default all), `messages` renames them. Fires `markdown-format`
  * (detail: the format); the editor applies it (`formatMarkdown`). Parts: `toolbar`, `button`.
  */
 
-import { icon, NpElement, npStyles } from '@nostr-post/ui/web';
+import { icon, StrElement, strStyles } from '@stufftr/ui/web';
 import { html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { MARKDOWN_FORMATS, type MarkdownFormat } from '../format';
@@ -18,9 +18,9 @@ import { markdownToolbarStyles } from './toolbarStyles';
 
 const LEVELS: Partial<Record<MarkdownFormat, string>> = { h1: '1', h2: '2', h3: '3' };
 
-@customElement('np-markdown-toolbar')
-export class NpMarkdownToolbar extends NpElement {
-  static override styles = [...npStyles, markdownToolbarStyles];
+@customElement('str-markdown-toolbar')
+export class StrMarkdownToolbar extends StrElement {
+  static override styles = [...strStyles, markdownToolbarStyles];
 
   @property({ attribute: false }) formats: readonly MarkdownFormat[] = MARKDOWN_FORMATS;
   @property({ attribute: false }) messages?: Partial<MarkdownToolbarMessages>;
@@ -45,7 +45,7 @@ export class NpMarkdownToolbar extends NpElement {
         return html`${newGroup ? html`<span class="sep" aria-hidden="true"></span>` : ''}
           <button
             type="button"
-            class="np-icon-button ${format}"
+            class="str-icon-button ${format}"
             part="button"
             title=${title}
             aria-label=${title}
@@ -61,6 +61,6 @@ export class NpMarkdownToolbar extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-markdown-toolbar': NpMarkdownToolbar;
+    'str-markdown-toolbar': StrMarkdownToolbar;
   }
 }

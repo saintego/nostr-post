@@ -1,17 +1,17 @@
 /**
- * @nostr-post/plugin-wiki-entity - <np-wiki-entity-view>: the picker's value in a post's view,
+ * @stufftr/plugin-wiki-entity - <str-wiki-entity-view>: the picker's value in a post's view,
  * e.g. a gig's performers. A row per linked page, named by the page's title; opening a row loads
- * the page (`<nostr-wiki-view>`) in place, so a view with many posts loads no pages up front.
+ * the page (`<str-wiki-view>`) in place, so a view with many posts loads no pages up front.
  * Entities without a page are listed by name with their links, or as their page when one of the
  * type created later has one of their links; the event's other links after them. A page the app
  * shows on its own (`setEntityPageHref`) is linked there too ("Open page").
  */
 
-import { fieldLabel } from '@nostr-post/core/manifest';
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import type { WikiEvent } from '@nostr-post/wiki';
-import { DEFAULT_WIKI_RELAYS } from '@nostr-post/wiki';
+import { fieldLabel } from '@stufftr/core/manifest';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import type { WikiEvent } from '@stufftr/wiki';
+import { DEFAULT_WIKI_RELAYS } from '@stufftr/wiki';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import {
@@ -33,17 +33,17 @@ const linkList = (links: string[]) =>
     (url) => html`<a href=${url} target="_blank" rel="noopener noreferrer">${linkText(url)}</a>`
   );
 
-@customElement('np-wiki-entity-view')
-export class NpWikiEntityView extends NpElement {
+@customElement('str-wiki-entity-view')
+export class StrWikiEntityView extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
-    :host { display: block; margin: 0.5rem 0; font-size: var(--np-text-md); }
-    .label { color: var(--np-color-on-surface-variant); margin-bottom: 0.25rem; }
+    :host { display: block; margin: 0.5rem 0; font-size: var(--str-text-md); }
+    .label { color: var(--str-color-on-surface-variant); margin-bottom: 0.25rem; }
     details, .named, .links { margin: 0.25rem 0; }
     summary { cursor: pointer; font-weight: 500; }
     .named { font-weight: 500; }
-    .named a, .links a, .open { font-weight: 400; color: var(--np-color-primary); margin-left: 0.375rem; }
+    .named a, .links a, .open { font-weight: 400; color: var(--str-color-primary); margin-left: 0.375rem; }
 
   `,
   ];
@@ -73,8 +73,8 @@ export class NpWikiEntityView extends NpElement {
   /** Loads the page into its row when the row is first opened */
   private _open(e: Event, entity: WikiEntityData): void {
     const details = e.target as HTMLDetailsElement;
-    if (!details.open || details.querySelector('nostr-wiki-view')) return;
-    const view = document.createElement('nostr-wiki-view') as HTMLElement & {
+    if (!details.open || details.querySelector('str-wiki-view')) return;
+    const view = document.createElement('str-wiki-view') as HTMLElement & {
       entityId?: string;
       manifest?: unknown;
       relays?: string[];
@@ -125,6 +125,6 @@ export class NpWikiEntityView extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-wiki-entity-view': NpWikiEntityView;
+    'str-wiki-entity-view': StrWikiEntityView;
   }
 }

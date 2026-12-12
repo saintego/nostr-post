@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local - Files that upload later
+ * @stufftr/local - Files that upload later
  *
  * A field that prepares a file to upload later (plugin-media: shrunk, hashed, its Blossom
  * authorization signed, its final URL known) defers it here. When the post is published, the

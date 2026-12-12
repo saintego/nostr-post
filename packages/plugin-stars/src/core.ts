@@ -1,11 +1,11 @@
 /**
- * @nostr-post/plugin-stars - Core
+ * @stufftr/plugin-stars - Core
  *
  * Star rating plugin: validation, serialization, config.
  * No DOM dependencies — safe for SSR/Node.
  */
 
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 
 export interface StarsPluginConfig {
   min?: number;

@@ -1,6 +1,6 @@
 /**
- * @nostr-post/plugin-payment - Lightning as a payment method: a Lightning address, an LNURL or an
- * npub (its profile's Lightning). Dynamic: <np-lightning> shows its LNURL as a QR and asks for
+ * @stufftr/plugin-payment - Lightning as a payment method: a Lightning address, an LNURL or an
+ * npub (its profile's Lightning). Dynamic: <str-lightning> shows its LNURL as a QR and asks for
  * invoices and zaps.
  */
 

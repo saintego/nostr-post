@@ -1,11 +1,11 @@
-# @nostr-post/posts
+# @stufftr/posts
 
-Publishing and reading nostr-post posts without a UI: what `<nostr-post-composer>`,
-`<nostr-post-view>` and `<nostr-post-feed>` (`@nostr-post/web`) and the React wrappers build on,
+Publishing and reading stufftr posts without a UI: what `<str-post-composer>`,
+`<str-post-view>` and `<str-post-feed>` (`@stufftr/web`) and the React wrappers build on,
 for an app that brings its own UI. No Lit, no React, no DOM: a test checks every module.
 
-It builds on `@nostr-post/core` (manifests, events, comment and update-comment rules),
-`@nostr-post/signer` (signing, relays) and `@nostr-post/plugins` (the fields' plugins and their
+It builds on `@stufftr/core` (manifests, events, comment and update-comment rules),
+`@stufftr/signer` (signing, relays) and `@stufftr/plugins` (the fields' plugins and their
 publish hooks).
 
 ```typescript
@@ -13,7 +13,7 @@ import {
   DEFAULT_PUBLISH_MESSAGES,
   publishWithHooks,
   validateAndCoordinate,
-} from '@nostr-post/posts';
+} from '@stufftr/posts';
 
 const coordinate = (formData) =>
   validateAndCoordinate(manifest, formData, { pubkey, selectedFormatId: 'note' });
@@ -31,12 +31,12 @@ const { events } = await publishWithHooks({
 | `publishWithHooks(input)` | Runs the plugins' publish hooks (e.g. a venue's wiki page, at most `PUBLISH_HOOKS_TIMEOUT_MS`), builds the post again with what they linked, signs and publishes it, then runs their after-publish steps; `{ events, afterPublishErrors }` |
 | `signAndPublishBundle(bundle, relays)` | Signs and publishes a bundle's events, a note first; the others link to it (`["e", <id>]`, `bundleSigningOrder`, `linkToPrimary`) |
 | `withTags(bundle, tags)` | The tags added to every event of a bundle, without duplicates |
-| `waitForUploads(messages, onStep)` | Waits for uploads that add to the form (`@nostr-post/plugins/activity`); throws when one failed |
+| `waitForUploads(messages, onStep)` | Waits for uploads that add to the form (`@stufftr/plugins/activity`); throws when one failed |
 | `signedInPubkey(pubkey, autoPublish)` | Who publishes; asks the app to sign the user in when no one is (`requestSignIn`) |
 | `resolveAddressableDTag`, `buildGeneratedDTag`, `isAddressableKind` | The d-tag of an addressable post (kind 30000–39999) |
 | `invalidFieldLabels(manifest, errors)` | The labels of the fields with an error, in manifest order |
 | `PublishMessages`, `DEFAULT_PUBLISH_MESSAGES` | What publishing says while it runs and when it fails, to override (translations) |
-| `NostrPostSubmitDetail` | The composer's `nostr-post-submit` detail, for apps that publish it themselves |
+| `NostrPostSubmitDetail` | The composer's `str-post-submit` detail, for apps that publish it themselves |
 
 ## A composer's form
 
@@ -74,12 +74,12 @@ const { events } = await publishWithHooks({
 | Export | Does |
 | --- | --- |
 | `eventTitle(event, maxLength?)` | A short name of an event for lists: its `title` or `name` tag, else its d tag, else the start of its text |
-| `rawEventData(event, relays?)`, `RawEventData` | What a post's "⋯" menu copies and shows: the author's npub, kind, d tag, tags, an naddr (addressable) or nevent with relay hints, the relays it was found on (default: `relaysSeenOn`, `@nostr-post/signer`), the JSON and the signature |
+| `rawEventData(event, relays?)`, `RawEventData` | What a post's "⋯" menu copies and shows: the author's npub, kind, d tag, tags, an naddr (addressable) or nevent with relay hints, the relays it was found on (default: `relaysSeenOn`, `@stufftr/signer`), the JSON and the signature |
 
 ## Posts that wait in an outbox
 
-With `@nostr-post/local`; the outbox is passed in (in a browser `browserOutbox()` of
-`@nostr-post/local/browser`, which `@nostr-post/web`'s composer uses).
+With `@stufftr/local`; the outbox is passed in (in a browser `browserOutbox()` of
+`@stufftr/local/browser`, which `@stufftr/web`'s composer uses).
 
 | Function | What it does |
 | --- | --- |
@@ -96,9 +96,9 @@ post type (`manifest`: a published one's `address`, a built-in `id`, or `json` n
 and the composer's attributes (`composer`, by property name): `prefill` (the values filled in
 first: hashtags, links, a venue), `readonlyFields` and `excludeFields` (fixed and hidden fields),
 `relays`, `uploadLater`, `drafts`… Posts link the post type itself: a preset is never a manifest
-of its own. `@nostr-post/web` applies one to a composer (`applyPreset`) and makes the form of a
+of its own. `@stufftr/web` applies one to a composer (`applyPreset`) and makes the form of a
 composer's options from its attributes (`composerOptionsManifest`). Kept in a `SettingsStore` of
-`@nostr-post/local`, one setting per preset (`PRESET_PREFIX` + id), so the last write wins per
+`@stufftr/local`, one setting per preset (`PRESET_PREFIX` + id), so the last write wins per
 preset when they sync.
 
 | Function | What it does |
@@ -120,4 +120,4 @@ preset when they sync.
 | `fetchLinkedEvents(event, manifest)` | The author's events of the manifest's other kinds that refer to the post |
 | `appliedUpdates(interactions, editors)` | The editors' updates, line by line, e.g. to list them under the post |
 
-Parsing and applying update comments is `@nostr-post/core/eventUpdates`.
+Parsing and applying update comments is `@stufftr/core/eventUpdates`.

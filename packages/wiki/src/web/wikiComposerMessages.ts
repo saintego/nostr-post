@@ -1,5 +1,5 @@
 /**
- * User-facing text of <nostr-wiki-composer>. Apps can override any of it with
+ * User-facing text of <str-wiki-composer>. Apps can override any of it with
  * the composer's `messages` property, e.g. from a translation library. Keep it
  * generic: the composer serves every entity type, so examples come from the
  * manifest, not from the text.

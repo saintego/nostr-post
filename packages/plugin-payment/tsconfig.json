@@ -7,11 +7,11 @@
     "useDefineForClassFields": false,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "paths": {
-      "@nostr-post/core/nip19": ["../core/dist/nip19.d.ts"],
-      "@nostr-post/core/types": ["../core/dist/types.d.ts"],
-      "@nostr-post/signer": ["../signer/dist/index.d.ts"],
-      "@nostr-post/plugins/registry": ["../plugins/dist/registry.d.ts"],
-      "@nostr-post/plugins/types": ["../plugins/dist/types.d.ts"]
+      "@stufftr/core/nip19": ["../core/dist/nip19.d.ts"],
+      "@stufftr/core/types": ["../core/dist/types.d.ts"],
+      "@stufftr/signer": ["../signer/dist/index.d.ts"],
+      "@stufftr/plugins/registry": ["../plugins/dist/registry.d.ts"],
+      "@stufftr/plugins/types": ["../plugins/dist/types.d.ts"]
     }
   },
   "include": ["src/**/*"]

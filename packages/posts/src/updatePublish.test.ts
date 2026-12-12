@@ -1,12 +1,12 @@
-import type { DisplayableEvent, NostrPostManifest } from '@nostr-post/core/types';
+import type { DisplayableEvent, NostrPostManifest } from '@stufftr/core/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchLinkedEvents } from './linkedEvents';
 import { publishUpdateComment } from './updatePublish';
 
 const signAndPublish = vi.hoisted(() => vi.fn());
 const fetchEvents = vi.hoisted(() => vi.fn());
-vi.mock('@nostr-post/signer', async (original) => ({
-  ...(await original<typeof import('@nostr-post/signer')>()),
+vi.mock('@stufftr/signer', async (original) => ({
+  ...(await original<typeof import('@stufftr/signer')>()),
   signAndPublish,
   fetchEvents,
 }));

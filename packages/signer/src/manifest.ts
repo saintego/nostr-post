@@ -1,16 +1,17 @@
-import { resolveManifest } from '@nostr-post/core/manifest';
-import type { StoredManifest } from '@nostr-post/core/nip78';
+import { resolveManifest } from '@stufftr/core/manifest';
+import type { StoredManifest } from '@stufftr/core/nip78';
 import {
   eventToManifest,
   MANIFEST_D_TAG_PREFIX,
   manifestATagOf,
+  manifestDTags,
   manifestFitsEvent,
   manifestLabelOf,
   NIP78_KIND,
   parseManifestATag,
   parseManifestDTag,
-} from '@nostr-post/core/nip78';
-import type { NostrPostManifest } from '@nostr-post/core/types';
+} from '@stufftr/core/nip78';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import { fetchEvents } from './fetch';
 
 /**
@@ -67,6 +68,12 @@ const getLatestEvent = <T extends { created_at: number }>(events: T[]): T | unde
   return [...events].sort((left, right) => right.created_at - left.created_at)[0];
 };
 
+/** The d-tags to look a manifest up by: both namespaces (#648), so older manifests are found */
+const dTagsOf = (dTag: string): string[] => {
+  const id = parseManifestDTag(dTag);
+  return id === undefined ? [dTag] : manifestDTags(id);
+};
+
 async function doFetchManifest(
   aTag: string,
   relays?: string[],
@@ -76,7 +83,7 @@ async function doFetchManifest(
   try {
     if (ref?.pubkey) {
       const events = await fetchEvents(
-        { kinds: [NIP78_KIND], authors: [ref.pubkey], '#d': [ref.dTag] },
+        { kinds: [NIP78_KIND], authors: [ref.pubkey], '#d': dTagsOf(ref.dTag) },
         relays
       );
       const latestEvent = getLatestEvent(events);
@@ -84,7 +91,10 @@ async function doFetchManifest(
       if (stored) return stored;
     }
     if (fallbackToD && ref?.dTag) {
-      const events = await fetchEvents({ kinds: [NIP78_KIND], '#d': [ref.dTag], limit: 1 }, relays);
+      const events = await fetchEvents(
+        { kinds: [NIP78_KIND], '#d': dTagsOf(ref.dTag), limit: 1 },
+        relays
+      );
       const latestEvent = getLatestEvent(events);
       if (latestEvent) return storeAndReturn(aTag, latestEvent);
     }
@@ -146,7 +156,7 @@ async function resolveChain(
 
   if (depth >= MAX_INHERITANCE_DEPTH || visitedIds.has(canonicalATag)) {
     console.warn(
-      `[nostr-post] Manifest inheritance stopped at "${canonicalATag}" ` +
+      `[stufftr] Manifest inheritance stopped at "${canonicalATag}" ` +
         `(depth=${depth}, cycle=${visitedIds.has(canonicalATag)}).`
     );
     return { ...stored, manifest: { ...stored.manifest, extends: undefined } };
@@ -164,7 +174,7 @@ async function resolveChain(
 
   if (foundParents.length === 0) {
     console.warn(
-      `[nostr-post] Could not fetch any parent manifests for "${stored.manifest.id}". ` +
+      `[stufftr] Could not fetch any parent manifests for "${stored.manifest.id}". ` +
         'Using child manifest without inheritance.'
     );
     return { ...stored, manifest: { ...stored.manifest, extends: undefined } };
@@ -172,7 +182,7 @@ async function resolveChain(
 
   if (foundParents.length < parentRefs.length) {
     console.warn(
-      `[nostr-post] Some parent manifests could not be fetched for "${stored.manifest.id}".`
+      `[stufftr] Some parent manifests could not be fetched for "${stored.manifest.id}".`
     );
   }
 
@@ -204,7 +214,7 @@ async function resolveChain(
  * `aTag` are deduped. Cycle detection and a depth limit of 10 prevent
  * infinite loops.
  *
- * `extends` accepts either a full NIP-78 a-tag (`"30078:<pubkey>:nostr-post:<id>"`)
+ * `extends` accepts either a full NIP-78 a-tag (`"30078:<pubkey>:stufftr:<id>"`)
  * or a bare manifest ID (author-agnostic d-tag lookup).
  */
 export async function fetchManifestByATag(

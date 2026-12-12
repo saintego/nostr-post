@@ -1,10 +1,10 @@
 /**
- * @nostr-post/web - <nostr-post-feed> Web Component
+ * @stufftr/web - <str-post-feed> Web Component
  *
  * Displays a list of Nostr events
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import {
   buildFeedFilters,
   buildInteractionLoadKey,
@@ -19,13 +19,13 @@ import {
   mergeUniqueEventsById,
   publishReaction,
   type ReplyTarget,
-} from '@nostr-post/posts';
+} from '@stufftr/posts';
 import {
   type FetchFilter,
   fetchEvents,
   fetchManifestByATag,
   type NostrProfile,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';
 import { html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles, NostrPostElement } from './baseComponent';
@@ -39,7 +39,7 @@ import type { SignedEvent } from './signer';
 import './composer';
 import './view';
 
-/** <nostr-post-feed> properties that change what it loads */
+/** <str-post-feed> properties that change what it loads */
 export const FEED_LOAD_PROPERTIES = [
   'authors',
   'kinds',
@@ -57,7 +57,7 @@ export const FEED_LOAD_PROPERTIES = [
   'reactionsEnabled',
 ];
 
-@customElement('nostr-post-feed')
+@customElement('str-post-feed')
 export class NostrPostFeed extends NostrPostElement {
   static styles = [baseStyles, feedStyle];
 
@@ -168,7 +168,7 @@ export class NostrPostFeed extends NostrPostElement {
   filters?: FetchFilter[];
 
   /**
-   * How the posts are laid out, instead of one under another: e.g. @nostr-post/calendar's agenda
+   * How the posts are laid out, instead of one under another: e.g. @stufftr/calendar's agenda
    * puts them under day headings. Gets the threads and what renders one (`renderFeedThread`)
    */
   @property({ attribute: false })
@@ -381,7 +381,7 @@ export class NostrPostFeed extends NostrPostElement {
 
       this.interactionEvents = result.interactionEvents;
       this.profileMap = result.profileMap;
-      this.dispatchCustomEvent('nostr-post-interaction-published', result.signedEvent);
+      this.dispatchCustomEvent('str-post-interaction-published', result.signedEvent);
       this.showStatus(`Published ${reaction} reaction.`);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to publish reaction.';
@@ -408,7 +408,7 @@ export class NostrPostFeed extends NostrPostElement {
       this.interactionEvents = interactionEvents;
       this.profileMap = profileMap;
       this.activeReplyTarget = undefined;
-      this.dispatchCustomEvent('nostr-post-interaction-published', publishedEvents);
+      this.dispatchCustomEvent('str-post-interaction-published', publishedEvents);
       this.showStatus(`Published ${publishedEvents.length} comment event(s).`);
     });
   }
@@ -454,7 +454,7 @@ export class NostrPostFeed extends NostrPostElement {
     const m = this._m;
     // A layout shows its own loading state, keeping the previous posts meanwhile
     if (this.isLoading && !this.layout) {
-      return html`<div class="feed"><div class="loading np-loading">${m.loading}</div></div>`;
+      return html`<div class="feed"><div class="loading str-loading">${m.loading}</div></div>`;
     }
 
     const threads = buildThreads(this.events, this.interactionEvents);
@@ -462,14 +462,14 @@ export class NostrPostFeed extends NostrPostElement {
     const body = this.layout
       ? this.layout(threads, ctx, { loading: this.isLoading })
       : threads.length === 0
-        ? html`<div class="empty np-empty">${m.empty}</div>`
+        ? html`<div class="empty str-empty">${m.empty}</div>`
         : threads.map((thread) => renderFeedThread(thread, ctx));
 
     return html`
       <div class="feed">
         ${
           this.statusMessage
-            ? html`<div class="status np-message np-${this.statusTone}" role="status">${this.statusMessage}</div>`
+            ? html`<div class="status str-message str-${this.statusTone}" role="status">${this.statusMessage}</div>`
             : ''
         }
         ${body}
@@ -480,6 +480,6 @@ export class NostrPostFeed extends NostrPostElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-feed': NostrPostFeed;
+    'str-post-feed': NostrPostFeed;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/list - the list field (`uiPlugin: "list"`)
+ * @stufftr/list - the list field (`uiPlugin: "list"`)
  *
  * A field of a post manifest where the author picks lists; once the post is published,
  * its afterPublish hook saves to them the wiki entity of the field named by
@@ -11,9 +11,9 @@
  * `saveField` the post manifest's own.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { entityManifests } from '@nostr-post/plugins/entities';
-import type { NostrUIPlugin, PostField } from '@nostr-post/plugins/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { entityManifests } from '@stufftr/plugins/entities';
+import type { NostrUIPlugin, PostField } from '@stufftr/plugins/types';
 import {
   entityItems,
   itemForEvent,
@@ -44,7 +44,7 @@ export const listChoices = (value: unknown): ListChoice[] =>
 
 /**
  * The lists to offer first: the entity manifest of `metadata.saveField` (a venue field's
- * `wikiEntity`, a picker's `entityManifest`), resolved by `@nostr-post/wiki`; without
+ * `wikiEntity`, a picker's `entityManifest`), resolved by `@stufftr/wiki`; without
  * `saveField`, the post manifest's own
  */
 export async function fieldPresets(

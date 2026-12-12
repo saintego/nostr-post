@@ -1,4 +1,4 @@
-/** User-facing text of <np-event-data>, with English defaults; apps override it (`messages`) */
+/** User-facing text of <str-event-data>, with English defaults; apps override it (`messages`) */
 export interface EventDataMessages {
   tags: string;
   json: string;

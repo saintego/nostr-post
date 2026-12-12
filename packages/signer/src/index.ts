@@ -1,10 +1,10 @@
 /**
- * @nostr-post/signer - NIP-07 Signing and Relay utilities
+ * @stufftr/signer - NIP-07 Signing and Relay utilities
  *
- * Shared signing/publishing code for @nostr-post/web and @nostr-post/react
+ * Shared signing/publishing code for @stufftr/web and @stufftr/react
  */
 
-import type { UnsignedNostrEvent } from '@nostr-post/core/types';
+import type { UnsignedNostrEvent } from '@stufftr/core/types';
 import { isDryRun, logDryRunEvent } from './dryRun';
 import { captured, type PublishOptions, publishToRelay } from './publishRelay';
 import { withCaptureTags } from './publishSigned';
@@ -33,7 +33,7 @@ declare global {
 }
 
 /** Window event fired when signEvent starts or stops waiting for the signer */
-export const SIGNING_EVENT = 'nostr-post:signing';
+export const SIGNING_EVENT = 'stufftr:signing';
 
 export interface SigningDetail {
   /** Signatures the signer hasn't returned yet; 0 when it's done */
@@ -44,7 +44,7 @@ export interface SigningDetail {
 
 declare global {
   interface WindowEventMap {
-    'nostr-post:signing': CustomEvent<SigningDetail>;
+    'stufftr:signing': CustomEvent<SigningDetail>;
   }
 }
 
@@ -175,7 +175,7 @@ export interface PublishResults {
 }
 
 /** Window event fired while events are being sent to relays, and when the last send ends */
-export const RELAYS_PENDING_EVENT = 'nostr-post:relays-pending';
+export const RELAYS_PENDING_EVENT = 'stufftr:relays-pending';
 
 export interface RelaysPendingDetail {
   /** Relay sends still running, of all events; 0 when every relay answered */
@@ -188,7 +188,7 @@ export interface RelaysPendingDetail {
 
 declare global {
   interface WindowEventMap {
-    'nostr-post:relays-pending': CustomEvent<RelaysPendingDetail>;
+    'stufftr:relays-pending': CustomEvent<RelaysPendingDetail>;
   }
 }
 
@@ -347,6 +347,7 @@ export {
   withRetries,
 } from './upload';
 export { cachedEvents, clearEventCache } from './eventCache';
+export { moveLegacyKeys, renamedKey } from './legacyStorage';
 export {
   addReadSource,
   keepEvent,

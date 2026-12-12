@@ -1,8 +1,8 @@
-# nostr-post Development Guide
+# stufftr Development Guide
 
 ## Project Overview
 
-**nostr-post** is a Plugin + Manifest Architecture for creating and viewing complex Nostr content. It uses layered architecture where different packages handle specific concerns.
+**stufftr** is a Plugin + Manifest Architecture for creating and viewing complex Nostr content. It uses layered architecture where different packages handle specific concerns.
 
 **Tagline:** Manifest-Driven UI Engine for Structured Nostr Content  
 **Status:** All core packages complete ✅
@@ -14,27 +14,27 @@
             (React, Vue, Next.js, etc.)
                       │
      ┌────────────────▼─────────────────┐
-     │ @nostr-post/react                │
+     │ @stufftr/react                │
      │ (Hooks + Components)             │
      │ + Plugin Packages                │
      └────────────────┬─────────────────┘
                       │
      ┌────────────────▼─────────────────┐
-     │ @nostr-post/web                  │
+     │ @stufftr/web                  │
      │ (Lit Web Components)             │
-     │ <nostr-post-composer>            │
-     │ <nostr-post-view>                │
-     │ <nostr-post-feed>                │
+     │ <str-post-composer>            │
+     │ <str-post-view>                │
+     │ <str-post-feed>                │
      └────────────────┬─────────────────┘
                       │
      ┌────────────────▼──────────────────┐
-     │ @nostr-post/signer               │
+     │ @stufftr/signer               │
      │ (NIP-07 signing + relay)         │
-     │ @nostr-post/plugins (registry)   │
+     │ @stufftr/plugins (registry)   │
      └────────────────┬──────────────────┘
                       │
      ┌────────────────▼──────────────────┐
-     │ @nostr-post/core                 │
+     │ @stufftr/core                 │
      │ (Zero Dependencies)              │
      │ Manifest validation              │
      │ Event coordination               │
@@ -46,7 +46,7 @@
 
 ### Core Packages (5)
 
-#### 1. **@nostr-post/core** ✅ (Headless)
+#### 1. **@stufftr/core** ✅ (Headless)
 
 **Location:** `packages/core/`  
 **Status:** Complete - Production ready
@@ -72,7 +72,7 @@
 - ✅ Hashtag auto-extraction from Kind 1 content
 - ✅ NIP-78 event serialization/deserialization
 
-#### 2. **@nostr-post/signer** ✅
+#### 2. **@stufftr/signer** ✅
 
 **Location:** `packages/signer/`  
 **Status:** Complete
@@ -88,7 +88,7 @@
   answering first (the relays still asked), the first answer then the rest (`waitForAll` with a settle
   time; `complete` for reads a write builds on)
 
-#### 3. **@nostr-post/plugins** ✅ (Registry + Types)
+#### 3. **@stufftr/plugins** ✅ (Registry + Types)
 
 **Location:** `packages/plugins/`  
 **Status:** Complete
@@ -102,7 +102,7 @@
 - ✅ Plugin discovery by ID
 - ✅ Auto-registration on import
 
-#### 4. **@nostr-post/web** ✅ (Web Components)
+#### 4. **@stufftr/web** ✅ (Web Components)
 
 **Location:** `packages/web/`  
 **Status:** Complete - Production ready
@@ -111,9 +111,9 @@
 
 **Components:**
 
-- `<nostr-post-composer>` - Form builder with field defaults, excludeFields, readonlyFields, prefill
-- `<nostr-post-view>` - Event viewer with NIP-78 auto-fetch
-- `<nostr-post-feed>` - Event stream with refresh() method
+- `<str-post-composer>` - Form builder with field defaults, excludeFields, readonlyFields, prefill
+- `<str-post-view>` - Event viewer with NIP-78 auto-fetch
+- `<str-post-feed>` - Event stream with refresh() method
 
 **Features:**
 
@@ -125,7 +125,7 @@
 - ✅ Shadow DOM styling
 - ✅ resolveFromTags hook support
 
-#### 5. **@nostr-post/react** ✅ (React Bindings)
+#### 5. **@stufftr/react** ✅ (React Bindings)
 
 **Location:** `packages/react/`  
 **Status:** Complete
@@ -159,8 +159,8 @@ Each plugin package includes: core logic + web component input + web component v
 **Creates:** Rating selection (1-N stars)
 
 **Core:** Converts number to "3/5" format  
-**Input:** <np-stars-input> interactive stars  
-**View:** <np-stars-view> static star display  
+**Input:** <str-stars-input> interactive stars  
+**View:** <str-stars-view> static star display  
 **Tags:** Single ["rating", "3/5"] per field
 
 #### 2. **plugin-geo** ✅
@@ -168,8 +168,8 @@ Each plugin package includes: core logic + web component input + web component v
 **Creates:** Geohash location selection with map
 
 **Core:** Geohash encode/decode (pure JS)  
-**Input:** <np-geo-input> Leaflet map + geohash input  
-**View:** <np-geo-view> location display + links  
+**Input:** <str-geo-input> Leaflet map + geohash input  
+**View:** <str-geo-view> location display + links  
 **Tags:** ["g", "u09tvw"] + NIP-52 prefixes (["g", "u09tv"], etc.)
 
 **Special:** Auto-generates geohash prefix tags for relay filtering
@@ -179,8 +179,8 @@ Each plugin package includes: core logic + web component input + web component v
 **Creates:** Business/POI selection with OSM search
 
 **Core:** Nominatim search + NIP-73 identity tag support  
-**Input:** <np-venue-input> wraps geo, adds search overlay  
-**View:** <np-venue-view> wraps geo view, adds venue UI  
+**Input:** <str-venue-input> wraps geo, adds search overlay  
+**View:** <str-venue-view> wraps geo view, adds venue UI  
 **Tags:** ["g", geohash] + ["i", "osm:node:123"] (our `osm:` namespace) + ["location", address]
 
 **Special Pattern:** Composition - venue wraps geo, doesn't duplicate map logic
@@ -190,8 +190,8 @@ Each plugin package includes: core logic + web component input + web component v
 **Creates:** Photo/video upload with array support
 
 **Core:** Array field support, isImageUrl/isVideoUrl helpers  
-**Input:** <np-media-input> drag-drop, multi-file, URL paste, NIP-98 signed upload; on phones "Take photo" / "Record video" open the camera  
-**View:** <np-media-view> responsive gallery (one photo large; photos open in <np-lightbox> with previous/next, full screen; videos + controls)  
+**Input:** <str-media-input> drag-drop, multi-file, URL paste, NIP-98 signed upload; on phones "Take photo" / "Record video" open the camera  
+**View:** <str-media-view> responsive gallery (one photo large; photos open in <str-lightbox> with previous/next, full screen; videos + controls)  
 **Tags:** Multiple ["r", "https://..."] per field
 
 **Special:** Blossom upload to the user's servers (kind 24242 auth, kind 10063 list), then NIP-98 auth for nostr.build; `imeta` tags (NIP-92)
@@ -201,8 +201,8 @@ Each plugin package includes: core logic + web component input + web component v
 **Creates:** Markdown editor with live preview
 
 **Core:** Markdown validation (plain string passthrough)  
-**Input:** <np-markdown-input>: toolbar, visual editor with a switch to Markdown  
-**View:** <np-markdown-view> HTML rendering  
+**Input:** <str-markdown-input>: toolbar, visual editor with a switch to Markdown  
+**View:** <str-markdown-view> HTML rendering  
 **Tags:** Single content field (usually Kind 30023 target: 'content')
 
 #### 6. **plugin-hashtag** ✅
@@ -210,8 +210,8 @@ Each plugin package includes: core logic + web component input + web component v
 **Creates:** Tag arrays from simple text input
 
 **Core:** Array support, normalizeTag, extractHashtags from content  
-**Input:** <np-hashtag-input> chip editor, Enter/comma adds  
-**View:** <np-hashtag-view> purple pill display  
+**Input:** <str-hashtag-input> chip editor, Enter/comma adds  
+**View:** <str-hashtag-view> purple pill display  
 **Tags:** Multiple ["t", "tag"] per field
 
 **Special:** Auto-extracted from Kind 1 content in coordinator
@@ -324,9 +324,9 @@ pnpm add -D typescript
 
 ```json
 {
-  "name": "@nostr-post/plugins",
+  "name": "@stufftr/plugins",
   "version": "0.1.0",
-  "description": "Framework-agnostic UI plugin system for nostr-post",
+  "description": "Framework-agnostic UI plugin system for stufftr",
   "type": "module",
   "exports": {
     "./stars": {
@@ -380,11 +380,11 @@ pnpm typecheck
   `pnpm test:e2e`. Run the same before pushing.
 - **GitHub Pages** (`.github/workflows/cdn.yml`): every push to `main` deploys `pnpm build:pages`
   (`scripts/build-pages-preview.mjs`: the CDN bundle, every example and the manifest creator) to
-  saintego.github.io/nostr-post/, with `PAGES_BASE_PATH=/nostr-post` for the Next.js apps. PR
+  stufftr-org.github.io/kit/, with `PAGES_BASE_PATH=/kit` for the Next.js apps. PR
   previews (`pr-preview.yml`) deploy the same build at an nsite's root, so a new example added to
   the script shows up in both.
 - **nsite** (`.github/workflows/nsite.yml`): every push to `main` also publishes that build as an
-  named nsite (`nostr-post`, under the `NSITE_SEC` key) and gigs as its own (`gigs`). It and the
+  named nsite (`kit`, under the `NSITE_SEC` key) and gigs as its own (`gigs`). It and the
   previews deploy through the reusable `nsite-deploy.yml`, which other repositories can call
   (packages/cdn/README.md, "Deploying an nsite from another repository").
 - **Dependabot** (`.github/dependabot.yml`): weekly PRs for npm updates of the root and every
@@ -559,7 +559,7 @@ const articleManifest: NostrPostManifest = {
 - [x] Example Next.js app
 - [x] Example React (Vite) app
 
-Open work is tracked in [GitHub Issues](https://github.com/saintego/nostr-post/issues).
+Open work is tracked in [GitHub Issues](https://github.com/stufftr-org/kit/issues).
 
 ## Key Design Decisions
 
@@ -581,7 +581,7 @@ Each decision, with its reason, is an ADR in [`adr/`](adr/README.md) (ADR-0001 t
 
 ## Next Steps
 
-See the open [GitHub Issues](https://github.com/saintego/nostr-post/issues).
+See the open [GitHub Issues](https://github.com/stufftr-org/kit/issues).
 
 ---
 

@@ -1,4 +1,4 @@
-import { sha256Hex } from '@nostr-post/signer';
+import { sha256Hex } from '@stufftr/signer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deploySite } from './deploy';
 import { aggregateHash, isSiteName, siteUrl, snapshotUrl } from './site';

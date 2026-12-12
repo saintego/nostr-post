@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - EventCoordinator
+ * @stufftr/core - EventCoordinator
  *
  * The EventCoordinator takes a Manifest and Form Data, then produces a Bundle
  * of unsigned events with cross-linking tags. This is the heart of the
@@ -44,7 +44,7 @@ export interface CoordinatorConfig {
   tagSerializer?: (value: unknown, field: PostField) => string | undefined;
   /**
    * Optional manifest reference (`a` tag value) to embed in produced events.
-   * Format: "30078:<pubkey>:nostr-post:<manifest-id>"
+   * Format: "30078:<pubkey>:stufftr:<manifest-id>"
    * When set, each event gets an `["a", "<ref>"]` tag so viewers can auto-fetch the manifest.
    */
   manifestRef?: string;

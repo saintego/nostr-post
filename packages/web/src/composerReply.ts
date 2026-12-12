@@ -1,6 +1,6 @@
-/** The composer's reply context panel (the logic is `@nostr-post/posts`' replies) */
+/** The composer's reply context panel (the logic is `@stufftr/posts`' replies) */
 
-import type { ReplyTarget } from '@nostr-post/posts';
+import type { ReplyTarget } from '@stufftr/posts';
 import { html } from 'lit';
 
 export const renderReplyTargetPanel = ({
@@ -15,13 +15,13 @@ export const renderReplyTargetPanel = ({
   const label = readonly ? 'Reply Context' : 'Reply Context (editable)';
 
   return html`
-    <div class="reply-target-panel np-card">
-      <div class="reply-target-title np-label">${label}</div>
+    <div class="reply-target-panel str-card">
+      <div class="reply-target-title str-label">${label}</div>
       <div class="reply-target-grid">
         <label class="reply-target-field">
           <span>Reply to event id</span>
           <input
-            class="np-input"
+            class="str-input"
             part="input"
             type="text"
             .value=${target.replyToEventId ?? ''}
@@ -33,7 +33,7 @@ export const renderReplyTargetPanel = ({
         <label class="reply-target-field">
           <span>Reply to pubkey</span>
           <input
-            class="np-input"
+            class="str-input"
             part="input"
             type="text"
             .value=${target.replyToPubkey ?? ''}
@@ -45,7 +45,7 @@ export const renderReplyTargetPanel = ({
         <label class="reply-target-field">
           <span>Root event id</span>
           <input
-            class="np-input"
+            class="str-input"
             part="input"
             type="text"
             .value=${target.rootEventId ?? ''}
@@ -57,7 +57,7 @@ export const renderReplyTargetPanel = ({
         <label class="reply-target-field">
           <span>Root pubkey</span>
           <input
-            class="np-input"
+            class="str-input"
             part="input"
             type="text"
             .value=${target.rootPubkey ?? ''}

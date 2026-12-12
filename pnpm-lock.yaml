@@ -32,16 +32,16 @@ importers:
 
   examples/basic:
     dependencies:
-      '@nostr-post/chat':
+      '@stufftr/chat':
         specifier: workspace:*
         version: link:../../packages/chat
-      '@nostr-post/chat-marmot':
+      '@stufftr/chat-marmot':
         specifier: workspace:*
         version: link:../../packages/chat-marmot
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../../packages/web
     devDependencies:
@@ -72,64 +72,64 @@ importers:
       '@google/genai':
         specifier: 3.6.1
         version: 3.6.1
-      '@nostr-post/calendar':
+      '@stufftr/calendar':
         specifier: workspace:*
         version: link:../../packages/calendar
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@nostr-post/embed':
+      '@stufftr/embed':
         specifier: workspace:*
         version: link:../../packages/embed
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../../packages/local
-      '@nostr-post/plugin-date':
+      '@stufftr/plugin-date':
         specifier: workspace:*
         version: link:../../packages/plugin-date
-      '@nostr-post/plugin-geo':
+      '@stufftr/plugin-geo':
         specifier: workspace:*
         version: link:../../packages/plugin-geo
-      '@nostr-post/plugin-hashtag':
+      '@stufftr/plugin-hashtag':
         specifier: workspace:*
         version: link:../../packages/plugin-hashtag
-      '@nostr-post/plugin-links':
+      '@stufftr/plugin-links':
         specifier: workspace:*
         version: link:../../packages/plugin-links
-      '@nostr-post/plugin-markdown':
+      '@stufftr/plugin-markdown':
         specifier: workspace:*
         version: link:../../packages/plugin-markdown
-      '@nostr-post/plugin-media':
+      '@stufftr/plugin-media':
         specifier: workspace:*
         version: link:../../packages/plugin-media
-      '@nostr-post/plugin-profile':
+      '@stufftr/plugin-profile':
         specifier: workspace:*
         version: link:../../packages/plugin-profile
-      '@nostr-post/plugin-venue':
+      '@stufftr/plugin-venue':
         specifier: workspace:*
         version: link:../../packages/plugin-venue
-      '@nostr-post/plugin-wiki-entity':
+      '@stufftr/plugin-wiki-entity':
         specifier: workspace:*
         version: link:../../packages/plugin-wiki-entity
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../../packages/plugins
-      '@nostr-post/posts':
+      '@stufftr/posts':
         specifier: workspace:*
         version: link:../../packages/posts
-      '@nostr-post/pwa':
+      '@stufftr/pwa':
         specifier: workspace:*
         version: link:../../packages/pwa
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../../packages/signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../../packages/web
-      '@nostr-post/wiki':
+      '@stufftr/wiki':
         specifier: workspace:*
         version: link:../../packages/wiki
       react:
@@ -157,16 +157,16 @@ importers:
 
   examples/nextjs-demo:
     dependencies:
-      '@nostr-post/chat':
+      '@stufftr/chat':
         specifier: workspace:*
         version: link:../../packages/chat
-      '@nostr-post/chat-marmot':
+      '@stufftr/chat-marmot':
         specifier: workspace:*
         version: link:../../packages/chat-marmot
-      '@nostr-post/react':
+      '@stufftr/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../../packages/web
       '@types/react':
@@ -194,19 +194,19 @@ importers:
 
   examples/react-demo:
     dependencies:
-      '@nostr-post/chat':
+      '@stufftr/chat':
         specifier: workspace:*
         version: link:../../packages/chat
-      '@nostr-post/chat-marmot':
+      '@stufftr/chat-marmot':
         specifier: workspace:*
         version: link:../../packages/chat-marmot
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@nostr-post/react':
+      '@stufftr/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../../packages/web
       react:
@@ -234,23 +234,23 @@ importers:
 
   packages/article:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../web
       lit:
         specifier: ^3.3.3
         version: 3.3.3
     devDependencies:
-      '@nostr-post/plugin-date':
+      '@stufftr/plugin-date':
         specifier: workspace:*
         version: link:../plugin-date
       typescript:
@@ -259,31 +259,31 @@ importers:
 
   packages/calendar:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/list':
+      '@stufftr/list':
         specifier: workspace:*
         version: link:../list
-      '@nostr-post/plugin-date':
+      '@stufftr/plugin-date':
         specifier: workspace:*
         version: link:../plugin-date
-      '@nostr-post/plugin-media':
+      '@stufftr/plugin-media':
         specifier: workspace:*
         version: link:../plugin-media
-      '@nostr-post/plugin-profile':
+      '@stufftr/plugin-profile':
         specifier: workspace:*
         version: link:../plugin-profile
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../web
       lit:
@@ -308,91 +308,91 @@ importers:
       '@evolustr/core':
         specifier: ^0.1.1
         version: 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
-      '@nostr-post/article':
+      '@stufftr/article':
         specifier: workspace:*
         version: link:../article
-      '@nostr-post/calendar':
+      '@stufftr/calendar':
         specifier: workspace:*
         version: link:../calendar
-      '@nostr-post/chat':
+      '@stufftr/chat':
         specifier: workspace:*
         version: link:../chat
-      '@nostr-post/chat-marmot':
+      '@stufftr/chat-marmot':
         specifier: workspace:*
         version: link:../chat-marmot
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/embed':
+      '@stufftr/embed':
         specifier: workspace:*
         version: link:../embed
-      '@nostr-post/list':
+      '@stufftr/list':
         specifier: workspace:*
         version: link:../list
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../local
-      '@nostr-post/nsite':
+      '@stufftr/nsite':
         specifier: workspace:*
         version: link:../nsite
-      '@nostr-post/plugin-date':
+      '@stufftr/plugin-date':
         specifier: workspace:*
         version: link:../plugin-date
-      '@nostr-post/plugin-geo':
+      '@stufftr/plugin-geo':
         specifier: workspace:*
         version: link:../plugin-geo
-      '@nostr-post/plugin-hashtag':
+      '@stufftr/plugin-hashtag':
         specifier: workspace:*
         version: link:../plugin-hashtag
-      '@nostr-post/plugin-links':
+      '@stufftr/plugin-links':
         specifier: workspace:*
         version: link:../plugin-links
-      '@nostr-post/plugin-markdown':
+      '@stufftr/plugin-markdown':
         specifier: workspace:*
         version: link:../plugin-markdown
-      '@nostr-post/plugin-media':
+      '@stufftr/plugin-media':
         specifier: workspace:*
         version: link:../plugin-media
-      '@nostr-post/plugin-payment':
+      '@stufftr/plugin-payment':
         specifier: workspace:*
         version: link:../plugin-payment
-      '@nostr-post/plugin-profile':
+      '@stufftr/plugin-profile':
         specifier: workspace:*
         version: link:../plugin-profile
-      '@nostr-post/plugin-qr':
+      '@stufftr/plugin-qr':
         specifier: workspace:*
         version: link:../plugin-qr
-      '@nostr-post/plugin-reference':
+      '@stufftr/plugin-reference':
         specifier: workspace:*
         version: link:../plugin-reference
-      '@nostr-post/plugin-stars':
+      '@stufftr/plugin-stars':
         specifier: workspace:*
         version: link:../plugin-stars
-      '@nostr-post/plugin-venue':
+      '@stufftr/plugin-venue':
         specifier: workspace:*
         version: link:../plugin-venue
-      '@nostr-post/plugin-wiki-entity':
+      '@stufftr/plugin-wiki-entity':
         specifier: workspace:*
         version: link:../plugin-wiki-entity
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/posts':
+      '@stufftr/posts':
         specifier: workspace:*
         version: link:../posts
-      '@nostr-post/pwa':
+      '@stufftr/pwa':
         specifier: workspace:*
         version: link:../pwa
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../web
-      '@nostr-post/wiki':
+      '@stufftr/wiki':
         specifier: workspace:*
         version: link:../wiki
     devDependencies:
@@ -402,34 +402,34 @@ importers:
 
   packages/chat:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../local
-      '@nostr-post/plugin-links':
+      '@stufftr/plugin-links':
         specifier: workspace:*
         version: link:../plugin-links
-      '@nostr-post/plugin-markdown':
+      '@stufftr/plugin-markdown':
         specifier: workspace:*
         version: link:../plugin-markdown
-      '@nostr-post/plugin-media':
+      '@stufftr/plugin-media':
         specifier: workspace:*
         version: link:../plugin-media
-      '@nostr-post/plugin-profile':
+      '@stufftr/plugin-profile':
         specifier: workspace:*
         version: link:../plugin-profile
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../web
       lit:
@@ -454,13 +454,13 @@ importers:
       '@internet-privacy/marmot-ts':
         specifier: 0.9.0
         version: 0.9.0(nostr-wasm@0.1.0)(typescript@7.0.2)
-      '@nostr-post/chat':
+      '@stufftr/chat':
         specifier: workspace:*
         version: link:../chat
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../local
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
     devDependencies:
@@ -479,40 +479,40 @@ importers:
 
   packages/embed:
     dependencies:
-      '@nostr-post/article':
+      '@stufftr/article':
         specifier: workspace:*
         version: link:../article
-      '@nostr-post/calendar':
+      '@stufftr/calendar':
         specifier: workspace:*
         version: link:../calendar
-      '@nostr-post/chat':
+      '@stufftr/chat':
         specifier: workspace:*
         version: link:../chat
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/list':
+      '@stufftr/list':
         specifier: workspace:*
         version: link:../list
-      '@nostr-post/nsite':
+      '@stufftr/nsite':
         specifier: workspace:*
         version: link:../nsite
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/pwa':
+      '@stufftr/pwa':
         specifier: workspace:*
         version: link:../pwa
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../web
-      '@nostr-post/wiki':
+      '@stufftr/wiki':
         specifier: workspace:*
         version: link:../wiki
       lit:
@@ -528,16 +528,16 @@ importers:
 
   packages/list:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -556,10 +556,10 @@ importers:
 
   packages/local:
     dependencies:
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -581,7 +581,7 @@ importers:
       '@evolustr/core':
         specifier: ^0.1.1
         version: 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
       fake-indexeddb:
@@ -596,10 +596,10 @@ importers:
 
   packages/nsite:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
     devDependencies:
@@ -612,13 +612,13 @@ importers:
 
   packages/plugin-date:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -631,13 +631,13 @@ importers:
 
   packages/plugin-geo:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       leaflet:
@@ -656,10 +656,10 @@ importers:
 
   packages/plugin-hashtag:
     dependencies:
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -672,10 +672,10 @@ importers:
 
   packages/plugin-identifier:
     dependencies:
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
     devDependencies:
@@ -685,16 +685,16 @@ importers:
 
   packages/plugin-links:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugin-qr':
+      '@stufftr/plugin-qr':
         specifier: workspace:*
         version: link:../plugin-qr
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -707,10 +707,10 @@ importers:
 
   packages/plugin-markdown:
     dependencies:
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -729,22 +729,22 @@ importers:
 
   packages/plugin-media:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../local
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/posts':
+      '@stufftr/posts':
         specifier: workspace:*
         version: link:../posts
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -760,19 +760,19 @@ importers:
 
   packages/plugin-payment:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugin-qr':
+      '@stufftr/plugin-qr':
         specifier: workspace:*
         version: link:../plugin-qr
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -785,16 +785,16 @@ importers:
 
   packages/plugin-profile:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -807,10 +807,10 @@ importers:
 
   packages/plugin-qr:
     dependencies:
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -826,13 +826,13 @@ importers:
 
   packages/plugin-reference:
     dependencies:
-      '@nostr-post/plugin-media':
+      '@stufftr/plugin-media':
         specifier: workspace:*
         version: link:../plugin-media
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -848,10 +848,10 @@ importers:
 
   packages/plugin-stars:
     dependencies:
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -864,22 +864,22 @@ importers:
 
   packages/plugin-venue:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugin-geo':
+      '@stufftr/plugin-geo':
         specifier: workspace:*
         version: link:../plugin-geo
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
-      '@nostr-post/wiki':
+      '@stufftr/wiki':
         specifier: workspace:*
         version: link:../wiki
       lit:
@@ -892,19 +892,19 @@ importers:
 
   packages/plugin-wiki-entity:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
-      '@nostr-post/wiki':
+      '@stufftr/wiki':
         specifier: workspace:*
         version: link:../wiki
       lit:
@@ -920,7 +920,7 @@ importers:
 
   packages/plugins:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -930,16 +930,16 @@ importers:
 
   packages/posts:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../local
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
     devDependencies:
@@ -955,13 +955,13 @@ importers:
 
   packages/pwa:
     dependencies:
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../local
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       esbuild:
@@ -986,22 +986,22 @@ importers:
 
   packages/react:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../local
-      '@nostr-post/posts':
+      '@stufftr/posts':
         specifier: workspace:*
         version: link:../posts
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../web
     devDependencies:
@@ -1023,7 +1023,7 @@ importers:
 
   packages/signer:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
       nostr-tools:
@@ -1052,64 +1052,64 @@ importers:
 
   packages/web:
     dependencies:
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/list':
+      '@stufftr/list':
         specifier: workspace:*
         version: link:../list
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../local
-      '@nostr-post/plugin-date':
+      '@stufftr/plugin-date':
         specifier: workspace:*
         version: link:../plugin-date
-      '@nostr-post/plugin-geo':
+      '@stufftr/plugin-geo':
         specifier: workspace:*
         version: link:../plugin-geo
-      '@nostr-post/plugin-hashtag':
+      '@stufftr/plugin-hashtag':
         specifier: workspace:*
         version: link:../plugin-hashtag
-      '@nostr-post/plugin-identifier':
+      '@stufftr/plugin-identifier':
         specifier: workspace:*
         version: link:../plugin-identifier
-      '@nostr-post/plugin-links':
+      '@stufftr/plugin-links':
         specifier: workspace:*
         version: link:../plugin-links
-      '@nostr-post/plugin-markdown':
+      '@stufftr/plugin-markdown':
         specifier: workspace:*
         version: link:../plugin-markdown
-      '@nostr-post/plugin-media':
+      '@stufftr/plugin-media':
         specifier: workspace:*
         version: link:../plugin-media
-      '@nostr-post/plugin-payment':
+      '@stufftr/plugin-payment':
         specifier: workspace:*
         version: link:../plugin-payment
-      '@nostr-post/plugin-profile':
+      '@stufftr/plugin-profile':
         specifier: workspace:*
         version: link:../plugin-profile
-      '@nostr-post/plugin-qr':
+      '@stufftr/plugin-qr':
         specifier: workspace:*
         version: link:../plugin-qr
-      '@nostr-post/plugin-reference':
+      '@stufftr/plugin-reference':
         specifier: workspace:*
         version: link:../plugin-reference
-      '@nostr-post/plugin-stars':
+      '@stufftr/plugin-stars':
         specifier: workspace:*
         version: link:../plugin-stars
-      '@nostr-post/plugin-venue':
+      '@stufftr/plugin-venue':
         specifier: workspace:*
         version: link:../plugin-venue
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/posts':
+      '@stufftr/posts':
         specifier: workspace:*
         version: link:../posts
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -1125,22 +1125,22 @@ importers:
       '@djot/djot':
         specifier: ^0.3.2
         version: 0.3.2
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../core
-      '@nostr-post/plugin-media':
+      '@stufftr/plugin-media':
         specifier: workspace:*
         version: link:../plugin-media
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../plugins
-      '@nostr-post/posts':
+      '@stufftr/posts':
         specifier: workspace:*
         version: link:../posts
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../ui
       lit:
@@ -1174,67 +1174,67 @@ importers:
       '@evolustr/core':
         specifier: ^0.1.1
         version: 0.1.1(nostr-wasm@0.1.0)(typescript@7.0.2)
-      '@nostr-post/article':
+      '@stufftr/article':
         specifier: workspace:*
         version: link:../../packages/article
-      '@nostr-post/calendar':
+      '@stufftr/calendar':
         specifier: workspace:*
         version: link:../../packages/calendar
-      '@nostr-post/core':
+      '@stufftr/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@nostr-post/embed':
+      '@stufftr/embed':
         specifier: workspace:*
         version: link:../../packages/embed
-      '@nostr-post/list':
+      '@stufftr/list':
         specifier: workspace:*
         version: link:../../packages/list
-      '@nostr-post/local':
+      '@stufftr/local':
         specifier: workspace:*
         version: link:../../packages/local
-      '@nostr-post/plugin-geo':
+      '@stufftr/plugin-geo':
         specifier: workspace:*
         version: link:../../packages/plugin-geo
-      '@nostr-post/plugin-hashtag':
+      '@stufftr/plugin-hashtag':
         specifier: workspace:*
         version: link:../../packages/plugin-hashtag
-      '@nostr-post/plugin-identifier':
+      '@stufftr/plugin-identifier':
         specifier: workspace:*
         version: link:../../packages/plugin-identifier
-      '@nostr-post/plugin-markdown':
+      '@stufftr/plugin-markdown':
         specifier: workspace:*
         version: link:../../packages/plugin-markdown
-      '@nostr-post/plugin-media':
+      '@stufftr/plugin-media':
         specifier: workspace:*
         version: link:../../packages/plugin-media
-      '@nostr-post/plugin-reference':
+      '@stufftr/plugin-reference':
         specifier: workspace:*
         version: link:../../packages/plugin-reference
-      '@nostr-post/plugin-stars':
+      '@stufftr/plugin-stars':
         specifier: workspace:*
         version: link:../../packages/plugin-stars
-      '@nostr-post/plugin-venue':
+      '@stufftr/plugin-venue':
         specifier: workspace:*
         version: link:../../packages/plugin-venue
-      '@nostr-post/plugin-wiki-entity':
+      '@stufftr/plugin-wiki-entity':
         specifier: workspace:*
         version: link:../../packages/plugin-wiki-entity
-      '@nostr-post/plugins':
+      '@stufftr/plugins':
         specifier: workspace:*
         version: link:../../packages/plugins
-      '@nostr-post/react':
+      '@stufftr/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@nostr-post/signer':
+      '@stufftr/signer':
         specifier: workspace:*
         version: link:../../packages/signer
-      '@nostr-post/ui':
+      '@stufftr/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@nostr-post/web':
+      '@stufftr/web':
         specifier: workspace:*
         version: link:../../packages/web
-      '@nostr-post/wiki':
+      '@stufftr/wiki':
         specifier: workspace:*
         version: link:../../packages/wiki
       '@types/react':

@@ -1,12 +1,12 @@
 /**
- * @nostr-post/calendar - An event as an agenda row
+ * @stufftr/calendar - An event as an agenda row
  *
  * What a compact agenda row shows of an event: its title, when on the day being listed, where,
  * and its topics. Plain values from the tags, so a long agenda stays cheap (the full event view
  * opens on demand). No DOM dependencies.
  */
 
-import { defaultTimeZone, unixToWall } from '@nostr-post/plugin-date';
+import { defaultTimeZone, unixToWall } from '@stufftr/plugin-date';
 import { type CalendarEventLike, eventTiming } from './agenda';
 
 export interface AgendaItem {

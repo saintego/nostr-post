@@ -67,7 +67,7 @@ describe('app shell', () => {
       shellFiles(['index.html', 'assets/a.js', 'assets/a.js.map', 'sw.js', 'manifest.webmanifest'])
     ).toEqual(['assets/a.js', 'index.html']);
     expect(precachePlan(['index.html'], 'abc', 'gigs')).toEqual({
-      cacheName: 'nostr-post-pwa:gigs:abc',
+      cacheName: 'stufftr-pwa:gigs:abc',
       urls: ['./', 'index.html'],
     });
   });

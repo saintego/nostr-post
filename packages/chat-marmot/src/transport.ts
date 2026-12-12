@@ -22,9 +22,9 @@ import type {
   Rumor,
   TransportContext,
   TransportSession,
-} from '@nostr-post/chat';
-import { fail, ok, type Result } from '@nostr-post/local';
-import { DEFAULT_RELAYS, type SignedEvent } from '@nostr-post/signer';
+} from '@stufftr/chat';
+import { fail, ok, type Result } from '@stufftr/local';
+import { DEFAULT_RELAYS, type SignedEvent } from '@stufftr/signer';
 import { deviceLinks, isAdmin, leaveGroup } from './deviceLinks';
 import { allowSeveralDevices } from './devices';
 import { groupFiles } from './files';
@@ -212,7 +212,7 @@ export function marmotTransport(options: MarmotOptions = {}): ChatTransport {
       })
     );
     if (options.exclusive) {
-      const release = options.exclusive(`nostr-post-marmot:${context.pubkey}`, run);
+      const release = options.exclusive(`stufftr-marmot:${context.pubkey}`, run);
       if (release) stops.push(release);
     } else await run();
 

@@ -1,4 +1,4 @@
-import { type FetchFilter, matchesFilter, type SignedEvent } from '@nostr-post/signer';
+import { type FetchFilter, matchesFilter, type SignedEvent } from '@stufftr/signer';
 import { describe, expect, it } from 'vitest';
 import { memoryCacheBackend } from './cacheBackend';
 import { cacheStore } from './cacheStore';

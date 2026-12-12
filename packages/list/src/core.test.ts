@@ -106,17 +106,17 @@ describe('items', () => {
 
 describe('new and deleted lists', () => {
   it('makes the d-tag from the title, the same for the same title', () => {
-    expect(newSetDTag('Want to go!', 'x1y2')).toBe('nostr-post:want-to-go');
-    expect(newSetDTag('Bières', 'x1')).toBe('nostr-post:bieres');
+    expect(newSetDTag('Want to go!', 'x1y2')).toBe('stufftr:want-to-go');
+    expect(newSetDTag('Bières', 'x1')).toBe('stufftr:bieres');
     // Like the shared preset of that name
-    expect(newSetDTag('Favourites', 'x1')).toBe('nostr-post:favourites');
-    expect(newSetDTag('!!!', 'x1')).toBe('nostr-post:x1');
+    expect(newSetDTag('Favourites', 'x1')).toBe('stufftr:favourites');
+    expect(newSetDTag('!!!', 'x1')).toBe('stufftr:x1');
   });
 
   it('finds a list by title and tells the type of manifest lists', () => {
-    const liked = parseList(set('nostr-post:beer:liked', 1, [['title', 'Liked']]));
+    const liked = parseList(set('stufftr:beer:liked', 1, [['title', 'Liked']]));
     expect(liked && listTypeOf(liked)).toBe('beer');
-    expect(listTypeOf({ dTag: 'nostr-post:liked' })).toBeUndefined();
+    expect(listTypeOf({ dTag: 'stufftr:liked' })).toBeUndefined();
     expect(listWithTitle([{ title: 'Liked ' }], 'liked')).toEqual({ title: 'Liked ' });
   });
 
@@ -178,31 +178,42 @@ describe('presets and saved things', () => {
     [
       { id: 'want-to-go', label: 'Want to go' },
       { id: 'visited', label: 'Visited' },
-      { id: 'favourites', label: 'Favourites', dTag: 'nostr-post:favourites' },
+      { id: 'favourites', label: 'Favourites', dTag: 'stufftr:favourites' },
     ],
     'venue'
   );
 
   it("names a preset's list by type and id, unless it has a fixed d-tag", () => {
     expect(presets.map((p) => p.dTag)).toEqual([
-      'nostr-post:venue:want-to-go',
-      'nostr-post:venue:visited',
-      'nostr-post:favourites',
+      'stufftr:venue:want-to-go',
+      'stufftr:venue:visited',
+      'stufftr:favourites',
     ]);
   });
 
   it('puts the preset lists first, unpublished ones for those the user has not got', () => {
-    const visited = parseList(set('nostr-post:venue:visited', 5));
+    const visited = parseList(set('stufftr:venue:visited', 5));
     const other = parseList(set('pubs', 5));
     if (!visited || !other) throw new Error('parse');
     const lists = withPresets([other, visited], presets, 'me');
     expect(lists.map((l) => [l.address, l.title, l.createdAt])).toEqual([
-      ['30003:me:nostr-post:venue:want-to-go', 'Want to go', 0],
+      ['30003:me:stufftr:venue:want-to-go', 'Want to go', 0],
       // The user's own copy, with its own title
-      ['30003:me:nostr-post:venue:visited', 'NOSTR-POST:VENUE:VISITED', 5],
-      ['30003:me:nostr-post:favourites', 'Favourites', 0],
+      ['30003:me:stufftr:venue:visited', 'STUFFTR:VENUE:VISITED', 5],
+      ['30003:me:stufftr:favourites', 'Favourites', 0],
       ['30003:me:pubs', 'PUBS', 5],
     ]);
+  });
+
+  it("uses the user's list from before the rename (#648) when there is no new one", () => {
+    const old = parseList(set('nostr-post:venue:visited', 5));
+    const renamed = parseList(set('stufftr:venue:visited', 6));
+    if (!old || !renamed) throw new Error('parse');
+    const visited = (lists: NonNullable<typeof old>[]) =>
+      withPresets(lists, presets, 'me').find((l) => l.title?.endsWith('VISITED'))?.address;
+    expect(visited([old])).toBe('30003:me:nostr-post:venue:visited');
+    expect(visited([old, renamed])).toBe('30003:me:stufftr:venue:visited');
+    expect(listTypeOf({ dTag: 'nostr-post:beer:liked' })).toBe('beer');
   });
 
   it('makes an unpublished list from an address', () => {

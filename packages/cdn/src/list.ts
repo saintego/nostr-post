@@ -1,10 +1,10 @@
 /**
- * @nostr-post/cdn - list: NIP-51 bookmark lists (<np-list-save>, <np-list-view>).
+ * @stufftr/cdn - list: NIP-51 bookmark lists (<str-list-save>, <str-list-view>).
  */
 
-import '@nostr-post/list/web';
+import '@stufftr/list/web';
 
-// Bookmark lists (NIP-51): <np-list-save> and <np-list-view>, and the functions behind them
+// Bookmark lists (NIP-51): <str-list-save> and <str-list-view>, and the functions behind them
 export {
   addToList,
   BOOKMARK_LISTS,
@@ -21,4 +21,4 @@ export {
   removeFromList,
   // The list field (uiPlugin "list"): what it saves after publishing
   saveToChoices,
-} from '@nostr-post/list';
+} from '@stufftr/list';

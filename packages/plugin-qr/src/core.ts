@@ -1,12 +1,12 @@
 /**
- * @nostr-post/plugin-qr - Core
+ * @stufftr/plugin-qr - Core
  *
  * The `qr` field plugin: a field whose value is text to show as a QR code (a `lightning:` or
  * `bitcoin:` URI, a `nostr:` link, a web link); `metadata.multiple` for several. Validation
  * checks that each fits in a QR code. No DOM dependencies.
  */
 
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 import { qrMatrix } from './qr';
 
 /** The texts of a field's value: one or a list, empty ones left out */

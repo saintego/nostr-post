@@ -1,8 +1,8 @@
 # Manifest Creator Tool
 
-A visual tool for creating and testing nostr-post manifests.
+A visual tool for creating and testing stufftr manifests.
 
-**🌐 Live Demo:** https://saintego.github.io/nostr-post/manifest-creator/
+**🌐 Live Demo:** https://stufftr-org.github.io/kit/manifest-creator/
 
 ## Features
 
@@ -25,7 +25,7 @@ A visual tool for creating and testing nostr-post manifests.
   versions and find its reviews
 - 🌗 Light, dark or the system's theme (header switch), for the page and every component in it
 - 🔗 Embed panel: the post type as a snippet for any website, or as a page to share
-- 🖌️ Theme and styling panel: try the three levels of customization of `@nostr-post/ui` live on
+- 🖌️ Theme and styling panel: try the three levels of customization of `@stufftr/ui` live on
   the previews (tokens, `::part()` rules, `registerStyles` overrides, unstyled components), copy
   the CSS, and see every shared primitive in light and dark
 - 🗂️ Sections editor (`sections`): what the page of an event made with the manifest lists, e.g. its
@@ -36,7 +36,7 @@ A visual tool for creating and testing nostr-post manifests.
 
 ### Online
 
-Visit the live demo at https://saintego.github.io/nostr-post/manifest-creator/
+Visit the live demo at https://stufftr-org.github.io/kit/manifest-creator/
 
 ### Local Development
 
@@ -139,12 +139,12 @@ The tool includes example manifests for:
 
 ## Integration
 
-Export your manifest and use it with `@nostr-post/web`:
+Export your manifest and use it with `@stufftr/web`:
 
 ```html
-<nostr-post-composer></nostr-post-composer>
+<str-post-composer></str-post-composer>
 <script>
-  const composer = document.querySelector("nostr-post-composer");
+  const composer = document.querySelector("str-post-composer");
   composer.manifest = yourManifestJson;
 </script>
 ```

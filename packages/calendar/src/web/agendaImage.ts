@@ -1,12 +1,12 @@
 /**
- * @nostr-post/calendar/web - An agenda as an image
+ * @stufftr/calendar/web - An agenda as an image
  *
  * Draws an `agendaSummary` on a canvas, e.g. "this week's gigs" for a story or a chat: a title,
  * the dates, the events day by day, and a footer (where to see it all). Portrait 1080×1350 by
- * default; light or dark with the design tokens (`resolveTokens` of @nostr-post/ui).
+ * default; light or dark with the design tokens (`resolveTokens` of @stufftr/ui).
  */
 
-import { type ResolvedTokens, resolveTokens } from '@nostr-post/ui';
+import { type ResolvedTokens, resolveTokens } from '@stufftr/ui';
 import type { AgendaSummary } from '../agendaShare';
 
 export interface AgendaImageOptions {

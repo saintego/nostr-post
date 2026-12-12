@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-hashtag - Core
+ * @stufftr/plugin-hashtag - Core
  *
  * Hashtag chip input plugin: validation, serialization, normalization.
  * Stores as an array of strings. The coordinator maps each entry
@@ -8,7 +8,7 @@
  * No DOM dependencies — safe for SSR/Node.
  */
 
-import type { NostrUIPlugin, PostField, Result, ValidationError } from '@nostr-post/plugins/types';
+import type { NostrUIPlugin, PostField, Result, ValidationError } from '@stufftr/plugins/types';
 
 export interface HashtagPluginConfig {
   /** Maximum number of hashtags allowed. Default: 20 */

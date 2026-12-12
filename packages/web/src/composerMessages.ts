@@ -1,9 +1,9 @@
 /**
- * User-facing text of <nostr-post-composer>'s submit area, with English defaults.
+ * User-facing text of <str-post-composer>'s submit area, with English defaults.
  * Apps override any of it through the composer's `messages` property (e.g. translations).
  */
 
-import { DEFAULT_PUBLISH_MESSAGES, type PublishMessages } from '@nostr-post/posts';
+import { DEFAULT_PUBLISH_MESSAGES, type PublishMessages } from '@stufftr/posts';
 import { type CompletionMessages, DEFAULT_COMPLETION_MESSAGES } from './completionMessages';
 
 export interface ComposerMessages extends PublishMessages, CompletionMessages {

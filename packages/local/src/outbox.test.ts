@@ -1,5 +1,5 @@
-import type { NostrTag } from '@nostr-post/core/types';
-import type { SignedEntry, SignedEvent } from '@nostr-post/signer';
+import type { NostrTag } from '@stufftr/core/types';
+import type { SignedEntry, SignedEvent } from '@stufftr/signer';
 import { describe, expect, it, vi } from 'vitest';
 import {
   capturedEntries,
@@ -256,7 +256,7 @@ describe('createOutbox', () => {
 describe('captureEvents', () => {
   it('collects what a publish would send, not sending it', async () => {
     const { captureEvents } = await import('./capture');
-    const { publishToRelays, publishToRelay } = await import('@nostr-post/signer');
+    const { publishToRelays, publishToRelay } = await import('@stufftr/signer');
     const { result, events } = await captureEvents(async () => {
       await publishToRelay(event('page'), 'wss://r1');
       await publishToRelays(event('post'), ['wss://r1', 'wss://r2']);

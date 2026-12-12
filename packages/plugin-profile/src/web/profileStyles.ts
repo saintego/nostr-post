@@ -3,7 +3,7 @@ import { css } from 'lit';
 export const profileStyles = css`
   :host {
     display: block;
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
   }
 
   .people {
@@ -21,16 +21,16 @@ export const profileStyles = css`
   .avatar {
     width: 1.75rem;
     height: 1.75rem;
-    background: var(--np-color-surface-container-highest);
+    background: var(--str-color-surface-container-highest);
   }
 
   .name {
     font-weight: 500;
-    color: var(--np-color-on-surface);
+    color: var(--str-color-on-surface);
   }
 
   .role {
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
 
   .role-input {
@@ -76,19 +76,19 @@ export const profileStyles = css`
   }
 
   .detail {
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
   }
 
   .mark {
     flex: none;
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-xs);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-xs);
   }
 
 
   .note {
     padding: 0.375rem 0.5rem;
-    color: var(--np-color-on-surface-variant);
+    color: var(--str-color-on-surface-variant);
   }
 `;

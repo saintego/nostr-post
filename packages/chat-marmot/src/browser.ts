@@ -1,5 +1,6 @@
-/** @nostr-post/chat-marmot/browser - Groups kept in IndexedDB, and used by one tab at a time */
+/** @stufftr/chat-marmot/browser - Groups kept in IndexedDB, and used by one tab at a time */
 
+import { moveLegacyDatabase } from '@stufftr/local/browser';
 import type { KeyValueStore, MarmotStorage } from './storage';
 
 const request = <T>(req: IDBRequest<T>): Promise<T> =>
@@ -10,7 +11,8 @@ const request = <T>(req: IDBRequest<T>): Promise<T> =>
 
 const VALUES = 'values';
 
-const openDb = (name: string): Promise<IDBDatabase> => {
+const openDb = async (name: string): Promise<IDBDatabase> => {
+  await moveLegacyDatabase(name);
   const req = indexedDB.open(name, 1);
   req.onupgradeneeded = () => {
     req.result.createObjectStore(VALUES);
@@ -22,7 +24,7 @@ const openDb = (name: string): Promise<IDBDatabase> => {
 export function indexedDbMarmotStorage(pubkey: string): MarmotStorage {
   let db: Promise<IDBDatabase> | undefined;
   const values = async (mode: IDBTransactionMode) => {
-    db ??= openDb(`nostr-post-marmot:${pubkey}`);
+    db ??= openDb(`stufftr-marmot:${pubkey}`);
     return (await db).transaction(VALUES, mode).objectStore(VALUES);
   };
   return <T>(name: string): KeyValueStore<T> => {

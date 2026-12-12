@@ -1,4 +1,4 @@
-import { setKnownPublicKey } from '@nostr-post/signer';
+import { setKnownPublicKey } from '@stufftr/signer';
 import { afterEach, describe, expect, it } from 'vitest';
 import { type SignedIn, watchSignIn, whoIsSignedIn } from './signIn';
 

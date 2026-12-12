@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-wiki-entity - Web Component
+ * @stufftr/plugin-wiki-entity - Web Component
  *
  * <wiki-entity-picker> — search-as-you-type selector for NIP-54 wiki entities.
  *
@@ -7,11 +7,11 @@
  *   1. User types a query into the search box
  *   2. After minSearchLength chars, queries relays for matching 30818 events
  *   3. Results are displayed; user picks one
- *   4. On selection: runs resolver → creates WikiEntityData → dispatches 'np-value-changed'
+ *   4. On selection: runs resolver → creates WikiEntityData → dispatches 'str-value-changed'
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import './entityView';
 import './pagePublish';
 import {
@@ -19,13 +19,13 @@ import {
   defaultResolver,
   entityCreatorFor,
   resolveEntityManifest,
-} from '@nostr-post/wiki';
-import type { CreatedEntity, WikiEvent } from '@nostr-post/wiki';
+} from '@stufftr/wiki';
+import type { CreatedEntity, WikiEvent } from '@stufftr/wiki';
 import { html, nothing } from 'lit';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { customElement, property, state } from 'lit/decorators.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
-import '@nostr-post/wiki/web';
+import '@stufftr/wiki/web';
 import {
   type EntityTypeAffixes,
   type WikiEntityData,
@@ -53,8 +53,8 @@ import { type EntitySearchResult, searchEntities } from './search';
 import { pickerStyles } from './webStyles';
 
 @customElement('wiki-entity-picker')
-export class WikiEntityPicker extends NpElement {
-  static override styles = [...npStyles, pickerStyles];
+export class WikiEntityPicker extends StrElement {
+  static override styles = [...strStyles, pickerStyles];
   /** One entity, or a list with `metadata.multiple` */
   @property({ attribute: false })
   value?: WikiEntityData | WikiEntityData[];
@@ -100,7 +100,7 @@ export class WikiEntityPicker extends NpElement {
   private _emit(value: WikiEntityData | WikiEntityData[] | undefined): void {
     this.value = value;
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', { detail: { value }, bubbles: true, composed: true })
+      new CustomEvent('str-value-changed', { detail: { value }, bubbles: true, composed: true })
     );
   }
 
@@ -332,13 +332,13 @@ export class WikiEntityPicker extends NpElement {
             @wiki-entity-created=${(e: CustomEvent<CreatedEntity>) => this._onEntityCreated(e)}
           ></${unsafeStatic(creating.creatorTag)}>`
         : html`
-        <nostr-wiki-composer
+        <str-wiki-composer
           .manifest=${creating.manifest}
           .prefill=${creating.prefill}
           .relays=${this._relays}
           .messages=${{ publish: this._m.addWithPost }}
-          @nostr-wiki-submit=${(e: CustomEvent<PageForm>) => this._onPageFilled(e)}
-        ></nostr-wiki-composer>
+          @str-wiki-submit=${(e: CustomEvent<PageForm>) => this._onPageFilled(e)}
+        ></str-wiki-composer>
       `,
       () => {
         this._creating = undefined;
@@ -350,18 +350,18 @@ export class WikiEntityPicker extends NpElement {
   private _renderPreview() {
     const dTag = this._previewDTag;
     if (!dTag) return nothing;
-    // Unknown types: <nostr-wiki-view> shows the article text (STANDARD_WIKI_MANIFEST)
+    // Unknown types: <str-wiki-view> shows the article text (STANDARD_WIKI_MANIFEST)
     const manifest = getEntityManifest(this._config.entityManifest);
     // A picked entity whose page was found automatically: the user says whether it's theirs
     const found = this._picked.find((e) => !e.unlinked && e.dTag === dTag);
     return this._renderModal(
       dTag,
       html`
-        <nostr-wiki-view
+        <str-wiki-view
           .manifest=${manifest}
           .entityId=${dTag}
           .relays=${this._relays}
-        ></nostr-wiki-view>
+        ></str-wiki-view>
         ${renderMatchActions(found, {
           messages: this._m,
           onConfirm: () => found && this._settleMatch(found, confirmMatch(found)),
@@ -391,7 +391,7 @@ export class WikiEntityPicker extends NpElement {
     return html`
       <button
         type="button"
-        class="preview-btn np-icon-button" part="button"
+        class="preview-btn str-icon-button" part="button"
         title=${this._m.preview}
         aria-label=${this._m.previewLabel(dTag)}
         @click=${open}
@@ -452,7 +452,7 @@ export class WikiEntityPicker extends NpElement {
       <div class="picker">
         ${picked.filter(isShown).map((entity) => this._renderPicked(entity))}
         <input
-          class="np-input" part="input"
+          class="str-input" part="input"
           type="search"
           placeholder=${this._m.searchPlaceholder}
           .value=${this._query}
@@ -463,7 +463,7 @@ export class WikiEntityPicker extends NpElement {
         ${
           showDropdown
             ? html`
-              <div class="dropdown np-menu" part="menu" role="listbox">
+              <div class="dropdown str-menu" part="menu" role="listbox">
                 ${this._searching ? html`<div class="status-row">${this._m.searching}</div>` : nothing}
                 ${this._results.map((result) => this._renderResult(result))}
                 ${
@@ -485,8 +485,8 @@ export class WikiEntityPicker extends NpElement {
 // Register plugin and set its elements: the input, the view, and the pages to create
 const tagNames = {
   inputTagName: 'wiki-entity-picker',
-  viewTagName: 'np-wiki-entity-view',
-  publishSummaryTagName: 'np-wiki-entity-publish',
+  viewTagName: 'str-wiki-entity-view',
+  publishSummaryTagName: 'str-wiki-entity-publish',
 };
 const entry = pluginRegistry.get('wiki-entity-picker');
 if (entry) Object.assign(entry, tagNames);

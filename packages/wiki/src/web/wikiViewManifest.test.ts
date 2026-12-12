@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { registerEventAction } from '@nostr-post/plugins/entities';
+import { registerEventAction } from '@stufftr/plugins/entities';
 import { describe, expect, it, vi } from 'vitest';
 import { registerEntityManifest } from '../registry';
 import './wikiView';
@@ -23,7 +23,7 @@ class EmptyRelay {
 
 const text = (el: Element) => el.shadowRoot?.textContent?.replace(/\s+/g, ' ') ?? '';
 
-describe('<nostr-wiki-view> without a manifest', () => {
+describe('<str-wiki-view> without a manifest', () => {
   it('formats a page with the manifest its label names (registered by the app)', async () => {
     vi.stubGlobal('WebSocket', EmptyRelay);
     registerEntityManifest({
@@ -39,7 +39,7 @@ describe('<nostr-wiki-view> without a manifest', () => {
         },
       ],
     });
-    const view = document.createElement('nostr-wiki-view') as HTMLElement & {
+    const view = document.createElement('str-wiki-view') as HTMLElement & {
       event: unknown;
       updateComplete: Promise<boolean>;
     };
@@ -62,7 +62,7 @@ describe('<nostr-wiki-view> without a manifest', () => {
   });
 });
 
-describe('<nostr-wiki-view> entity actions', () => {
+describe('<str-wiki-view> entity actions', () => {
   it("shows plugins' controls for the entity type, with the shown version's address", async () => {
     vi.stubGlobal('WebSocket', EmptyRelay);
     customElements.define(
@@ -75,7 +75,7 @@ describe('<nostr-wiki-view> entity actions', () => {
       tagName: 'test-save-action',
       matches: (manifest) => manifest.id === 'listed-entity-test',
     });
-    const view = document.createElement('nostr-wiki-view') as HTMLElement & {
+    const view = document.createElement('str-wiki-view') as HTMLElement & {
       event: unknown;
       manifest: unknown;
       updateComplete: Promise<boolean>;

@@ -1,7 +1,7 @@
 /**
- * @nostr-post/plugins - A manifest's form data as JSON, with the field plugins
+ * @stufftr/plugins - A manifest's form data as JSON, with the field plugins
  *
- * `@nostr-post/core/formJson` with the registered plugins: each plugin describes its field's
+ * `@stufftr/core/formJson` with the registered plugins: each plugin describes its field's
  * value (`jsonSchema`) and turns the JSON's value into the field's (`parseJson`). E.g. an AI's
  * structured output about a post becomes a composer's prefill.
  */
@@ -11,8 +11,8 @@ import {
   parseFormJson as coreParseFormJson,
   type FormJson,
   type JsonSchema,
-} from '@nostr-post/core/formJson';
-import type { NostrPostManifest, Result } from '@nostr-post/core/types';
+} from '@stufftr/core/formJson';
+import type { NostrPostManifest, Result } from '@stufftr/core/types';
 import { pluginRegistry } from './registry';
 import type { FormJsonSuggestion, NostrUIPlugin } from './types';
 

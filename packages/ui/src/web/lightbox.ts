@@ -1,7 +1,7 @@
 /**
- * <np-lightbox>: photos and videos opened large, one at a time, with previous and next
+ * <str-lightbox>: photos and videos opened large, one at a time, with previous and next
  * (buttons, arrow keys, swiping), "3 / 12", full screen and close. `.slides` are what it shows;
- * `open(index)` opens it. Used by plugin-media's <np-media-gallery> and <np-media-view> (a post's
+ * `open(index)` opens it. Used by plugin-media's <str-media-gallery> and <str-media-view> (a post's
  * photos, e.g. an event's image); apps can use it for their own pictures.
  */
 
@@ -10,8 +10,8 @@ import { customElement, property, query, state } from 'lit/decorators.js';
 import { slideIndex } from '../slides';
 import { DEFAULT_LIGHTBOX_MESSAGES, type LightboxMessages } from './lightboxMessages';
 import { lightboxStyles } from './lightboxStyles';
-import { NpElement } from './npElement';
-import { npStyles } from './styles';
+import { StrElement } from './strElement';
+import { strStyles } from './styles';
 
 export { DEFAULT_LIGHTBOX_MESSAGES, type LightboxMessages } from './lightboxMessages';
 
@@ -29,9 +29,9 @@ export interface LightboxSlide {
 /** Horizontal distance (px) a swipe needs to change the slide */
 const SWIPE_PX = 40;
 
-@customElement('np-lightbox')
-export class NpLightbox extends NpElement {
-  static override styles = [...npStyles, lightboxStyles];
+@customElement('str-lightbox')
+export class StrLightbox extends StrElement {
+  static override styles = [...strStyles, lightboxStyles];
 
   @property({ attribute: false }) slides: LightboxSlide[] = [];
   @property({ attribute: false }) messages?: Partial<LightboxMessages>;
@@ -94,7 +94,7 @@ export class NpLightbox extends NpElement {
     const slide = this._index === undefined ? undefined : this.slides[this._index];
     const several = this.slides.length > 1;
     return html`<dialog
-      class="np-dialog"
+      class="str-dialog"
       part="dialog"
       aria-label=${m.label}
       @close=${() => {
@@ -113,8 +113,8 @@ export class NpLightbox extends NpElement {
                 ${this._renderSlide(slide)}
                 ${
                   several
-                    ? html`<button type="button" class="nav prev np-icon-button" part="button" aria-label=${m.previous} @click=${() => this._go(-1)}>‹</button>
-                      <button type="button" class="nav next np-icon-button" part="button" aria-label=${m.next} @click=${() => this._go(1)}>›</button>`
+                    ? html`<button type="button" class="nav prev str-icon-button" part="button" aria-label=${m.previous} @click=${() => this._go(-1)}>‹</button>
+                      <button type="button" class="nav next str-icon-button" part="button" aria-label=${m.next} @click=${() => this._go(1)}>›</button>`
                     : nothing
                 }
               </div>
@@ -122,14 +122,14 @@ export class NpLightbox extends NpElement {
                 ${slide.alt ? html`<div class="alt">${slide.alt}</div>` : nothing}
                 ${slide.caption ?? nothing}
                 <span class="tools">
-                  ${several ? html`<span class="count np-hint">${m.position((this._index ?? 0) + 1, this.slides.length)}</span>` : nothing}
+                  ${several ? html`<span class="count str-hint">${m.position((this._index ?? 0) + 1, this.slides.length)}</span>` : nothing}
                   ${
                     // Not on iPhones, nor in frames that don't allow it
                     document.fullscreenEnabled
-                      ? html`<button type="button" class="np-button np-text np-small" part="button" @click=${() => this._fullScreen()}>${m.fullScreen}</button>`
+                      ? html`<button type="button" class="str-button str-text str-small" part="button" @click=${() => this._fullScreen()}>${m.fullScreen}</button>`
                       : nothing
                   }
-                  <button type="button" class="close np-button np-text np-small" part="button" @click=${() => this.close()}>${m.close}</button>
+                  <button type="button" class="close str-button str-text str-small" part="button" @click=${() => this.close()}>${m.close}</button>
                 </span>
               </figcaption>
             </figure>`
@@ -141,6 +141,6 @@ export class NpLightbox extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-lightbox': NpLightbox;
+    'str-lightbox': StrLightbox;
   }
 }

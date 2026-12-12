@@ -1,6 +1,6 @@
 /**
  * Read sources: stores beside the relays that every read (`fetchEvents`) also asks, and that
- * keep what the relays return and what the user publishes. `@nostr-post/local` plugs its event
+ * keep what the relays return and what the user publishes. `@stufftr/local` plugs its event
  * stores in here (an offline cache, later private stores), so feeds, views and domains read
  * through them without changing how they call `fetchEvents`.
  */

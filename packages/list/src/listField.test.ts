@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@nostr-post/signer', () => import('./testRelay.testHelpers').then((m) => m.signerMock));
+vi.mock('@stufftr/signer', () => import('./testRelay.testHelpers').then((m) => m.signerMock));
 
-import { provideEntityManifests } from '@nostr-post/plugins/entities';
-import { runAfterPublish } from '@nostr-post/plugins/publish';
-import type { PostField } from '@nostr-post/plugins/types';
+import { provideEntityManifests } from '@stufftr/plugins/entities';
+import { runAfterPublish } from '@stufftr/plugins/publish';
+import type { PostField } from '@stufftr/plugins/types';
 import { itemsToSave, listFieldPlugin } from './listField';
 import { createList } from './lists';
 import { relay } from './testRelay.testHelpers';
@@ -24,7 +24,7 @@ const post = { id: 'post1', kind: 1, pubkey: 'me', created_at: 1, tags: [], cont
 
 beforeEach(() => relay.reset());
 
-// What @nostr-post/wiki provides: inline manifests resolve to themselves
+// What @stufftr/wiki provides: inline manifests resolve to themselves
 provideEntityManifests({
   resolve: async (ref) => (typeof ref === 'object' ? (ref as never) : undefined),
 });
@@ -78,7 +78,7 @@ describe('list field', () => {
     const formData = {
       // As runPublishHooks returns it: the venue linked to its page
       venue: venueValue,
-      lists: [existing.data.address, '30003:me:nostr-post:venue:visited', 'new:Date night'],
+      lists: [existing.data.address, '30003:me:stufftr:venue:visited', 'new:Date night'],
     };
     const errors = await runAfterPublish(
       manifest as never,
@@ -92,8 +92,8 @@ describe('list field', () => {
     const newest = (d: string) =>
       sets.filter((e) => e.tags.some((t) => t[0] === 'd' && t[1] === d)).at(-1);
     expect(newest(existing.data.dTag)?.tags).toContainEqual(['a', venueAddress]);
-    expect(newest('nostr-post:venue:visited')?.tags).toEqual([
-      ['d', 'nostr-post:venue:visited'],
+    expect(newest('stufftr:venue:visited')?.tags).toEqual([
+      ['d', 'stufftr:venue:visited'],
       ['title', 'Visited'],
       ['a', venueAddress],
     ]);

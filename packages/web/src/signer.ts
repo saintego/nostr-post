@@ -1,11 +1,11 @@
 /**
- * @nostr-post/web - Signer re-exports
+ * @stufftr/web - Signer re-exports
  *
- * Re-exports from @nostr-post/signer, and the user's relays from @nostr-post/posts
+ * Re-exports from @stufftr/signer, and the user's relays from @stufftr/posts
  */
 
-// The signed-in user's relays (moved to @nostr-post/posts)
-export { getDefaultRelays, getUserRelays } from '@nostr-post/posts';
+// The signed-in user's relays (moved to @stufftr/posts)
+export { getDefaultRelays, getUserRelays } from '@stufftr/posts';
 // Re-export everything from shared signer
 export {
   _manifestCache,
@@ -54,4 +54,4 @@ export {
   setDryRun,
   signAndPublish,
   signEvent,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';

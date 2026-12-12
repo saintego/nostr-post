@@ -1,11 +1,11 @@
 /**
- * @nostr-post/posts - Linking a post to the pages a page or event links (`add.also` of a
+ * @stufftr/posts - Linking a post to the pages a page or event links (`add.also` of a
  * section): a photo added to a gig can also show on its venue's page and an artist's page.
  */
 
-import { refAddresses } from '@nostr-post/core/postRoles';
-import type { DisplayableEvent, NostrPostManifest, PostSection } from '@nostr-post/core/types';
-import { DEFAULT_RELAYS, fetchEvents, type SignedEvent } from '@nostr-post/signer';
+import { refAddresses } from '@stufftr/core/postRoles';
+import type { DisplayableEvent, NostrPostManifest, PostSection } from '@stufftr/core/types';
+import { DEFAULT_RELAYS, fetchEvents, type SignedEvent } from '@stufftr/signer';
 import { targetFilters } from './references';
 import { newestItems } from './sections';
 import { addressOf } from './threads';

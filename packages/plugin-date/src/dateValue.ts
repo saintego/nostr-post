@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-date - Date values and their Nostr forms
+ * @stufftr/plugin-date - Date values and their Nostr forms
  *
  * A date field's value is wall-clock time plus a time zone, so it survives switching
  * between all-day and timed publishing. It is written as a calendar date (`YYYY-MM-DD`)

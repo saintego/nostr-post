@@ -12,7 +12,7 @@ const proofBy = (secretKey: Uint8Array, forKey = key) =>
     {
       kind: 30078,
       created_at: 1,
-      tags: [['d', `nostr-post/chat-history-key/${forKey}`]],
+      tags: [['d', `stufftr/chat-history-key/${forKey}`]],
       content: '',
     },
     secretKey

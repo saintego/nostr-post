@@ -1,6 +1,6 @@
 # Chat app (PWA example)
 
-A plain-HTML installable app (no build) around `<nostr-chat-panel>` from the CDN's `split/chat.js`.
+A plain-HTML installable app (no build) around `<str-chat-panel>` from the CDN's `split/chat.js`.
 
 - **Several accounts**: you sign in with the page's signer (nostr-shard-signer's widget, or an
   extension). "Another account" (Settings, or the account list) then keeps bunkers beside it, with
@@ -15,7 +15,7 @@ A plain-HTML installable app (no build) around `<nostr-chat-panel>` from the CDN
 - **Settings** (⚙): the theme, and a playground for the panel's parameters that shows the HTML to
   copy.
 
-It loads nostr-post from its site's root (`../../`), as GitHub Pages and the PR previews serve it. A
-copy on another site uses `https://saintego.github.io/nostr-post/`.
+It loads stufftr from its site's root (`../../`), as GitHub Pages and the PR previews serve it. A
+copy on another site uses `https://stufftr-org.github.io/kit/`.
 
 To run it here: `pnpm preview:pages`, then open `/examples/chat-pwa/`.

@@ -1,15 +1,15 @@
 /**
- * @nostr-post/plugins - Plugin Registry
+ * @stufftr/plugins - Plugin Registry
  *
  * Central registry for discovering and loading plugins.
  * Empty by default — each plugin package registers itself when imported.
  *
  * Usage:
- *   import '@nostr-post/plugin-stars/web'; // auto-registers stars plugin
- *   import '@nostr-post/plugin-geo/web';   // auto-registers geo plugin
+ *   import '@stufftr/plugin-stars/web'; // auto-registers stars plugin
+ *   import '@stufftr/plugin-geo/web';   // auto-registers geo plugin
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import type { FieldType, NostrUIPlugin } from './types';
 
 /**
@@ -86,17 +86,17 @@ export { PluginRegistry };
 /** Loads the field plugins a manifest uses (their web entries, which register them) */
 export type PluginLoader = (manifest: NostrPostManifest) => Promise<void>;
 
-// Module state: the loader `@nostr-post/web` sets when it loads (its plugin autoload)
+// Module state: the loader `@stufftr/web` sets when it loads (its plugin autoload)
 let pluginLoader: PluginLoader | undefined;
 
-/** Sets how plugins load on demand; `@nostr-post/web` sets its autoload */
+/** Sets how plugins load on demand; `@stufftr/web` sets its autoload */
 export function setPluginLoader(loader: PluginLoader | undefined): void {
   pluginLoader = loader;
 }
 
 /**
  * Loads the field plugins `manifest` uses, where a loader is set (an app with
- * `@nostr-post/web`); resolves at once without one. For packages below `web`, e.g. the wiki view
+ * `@stufftr/web`); resolves at once without one. For packages below `web`, e.g. the wiki view
  * showing a page's Markdown text with its plugin
  */
 export const loadPluginsFor = async (manifest: NostrPostManifest): Promise<void> => {

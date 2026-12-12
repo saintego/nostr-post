@@ -1,8 +1,8 @@
 /**
- * @nostr-post/plugin-qr - Core entrypoint
+ * @stufftr/plugin-qr - Core entrypoint
  *
  * Import this for QR codes without a UI (`qrSvg`, `qrMatrix`, `isQrPayload`) and the field plugin.
- * Import '@nostr-post/plugin-qr/web' for <np-qr> and the field's input and view.
+ * Import '@stufftr/plugin-qr/web' for <str-qr> and the field's input and view.
  */
 export { qrPlugin, qrTexts } from './core';
 export {

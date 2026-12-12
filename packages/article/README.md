@@ -1,4 +1,4 @@
-# @nostr-post/article
+# @stufftr/article
 
 NIP-23 long-form articles (kind 30023): interviews, reports, essays in Markdown, readable in other
 long-form clients (Habla, Yakihonne, …) as normal articles. Comments (NIP-22), reactions and lists
@@ -7,7 +7,7 @@ long-form clients (Habla, Yakihonne, …) as normal articles. Comments (NIP-22),
 ## Main entry (no DOM)
 
 ```ts
-import { ARTICLE_MANIFEST, articleFilter, articleCard } from '@nostr-post/article';
+import { ARTICLE_MANIFEST, articleFilter, articleCard } from '@stufftr/article';
 ```
 
 | Export | Does |
@@ -21,7 +21,7 @@ import { ARTICLE_MANIFEST, articleFilter, articleCard } from '@nostr-post/articl
 Write one with any composer and the manifest:
 
 ```html
-<nostr-post-composer .manifest=${ARTICLE_MANIFEST}></nostr-post-composer>
+<str-post-composer .manifest=${ARTICLE_MANIFEST}></str-post-composer>
 ```
 
 The text is edited with plugin-markdown's editor (visual, with a toolbar and a switch to Markdown) and shown formatted by
@@ -31,14 +31,14 @@ from anyone are safe to show).
 ## `/web`
 
 ```ts
-import '@nostr-post/article/web';
+import '@stufftr/article/web';
 ```
 
-Defines `<nostr-article>` and makes it the kind view of 30023: a post linking an article
+Defines `<str-article>` and makes it the kind view of 30023: a post linking an article
 (`nostr:naddr1…`) shows it.
 
-- `<nostr-article address="30023:<pubkey>:<d-tag>">`: loads the newest version and shows it with
-  the article manifest (web's `<nostr-post-address>`): title, image, summary, the formatted text,
+- `<str-article address="30023:<pubkey>:<d-tag>">`: loads the newest version and shows it with
+  the article manifest (web's `<str-post-address>`): title, image, summary, the formatted text,
   topics, the publishing date. `.manifest` (default `ARTICLE_MANIFEST`), `.relays`, `thread` (the
   article's page: with its comments, reactions and update comments), `editable` (Edit: its author
-  republishes it, anyone else suggests changes). Parts are forwarded from `<nostr-post-view>`.
+  republishes it, anyone else suggests changes). Parts are forwarded from `<str-post-view>`.

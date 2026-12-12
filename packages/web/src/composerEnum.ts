@@ -10,8 +10,8 @@ import {
   isSearchableEnum,
   optionLabel,
   optionValueForText,
-} from '@nostr-post/core/enumOptions';
-import type { PostField } from '@nostr-post/core/types';
+} from '@stufftr/core/enumOptions';
+import type { PostField } from '@stufftr/core/types';
 import { html, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -45,7 +45,7 @@ export function renderEnumInput(
   }
 
   return html`
-    <select class="np-input" part="input" @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}>
+    <select class="str-input" part="input" @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}>
       <option value="">Select...</option>
       ${groupFieldOptions(field).map(({ group, options }) => {
         const items = options.map(

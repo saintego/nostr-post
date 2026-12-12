@@ -1,7 +1,7 @@
 /**
- * @nostr-post/core - Type definitions for the manifest and event coordination system
+ * @stufftr/core - Type definitions for the manifest and event coordination system
  *
- * This module defines the core types that power the nostr-post headless UI engine.
+ * This module defines the core types that power the stufftr headless UI engine.
  * It follows strict functional programming principles and immutable data structures.
  */
 
@@ -13,7 +13,7 @@
  *   - 'tag'     → Nostr event tags array (relay-filterable, e.g. 't', 'a', 'i', 'title')
  *   - 'content' → plain prose in the event content string
  *   - 'table'   → a row in a structured Djot table inside content (wiki kind:30818 only;
- *                 **not handled by the core coordinator** — use `@nostr-post/wiki`'s
+ *                 **not handled by the core coordinator** — use `@stufftr/wiki`'s
  *                 `manifestToWikiEvent` for this target)
  * @property tagName - Required when target is 'tag' (e.g., "t" for topic, "a" for reference)
  * @property path - JSON path for structured data in NIP-78 events (e.g., "venue.address.city")
@@ -185,7 +185,7 @@ export interface NostrPostManifest {
    * parents — they are merged left-to-right (rightmost wins on conflict), then
    * the child is applied on top.
    *
-   * Each entry is either a full NIP-78 a-tag (`"30078:<pubkey>:nostr-post:<id>"`)
+   * Each entry is either a full NIP-78 a-tag (`"30078:<pubkey>:stufftr:<id>"`)
    * or a bare manifest ID (author-agnostic d-tag lookup).
    */
   extends?: string | string[];
@@ -202,7 +202,7 @@ export interface NostrPostManifest {
    */
   lists?: ManifestList[];
   /**
-   * The type part of the lists' d-tags (`nostr-post:<listType>:<id>`); default the
+   * The type part of the lists' d-tags (`stufftr:<listType>:<id>`); default the
    * manifest's id. Set it so later versions and manifests extending this one share the
    * user's lists (e.g. `venue` for `venue-entity-v1`).
    */
@@ -221,7 +221,7 @@ export interface NostrPostManifest {
   /**
    * What the page of an event made with this manifest lists besides the event itself (a wiki
    * page, a calendar event's page): posts referencing it, filtered and shown each its way, e.g.
-   * a venue's reviews, photos and upcoming events, an artist's gigs (`<nostr-post-sections>`)
+   * a venue's reviews, photos and upcoming events, an artist's gigs (`<str-post-sections>`)
    */
   sections?: PostSection[];
   metadata?: {
@@ -243,8 +243,8 @@ export interface PostSection {
   label: string;
   /**
    * How it shows: `list` (default: short texts, wiki pages opening on demand), `gallery`
-   * (photos and videos, `@nostr-post/plugin-media`), `agenda` (calendar events,
-   * `@nostr-post/calendar`), or another view a package registers (`registerSectionView`)
+   * (photos and videos, `@stufftr/plugin-media`), `agenda` (calendar events,
+   * `@stufftr/calendar`), or another view a package registers (`registerSectionView`)
    */
   view?: string;
   /**
@@ -284,11 +284,11 @@ export interface PostSection {
 
 /** A list for a manifest's events (`lists`) */
 export interface ManifestList {
-  /** Short, e.g. `visited`: the user's list is `nostr-post:<listType>:<id>` */
+  /** Short, e.g. `visited`: the user's list is `stufftr:<listType>:<id>` */
   id: string;
   /** The list's title when it's created */
   label: string;
-  /** A fixed d-tag instead, to share one list across manifests (e.g. `nostr-post:favourites`) */
+  /** A fixed d-tag instead, to share one list across manifests (e.g. `stufftr:favourites`) */
   dTag?: string;
 }
 

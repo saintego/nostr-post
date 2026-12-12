@@ -1,11 +1,11 @@
 /**
- * <np-markdown-live>: a Markdown text box that formats as the user types. The text stays Markdown
+ * <str-markdown-live>: a Markdown text box that formats as the user types. The text stays Markdown
  * (`value`), its signs shown faint; `format(format)` formats the selection (`formatMarkdown`), as
  * do Ctrl/⌘ B, I, E, K and Shift X. Fires `input` (composed) when the value changes. Enter makes a
  * new line unless a listener prevents it (e.g. to send). Part: `input`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { formatMarkdown, type MarkdownEdit, type MarkdownFormat, shortcutFormat } from '../format';
@@ -20,9 +20,9 @@ const asMentions = (text: string): string =>
 const UNDO_PAUSE_MS = 1000;
 const UNDO_STEPS = 100;
 
-@customElement('np-markdown-live')
-export class NpMarkdownLive extends NpElement {
-  static override styles = [...npStyles, markdownLiveStyles];
+@customElement('str-markdown-live')
+export class StrMarkdownLive extends StrElement {
+  static override styles = [...strStyles, markdownLiveStyles];
 
   @property() value = '';
   @property() placeholder = '';
@@ -177,7 +177,7 @@ export class NpMarkdownLive extends NpElement {
 
   override render() {
     return html`<div
-      class="box np-input"
+      class="box str-input"
       part="input"
       contenteditable="plaintext-only"
       role="textbox"
@@ -201,6 +201,6 @@ export class NpMarkdownLive extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-markdown-live': NpMarkdownLive;
+    'str-markdown-live': StrMarkdownLive;
   }
 }

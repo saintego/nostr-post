@@ -3,8 +3,8 @@
  * later" (as for posts). They wait on this device, unencrypted, and are encrypted when sent.
  */
 
-import { connectionConditions } from '@nostr-post/local/browser';
-import { prefersUploadLater } from '@nostr-post/plugin-media/browser';
+import { connectionConditions, moveLegacyDatabase } from '@stufftr/local/browser';
+import { prefersUploadLater } from '@stufftr/plugin-media/browser';
 import type { Chat } from '../chat';
 import { sendFile } from './sendFile';
 
@@ -24,10 +24,11 @@ const request = <T>(req: IDBRequest<T>): Promise<T> =>
 const FILES = 'files';
 
 /** Fired on `window` when a waiting file was added or sent */
-export const WAITING_FILES_EVENT = 'nostr-post:chat-files';
+export const WAITING_FILES_EVENT = 'stufftr:chat-files';
 
 const store = async (mode: IDBTransactionMode): Promise<IDBObjectStore> => {
-  const req = indexedDB.open('nostr-post-chat-files', 1);
+  await moveLegacyDatabase('stufftr-chat-files');
+  const req = indexedDB.open('stufftr-chat-files', 1);
   req.onupgradeneeded = () => {
     req.result.createObjectStore(FILES, { keyPath: 'id', autoIncrement: true });
   };
@@ -70,7 +71,7 @@ export async function sendWaitingFiles(chat: Chat, anyway = false): Promise<void
       window.dispatchEvent(new Event(WAITING_FILES_EVENT));
     }
   };
-  if (navigator.locks) await navigator.locks.request(`nostr-post-chat-files:${chat.pubkey}`, run);
+  if (navigator.locks) await navigator.locks.request(`stufftr-chat-files:${chat.pubkey}`, run);
   else await run();
 }
 

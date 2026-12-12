@@ -1,6 +1,6 @@
 /**
  * Data an app keeps on this device besides the offline cache and the outbox, e.g. chats: the app
- * adds it here (`addKeptData`), and <nostr-post-storage> lists it with its size (#604). It's
+ * adds it here (`addKeptData`), and <str-post-storage> lists it with its size (#604). It's
  * never freed from there: the app removes it (e.g. signing out of an account).
  */
 
@@ -84,7 +84,7 @@ async function databaseUsage(name: string, counted?: readonly string[]): Promise
 
 /**
  * The records of the IndexedDB databases whose name starts with one of `prefixes`, and about
- * their size, e.g. one database per account (`nostr-post-chat:`). With `counted`, only the records
+ * their size, e.g. one database per account (`stufftr-chat:`). With `counted`, only the records
  * of those object stores are counted (e.g. messages, not what they're kept with); all take space.
  */
 export async function indexedDbUsage(

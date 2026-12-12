@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugins/signIn - asking the app to sign the user in
+ * @stufftr/plugins/signIn - asking the app to sign the user in
  *
  * Components and plugins that need a signed-in user (an upload's NIP-98 auth, publishing) call
  * `requestSignIn` when there's none; the app decides how to sign in (e.g. opens its signer's

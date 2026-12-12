@@ -1,6 +1,6 @@
 /** An account's private inbox: gift wraps read one at a time, for every transport */
 
-import { DEFAULT_RELAYS, type SignedEvent } from '@nostr-post/signer';
+import { DEFAULT_RELAYS, type SignedEvent } from '@stufftr/signer';
 import { isExpired } from './disappearing';
 import { GIFT_WRAP_KIND, isWrapFor, unwrapGift } from './giftWrap';
 import { accountLogin, announceInbox, followRelays, inboxRelays } from './relays';

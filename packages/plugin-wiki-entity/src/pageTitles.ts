@@ -1,12 +1,12 @@
 /**
- * @nostr-post/plugin-wiki-entity - What a picker's value shows in a post's view
- * (`<np-wiki-entity-view>`), framework-free: the linked pages and their titles, the entities
+ * @stufftr/plugin-wiki-entity - What a picker's value shows in a post's view
+ * (`<str-wiki-entity-view>`), framework-free: the linked pages and their titles, the entities
  * without a page by name and links, and the event's other links. A page of the entity type created
  * after the post, with one of their links (`i` tag), shows them as linked.
  */
 
-import { fetchEvents } from '@nostr-post/signer';
-import { type EntityTypeAffixes, WIKI_KIND, type WikiEvent } from '@nostr-post/wiki';
+import { fetchEvents } from '@stufftr/signer';
+import { type EntityTypeAffixes, WIKI_KIND, type WikiEvent } from '@stufftr/wiki';
 import { matchesEntityType, pickedEntities, type WikiEntityData } from './core';
 import { splitEventLinks } from './eventLinks';
 

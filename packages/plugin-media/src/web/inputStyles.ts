@@ -1,4 +1,4 @@
-/** Styles of <np-media-input>, light and dark (`dark` class on an ancestor) */
+/** Styles of <str-media-input>, light and dark (`dark` class on an ancestor) */
 
 import { css } from 'lit';
 
@@ -17,7 +17,7 @@ export const mediaInputStyles = css`
     align-items: center;
     gap: 0.375rem;
     margin-top: 0.5rem;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
   /* Gallery */
   .gallery {
@@ -33,18 +33,18 @@ export const mediaInputStyles = css`
   }
   .alt-input {
     min-height: 2em;
-    padding: var(--np-space-1) var(--np-space-2);
-    font-size: var(--np-text-sm);
+    padding: var(--str-space-1) var(--str-space-2);
+    font-size: var(--str-text-sm);
   }
 
   .gallery-card {
     position: relative;
-    border: 1px solid var(--np-color-outline-variant);
-    border-radius: var(--np-radius-sm);
+    border: 1px solid var(--str-color-outline-variant);
+    border-radius: var(--str-radius-sm);
     overflow: hidden;
     width: 120px;
     height: 90px;
-    background: var(--np-color-surface-container);
+    background: var(--str-color-surface-container);
   }
   .gallery-card img,
   .gallery-card video {
@@ -56,11 +56,11 @@ export const mediaInputStyles = css`
     position: absolute;
     bottom: 4px;
     left: 4px;
-    background: color-mix(in srgb, var(--np-color-scrim) 60%, transparent);
-    color: var(--np-color-on-scrim);
+    background: color-mix(in srgb, var(--str-color-scrim) 60%, transparent);
+    color: var(--str-color-on-scrim);
     padding: 0 4px;
-    border-radius: var(--np-radius-xs);
-    font-size: var(--np-text-xs);
+    border-radius: var(--str-radius-xs);
+    font-size: var(--str-text-xs);
   }
   .gallery-card .placeholder {
     width: 100%;
@@ -68,8 +68,8 @@ export const mediaInputStyles = css`
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: var(--np-text-xs);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-xs);
+    color: var(--str-color-on-surface-variant);
     padding: 0.25rem;
     word-break: break-all;
     text-align: center;
@@ -78,27 +78,27 @@ export const mediaInputStyles = css`
     position: absolute;
     top: 2px;
     right: 2px;
-    background: color-mix(in srgb, var(--np-color-scrim) 60%, transparent);
-    color: var(--np-color-on-scrim);
+    background: color-mix(in srgb, var(--str-color-scrim) 60%, transparent);
+    color: var(--str-color-on-scrim);
     border: none;
     border-radius: 50%;
     width: 22px;
     height: 22px;
     cursor: pointer;
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
     line-height: 1;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .gallery-card .remove-btn:hover {
-    background: color-mix(in srgb, var(--np-color-error) 80%, transparent);
+    background: color-mix(in srgb, var(--str-color-error) 80%, transparent);
   }
 
   /* Phones: one row of buttons, no "or" */
   .phone-picker {
     flex-wrap: wrap;
-    gap: var(--np-space-2);
+    gap: var(--str-space-2);
   }
   .touch .separator {
     display: none;
@@ -115,8 +115,8 @@ export const mediaInputStyles = css`
     align-items: center;
   }
   .separator {
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
     text-transform: uppercase;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -128,19 +128,19 @@ export const mediaInputStyles = css`
   /* Progress & status */
   .progress-bar {
     height: 4px;
-    background: var(--np-color-secondary-container);
-    border-radius: var(--np-radius-full);
+    background: var(--str-color-secondary-container);
+    border-radius: var(--str-radius-full);
     overflow: hidden;
   }
   .progress-fill {
     height: 100%;
-    background: var(--np-color-primary);
+    background: var(--str-color-primary);
     transition: width 0.3s;
-    border-radius: var(--np-radius-xs);
+    border-radius: var(--str-radius-xs);
   }
   .upload-status {
-    font-size: var(--np-text-sm);
-    color: var(--np-color-on-surface-variant);
+    font-size: var(--str-text-sm);
+    color: var(--str-color-on-surface-variant);
     text-align: center;
   }
 

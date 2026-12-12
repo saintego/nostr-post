@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-identifier",
+  "name": "@stufftr/plugin-identifier",
   "version": "0.1.0",
-  "description": "Prefixed identifier plugin for nostr-post (NIP-73 i tags)",
+  "description": "Prefixed identifier plugin for stufftr (NIP-73 i tags)",
   "type": "module",
   "exports": {
     ".": {
@@ -28,8 +28,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/ui": "workspace:*"
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/ui": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

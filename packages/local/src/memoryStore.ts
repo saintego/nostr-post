@@ -3,7 +3,7 @@
  * of a replaceable or addressable event replaces the older one, an older one is ignored).
  */
 
-import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
+import type { FetchFilter, SignedEvent } from '@stufftr/signer';
 import { type EventStore, ok, selectEvents } from './store';
 
 /** Replaceable kinds (NIP-01): one event per author and kind */

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-payment - Zaps (NIP-57)
+ * @stufftr/plugin-payment - Zaps (NIP-57)
  *
  * The zap request a payer signs (kind 9734; sent to the Lightning service, not to relays), the
  * filter for the zap receipt the service publishes when the invoice is paid (kind 9735), and the

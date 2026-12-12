@@ -7,7 +7,7 @@
 The packages serve Lit, React and plain HTML apps, later React Native.
 
 ## Decision
-`@nostr-post/core` has zero dependencies; core and plugin logic never depend on React, Lit or the DOM. A package's main entry is framework-free; `/web` and `/react` build on it; logic that needs the browser but not a UI framework goes to `/browser`.
+`@stufftr/core` has zero dependencies; core and plugin logic never depend on React, Lit or the DOM. A package's main entry is framework-free; `/web` and `/react` build on it; logic that needs the browser but not a UI framework goes to `/browser`.
 
 ## Consequences
 An app can build its own UI on the main entries. Rules in AGENTS.md ("Dependencies", "Package tiers").

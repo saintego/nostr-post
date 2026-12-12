@@ -1,19 +1,19 @@
 /**
- * Gigs: concerts and parties on Nostr (NIP-52), a thin React app on nostr-post's packages.
+ * Gigs: concerts and parties on Nostr (NIP-52), a thin React app on stufftr's packages.
  * The packages' web entries define the custom elements it uses; the field plugins they don't
- * import are loaded on demand (`@nostr-post/web`'s plugin autoload).
+ * import are loaded on demand (`@stufftr/web`'s plugin autoload).
  */
 
-import '@nostr-post/ui/ui.css';
+import '@stufftr/ui/ui.css';
 import './gigs.css';
-import '@nostr-post/web';
-import '@nostr-post/calendar/web';
-import '@nostr-post/embed/web';
-import '@nostr-post/wiki/web';
-import '@nostr-post/plugin-wiki-entity/web';
-import '@nostr-post/plugin-links/web';
-import { onSignInNeeded } from '@nostr-post/plugins/signIn';
-import { setKnownPublicKey } from '@nostr-post/signer';
+import '@stufftr/web';
+import '@stufftr/calendar/web';
+import '@stufftr/embed/web';
+import '@stufftr/wiki/web';
+import '@stufftr/plugin-wiki-entity/web';
+import '@stufftr/plugin-links/web';
+import { onSignInNeeded } from '@stufftr/plugins/signIn';
+import { setKnownPublicKey } from '@stufftr/signer';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';

@@ -1,8 +1,8 @@
 /**
- * @nostr-post/ui - Design tokens as data
+ * @stufftr/ui - Design tokens as data
  *
  * The single source of the visual language: Material 3 color roles, a type scale,
- * shape, spacing, elevation and motion. CSS custom properties (`--np-*`) are generated
+ * shape, spacing, elevation and motion. CSS custom properties (`--str-*`) are generated
  * from this data (see `tokensCss`), and targets without CSS custom properties (canvas,
  * React Native, another UI library's theme) read the values with `resolveTokens`.
  */
@@ -65,7 +65,7 @@ export type ColorRole = BaseColorRole | ContainerRole;
 
 /**
  * Default palette: cool Material 3 neutrals with nostr-login's indigo as primary.
- * Pages override any of them through `--np-color-<role>` (`:root` for light, `.dark` for dark).
+ * Pages override any of them through `--str-color-<role>` (`:root` for light, `.dark` for dark).
  */
 export const colorTokens: Record<ColorMode, Record<BaseColorRole, string>> = {
   light: {
@@ -168,7 +168,7 @@ export const typeTokens = {
 export const typeSteps = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
 export type TypeStep = (typeof typeSteps)[number];
 
-/** Ratio of each step to `--np-font-size` (14px → 11, 12, 14, 16, 18, 24px) */
+/** Ratio of each step to `--str-font-size` (14px → 11, 12, 14, 16, 18, 24px) */
 export const typeScale: Record<TypeStep, number> = {
   xs: 0.786,
   sm: 0.857,
@@ -184,10 +184,10 @@ export const shapeTokens = { radius: '8px', space: '4px' } as const;
 export const radiusSteps = ['xs', 'sm', 'md', 'lg'] as const;
 export type RadiusStep = (typeof radiusSteps)[number];
 
-/** Multiples of `--np-radius` (8px → 4, 8, 12, 16px); `--np-radius-full` is always round */
+/** Multiples of `--str-radius` (8px → 4, 8, 12, 16px); `--str-radius-full` is always round */
 export const radiusScale: Record<RadiusStep, number> = { xs: 0.5, sm: 1, md: 1.5, lg: 2 };
 
-/** Multiples of `--np-space` (4px → 4, 8, 12, 16, 20, 24, 32px) */
+/** Multiples of `--str-space` (4px → 4, 8, 12, 16, 20, 24, 32px) */
 export const spaceScale = { '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '8': 8 } as const;
 export type SpaceStep = keyof typeof spaceScale;
 
@@ -196,8 +196,8 @@ export const motionTokens = {
   easing: 'cubic-bezier(0.2, 0, 0, 1)',
 } as const;
 
-/** The CSS custom property of a token, e.g. `tokenName('color', 'primary')` → `--np-color-primary` */
-export const tokenName = (group: string, name: string): string => `--np-${group}-${name}`;
+/** The CSS custom property of a token, e.g. `tokenName('color', 'primary')` → `--str-color-primary` */
+export const tokenName = (group: string, name: string): string => `--str-${group}-${name}`;
 
-/** `var(--np-…)` reference to a token */
+/** `var(--str-…)` reference to a token */
 export const tokenVar = (group: string, name: string): string => `var(${tokenName(group, name)})`;

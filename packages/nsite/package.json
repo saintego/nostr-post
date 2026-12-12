@@ -1,5 +1,5 @@
 {
-  "name": "@nostr-post/nsite",
+  "name": "@stufftr/nsite",
   "version": "0.1.0",
   "description": "Static sites on Nostr (NIP-5A): build the site event, deploy files from the browser, find and reuse a deployment",
   "type": "module",
@@ -32,8 +32,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/signer": "workspace:*"
+    "@stufftr/core": "workspace:*",
+    "@stufftr/signer": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

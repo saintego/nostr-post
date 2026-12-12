@@ -1,6 +1,6 @@
 # Nostr Conventions
 
-What nostr-post writes to Nostr beyond the NIPs, and what other clients see of it. Standard
+What stufftr writes to Nostr beyond the NIPs, and what other clients see of it. Standard
 usage (NIP-01, 09, 10, 23, 27, 32, 51, 52, 54, 73, 78, 98) is described where it's used:
 [MANIFEST.md](./MANIFEST.md), the package READMEs. This file lists only our own tags, values and
 formats, so that other apps can read our events and so we know what can surprise other clients.
@@ -8,24 +8,30 @@ formats, so that other apps can read our events and so we know what can surprise
 Relays store unknown tags as they are, and only single-letter tags are indexed (`#x` filters), so
 multi-letter tags below (`rating`, `source`, `name`) can be read but not queried by relays.
 
+**Namespace.** Our namespace is `stufftr`; before the rename (#648) it was `nostr-post`. New events
+get `stufftr` (manifest d-tags and `t` tag, labels, list d-tags, post d-tags, chat tags); readers
+accept both, in the same relay query (`#d` and `#L` take several values). Private posts and chat
+key sharing changed without reading the old names (below): spaces made before the rename don't open.
+
 ## Manifests
 
 Manifests are NIP-78 app data (kind 30078):
 
 | Tag / field | Value                                    | Notes                                                              |
 | ----------- | ---------------------------------------- | ------------------------------------------------------------------ |
-| `d`         | `nostr-post:<manifest id>`               | Our prefix; the address is `30078:<pubkey>:nostr-post:<id>`        |
+| `d`         | `stufftr:<manifest id>`                  | Our prefix (`nostr-post:` before the rename); the address is `30078:<pubkey>:stufftr:<id>` |
 | `a`         | the manifest's own address               | Lets `#a` find a manifest and every post made with it in one query |
 | `name`      | `metadata.name`                          | Not defined by a NIP; for display in lists                         |
-| `t`         | `metadata.tags`, plus always `nostr-post` | Discovery                                                          |
+| `t`         | `metadata.tags`, plus always `stufftr`   | Discovery (`nostr-post` before the rename)                         |
 | content     | the manifest as JSON                     |                                                                    |
 
 ## Which manifest an event was made with
 
 Posts and wiki pages carry (see [MANIFEST.md](./MANIFEST.md#which-manifest-an-event-was-made-with)):
 
-- `["L", "nostr-post"]`, `["l", "<manifest id>", "nostr-post"]`: NIP-32 labels in our own namespace.
-- `["a", "30078:<pubkey>:nostr-post:<id>"]`: the published manifest. Other clients may show it as a
+- `["L", "stufftr"]`, `["l", "<manifest id>", "stufftr"]`: NIP-32 labels in our own namespace
+  (`nostr-post` on events from before the rename, still read).
+- `["a", "30078:<pubkey>:stufftr:<id>"]`: the published manifest. Other clients may show it as a
   reference to an event they can't display.
 
 ## Tags a manifest writes
@@ -53,7 +59,7 @@ IDs. We also write our own namespaces:
 | `wikidata:Q<id>`             | venue field (cities, countries) | A Wikidata item                                        |
 | `<prefix>:<id>`              | `identifier` field            | Any prefix a manifest sets (`metadata.prefix`), e.g. the examples' `gtin`, `ean`, `upc`, `asin` |
 
-Each kind of `i` tag on an event also gets NIP-73's `k` tag (`@nostr-post/core/nip73`): a URL is
+Each kind of `i` tag on an event also gets NIP-73's `k` tag (`@stufftr/core/nip73`): a URL is
 `web`, a hashtag `#`, any other ID its prefix (`iso3166:CZ` → `iso3166`), our own namespaces
 included (`osm:node:123` → `osm:node`, `gcid:…` → `gcid`). Posts get them from the coordinator,
 wiki pages from `manifestToWikiEvent` and the venue hub.
@@ -82,7 +88,7 @@ content is JSON keyed by field id (`{"rating": 4, "tasting_at": "30818:…"}`). 
 the manifest show these.
 
 With two kinds at once (`kinds: [1, 30078]`), the note (kind 1) is signed first and each other
-event links to it with `["e", <note id>]`, which `<nostr-post-view>` uses to find a note's data copy
+event links to it with `["e", <note id>]`, which `<str-post-view>` uses to find a note's data copy
 (`#e`) and the feed to show the post once. The link has no NIP-10 marker and never goes on a note,
 so no client shows an event as a reply to its own copy. Events published before had
 `["e", <id>, "", "root"]`; it's read the same way.
@@ -97,12 +103,12 @@ the text names it; its links are `i` tags too. Other clients show the lines and 
 reads the role from the label, hides the lines and shows a row per page and per name (as a page
 when one created later has one of its links). The `.ics` export
 leaves them out. A reference field mapped only to an `a` tag shows the same rows in our view
-(`<np-wiki-entity-view>`), but other clients see nothing of it.
+(`<str-wiki-entity-view>`), but other clients see nothing of it.
 
 ## Update comments
 
 A comment (kind-1 reply or NIP-22 comment, see below) whose every line is
-`update: <field id>: <value>` changes that field in our view (`@nostr-post/core` `eventUpdates`).
+`update: <field id>: <value>` changes that field in our view (`@stufftr/core` `eventUpdates`).
 Other clients show it as an ordinary comment, and the event itself never changes.
 
 - **Applied** from the event's author, from people it names in a `p` tag with role `host`,
@@ -115,7 +121,7 @@ Other clients show it as an ordinary comment, and the event itself never changes
 
 ## Comments
 
-Standard (`@nostr-post/core/comments`):
+Standard (`@stufftr/core/comments`):
 
 - On a note (kind 1): kind-1 replies with NIP-10 `e` tags (`root`, `reply`).
 - On anything else (calendar events, wiki pages, kind-30078 posts): NIP-22 comments (kind 1111). On
@@ -132,8 +138,9 @@ they stay with the version they liked.
 ## Lists (NIP-51)
 
 Bookmark sets (kind 30003) and people sets (30000) are standard; their d-tags are ours:
-`nostr-post:<listType>:<id>` (`nostr-post:venue:visited`), `nostr-post:<slug of the name>` for
-lists created by name, or a manifest's fixed `dTag`. Other clients show them as normal sets.
+`stufftr:<listType>:<id>` (`stufftr:venue:visited`), `stufftr:<slug of the name>` for
+lists created by name, or a manifest's fixed `dTag`. Other clients show them as normal sets. A
+user's list from before the rename (`nostr-post:<listType>:<id>`) still stands for its preset.
 
 ## Imported events (NIP-48)
 
@@ -150,7 +157,7 @@ says the event is imported.
 - Shown under any post that has one as "Imported from <site>", linking the source; this also
   covers notes bridged from Mastodon (Mostr).
 - Before importing, `importedFilter(urls)` asks relays by `#r` and `fromSource(events, url)` keeps
-  the events whose proxy tag or links name the page (`@nostr-post/calendar`), so the user can RSVP
+  the events whose proxy tag or links name the page (`@stufftr/calendar`), so the user can RSVP
   to the one already there.
 
 ## Calendar (NIP-52)
@@ -158,7 +165,7 @@ says the event is imported.
 - **`D` tags on all-day events (31922):** one per day, as on timed events, so a `#D` query finds
   both kinds. NIP-52 defines `D` only for timed events (31923); other clients ignore the extra tags.
   Other clients' all-day events have no `D` tags, so a date query doesn't find them
-  (calendars name them instead, [#81](https://github.com/saintego/nostr-post/issues/81)).
+  (calendars name them instead, [#81](https://github.com/stufftr-org/kit/issues/81)).
 - **d-tag `ics:<UID>`** for events imported from iCalendar, so importing the same file again
   updates them instead of adding copies.
 - **RSVP (31925) d-tag:** the calendar event's address, so one RSVP per person and event; NIP-52
@@ -166,22 +173,24 @@ says the event is imported.
 
 ## Private spaces
 
-Posts only a group can read (`@nostr-post/local/private`). Version 1:
+Posts only a group can read (`@stufftr/local/private`). Version 1:
 
 - **The event** is a normal signed one with the `-` tag (NIP-70), so relays refuse it if it gets out.
 - **Its wrapper** is a kind 30078 event signed with a key of the space, with one tag:
-  `["d", "nostr-post/private/<hex>"]`, the first 16 bytes of an HMAC-SHA256 (content key) of the
+  `["d", "stufftr/private/<hex>"]`, the first 16 bytes of an HMAC-SHA256 (content key) of the
   event's id, or of `kind:pubkey:d` if it's replaceable. Content:
   `{"v":1,"g":<generation>,"c":<NIP-44 payload of the event's JSON>}`.
 - **Keys**, each generation from one 32-byte secret: HKDF-SHA256 without salt, info
-  `nostr-post/private/v1/<generation>/` and `content`, `wrapper` or `owner`. Test vectors:
-  `packages/local/src/private/private.test.ts`.
+  `stufftr/private/v1/<generation>/` and `content`, `wrapper` or `owner`. Test vectors:
+  `packages/local/src/private/private.test.ts`. Before the rename (#648) the d-tag prefix and the
+  info started with `nostr-post/`; those keys and wrappers aren't read anymore.
 
 ## Chat messages
 
-- **Typed messages** carry `["nostr-post-type", <type>]` and `["nostr-post-data", <JSON>]`; `content` is
+- **Typed messages** carry `["stufftr-type", <type>]` and `["stufftr-data", <JSON>]`; `content` is
   the text for other clients. Shared again for people who joined later:
-  `["nostr-post-reshared", <id>, <pubkey>, <created_at>]`.
+  `["stufftr-reshared", <id>, <pubkey>, <created_at>]`. Messages from before the rename have
+  `nostr-post-type`, `nostr-post-data` and `nostr-post-reshared`, still read.
 - Messages carry `["ms", <0-999>]`, the milliseconds of their time: it orders those of the same second.
 - **Kind 78** inside a private chat is data for apps and never shown: a space's keys
-  (`nostr-post/space-keys`) and the request for them (`nostr-post/space-keys-request`).
+  (`stufftr/space-keys`) and the request for them (`stufftr/space-keys-request`).

@@ -3,6 +3,8 @@ name: Build and Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Run by hand: Actions → Build and Deploy to GitHub Pages → Run workflow
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,10 +37,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       # The same site as the PR previews (scripts/build-pages-preview.mjs: packages, CDN bundle,
-      # every example and the manifest creator), under GitHub Pages' /nostr-post/ path
+      # every example and the manifest creator), under GitHub Pages' /kit/ path
       - run: pnpm build:pages
         env:
-          PAGES_BASE_PATH: /nostr-post
+          PAGES_BASE_PATH: /kit
 
       - uses: actions/upload-pages-artifact@v5
         with:

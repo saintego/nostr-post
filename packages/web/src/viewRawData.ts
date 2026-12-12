@@ -1,4 +1,4 @@
-import { truncatePubkey } from '@nostr-post/posts';
+import { truncatePubkey } from '@stufftr/posts';
 import { html, nothing, type TemplateResult } from 'lit';
 import type { EventManifest } from './signer';
 
@@ -14,7 +14,7 @@ interface RawEvent {
 
 /**
  * User-facing text of a post's "All data" section. Apps can override it with
- * <nostr-post-view>'s `messages` property (e.g. from a translation library).
+ * <str-post-view>'s `messages` property (e.g. from a translation library).
  */
 export interface RawDataMessages {
   /** Summary of the collapsed section with everything the event contains */
@@ -62,7 +62,7 @@ export function renderRawData(event: RawEvent, m: RawDataMessages): TemplateResu
       <div class="view-tags">
         ${event.tags.map(
           (tag) =>
-            html`<span class="tag np-chip" part="chip"><span class="tag-name">${tag[0]}:</span> ${tag.slice(1).join(', ')}</span>`
+            html`<span class="tag str-chip" part="chip"><span class="tag-name">${tag[0]}:</span> ${tag.slice(1).join(', ')}</span>`
         )}
       </div>
       ${event.content ? html`<h4>${m.content}</h4><pre>${event.content}</pre>` : ''}

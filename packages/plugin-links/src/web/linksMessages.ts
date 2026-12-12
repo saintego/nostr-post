@@ -1,5 +1,5 @@
 /**
- * User-facing text of <np-link>, <np-embed>, <np-links-view> and <np-links-input>, with English
+ * User-facing text of <str-link>, <str-embed>, <str-links-view> and <str-links-input>, with English
  * defaults. Apps override any of it with the components' `messages` property (e.g. translations).
  */
 export interface LinksMessages {

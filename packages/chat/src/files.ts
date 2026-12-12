@@ -1,6 +1,6 @@
 /** Files in messages: encrypted in NIP-17 chats (kind 15), plain in public ones (`imeta`) */
 
-import { decryptFile, encryptFile, fileSecretOf, fileSecretTags } from '@nostr-post/plugin-media';
+import { decryptFile, encryptFile, fileSecretOf, fileSecretTags } from '@stufftr/plugin-media';
 import { FILE_KIND } from './messages';
 import type { Attachment, ChatFile, FileProtection, Rumor } from './types';
 

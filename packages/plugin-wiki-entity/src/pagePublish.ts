@@ -1,13 +1,13 @@
 /**
- * @nostr-post/plugin-wiki-entity - <np-wiki-entity-publish>: next to the publish button
+ * @stufftr/plugin-wiki-entity - <str-wiki-entity-publish>: next to the publish button
  * (publishSummaryTagName), a checkbox per picked entity without a page: create its page when the
  * post is published (`createPage`, see `createEntityPage`). Ticked for entities with links; one
  * known only by its name is left for the user to tick. Pages found automatically and not checked
  * yet are listed too (`match`), to check in the picker's preview.
  */
 
-import type { PostField } from '@nostr-post/plugins/types';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { PostField } from '@stufftr/plugins/types';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { pickedEntities, type WikiEntityData } from './core';
@@ -18,18 +18,18 @@ import {
   type WikiEntityPickerMessages,
 } from './pickerMessages';
 
-@customElement('np-wiki-entity-publish')
-export class NpWikiEntityPublish extends NpElement {
+@customElement('str-wiki-entity-publish')
+export class StrWikiEntityPublish extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
-    :host { display: block; margin: 0.75rem 0; font-size: var(--np-text-md); }
+    :host { display: block; margin: 0.75rem 0; font-size: var(--str-text-md); }
     .pages {
       gap: 0;
     }
     label { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
-    .hint { margin: 0.15rem 0 0.5rem 1.4rem; color: var(--np-color-on-surface-variant); }
-    .check { margin-bottom: 0.4rem; color: var(--np-color-warning); }
+    .hint { margin: 0.15rem 0 0.5rem 1.4rem; color: var(--str-color-on-surface-variant); }
+    .check { margin-bottom: 0.4rem; color: var(--str-color-warning); }
 
   `,
   ];
@@ -44,7 +44,7 @@ export class NpWikiEntityPublish extends NpElement {
     const update = (e: WikiEntityData) => (e === entity ? { ...e, createPage } : e);
     const value = Array.isArray(this.value) ? this.value.map(update) : update(entity);
     this.dispatchEvent(
-      new CustomEvent('np-value-changed', { detail: { value }, bubbles: true, composed: true })
+      new CustomEvent('str-value-changed', { detail: { value }, bubbles: true, composed: true })
     );
   }
 
@@ -54,7 +54,7 @@ export class NpWikiEntityPublish extends NpElement {
     const withoutPage = picked.filter((e) => e.unlinked && e.displayName);
     const unconfirmed = picked.filter(isUnconfirmed);
     if (!withoutPage.length && !unconfirmed.length) return nothing;
-    return html`<div class="pages np-card" part="card">
+    return html`<div class="pages str-card" part="card">
       ${unconfirmed.map(
         (entity) =>
           html`<div class="check">${m.checkFound(entity.displayName ?? entity.dTag)}</div>`
@@ -76,6 +76,6 @@ export class NpWikiEntityPublish extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-wiki-entity-publish': NpWikiEntityPublish;
+    'str-wiki-entity-publish': StrWikiEntityPublish;
   }
 }

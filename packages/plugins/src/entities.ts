@@ -1,24 +1,24 @@
 /**
- * @nostr-post/plugins - Event actions and entity manifests
+ * @stufftr/plugins - Event actions and entity manifests
  *
  * Where plugins, the views and the wiki package meet without depending on each other:
  * - event actions: a plugin's control shown with events made with a manifest it works
  *   with (e.g. the list plugin's Save button for manifests with `lists`), by
- *   `<nostr-post-view>`, `<nostr-wiki-view>` and the venue view;
+ *   `<str-post-view>`, `<str-wiki-view>` and the venue view;
  * - kind views: a domain package's element for events of its kinds (a calendar event, a list,
  *   a wiki page), shown where a post links such an event (`nostr:naddr…`);
- * - entity manifests: `@nostr-post/wiki` provides how to resolve an entity manifest
+ * - entity manifests: `@stufftr/wiki` provides how to resolve an entity manifest
  *   reference, for plugins that need one (e.g. the list field finding a venue's lists).
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 
 /**
  * A plugin's control for events made with a manifest: a custom element with `target`
  * (the event's address, e.g. `30818:<pubkey>:<d-tag>`, or its id) and `manifest`
  */
 export interface EventAction {
-  /** The control's custom element, e.g. `np-list-save` */
+  /** The control's custom element, e.g. `str-list-save` */
   tagName: string;
   /** Whether it applies to events made with this manifest */
   matches: (manifest: NostrPostManifest) => boolean;
@@ -37,16 +37,16 @@ export function eventActionsFor(manifest: NostrPostManifest): EventAction[] {
 }
 
 /**
- * A package's item in events' "⋯" menu (`<nostr-post-menu>`): it opens a dialog with a custom
+ * A package's item in events' "⋯" menu (`<str-post-menu>`): it opens a dialog with a custom
  * element, which gets the event as its `event` property. Packages add items without `web`
- * depending on them, e.g. `@nostr-post/embed`'s "Embed / Share".
+ * depending on them, e.g. `@stufftr/embed`'s "Embed / Share".
  */
 export interface EventMenuItem {
   /** The item's id; a later item with the same id replaces it (e.g. translated) */
   id: string;
   /** The item's text and the dialog's title */
   label: string;
-  /** The dialog's content, e.g. `nostr-post-embed` */
+  /** The dialog's content, e.g. `str-post-embed` */
   tagName: string;
   /** Loads the element when the item is chosen first */
   load?: () => Promise<unknown>;
@@ -69,7 +69,7 @@ export function registerEventMenuItem(item: EventMenuItem): void {
 export const eventMenuItems = (): readonly EventMenuItem[] => menuItems;
 
 /**
- * A domain package's element for events of `kinds`, e.g. `@nostr-post/calendar`'s event card
+ * A domain package's element for events of `kinds`, e.g. `@stufftr/calendar`'s event card
  * for 31922/31923. A custom element with an `address` property (`kind:pubkey:d-tag`): it loads
  * and shows the event itself.
  */
@@ -93,7 +93,7 @@ export function kindViewFor(kind: number): KindView | undefined {
 
 /**
  * A plugin's element for links in note text it shows richer than a link, e.g.
- * `@nostr-post/plugin-links`' player for YouTube, Spotify or SoundCloud links. A custom element
+ * `@stufftr/plugin-links`' player for YouTube, Spotify or SoundCloud links. A custom element
  * with a `url` property.
  */
 export interface LinkView {
@@ -117,9 +117,9 @@ export function linkViewFor(url: string): LinkView | undefined {
 
 /**
  * How a page section (`sections` of a manifest, `PostSection`) shows its items, e.g. `gallery`
- * (`@nostr-post/plugin-media`) or `agenda` (`@nostr-post/calendar`). A custom element with the
+ * (`@stufftr/plugin-media`) or `agenda` (`@stufftr/calendar`). A custom element with the
  * properties `items` (the section's events, newest first), `section` and `relays`.
- * `<nostr-post-sections>` shows `list` itself, and a view that isn't registered as a list.
+ * `<str-post-sections>` shows `list` itself, and a view that isn't registered as a list.
  */
 export interface SectionView {
   view: string;
@@ -147,10 +147,10 @@ export interface EntityManifests {
 
 let provided: EntityManifests | undefined;
 
-/** Called by `@nostr-post/wiki` when it loads */
+/** Called by `@stufftr/wiki` when it loads */
 export function provideEntityManifests(manifests: EntityManifests): void {
   provided = manifests;
 }
 
-/** Entity manifest resolution, once `@nostr-post/wiki` is loaded */
+/** Entity manifest resolution, once `@stufftr/wiki` is loaded */
 export const entityManifests = (): EntityManifests | undefined => provided;

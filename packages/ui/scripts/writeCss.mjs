@@ -17,6 +17,6 @@ const { tokensCss, uiCss } = await import(
   `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
 );
 
-const header = '/* @nostr-post/ui - generated from src/tokens.ts, do not edit */\n';
+const header = '/* @stufftr/ui - generated from src/tokens.ts, do not edit */\n';
 writeFileSync(new URL('../dist/tokens.css', import.meta.url), header + tokensCss());
 writeFileSync(new URL('../dist/ui.css', import.meta.url), header + uiCss());

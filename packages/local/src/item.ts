@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local - Items and their states
+ * @stufftr/local - Items and their states
  *
  * An item is a post that isn't published at once: a draft (unsigned form data), or signed
  * events waiting to go out, maybe after their files are uploaded (upload later) or at a set
@@ -13,7 +13,7 @@
  * signed (the `sign` job: the signer is asked then), then published.
  */
 
-import type { SignedEntry, SignedEvent } from '@nostr-post/signer';
+import type { SignedEntry, SignedEvent } from '@stufftr/signer';
 
 export type OutboxState = 'draft' | 'waiting' | 'uploading' | 'publishing' | 'published' | 'failed';
 

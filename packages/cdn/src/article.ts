@@ -1,10 +1,10 @@
 /**
- * @nostr-post/cdn - article: NIP-23 long-form articles (<nostr-article>, the article manifest).
+ * @stufftr/cdn - article: NIP-23 long-form articles (<str-article>, the article manifest).
  */
 
-import '@nostr-post/article/web';
+import '@stufftr/article/web';
 
-// Long-form articles (NIP-23): <nostr-article>, the article manifest, filters and list cards
+// Long-form articles (NIP-23): <str-article>, the article manifest, filters and list cards
 export {
   ARTICLE_KIND,
   ARTICLE_MANIFEST,
@@ -12,4 +12,4 @@ export {
   articleCard,
   articleFilter,
   isArticleAddress,
-} from '@nostr-post/article';
+} from '@stufftr/article';

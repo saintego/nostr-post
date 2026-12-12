@@ -1,5 +1,5 @@
 /**
- * @nostr-post/react - Hooks
+ * @stufftr/react - Hooks
  */
 
 export {

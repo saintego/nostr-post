@@ -1,9 +1,9 @@
 /**
- * A component's attributes as a form (<nostr-post-fields>, or any UI) and back, and attributes typed
+ * A component's attributes as a form (<str-post-fields>, or any UI) and back, and attributes typed
  * as text. Which attributes an element has is read in `/web` (`elementOptions`).
  */
 
-import type { NostrPostManifest, PostField } from '@nostr-post/core/types';
+import type { NostrPostManifest, PostField } from '@stufftr/core/types';
 
 export type OptionKind = 'boolean' | 'string' | 'number' | 'list' | 'json';
 
@@ -17,7 +17,7 @@ const HINTS: Partial<Record<OptionKind, string>> = { list: 'One per line', json:
 
 export const optionsManifest = (options: readonly ElementOption[]): NostrPostManifest =>
   ({
-    id: 'nostr-post-embed-options',
+    id: 'stufftr-embed-options',
     version: '1',
     linkManifest: false,
     metadata: { name: 'Options' },

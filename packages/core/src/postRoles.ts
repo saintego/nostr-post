@@ -1,5 +1,5 @@
 /**
- * @nostr-post/core - References with a role in posts
+ * @stufftr/core - References with a role in posts
  *
  * A post can reference entities in roles, e.g. a beer review's beer, where it
  * was tasted and where it was bought. Every referenced entity is a plain `a`

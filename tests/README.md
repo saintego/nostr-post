@@ -1,6 +1,6 @@
 # Tests
 
-This directory contains the test suite for the nostr-post project, including unit tests and end-to-end (E2E) tests.
+This directory contains the test suite for the stufftr project, including unit tests and end-to-end (E2E) tests.
 
 ## Structure
 
@@ -30,7 +30,7 @@ pnpm test:all
 pnpm test
 
 # Run specific package tests
-pnpm --filter @nostr-post/core test
+pnpm --filter @stufftr/core test
 
 # Watch mode
 pnpm test:watch
@@ -65,15 +65,15 @@ cd packages/plugin-geo && pnpm test
 
 Each package has its own unit tests:
 
-- **@nostr-post/core**: Tests for manifest validation, event coordination, NIP-78 utilities
+- **@stufftr/core**: Tests for manifest validation, event coordination, NIP-78 utilities
   - `manifest.test.ts`: Manifest validation and utility functions
   - `coordinator.test.ts`: Event coordination and form data validation
   - `nip78.test.ts`: NIP-78 manifest storage utilities
 
-- **@nostr-post/plugin-hashtag**: Tests for hashtag plugin
+- **@stufftr/plugin-hashtag**: Tests for hashtag plugin
   - `core.test.ts`: Hashtag normalization, extraction, validation, serialization
 
-- **@nostr-post/plugin-geo**: Tests for geo location plugin
+- **@stufftr/plugin-geo**: Tests for geo location plugin
   - `core.test.ts`: Geohash encoding/decoding, validation, formatting
 
 ### E2E Tests

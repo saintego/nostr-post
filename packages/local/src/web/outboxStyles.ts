@@ -1,12 +1,12 @@
-/** Styles of <nostr-post-outbox> (colors from the --np-* tokens, light and dark) */
+/** Styles of <str-post-outbox> (colors from the --str-* tokens, light and dark) */
 
 import { css } from 'lit';
 
 export const outboxStyles = css`
   :host {
     display: block;
-    font-size: var(--np-text-md);
-    color: var(--np-color-on-surface);
+    font-size: var(--str-text-md);
+    color: var(--str-color-on-surface);
   }
   .head {
     display: flex;
@@ -30,8 +30,8 @@ export const outboxStyles = css`
     height: 3rem;
     flex: none;
     object-fit: cover;
-    border-radius: var(--np-radius-xs);
-    background: var(--np-color-surface-container);
+    border-radius: var(--str-radius-xs);
+    background: var(--str-color-surface-container);
   }
   .body {
     flex: 1;
@@ -47,14 +47,14 @@ export const outboxStyles = css`
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--np-space-1) var(--np-space-2);
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    gap: var(--str-space-1) var(--str-space-2);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
   }
   .late {
-    color: var(--np-color-error);
+    color: var(--str-color-error);
   }
   .actions {
-    margin-top: var(--np-space-2);
+    margin-top: var(--str-space-2);
   }
 `;

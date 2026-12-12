@@ -1,5 +1,5 @@
 /**
- * @nostr-post/plugin-links - Profile links
+ * @stufftr/plugin-links - Profile links
  *
  * Links to someone's profile on a platform (a Bandcamp, Instagram, SoundCloud, Facebook or
  * YouTube page, a Spotify artist), in one canonical form per profile: the same profile linked as

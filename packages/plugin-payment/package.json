@@ -1,7 +1,7 @@
 {
-  "name": "@nostr-post/plugin-payment",
+  "name": "@stufftr/plugin-payment",
   "version": "0.1.0",
-  "description": "Payments for nostr-post: Lightning (LNURL-pay, NIP-57 zaps, WebLN) and on-chain Bitcoin as QR codes, in a registry of payment methods apps can extend",
+  "description": "Payments for stufftr: Lightning (LNURL-pay, NIP-57 zaps, WebLN) and on-chain Bitcoin as QR codes, in a registry of payment methods apps can extend",
   "type": "module",
   "exports": {
     ".": {
@@ -32,11 +32,11 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@nostr-post/core": "workspace:*",
-    "@nostr-post/plugin-qr": "workspace:*",
-    "@nostr-post/plugins": "workspace:*",
-    "@nostr-post/signer": "workspace:*",
-    "@nostr-post/ui": "workspace:*",
+    "@stufftr/core": "workspace:*",
+    "@stufftr/plugin-qr": "workspace:*",
+    "@stufftr/plugins": "workspace:*",
+    "@stufftr/signer": "workspace:*",
+    "@stufftr/ui": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {

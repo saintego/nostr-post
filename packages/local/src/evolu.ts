@@ -1,5 +1,5 @@
 /**
- * @nostr-post/local/evolu - Private spaces synced between a group's members through Evolu. Needs
+ * @stufftr/local/evolu - Private spaces synced between a group's members through Evolu. Needs
  * `@evolu/common` and `@evolu/web` (optional peer dependencies).
  */
 

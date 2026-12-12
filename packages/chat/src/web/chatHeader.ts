@@ -1,7 +1,7 @@
 /** The conversation's header, and the choices about its security */
 
-import type { EventMenuItem } from '@nostr-post/plugins/entities';
-import '@nostr-post/ui/web/menu-button';
+import type { EventMenuItem } from '@stufftr/plugins/entities';
+import '@stufftr/ui/web/menu-button';
 import { html, nothing } from 'lit';
 import type { OpenedConversation } from '../openConversation';
 import { conversationName, conversationPicture, nameOf } from '../people';
@@ -15,8 +15,8 @@ export const transportName = (id: TransportId, m: ChatMessages): string =>
   `${m.transports[id] ?? id}${id === 'marmot' ? ` (${m.experimental})` : ''}`;
 
 export const LEVEL_TONE: Record<SecurityLevel, string> = {
-  high: 'np-success',
-  basic: 'np-info',
+  high: 'str-success',
+  basic: 'str-info',
   public: '',
 };
 
@@ -47,7 +47,7 @@ export const chatHeader = (context: HeaderContext) => {
   const item = (label: string, run: () => void, danger = false) =>
     html`<button
       type="button"
-      class="np-menu-item ${danger ? 'np-danger' : ''}"
+      class="str-menu-item ${danger ? 'str-danger' : ''}"
       role="menuitem"
       @click=${run}
     >
@@ -69,12 +69,12 @@ export const chatHeader = (context: HeaderContext) => {
       <div class="name" part="title">${name}</div>
       ${about ? html`<div class="about">${about}</div>` : nothing}
     </div>
-    <span class="np-badge ${LEVEL_TONE[level]}" part="badge" title=${m.levelHints[level]}
+    <span class="str-badge ${LEVEL_TONE[level]}" part="badge" title=${m.levelHints[level]}
       >${level === 'public' ? nothing : html`<span aria-hidden="true">🔒 </span>`}<span class="level-text"
         >${m.levels[level]}</span
       ></span
     >
-    <np-menu-button label=${m.chatMenu}>
+    <str-menu-button label=${m.chatMenu}>
       ${item(m.markUnread, () => on.configure({ unread: true }))}
       ${item(muted ? m.unmute : m.mute, () => on.configure({ muted: !muted }))}
       ${item(pinned ? m.unpin : m.pin, () => on.configure({ pinned: !pinned }))}
@@ -83,7 +83,7 @@ export const chatHeader = (context: HeaderContext) => {
       ${context.lower.length > 0 ? item(m.switchDown, () => on.switchTo(context.lower[0] ?? '')) : nothing}
       ${context.items.map((i) => item(i.label, () => on.show(i)))}
       ${item(m.leave, on.leave, true)}
-    </np-menu-button>
+    </str-menu-button>
   </div>`;
 };
 
@@ -93,21 +93,21 @@ export const securityChoice = (
   m: ChatMessages,
   on: { invite: () => void; use: (transport: TransportId) => void }
 ) => html`<div class="choice" part="content">
-  <h3 class="np-title">${m.missingTitle}</h3>
+  <h3 class="str-title">${m.missingTitle}</h3>
   <p>${m.missingText(choice.missing.map(nameOf).join(', '))}</p>
-  <button type="button" class="np-button np-filled" part="button primary" @click=${on.invite}>
+  <button type="button" class="str-button str-filled" part="button primary" @click=${on.invite}>
     ${m.invite}
   </button>
   ${choice.alternatives.map(
     ({ id }) =>
       html`<button
           type="button"
-          class="np-button np-outlined"
+          class="str-button str-outlined"
           part="button"
           @click=${() => on.use(id)}
         >
           ${m.continueWith(transportName(id, m))}
         </button>
-        <p class="np-hint">${m.lessWarning}</p>`
+        <p class="str-hint">${m.lessWarning}</p>`
   )}
 </div>`;

@@ -1,5 +1,5 @@
-import { pluginRegistry } from '@nostr-post/plugins/registry';
-import { validateWithPlugins } from '@nostr-post/posts';
+import { pluginRegistry } from '@stufftr/plugins/registry';
+import { validateWithPlugins } from '@stufftr/posts';
 import { describe, expect, it } from 'vitest';
 
 const manifest = {

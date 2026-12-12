@@ -1,8 +1,8 @@
 /**
- * @nostr-post/plugin-markdown - Core entrypoint
+ * @stufftr/plugin-markdown - Core entrypoint
  *
  * Import this for headless usage (validation, serialization, safe HTML of Markdown).
- * Import '@nostr-post/plugin-markdown/web' for Lit web components.
+ * Import '@stufftr/plugin-markdown/web' for Lit web components.
  */
 export {
   formatMarkdown,

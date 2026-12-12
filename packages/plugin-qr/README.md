@@ -1,14 +1,14 @@
-# @nostr-post/plugin-qr
+# @stufftr/plugin-qr
 
-QR codes for nostr-post: a `lightning:` invoice, a `bitcoin:` address, a `nostr:` link or an
+QR codes for stufftr: a `lightning:` invoice, a `bitcoin:` address, a `nostr:` link or an
 `https:` link as a QR code, made locally (no requests, no image service). Used by
-`@nostr-post/plugin-payment` (invoices, Bitcoin addresses) and `@nostr-post/plugin-links` (links' QR codes), and as
+`@stufftr/plugin-payment` (invoices, Bitcoin addresses) and `@stufftr/plugin-links` (links' QR codes), and as
 the `qr` field plugin.
 
 ## Main entry (no UI)
 
 ```ts
-import { isQrPayload, qrSvg } from '@nostr-post/plugin-qr';
+import { isQrPayload, qrSvg } from '@stufftr/plugin-qr';
 
 const svg = qrSvg('lightning:lnbc1…', { label: 'Invoice' });
 if (svg.success) container.innerHTML = svg.data;
@@ -26,13 +26,13 @@ Encoding uses [`uqr`](https://github.com/unjs/uqr) (MIT, no dependencies).
 ## `/web`
 
 ```ts
-import '@nostr-post/plugin-qr/web';
+import '@stufftr/plugin-qr/web';
 
-html`<np-qr .text=${'bitcoin:bc1q…'}></np-qr>`;
+html`<str-qr .text=${'bitcoin:bc1q…'}></str-qr>`;
 ```
 
-- `<np-qr>`: the code, the text under it (long ones, like invoices, shortened in the middle; Copy
-  copies all of it), Copy (`<np-copy>` of `@nostr-post/ui`) and a link that opens it: "Open in
+- `<str-qr>`: the code, the text under it (long ones, like invoices, shortened in the middle; Copy
+  copies all of it), Copy (`<str-copy>` of `@stufftr/ui`) and a link that opens it: "Open in
   wallet" for `lightning:`, `bitcoin:` and `nostr:` URIs, "Open link" for `https:` (new tab,
   `rel="noopener noreferrer"`). A tap on the code opens it full screen (large, on white) for
   scanning with another phone. Properties: `text`, `caption` (shown and copied instead of the
@@ -40,7 +40,7 @@ html`<np-qr .text=${'bitcoin:bc1q…'}></np-qr>`;
   The image is a quarter rem a module, at least 12rem, so long invoices stay scannable, and never
   wider than its container (it shrinks to fit a card).
   Parts: `image`, `text`, `button`, `link`.
-- `<np-qr-view>`, `<np-qr-input>`: the `qr` field (`.value`, `.field`; `metadata.multiple` for
+- `<str-qr-view>`, `<str-qr-input>`: the `qr` field (`.value`, `.field`; `metadata.multiple` for
   several codes). The input shows each code under its text box.
 - Messages (`QrMessages`, defaults `DEFAULT_QR_MESSAGES`): `qrCode`, `fullScreen`, `openInApp`, `openLink`,
   `tooLong`, `placeholder`, `add`, `remove`.

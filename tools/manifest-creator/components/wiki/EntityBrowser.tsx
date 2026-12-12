@@ -1,11 +1,11 @@
 'use client';
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
+import type { NostrPostManifest } from '@stufftr/core/types';
 import {
   type EntitySearchResult,
   entitySnippet,
   searchEntities,
-} from '@nostr-post/plugin-wiki-entity';
+} from '@stufftr/plugin-wiki-entity';
 import { useEffect, useRef, useState } from 'react';
 import { styles } from './wikiPanelStyles';
 
@@ -63,7 +63,7 @@ export function EntityBrowser({ manifest, selectedDTag, onSelect, onNew }: Entit
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <button type="button" className="np-button np-filled" onClick={() => onNew(query.trim())}>
+        <button type="button" className="str-button str-filled" onClick={() => onNew(query.trim())}>
           + New
         </button>
       </div>

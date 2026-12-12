@@ -1,5 +1,5 @@
 /**
- * @nostr-post/chat - Private chats, groups and public channels on Nostr. The main entry has no UI.
+ * @stufftr/chat - Private chats, groups and public channels on Nostr. The main entry has no UI.
  */
 
 export {

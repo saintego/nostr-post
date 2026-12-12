@@ -1,14 +1,14 @@
 /**
- * @nostr-post/react - NostrPostComposer component
+ * @stufftr/react - NostrPostComposer component
  *
- * React wrapper around the <nostr-post-composer> web component
+ * React wrapper around the <str-post-composer> web component
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import type { OutboxItem } from '@nostr-post/local';
-import type { NostrPostSubmitDetail } from '@nostr-post/posts';
-import type { SignedEvent } from '@nostr-post/web';
-import '@nostr-post/web'; // Register web components
+import type { NostrPostManifest } from '@stufftr/core/types';
+import type { OutboxItem } from '@stufftr/local';
+import type { NostrPostSubmitDetail } from '@stufftr/posts';
+import type { SignedEvent } from '@stufftr/web';
+import '@stufftr/web'; // Register web components
 import { useEffect, useRef } from 'react';
 
 // Extend HTMLElement for the web component
@@ -36,7 +36,7 @@ interface NostrPostComposerElement extends HTMLElement {
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nostr-post-composer': React.DetailedHTMLProps<
+      'str-post-composer': React.DetailedHTMLProps<
         React.HTMLAttributes<NostrPostComposerElement>,
         NostrPostComposerElement
       > & {
@@ -74,7 +74,7 @@ export interface NostrPostComposerProps {
   rootEventId?: string;
   /** Optional root author pubkey when replying inside an existing thread */
   rootPubkey?: string;
-  /** Offer "Save draft": the form goes to the outbox (`@nostr-post/local`), unsigned */
+  /** Offer "Save draft": the form goes to the outbox (`@stufftr/local`), unsigned */
   drafts?: boolean;
   /** The draft being edited (`openDraft`): saving replaces it, publishing removes it */
   draftId?: string;
@@ -106,7 +106,7 @@ export interface NostrPostComposerProps {
 /**
  * Composer component for creating Nostr posts
  *
- * React wrapper around <nostr-post-composer> web component
+ * React wrapper around <str-post-composer> web component
  */
 export function NostrPostComposer({
   manifest,
@@ -218,24 +218,24 @@ export function NostrPostComposer({
     const handleDraftSaved = (e: Event) => onDraftSaved?.((e as CustomEvent<OutboxItem>).detail);
 
     // Only listen to the full event names to avoid duplicates
-    element.addEventListener('nostr-post-published', handlePublished);
-    element.addEventListener('nostr-post-queued', handleQueued);
-    element.addEventListener('nostr-post-draft-saved', handleDraftSaved);
-    element.addEventListener('nostr-post-submit', handleSubmit);
-    element.addEventListener('nostr-post-error', handleError);
+    element.addEventListener('str-post-published', handlePublished);
+    element.addEventListener('str-post-queued', handleQueued);
+    element.addEventListener('str-post-draft-saved', handleDraftSaved);
+    element.addEventListener('str-post-submit', handleSubmit);
+    element.addEventListener('str-post-error', handleError);
 
     return () => {
-      element.removeEventListener('nostr-post-published', handlePublished);
-      element.removeEventListener('nostr-post-queued', handleQueued);
-      element.removeEventListener('nostr-post-draft-saved', handleDraftSaved);
-      element.removeEventListener('nostr-post-submit', handleSubmit);
-      element.removeEventListener('nostr-post-error', handleError);
+      element.removeEventListener('str-post-published', handlePublished);
+      element.removeEventListener('str-post-queued', handleQueued);
+      element.removeEventListener('str-post-draft-saved', handleDraftSaved);
+      element.removeEventListener('str-post-submit', handleSubmit);
+      element.removeEventListener('str-post-error', handleError);
     };
   }, [onPublished, onQueued, onDraftSaved, onSubmit, onError]);
 
   return (
     <div className={wrapperClassName}>
-      <nostr-post-composer ref={elementRef as React.RefObject<HTMLElement>} className={className} />
+      <str-post-composer ref={elementRef as React.RefObject<HTMLElement>} className={className} />
     </div>
   );
 }

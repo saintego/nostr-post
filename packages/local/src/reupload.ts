@@ -4,7 +4,7 @@
  * and spaced publishing sends it.
  */
 
-import type { FetchFilter, SignedEvent } from '@nostr-post/signer';
+import type { FetchFilter, SignedEvent } from '@stufftr/signer';
 import type { HealthReport } from './relayHealth';
 import { publishSpaced, type SpacedOptions, type SpacedResult } from './relays/publishSpaced';
 import { queryRelays } from './relays/quorum';

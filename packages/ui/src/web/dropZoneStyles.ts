@@ -1,4 +1,4 @@
-/** Styles of <np-drop-zone> and <np-choice-list> */
+/** Styles of <str-drop-zone> and <str-choice-list> */
 
 import { css } from 'lit';
 
@@ -10,22 +10,22 @@ export const dropZoneStyles = css`
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--np-space-2);
-    padding: var(--np-space-4) var(--np-space-3);
-    border: 2px dashed var(--np-color-outline-variant);
-    border-radius: var(--np-radius-sm);
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    gap: var(--str-space-2);
+    padding: var(--str-space-4) var(--str-space-3);
+    border: 2px dashed var(--str-color-outline-variant);
+    border-radius: var(--str-radius-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
     text-align: center;
   }
   .drop.over {
-    border-color: var(--np-color-primary);
-    background: color-mix(in srgb, var(--np-color-primary) 6%, transparent);
+    border-color: var(--str-color-primary);
+    background: color-mix(in srgb, var(--str-color-primary) 6%, transparent);
   }
-  .drop .np-icon {
+  .drop .str-icon {
     width: 2em;
     height: 2em;
-    color: var(--np-color-primary);
+    color: var(--str-color-primary);
   }
   input[type='file'] {
     display: none;
@@ -42,20 +42,20 @@ export const choiceListStyles = css`
     border: 0;
   }
   legend {
-    margin-bottom: var(--np-space-1);
+    margin-bottom: var(--str-space-1);
     padding: 0;
     font-weight: 600;
   }
   .option {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 0 var(--np-space-2);
-    padding: var(--np-space-1) var(--np-space-1);
-    border-radius: var(--np-radius-sm);
+    gap: 0 var(--str-space-2);
+    padding: var(--str-space-1) var(--str-space-1);
+    border-radius: var(--str-radius-sm);
     cursor: pointer;
   }
   .option:hover {
-    background: var(--np-color-surface-container-low);
+    background: var(--str-color-surface-container-low);
   }
   .option input {
     grid-row: span 2;
@@ -64,10 +64,10 @@ export const choiceListStyles = css`
   }
   .description,
   .hint {
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
   }
   .hint {
-    margin: var(--np-space-2) 0 0;
+    margin: var(--str-space-2) 0 0;
   }
 `;

@@ -7,7 +7,7 @@ import {
   type MarmotGroup,
   type MediaAttachment,
 } from '@internet-privacy/marmot-ts';
-import type { Attachment, Conversation, FileProtection, Rumor } from '@nostr-post/chat';
+import type { Attachment, Conversation, FileProtection, Rumor } from '@stufftr/chat';
 import type { KeyValueStore } from './storage';
 
 const urlOf = (attachment: MediaAttachment): string | undefined =>

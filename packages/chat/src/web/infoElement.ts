@@ -1,11 +1,11 @@
 /**
- * <np-chat-info>: who sent a message, when and how, and its raw data. Parts: `button`.
+ * <str-chat-info>: who sent a message, when and how, and its raw data. Parts: `button`.
  */
 
-import { encodeNevent, encodeNpub } from '@nostr-post/core/nip19';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import type { EventFact } from '@nostr-post/ui/web/event-data';
-import '@nostr-post/ui/web/event-data';
+import { encodeNevent, encodeNpub } from '@stufftr/core/nip19';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import type { EventFact } from '@stufftr/ui/web/event-data';
+import '@stufftr/ui/web/event-data';
 import { html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { nameOf } from '../people';
@@ -14,9 +14,9 @@ import type { Conversation, SecurityLevel } from '../types';
 import { transportName } from './chatHeader';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 
-@customElement('np-chat-info')
-export class NpChatInfo extends NpElement {
-  static override styles = [...npStyles];
+@customElement('str-chat-info')
+export class StrChatInfo extends StrElement {
+  static override styles = [...strStyles];
 
   @property({ attribute: false }) entry?: TimelineEntry;
   @property({ attribute: false }) conversation?: Conversation;
@@ -66,17 +66,17 @@ export class NpChatInfo extends NpElement {
           ]
         : []),
     ];
-    return html`<np-event-data
+    return html`<str-event-data
       exportparts="button"
       .facts=${facts}
       .tags=${event.tags}
       .json=${JSON.stringify(event, null, 2)}
-    ></np-event-data>`;
+    ></str-event-data>`;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-info': NpChatInfo;
+    'str-chat-info': StrChatInfo;
   }
 }

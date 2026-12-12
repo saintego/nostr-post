@@ -1,10 +1,5 @@
-import { publishBeside } from '@nostr-post/local/private';
-import {
-  getPublicKey,
-  type NostrProfile,
-  type SignedEvent,
-  signAndPublish,
-} from '@nostr-post/signer';
+import { publishBeside } from '@stufftr/local/private';
+import { getPublicKey, type NostrProfile, type SignedEvent, signAndPublish } from '@stufftr/signer';
 import { loadProfilesForEvents } from './profiles';
 import { getUserRelays } from './relays';
 import { buildReactionEvent, mergeUniqueEvents } from './threads';

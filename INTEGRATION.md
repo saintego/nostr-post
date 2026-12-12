@@ -1,6 +1,6 @@
-# Integration Guide - Using nostr-post in Other Projects
+# Integration Guide - Using stufftr in Other Projects
 
-This guide covers how to use nostr-post in your own React/Next.js projects and deploy to Vercel.
+This guide covers how to use stufftr in your own React/Next.js projects and deploy to Vercel.
 
 ## 🚀 Quick Start: Two Paths
 
@@ -11,15 +11,15 @@ Use local workspace references while developing:
 ```json
 {
   "dependencies": {
-    "@nostr-post/react": "file:../nostr-post/packages/react",
-    "@nostr-post/core": "file:../nostr-post/packages/core",
-    "@nostr-post/signer": "file:../nostr-post/packages/signer",
-    "@nostr-post/plugin-geo": "file:../nostr-post/packages/plugin-geo",
-    "@nostr-post/plugin-venue": "file:../nostr-post/packages/plugin-venue",
-    "@nostr-post/plugin-media": "file:../nostr-post/packages/plugin-media",
-    "@nostr-post/plugin-markdown": "file:../nostr-post/packages/plugin-markdown",
-    "@nostr-post/plugin-hashtag": "file:../nostr-post/packages/plugin-hashtag",
-    "@nostr-post/plugin-stars": "file:../nostr-post/packages/plugin-stars"
+    "@stufftr/react": "file:../kit/packages/react",
+    "@stufftr/core": "file:../kit/packages/core",
+    "@stufftr/signer": "file:../kit/packages/signer",
+    "@stufftr/plugin-geo": "file:../kit/packages/plugin-geo",
+    "@stufftr/plugin-venue": "file:../kit/packages/plugin-venue",
+    "@stufftr/plugin-media": "file:../kit/packages/plugin-media",
+    "@stufftr/plugin-markdown": "file:../kit/packages/plugin-markdown",
+    "@stufftr/plugin-hashtag": "file:../kit/packages/plugin-hashtag",
+    "@stufftr/plugin-stars": "file:../kit/packages/plugin-stars"
   }
 }
 ```
@@ -32,7 +32,7 @@ Use local workspace references while developing:
 
 **Cons:**
 
-- Requires local copy of nostr-post
+- Requires local copy of stufftr
 - Path references break in CI/CD
 
 ### Path 2: Published on npm (Recommended for Production)
@@ -40,7 +40,7 @@ Use local workspace references while developing:
 **Publishing Steps:**
 
 ```bash
-# In nostr-post root
+# In stufftr root
 pnpm -r build
 
 # Update version in each package.json
@@ -56,7 +56,7 @@ npm publish
 cd ../plugins
 npm publish
 
-# Repeat for @nostr-post/web, @nostr-post/react, and all plugins
+# Repeat for @stufftr/web, @stufftr/react, and all plugins
 ```
 
 Then in your project:
@@ -64,9 +64,9 @@ Then in your project:
 ```json
 {
   "dependencies": {
-    "@nostr-post/react": "^0.2.0",
-    "@nostr-post/core": "^0.2.0",
-    "@nostr-post/plugin-venue": "^0.2.0"
+    "@stufftr/react": "^0.2.0",
+    "@stufftr/core": "^0.2.0",
+    "@stufftr/plugin-venue": "^0.2.0"
   }
 }
 ```
@@ -86,7 +86,7 @@ Then in your project:
 
 ## 📱 Example: Venue Reviews App (OSM-Based)
 
-Create a new Next.js app that uses nostr-post for venue reviews:
+Create a new Next.js app that uses stufftr for venue reviews:
 
 ### Setup
 
@@ -94,8 +94,8 @@ Create a new Next.js app that uses nostr-post for venue reviews:
 npx create-next-app@latest venue-reviews --typescript --tailwind
 cd venue-reviews
 
-# Add nostr-post packages (choose Path 1 or 2 above)
-npm install @nostr-post/react @nostr-post/core @nostr-post/plugin-venue @nostr-post/plugin-media @nostr-post/plugin-markdown @nostr-post/plugin-stars
+# Add stufftr packages (choose Path 1 or 2 above)
+npm install @stufftr/react @stufftr/core @stufftr/plugin-venue @stufftr/plugin-media @stufftr/plugin-markdown @stufftr/plugin-stars
 ```
 
 ### Manifest Definition
@@ -103,7 +103,7 @@ npm install @nostr-post/react @nostr-post/core @nostr-post/plugin-venue @nostr-p
 Create `lib/manifests.ts`:
 
 ```typescript
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 export const venueReviewManifest: NostrPostManifest = {
   id: "venue-review-osm-v1",
@@ -177,16 +177,16 @@ Create `app/review/create/page.tsx`:
 ```tsx
 "use client";
 
-import { useNostrAuth } from "@nostr-post/react";
-import { NostrPostComposer } from "@nostr-post/react";
+import { useNostrAuth } from "@stufftr/react";
+import { NostrPostComposer } from "@stufftr/react";
 import { venueReviewManifest } from "@/lib/manifests";
 
 // CRITICAL: Import plugins to register them
-import "@nostr-post/plugin-venue";
-import "@nostr-post/plugin-media";
-import "@nostr-post/plugin-markdown";
-import "@nostr-post/plugin-stars";
-import "@nostr-post/plugin-hashtag";
+import "@stufftr/plugin-venue";
+import "@stufftr/plugin-media";
+import "@stufftr/plugin-markdown";
+import "@stufftr/plugin-stars";
+import "@stufftr/plugin-hashtag";
 
 export default function CreateReview() {
   const { pubkey, login, isLoading } = useNostrAuth();
@@ -245,16 +245,16 @@ Create `app/review/[eventId]/page.tsx`:
 "use client";
 
 import { useEffect, useState } from "react";
-import { NostrPostView } from "@nostr-post/react";
-import { fetchEvents } from "@nostr-post/signer";
+import { NostrPostView } from "@stufftr/react";
+import { fetchEvents } from "@stufftr/signer";
 import { venueReviewManifest } from "@/lib/manifests";
 
 // Import plugins
-import "@nostr-post/plugin-venue";
-import "@nostr-post/plugin-media";
-import "@nostr-post/plugin-markdown";
-import "@nostr-post/plugin-stars";
-import "@nostr-post/plugin-hashtag";
+import "@stufftr/plugin-venue";
+import "@stufftr/plugin-media";
+import "@stufftr/plugin-markdown";
+import "@stufftr/plugin-stars";
+import "@stufftr/plugin-hashtag";
 
 interface NostrEvent {
   id: string;
@@ -354,15 +354,15 @@ Create `app/discover/page.tsx`:
 ```tsx
 "use client";
 
-import { NostrPostFeed } from "@nostr-post/react";
+import { NostrPostFeed } from "@stufftr/react";
 import { venueReviewManifest } from "@/lib/manifests";
 
 // Import plugins
-import "@nostr-post/plugin-venue";
-import "@nostr-post/plugin-media";
-import "@nostr-post/plugin-markdown";
-import "@nostr-post/plugin-stars";
-import "@nostr-post/plugin-hashtag";
+import "@stufftr/plugin-venue";
+import "@stufftr/plugin-media";
+import "@stufftr/plugin-markdown";
+import "@stufftr/plugin-stars";
+import "@stufftr/plugin-hashtag";
 
 export default function DiscoverPage() {
   return (
@@ -388,16 +388,16 @@ export default function DiscoverPage() {
 
 1. **GitHub Repository**
    - Push your venue-reviews app to GitHub
-   - Make sure nostr-post is also pushed
+   - Make sure stufftr is also pushed
 
 2. **Choose Integration Method**
 
 #### Option A: Monorepo (Simpler for Vercel)
 
-Add venue-reviews as a sibling in the nostr-post monorepo:
+Add venue-reviews as a sibling in the stufftr monorepo:
 
 ```
-nostr-post/
+kit/
 ├── packages/
 │   ├── core/
 │   ├── react/
@@ -427,14 +427,14 @@ Then deploy `examples/venue-reviews` on Vercel:
 
 Keep as separate repo, use npm dependencies:
 
-**Requirement:** Publish nostr-post to npm first.
+**Requirement:** Publish stufftr to npm first.
 
 Then in your venue-reviews package.json:
 
 ```json
 {
   "dependencies": {
-    "@nostr-post/react": "^0.2.0"
+    "@stufftr/react": "^0.2.0"
   }
 }
 ```
@@ -444,7 +444,7 @@ Then in your venue-reviews package.json:
 **Option A (Monorepo Integration):**
 
 1. Go to [vercel.com](https://vercel.com)
-2. Import your GitHub repository (nostr-post root)
+2. Import your GitHub repository (stufftr root)
 3. Set Root Directory: `examples/venue-reviews`
 4. Deploy
 
@@ -500,7 +500,7 @@ export default nextConfig;
 
 ### Troubleshooting Vercel Deployment
 
-**Issue: "Module not found: @nostr-post/react"**
+**Issue: "Module not found: @stufftr/react"**
 
 Solution: Ensure packages are published to npm, don't use `file:` references in production.
 
@@ -512,11 +512,11 @@ Solution: Import plugins in your layout.tsx:
 // app/layout.tsx
 "use client";
 
-import "@nostr-post/plugin-venue";
-import "@nostr-post/plugin-media";
-import "@nostr-post/plugin-markdown";
-import "@nostr-post/plugin-stars";
-import "@nostr-post/plugin-hashtag";
+import "@stufftr/plugin-venue";
+import "@stufftr/plugin-media";
+import "@stufftr/plugin-markdown";
+import "@stufftr/plugin-stars";
+import "@stufftr/plugin-hashtag";
 ```
 
 **Issue: Long build times**
@@ -546,7 +546,7 @@ export const revalidate = 60;
 **How to publish:**
 
 ```typescript
-import { signEvent, publishEvent } from "@nostr-post/signer";
+import { signEvent, publishEvent } from "@stufftr/signer";
 
 const manifestEvent = {
   kind: 30078,
@@ -625,7 +625,7 @@ content: {
 - [x] Geohash with NIP-52 prefix tags (relay filtering)
 - [x] OSM venue identity via NIP-73 tags
 
-Open items are tracked in [GitHub Issues](https://github.com/saintego/nostr-post/issues?q=is%3Aopen+label%3Avenue-reviews) (label `venue-reviews`).
+Open items are tracked in [GitHub Issues](https://github.com/stufftr-org/kit/issues?q=is%3Aopen+label%3Avenue-reviews) (label `venue-reviews`).
 
 ---
 
@@ -639,7 +639,7 @@ Open items are tracked in [GitHub Issues](https://github.com/saintego/nostr-post
 
 ### Week 2: npm Publishing
 
-- Publish all nostr-post packages to npm
+- Publish all stufftr packages to npm
 - Update venue-reviews dependencies
 - Test production imports
 

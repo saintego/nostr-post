@@ -1,20 +1,20 @@
 /**
- * <np-chat-input>: writes a message from the chat's form (`ChatForm`): text with mentions of the
+ * <str-chat-input>: writes a message from the chat's form (`ChatForm`): text with mentions of the
  * chat's people, photos and files kept until Send, values of field plugins, and the reply or edit
  * it's for. Fires `chat-send` (`{ draft }`, or `{ text, files }`), `chat-text` (the draft text as
  * it changes) and `chat-cancel` (reply or edit given up). Parts: `input`, `button`, `hint`, `chip`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import '@nostr-post/ui/web/dialog';
-import '@nostr-post/ui/web/menu-button';
-import { encodeNpub } from '@nostr-post/core/nip19';
-import { fetchProfiles } from '@nostr-post/signer';
-import '@nostr-post/plugin-markdown/web/wysiwyg';
-import type { NpMarkdownWysiwyg } from '@nostr-post/plugin-markdown/web/wysiwyg';
-import type { MediaPluginConfig } from '@nostr-post/plugin-media';
-import { deferredFile, keepFiles, releaseDeferred } from '@nostr-post/plugin-media/browser';
-import { icon } from '@nostr-post/ui/web';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import '@stufftr/ui/web/dialog';
+import '@stufftr/ui/web/menu-button';
+import { encodeNpub } from '@stufftr/core/nip19';
+import { fetchProfiles } from '@stufftr/signer';
+import '@stufftr/plugin-markdown/web/wysiwyg';
+import type { StrMarkdownWysiwyg } from '@stufftr/plugin-markdown/web/wysiwyg';
+import type { MediaPluginConfig } from '@stufftr/plugin-media';
+import { deferredFile, keepFiles, releaseDeferred } from '@stufftr/plugin-media/browser';
+import { icon } from '@stufftr/ui/web';
 import { html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
@@ -42,9 +42,9 @@ const hasKeyboard = (): boolean => matchMedia('(hover: hover)').matches;
 
 const mentionsIn = (text = ''): string[] => text.match(/nostr:\S+/g) ?? [];
 
-@customElement('np-chat-input')
-export class NpChatInput extends NpElement {
-  static override styles = [...npStyles, inputStyles];
+@customElement('str-chat-input')
+export class StrChatInput extends StrElement {
+  static override styles = [...strStyles, inputStyles];
 
   @property() text = '';
   /** Why the text box has something above it: the message replied to or edited */
@@ -82,7 +82,7 @@ export class NpChatInput extends NpElement {
   /** Photos and files to send with the message (their local URLs, `deferFile`) */
   @state() _staged: readonly string[] = [];
   /** The text box: formatted as it's typed when the text field writes Markdown, else plain */
-  @query('.text') _box?: HTMLTextAreaElement | NpMarkdownWysiwyg;
+  @query('.text') _box?: HTMLTextAreaElement | StrMarkdownWysiwyg;
 
   override updated(changed: PropertyValues<this>): void {
     if (changed.has('form') && formParts(this.form).files && !this._mediaReady) {
@@ -189,7 +189,7 @@ export class NpChatInput extends NpElement {
             (p) =>
               html`<button
                 type="button"
-                class="np-chip"
+                class="str-chip"
                 part="chip"
                 @click=${() => this._mention(p, typed)}
               >
@@ -205,7 +205,7 @@ export class NpChatInput extends NpElement {
     const onKey = (e: KeyboardEvent) => this._onKey(e);
     const onPaste = (e: ClipboardEvent) => this._onPaste(e);
     return writesMarkdown(this.form)
-      ? html`<np-markdown-wysiwyg
+      ? html`<str-markdown-wysiwyg
           class="text"
           exportparts="input"
           .placeholder=${m.placeholder}
@@ -214,9 +214,9 @@ export class NpChatInput extends NpElement {
           @input=${onInput}
           @keydown=${onKey}
           @paste=${onPaste}
-        ></np-markdown-wysiwyg>`
+        ></str-markdown-wysiwyg>`
       : html`<textarea
-          class="text np-input"
+          class="text str-input"
           part="input"
           rows="1"
           aria-label=${m.placeholder}
@@ -237,7 +237,7 @@ export class NpChatInput extends NpElement {
             <span>${this.context}</span>
             <button
               type="button"
-              class="np-button np-text np-small"
+              class="str-button str-text str-small"
               part="button"
               @click=${() => this._fire('chat-cancel')}
             >
@@ -251,7 +251,7 @@ export class NpChatInput extends NpElement {
         this._formatting
           ? formatBar(
               m,
-              (f) => (this._box as NpMarkdownWysiwyg | undefined)?.format(f),
+              (f) => (this._box as StrMarkdownWysiwyg | undefined)?.format(f),
               () => {
                 this._formatting = false;
               }
@@ -264,7 +264,7 @@ export class NpChatInput extends NpElement {
         ${this._textBox()}
         <button
           type="button"
-          class="send np-icon-button np-filled"
+          class="send str-icon-button str-filled"
           part="button primary"
           aria-label=${m.send}
           title=${m.send}
@@ -283,6 +283,6 @@ export class NpChatInput extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-input': NpChatInput;
+    'str-chat-input': StrChatInput;
   }
 }

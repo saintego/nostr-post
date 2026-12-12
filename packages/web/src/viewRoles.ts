@@ -4,10 +4,10 @@
  * lines, and each role as a row whose wiki page opens on demand.
  */
 
-import { fieldLabel } from '@nostr-post/core/manifest';
-import { readPostRoles } from '@nostr-post/core/postRoles';
-import type { DisplayableEvent, NostrPostManifest, PostField } from '@nostr-post/core/types';
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { fieldLabel } from '@stufftr/core/manifest';
+import { readPostRoles } from '@stufftr/core/postRoles';
+import type { DisplayableEvent, NostrPostManifest, PostField } from '@stufftr/core/types';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 import { html, nothing, type TemplateResult } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 
@@ -20,8 +20,8 @@ type EntityValue = { dTag?: string; displayName?: string; unlinked?: boolean };
 /** Loads the page into the row only when it's opened (feeds show many posts) */
 const openPage = (e: Event, dTag: string) => {
   const details = e.target as HTMLDetailsElement;
-  if (!details.open || details.querySelector('nostr-wiki-view')) return;
-  const view = document.createElement('nostr-wiki-view') as HTMLElement & { entityId?: string };
+  if (!details.open || details.querySelector('str-wiki-view')) return;
+  const view = document.createElement('str-wiki-view') as HTMLElement & { entityId?: string };
   view.entityId = dTag;
   details.appendChild(view);
 };

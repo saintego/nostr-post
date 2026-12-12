@@ -1,6 +1,6 @@
 /** Test helper: every relay URL is one Nostr relay in memory, behind the global WebSocket */
 
-import { type FetchFilter, matchesFilter, type SignedEvent } from '@nostr-post/signer';
+import { type FetchFilter, matchesFilter, type SignedEvent } from '@stufftr/signer';
 
 const isReplaceable = (kind: number) =>
   kind === 0 || kind === 3 || (kind >= 10000 && kind < 20000) || (kind >= 30000 && kind < 40000);

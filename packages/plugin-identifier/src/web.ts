@@ -1,4 +1,4 @@
-import { pluginRegistry } from '@nostr-post/plugins/registry';
+import { pluginRegistry } from '@stufftr/plugins/registry';
 
 import { identifierPlugin } from './core';
 

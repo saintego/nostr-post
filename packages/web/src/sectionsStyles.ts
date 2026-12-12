@@ -1,4 +1,4 @@
-/** Styles of <nostr-post-sections> (colors from the --np-* tokens, light and dark) */
+/** Styles of <str-post-sections> (colors from the --str-* tokens, light and dark) */
 
 import { css } from 'lit';
 
@@ -16,12 +16,12 @@ export const sectionsStyles = css`
     gap: 0.5rem;
   }
   .head {
-    margin-bottom: var(--np-space-2);
+    margin-bottom: var(--str-space-2);
   }
   .item {
     padding: 0.375rem 0;
-    border-top: 1px solid var(--np-color-outline-variant);
-    font-size: var(--np-text-md);
+    border-top: 1px solid var(--str-color-outline-variant);
+    font-size: var(--str-text-md);
   }
   summary {
     cursor: pointer;
@@ -36,34 +36,34 @@ export const sectionsStyles = css`
   }
   .byline,
   .status {
-    color: var(--np-color-on-surface-variant);
-    font-size: var(--np-text-sm);
+    color: var(--str-color-on-surface-variant);
+    font-size: var(--str-text-sm);
   }
   .byline {
-    font-size: var(--np-text-sm);
+    font-size: var(--str-text-sm);
   }
   .stats {
-    font-size: var(--np-text-md);
+    font-size: var(--str-text-md);
     margin-bottom: 0.375rem;
   }
   button.more {
     margin-top: 0.375rem;
   }
   dialog {
-    width: min(48rem, calc(100vw - 2 * var(--np-space-4)));
+    width: min(48rem, calc(100vw - 2 * var(--str-space-4)));
   }
   .also {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--np-space-2) var(--np-space-4);
-    margin: 0 0 var(--np-space-3);
-    padding: var(--np-space-2) var(--np-space-3);
-    border: 1px solid var(--np-color-outline-variant);
-    border-radius: var(--np-radius-sm);
+    gap: var(--str-space-2) var(--str-space-4);
+    margin: 0 0 var(--str-space-3);
+    padding: var(--str-space-2) var(--str-space-3);
+    border: 1px solid var(--str-color-outline-variant);
+    border-radius: var(--str-radius-sm);
   }
   .also-page {
     display: inline-flex;
     align-items: center;
-    gap: var(--np-space-1);
+    gap: var(--str-space-1);
   }
 `;

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/signer - Publishing logged (dry-run) events for real
+ * @stufftr/signer - Publishing logged (dry-run) events for real
  *
  * A post published in test mode is signed, so it can still be sent to relays as it is (the
  * signature stays valid; its date is the signing time). It may link events that were logged

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/web - Styles of <np-field-action-panel>: a field action with a choice
+ * @stufftr/web - Styles of <str-field-action-panel>: a field action with a choice
  */
 
 import { css } from 'lit';
@@ -16,14 +16,14 @@ export const fieldActionStyles = css`
       max-height: calc(100vh - 1rem);
       overflow: auto;
       padding: 0.75rem;
-      background: var(--np-color-surface-container-lowest);
-      color: var(--np-color-on-surface);
-      border: 1px solid var(--np-color-outline-variant);
-      border-radius: var(--np-radius-sm);
-      box-shadow: 0 8px 24px color-mix(in srgb, var(--np-color-shadow) 15%, transparent);
-      font-size: var(--np-text-md);
+      background: var(--str-color-surface-container-lowest);
+      color: var(--str-color-on-surface);
+      border: 1px solid var(--str-color-outline-variant);
+      border-radius: var(--str-radius-sm);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--str-color-shadow) 15%, transparent);
+      font-size: var(--str-text-md);
     }
-    np-choice-list {
-      margin-top: var(--np-space-3);
+    str-choice-list {
+      margin-top: var(--str-space-3);
     }
 `;

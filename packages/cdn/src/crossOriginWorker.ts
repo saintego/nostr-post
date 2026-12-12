@@ -13,7 +13,7 @@
 
 type WorkerClass<W> = new (url: string | URL, options?: WorkerOptions) => W;
 
-const KEY = 'nostr-post:shared-worker:';
+const KEY = 'stufftr:shared-worker:';
 
 const blobFor = (url: URL): string =>
   // Kept (not revoked): the worker fetches it after this returns, and other tabs reuse it

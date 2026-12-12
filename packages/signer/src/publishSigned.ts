@@ -1,5 +1,5 @@
 /**
- * @nostr-post/signer - Sending events that are already signed, and capturing publishes
+ * @stufftr/signer - Sending events that are already signed, and capturing publishes
  *
  * `publishSignedEvents` sends signed events to their relays, linked events before the posts
  * that link them: publishing a test-mode post for real (#276), or the outbox's items (#268).

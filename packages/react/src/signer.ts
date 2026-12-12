@@ -1,7 +1,7 @@
 /**
- * @nostr-post/react - Signer re-exports
+ * @stufftr/react - Signer re-exports
  *
- * Re-exports from @nostr-post/signer for React components
+ * Re-exports from @stufftr/signer for React components
  */
 
 export {
@@ -41,4 +41,4 @@ export {
   setDryRun,
   signAndPublish,
   signEvent,
-} from '@nostr-post/signer';
+} from '@stufftr/signer';

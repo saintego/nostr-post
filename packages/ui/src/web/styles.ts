@@ -1,8 +1,8 @@
 /**
- * @nostr-post/ui/web - Lit styles of the shared visual language
+ * @stufftr/ui/web - Lit styles of the shared visual language
  *
- * Components put `npStyles` first in their `static styles`, then their own styles:
- * `static override styles = [...npStyles, myStyles]`.
+ * Components put `strStyles` first in their `static styles`, then their own styles:
+ * `static override styles = [...strStyles, myStyles]`.
  */
 
 import { type CSSResult, css, unsafeCSS } from 'lit';
@@ -10,12 +10,12 @@ import { primitivesCss } from '../primitivesCss';
 import { tokensCss } from '../tokensCss';
 
 /** Host defaults: font, text color and box sizing from the tokens */
-export const npBase: CSSResult = css`
+export const strBase: CSSResult = css`
   :host {
-    color: var(--np-color-on-surface);
-    font-family: var(--np-font-family);
-    font-size: var(--np-text-md);
-    line-height: var(--np-line-height);
+    color: var(--str-color-on-surface);
+    font-family: var(--str-font-family);
+    font-size: var(--str-text-md);
+    line-height: var(--str-line-height);
   }
 
   *,
@@ -29,11 +29,11 @@ export const npBase: CSSResult = css`
   }
 `;
 
-/** The shared primitives (`np-button`, `np-input`, `np-card`, …) for shadow DOM */
-export const npPrimitives: CSSResult = unsafeCSS(primitivesCss());
+/** The shared primitives (`str-button`, `str-input`, `str-card`, …) for shadow DOM */
+export const strPrimitives: CSSResult = unsafeCSS(primitivesCss());
 
 /** Base and primitives, in the order components use them */
-export const npStyles: readonly CSSResult[] = [npBase, npPrimitives];
+export const strStyles: readonly CSSResult[] = [strBase, strPrimitives];
 
 const installed = new WeakSet<Document>();
 
@@ -53,7 +53,7 @@ export const installTokens = (doc: Document | undefined = globalThis.document): 
     return;
   }
   const style = doc.createElement('style');
-  style.dataset.npTokens = '';
+  style.dataset.strTokens = '';
   style.textContent = text;
   doc.head.prepend(style);
 };

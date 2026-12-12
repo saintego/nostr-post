@@ -7,7 +7,7 @@
  * The package never picks or pays for a relay.
  */
 
-import { type FetchFilter, getPublishRelays, type SignedEvent } from '@nostr-post/signer';
+import { type FetchFilter, getPublishRelays, type SignedEvent } from '@stufftr/signer';
 import type { CachedRecord } from './cacheBackend';
 import type { CacheStore } from './cacheStore';
 import { isEphemeral } from './memoryStore';

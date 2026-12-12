@@ -1,24 +1,19 @@
 /**
- * @nostr-post/web - <nostr-post-address>
+ * @stufftr/web - <str-post-address>
  *
  * One addressable event by its address (`.address`, `kind:<pubkey>:<d-tag>`): loads its newest
- * version and shows it with `.manifest` (<nostr-post-view>). With `thread`, the event's own
- * page: its comments, reactions and update comments too (a <nostr-post-feed> of the one event),
- * and the manifest's `sections` (<nostr-post-sections>). Domain packages build their kind views
+ * version and shows it with `.manifest` (<str-post-view>). With `thread`, the event's own
+ * page: its comments, reactions and update comments too (a <str-post-feed> of the one event),
+ * and the manifest's `sections` (<str-post-sections>). Domain packages build their kind views
  * on it with their manifest (a calendar event, an article).
  */
 
-import { filterLatestAddressableEvents } from '@nostr-post/core/nip33';
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { isAddress, targetFilters } from '@nostr-post/posts';
-import {
-  DEFAULT_RELAYS,
-  type FetchFilter,
-  fetchEvents,
-  type SignedEvent,
-} from '@nostr-post/signer';
-import { npExportParts } from '@nostr-post/ui';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import { filterLatestAddressableEvents } from '@stufftr/core/nip33';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { isAddress, targetFilters } from '@stufftr/posts';
+import { DEFAULT_RELAYS, type FetchFilter, fetchEvents, type SignedEvent } from '@stufftr/signer';
+import { strExportParts } from '@stufftr/ui';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import './feed';
@@ -26,10 +21,10 @@ import { type FeedLayout, renderFeedThread } from './feedThread';
 import './sections';
 import './view';
 
-@customElement('nostr-post-address')
-export class NostrPostAddress extends NpElement {
+@customElement('str-post-address')
+export class NostrPostAddress extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: block;
@@ -94,42 +89,42 @@ export class NostrPostAddress extends NpElement {
     const sections = this.manifest?.sections;
     if (!sections?.length || !this.thread || this.hideSections) return nothing;
     if (!isAddress(this.address)) return nothing;
-    return html`<nostr-post-sections
-      exportparts=${npExportParts}
+    return html`<str-post-sections
+      exportparts=${strExportParts}
       .sections=${sections}
       .target=${{ addresses: [this.address], ids: [], links: [] }}
       .linkValue=${this.address}
       .manifest=${this.manifest}
       .relays=${this.relays ?? DEFAULT_RELAYS}
-    ></nostr-post-sections>`;
+    ></str-post-sections>`;
   }
 
   _renderEvent() {
     if (this.thread) {
       return this._filters.length
-        ? html`<nostr-post-feed
-            exportparts=${npExportParts}
+        ? html`<str-post-feed
+            exportparts=${strExportParts}
             .filters=${this._filters}
             .relays=${this.relays}
             .manifest=${this.manifest}
             .layout=${this._layout}
             .editable=${this.editable}
-          ></nostr-post-feed>`
+          ></str-post-feed>`
         : nothing;
     }
     return this._event
-      ? html`<nostr-post-view
-          exportparts=${npExportParts}
+      ? html`<str-post-view
+          exportparts=${strExportParts}
           .event=${this._event}
           .manifest=${this.manifest}
           .editable=${this.editable}
-        ></nostr-post-view>`
+        ></str-post-view>`
       : nothing;
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'nostr-post-address': NostrPostAddress;
+    'str-post-address': NostrPostAddress;
   }
 }

@@ -1,4 +1,4 @@
-import { memorySettings } from '@nostr-post/local';
+import { memorySettings } from '@stufftr/local';
 import { describe, expect, it } from 'vitest';
 import { messageActionsFor, registerMessageAction } from './actions';
 import {
@@ -126,6 +126,18 @@ describe('typed messages', () => {
     expect(typedContent(sent)).toEqual({ type: 'app/offer', data: { price: 5 } });
     const again = message(reshare(sent) as MessageDraft, B);
     expect(typedContent(again)?.resharedFrom).toMatchObject({ id: sent.id, pubkey: A });
+  });
+
+  it('are written with the new tag names and read with the old ones too (#648)', () => {
+    expect((offer.tags ?? []).map((t) => t[0])).toEqual(['stufftr-type', 'stufftr-data']);
+    const old = message({
+      content: 'Offer: 5',
+      tags: [
+        ['nostr-post-type', 'app/offer'],
+        ['nostr-post-data', '{"price":5}'],
+      ],
+    });
+    expect(typedContent(old)).toEqual({ type: 'app/offer', data: { price: 5 } });
   });
 
   it('get the actions registered for them, in chats secure enough', () => {

@@ -1,7 +1,7 @@
 /**
- * User-facing text of the media plugin's upload (<np-media-input>, the text field's
+ * User-facing text of the media plugin's upload (<str-media-input>, the text field's
  * "Add media" button, paste and drop), with English defaults. Apps override any of it with
- * <np-media-input>'s `messages` property, or setMediaMessages for the text field's upload.
+ * <str-media-input>'s `messages` property, or setMediaMessages for the text field's upload.
  */
 
 import type { MediaQuality } from './core';
@@ -9,7 +9,7 @@ import type { MediaQuality } from './core';
 export interface MediaMessages {
   /** The text field's button */
   addMedia: string;
-  /** In its panel and <np-media-input>: the button choosing files (by what the field takes) */
+  /** In its panel and <str-media-input>: the button choosing files (by what the field takes) */
   chooseMedia: string;
   choosePhotos: string;
   chooseAny: string;
@@ -42,7 +42,7 @@ export interface MediaMessages {
   /** The upload server wants the user signed in (NIP-98) and no one is */
   signInToUpload: (fileName: string) => string;
   tooLarge: (maxMb: number) => string;
-  /** <np-media-input>'s drop zone, under its button */
+  /** <str-media-input>'s drop zone, under its button */
   dropOrPaste: string;
   /** Under it: where files go (the first server tried) and the size limit */
   dropHint: (host: string, maxMb: number) => string;

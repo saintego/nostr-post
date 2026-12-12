@@ -1,5 +1,5 @@
 /**
- * User-facing text of <nostr-calendar-agenda>. Apps can override any of it with the element's
+ * User-facing text of <str-calendar-agenda>. Apps can override any of it with the element's
  * `messages` property (e.g. for translations).
  */
 export interface AgendaMessages {

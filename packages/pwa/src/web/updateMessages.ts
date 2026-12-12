@@ -1,4 +1,4 @@
-/** User-facing text of <nostr-post-update>, with English defaults (apps override any of it) */
+/** User-facing text of <str-post-update>, with English defaults (apps override any of it) */
 
 export interface UpdateMessages {
   available: string;

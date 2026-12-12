@@ -4,8 +4,8 @@ import { String as EvoluString, id, NonEmptyTrimmedString100 } from '@evolu/comm
 
 export const spaceSchema = {
   /** A wrapped event (`wrapEvent`) as JSON, and its `d` tag */
-  npSpaceEvent: {
-    id: id('NpSpaceEvent'),
+  strSpaceEvent: {
+    id: id('StrSpaceEvent'),
     wrapperId: NonEmptyTrimmedString100,
     json: EvoluString,
   },

@@ -1,5 +1,5 @@
 /**
- * @nostr-post/list - <np-list-save>
+ * @stufftr/list - <str-list-save>
  *
  * A Save button for one thing (`target`: an `a` address such as a wiki entity, or an event
  * id): it opens the signed-in user's lists, to add it to or remove it from each, or to
@@ -8,12 +8,12 @@
  * With `manifest` (the one the target was made with), its lists (`lists`) come first,
  * also those the user hasn't got yet: ticking one creates it.
  *
- * Dispatches 'np-list-change' with { detail: { list } } after a list was published.
+ * Dispatches 'str-list-change' with { detail: { list } } after a list was published.
  */
 
-import type { NostrPostManifest } from '@nostr-post/core/types';
-import { panelPosition } from '@nostr-post/plugins/panelPosition';
-import { NpElement, npStyles } from '@nostr-post/ui/web';
+import type { NostrPostManifest } from '@stufftr/core/types';
+import { panelPosition } from '@stufftr/plugins/panelPosition';
+import { StrElement, strStyles } from '@stufftr/ui/web';
 import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { hasItem, itemFor, listWithTitle, manifestListPresets } from '../core';
@@ -25,9 +25,9 @@ import { DEFAULT_LIST_MESSAGES, type ListMessages } from './listMessages';
 import { renderLoadState } from './loadState';
 import { listStyles } from './styles';
 
-@customElement('np-list-save')
-export class NpListSave extends NpElement {
-  static override styles = [...npStyles, listStyles];
+@customElement('str-list-save')
+export class StrListSave extends StrElement {
+  static override styles = [...strStyles, listStyles];
 
   /** What to save: an `a` address (e.g. `30818:<pubkey>:<d-tag>`) or an event id */
   @property() target = '';
@@ -136,7 +136,7 @@ export class NpListSave extends NpElement {
         : [...lists, list],
     };
     this.dispatchEvent(
-      new CustomEvent('np-list-change', { detail: { list }, bubbles: true, composed: true })
+      new CustomEvent('str-list-change', { detail: { list }, bubbles: true, composed: true })
     );
   }
 
@@ -184,8 +184,8 @@ export class NpListSave extends NpElement {
     const lists = this._lists;
     const titles = listTitles(lists, m);
     return html`
-      <div class="panel np-menu" part="menu" popover="manual" role="dialog" aria-label=${m.save}>
-        ${this._error ? html`<div class="np-message np-error" part="error">${this._error}</div>` : nothing}
+      <div class="panel str-menu" part="menu" popover="manual" role="dialog" aria-label=${m.save}>
+        ${this._error ? html`<div class="str-message str-error" part="error">${this._error}</div>` : nothing}
         ${lists.map(
           (list) => html`
             <label class="list-option">
@@ -196,16 +196,16 @@ export class NpListSave extends NpElement {
                 @change=${() => this._toggle(list)}
               />
               <span>${titles.get(list.address)}</span>
-              <span class="count np-badge" part="badge">${m.itemCount(list.items.length)}</span>
+              <span class="count str-badge" part="badge">${m.itemCount(list.items.length)}</span>
             </label>
           `
         )}
         ${renderLoadState(this._my, m, () => void this._load())}
         ${
           this._my.lists
-            ? html`<form class="new-list np-toolbar" @submit=${this._create}>
+            ? html`<form class="new-list str-toolbar" @submit=${this._create}>
                 <input
-                  class="np-input"
+                  class="str-input"
                   part="input"
                   .value=${this._newTitle}
                   placeholder=${m.newListPlaceholder}
@@ -214,14 +214,14 @@ export class NpListSave extends NpElement {
                     this._newTitle = (e.target as HTMLInputElement).value;
                   }}
                 />
-                <button type="submit" class="np-button np-small" part="button" ?disabled=${this._busy !== '' || !this._newTitle.trim()}>
+                <button type="submit" class="str-button str-small" part="button" ?disabled=${this._busy !== '' || !this._newTitle.trim()}>
                   ${this._busy === 'new' ? m.creating : m.createList}
                 </button>
               </form>`
             : nothing
         }
         <div class="actions">
-          <button type="button" class="np-button np-small" part="button" @click=${this._toggleOpen}>${m.close}</button>
+          <button type="button" class="str-button str-small" part="button" @click=${this._toggleOpen}>${m.close}</button>
         </div>
       </div>
     `;
@@ -233,7 +233,7 @@ export class NpListSave extends NpElement {
     return html`
       <button
         type="button"
-        class="save-btn np-button np-small"
+        class="save-btn str-button str-small"
         part="button"
         aria-pressed=${saved ? 'true' : 'false'}
         aria-expanded=${this._open ? 'true' : 'false'}
@@ -248,6 +248,6 @@ export class NpListSave extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-list-save': NpListSave;
+    'str-list-save': StrListSave;
   }
 }

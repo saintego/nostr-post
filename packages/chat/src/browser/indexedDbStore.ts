@@ -1,5 +1,6 @@
 /** A chat store in the browser's IndexedDB, one database per account */
 
+import { moveLegacyDatabase } from '@stufftr/local/browser';
 import type { ChatStore } from '../store';
 import type { ChatMessage, Conversation } from '../types';
 
@@ -9,7 +10,8 @@ const request = <T>(req: IDBRequest<T>): Promise<T> =>
     req.onerror = () => reject(req.error);
   });
 
-const openDb = (name: string): Promise<IDBDatabase> => {
+const openDb = async (name: string): Promise<IDBDatabase> => {
+  await moveLegacyDatabase(name);
   const req = indexedDB.open(name, 1);
   req.onupgradeneeded = () => {
     const db = req.result;
@@ -29,7 +31,7 @@ type StoreName = 'conversations' | 'messages' | 'known';
 export function indexedDbChatStore(pubkey: string): ChatStore {
   let db: Promise<IDBDatabase> | undefined;
   const store = async (name: StoreName, mode: IDBTransactionMode) => {
-    db ??= openDb(`nostr-post-chat:${pubkey}`);
+    db ??= openDb(`stufftr-chat:${pubkey}`);
     return (await db).transaction(name, mode).objectStore(name);
   };
   return {

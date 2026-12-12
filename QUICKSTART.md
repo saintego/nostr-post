@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-This guide will get you up and running with nostr-post in minutes. Choose your path based on your project setup.
+This guide will get you up and running with stufftr in minutes. Choose your path based on your project setup.
 
 ## Table of Contents
 
@@ -19,12 +19,12 @@ Perfect for any HTML page, works with any framework or no framework at all.
 ### Installation
 
 ```bash
-npm install @nostr-post/web
+npm install @stufftr/web
 # or
-pnpm add @nostr-post/web
+pnpm add @stufftr/web
 
 # Optional: install plugins
-npm install @nostr-post/plugin-geo @nostr-post/plugin-media @nostr-post/plugin-markdown
+npm install @stufftr/plugin-geo @stufftr/plugin-media @stufftr/plugin-markdown
 ```
 
 ### Important: Import Plugins
@@ -39,28 +39,28 @@ Plugins register when imported. Add them at the top of your script:
     <title>Nostr Post Example</title>
     <script type="module">
       // Import plugins FIRST
-      import "@nostr-post/plugin-geo";
-      import "@nostr-post/plugin-media";
-      import "@nostr-post/plugin-markdown";
-      import "@nostr-post/plugin-hashtag";
-      import "@nostr-post/plugin-stars";
+      import "@stufftr/plugin-geo";
+      import "@stufftr/plugin-media";
+      import "@stufftr/plugin-markdown";
+      import "@stufftr/plugin-hashtag";
+      import "@stufftr/plugin-stars";
 
       // Then import components
-      import "@nostr-post/web";
+      import "@stufftr/web";
     </script>
   </head>
   <body>
     <h1>My Nostr App</h1>
 
     <!-- Composer for creating posts -->
-    <nostr-post-composer></nostr-post-composer>
+    <str-post-composer></str-post-composer>
 
     <!-- Feed for viewing posts -->
-    <nostr-post-feed kinds="[1]" limit="20"></nostr-post-feed>
+    <str-post-feed kinds="[1]" limit="20"></str-post-feed>
 
     <script>
-      const composer = document.querySelector("nostr-post-composer");
-      composer.addEventListener("nostr-post-submit", (e) => {
+      const composer = document.querySelector("str-post-composer");
+      composer.addEventListener("str-post-submit", (e) => {
         console.log("Published:", e.detail.events);
       });
     </script>
@@ -79,12 +79,12 @@ For React apps using Vite, Create React App, or similar setups.
 ### Installation
 
 ```bash
-npm install @nostr-post/react
+npm install @stufftr/react
 # or
-pnpm add @nostr-post/react
+pnpm add @stufftr/react
 
 # Install plugins
-npm install @nostr-post/plugin-geo @nostr-post/plugin-media @nostr-post/plugin-markdown @nostr-post/plugin-hashtag @nostr-post/plugin-stars
+npm install @stufftr/plugin-geo @stufftr/plugin-media @stufftr/plugin-markdown @stufftr/plugin-hashtag @stufftr/plugin-stars
 ```
 
 ### Important: Import Plugins
@@ -97,14 +97,14 @@ import {
   NostrPostComposer,
   NostrPostFeed,
   useNostrAuth,
-} from "@nostr-post/react";
+} from "@stufftr/react";
 
 // REQUIRED: Import plugins you want to use
-import "@nostr-post/plugin-geo";
-import "@nostr-post/plugin-media";
-import "@nostr-post/plugin-markdown";
-import "@nostr-post/plugin-hashtag";
-import "@nostr-post/plugin-stars";
+import "@stufftr/plugin-geo";
+import "@stufftr/plugin-media";
+import "@stufftr/plugin-markdown";
+import "@stufftr/plugin-hashtag";
+import "@stufftr/plugin-stars";
 
 function App() {
   const { pubkey, login, logout, isLoading } = useNostrAuth();
@@ -140,11 +140,11 @@ export default App;
 ### With Custom Manifest
 
 ```tsx
-import { NostrPostComposer } from "@nostr-post/react";
-import type { NostrPostManifest } from "@nostr-post/core/types";
-import "@nostr-post/plugin-markdown";
-import "@nostr-post/plugin-geo";
-import "@nostr-post/plugin-media";
+import { NostrPostComposer } from "@stufftr/react";
+import type { NostrPostManifest } from "@stufftr/core/types";
+import "@stufftr/plugin-markdown";
+import "@stufftr/plugin-geo";
+import "@stufftr/plugin-media";
 
 const articleManifest: NostrPostManifest = {
   id: "article-v1",
@@ -230,8 +230,8 @@ For Next.js apps using the App Router or Pages Router.
 ### Installation
 
 ```bash
-npm install @nostr-post/react
-npm install @nostr-post/plugin-geo @nostr-post/plugin-media @nostr-post/plugin-markdown @nostr-post/plugin-hashtag @nostr-post/plugin-stars
+npm install @stufftr/react
+npm install @stufftr/plugin-geo @stufftr/plugin-media @stufftr/plugin-markdown @stufftr/plugin-hashtag @stufftr/plugin-stars
 ```
 
 ### App Router Setup (Next.js 13+)
@@ -243,11 +243,11 @@ npm install @nostr-post/plugin-geo @nostr-post/plugin-media @nostr-post/plugin-m
 import { ReactNode } from "react";
 
 // Import plugins ONCE at top level
-import "@nostr-post/plugin-geo";
-import "@nostr-post/plugin-media";
-import "@nostr-post/plugin-markdown";
-import "@nostr-post/plugin-hashtag";
-import "@nostr-post/plugin-stars";
+import "@stufftr/plugin-geo";
+import "@stufftr/plugin-media";
+import "@stufftr/plugin-markdown";
+import "@stufftr/plugin-hashtag";
+import "@stufftr/plugin-stars";
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
@@ -266,7 +266,7 @@ import {
   NostrPostComposer,
   NostrPostFeed,
   useNostrAuth,
-} from "@nostr-post/react";
+} from "@stufftr/react";
 
 export default function Home() {
   const { pubkey, login, logout, isLoading } = useNostrAuth();
@@ -310,16 +310,16 @@ For server-side processing, custom UI, or non-browser environments.
 ### Installation
 
 ```bash
-npm install @nostr-post/core
+npm install @stufftr/core
 # or
-pnpm add @nostr-post/core
+pnpm add @stufftr/core
 ```
 
 ### Basic Usage
 
 ```typescript
-import { coordinateEvents, validateManifest } from "@nostr-post/core";
-import type { NostrPostManifest } from "@nostr-post/core/types";
+import { coordinateEvents, validateManifest } from "@stufftr/core";
+import type { NostrPostManifest } from "@stufftr/core/types";
 
 // 1. Define your manifest
 const manifest: NostrPostManifest = {
@@ -435,7 +435,7 @@ pnpm dev
 
 ```tsx
 import { useRef } from "react";
-import { NostrPostFeed } from "@nostr-post/react";
+import { NostrPostFeed } from "@stufftr/react";
 
 function MyFeed() {
   const feedRef = useRef<any>(null);

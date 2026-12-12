@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { SignerScript } from '../components/SignerScript';
-import '@nostr-post/ui/ui.css';
+import '@stufftr/ui/ui.css';
 import './creator.css';
 
 export const metadata: Metadata = {
-  title: 'Manifest Creator - nostr-post',
+  title: 'Manifest Creator - stufftr',
   description: 'Visual tool for creating and testing Nostr post manifests',
 };
 

@@ -2,15 +2,10 @@
  * Posts that reference events: an addressable event by its address (`a`, and NIP-22 comments'
  * root `A`), others by id (`e`, `E`), whatever their kind, e.g. the comments of a calendar event
  * or everything linking a wiki page (all its versions' addresses). With the targets themselves,
- * e.g. for a gallery of an event and its comments (`<np-media-gallery>`).
+ * e.g. for a gallery of an event and its comments (`<str-media-gallery>`).
  */
 
-import {
-  DEFAULT_RELAYS,
-  type FetchFilter,
-  fetchEvents,
-  type SignedEvent,
-} from '@nostr-post/signer';
+import { DEFAULT_RELAYS, type FetchFilter, fetchEvents, type SignedEvent } from '@stufftr/signer';
 import { addressOf } from './threads';
 
 /** How many referencing posts are read at most */

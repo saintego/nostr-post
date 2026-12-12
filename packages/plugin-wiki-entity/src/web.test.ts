@@ -16,7 +16,7 @@ const wikiEvent = (d: string, title: string, pubkey = 'pk') => ({
 });
 
 // Relay results for "bitcoin": general wiki articles plus one beer entity
-vi.mock('@nostr-post/signer', () => ({
+vi.mock('@stufftr/signer', () => ({
   fetchEvents: vi.fn(async () => [
     wikiEvent('bitcoin', 'Bitcoin'),
     wikiEvent('bitcoin-history', 'bitcoin-history'),
@@ -27,7 +27,7 @@ vi.mock('@nostr-post/signer', () => ({
   // The wiki view looks up the manifest of the page it shows: none here
   fetchManifestForEvent: vi.fn(async () => undefined),
   // The wiki composer listens for it to show "Waiting for your signer…"
-  SIGNING_EVENT: 'nostr-post:signing',
+  SIGNING_EVENT: 'stufftr:signing',
 }));
 
 import './web';
@@ -67,11 +67,11 @@ describe('<wiki-entity-picker> create', () => {
       entityManifest: 'brewery-entity-test',
     });
     const outer = vi.fn();
-    document.body.addEventListener('np-value-changed', outer);
+    document.body.addEventListener('str-value-changed', outer);
 
     p._onCreateRequest();
     await picker.updateComplete;
-    const composer = picker.shadowRoot?.querySelector('nostr-wiki-composer') as HTMLElement & {
+    const composer = picker.shadowRoot?.querySelector('str-wiki-composer') as HTMLElement & {
       prefill?: Record<string, unknown>;
       entityId?: string;
     };
@@ -82,13 +82,17 @@ describe('<wiki-entity-picker> create', () => {
 
     // A field change inside the dialog must not look like the picker's value
     composer.dispatchEvent(
-      new CustomEvent('np-value-changed', { detail: { value: 'x' }, bubbles: true, composed: true })
+      new CustomEvent('str-value-changed', {
+        detail: { value: 'x' },
+        bubbles: true,
+        composed: true,
+      })
     );
     expect(outer).not.toHaveBeenCalled();
 
     // The dialog doesn't publish: its form becomes the entity, created with the post
     composer.dispatchEvent(
-      new CustomEvent('nostr-wiki-submit', {
+      new CustomEvent('str-wiki-submit', {
         detail: {
           event: {
             tags: [
@@ -115,8 +119,8 @@ describe('<wiki-entity-picker> create', () => {
       createPage: true,
     });
     expect(outer).toHaveBeenCalledTimes(1);
-    expect(picker.shadowRoot?.querySelector('nostr-wiki-composer')).toBeNull();
-    document.body.removeEventListener('np-value-changed', outer);
+    expect(picker.shadowRoot?.querySelector('str-wiki-composer')).toBeNull();
+    document.body.removeEventListener('str-value-changed', outer);
   });
 
   it('leaves a taken name to the composer to make distinct', async () => {
@@ -124,7 +128,7 @@ describe('<wiki-entity-picker> create', () => {
     const { picker, p } = await pickerWithQuery('bitcoin', { entityManifest: breweryManifest });
     p._onCreateRequest();
     await picker.updateComplete;
-    const composer = picker.shadowRoot?.querySelector('nostr-wiki-composer') as HTMLElement & {
+    const composer = picker.shadowRoot?.querySelector('str-wiki-composer') as HTMLElement & {
       entityId?: string;
       prefill?: Record<string, unknown>;
     };
@@ -137,7 +141,7 @@ describe('<wiki-entity-picker> create', () => {
     picker.addEventListener('wiki-entity-create', (e) => e.preventDefault());
     p._onCreateRequest();
     await picker.updateComplete;
-    expect(picker.shadowRoot?.querySelector('nostr-wiki-composer')).toBeNull();
+    expect(picker.shadowRoot?.querySelector('str-wiki-composer')).toBeNull();
   });
 });
 
@@ -178,7 +182,7 @@ describe('<wiki-entity-picker> result details and preview', () => {
     expect(rowPreview).toBeTruthy();
     rowPreview?.click();
     await picker.updateComplete;
-    const view = picker.shadowRoot?.querySelector('nostr-wiki-view') as HTMLElement & {
+    const view = picker.shadowRoot?.querySelector('str-wiki-view') as HTMLElement & {
       entityId?: string;
       manifest?: { id: string };
     };
@@ -191,7 +195,7 @@ describe('<wiki-entity-picker> result details and preview', () => {
     const { picker, p } = await pickerWithQuery('bitcoin', { entityManifest: 'not-registered' });
     p._previewDTag = 'bitcoin';
     await picker.updateComplete;
-    const view = picker.shadowRoot?.querySelector('nostr-wiki-view') as HTMLElement & {
+    const view = picker.shadowRoot?.querySelector('str-wiki-view') as HTMLElement & {
       manifest?: { id: string };
     };
     expect(view?.manifest).toBeUndefined();
@@ -256,14 +260,14 @@ describe('<wiki-entity-picker> unlinked entities', () => {
   });
 });
 
-describe('<np-wiki-entity-view> page links', () => {
+describe('<str-wiki-entity-view> page links', () => {
   it("links each page to the app's own page for it, when the app has one", async () => {
     const { setEntityPageHref } = await import('./entityPageHref');
     registerEntityManifest(breweryManifest);
     setEntityPageHref((entity, manifest) =>
       manifest?.id === 'brewery-entity-test' ? `#/brewery/${entity.dTag}` : undefined
     );
-    const view = document.createElement('np-wiki-entity-view') as HTMLElement & {
+    const view = document.createElement('str-wiki-entity-view') as HTMLElement & {
       value: unknown;
       field: unknown;
       updateComplete: Promise<boolean>;

@@ -1,12 +1,12 @@
 import type { Mock } from 'vitest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@nostr-post/signer', () => ({
+vi.mock('@stufftr/signer', () => ({
   fetchEvents: vi.fn(),
   fetchEventsFromRelay: vi.fn(),
 }));
 
-import { fetchEventsFromRelay } from '@nostr-post/signer';
+import { fetchEventsFromRelay } from '@stufftr/signer';
 import { checkEntityDTag, checkEntitySlug } from './fetch';
 
 const version = {

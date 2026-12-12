@@ -1,13 +1,13 @@
 /**
- * <np-chat-file>: a message's photo, video, sound or file. `auto` loads it at once; otherwise it
+ * <str-chat-file>: a message's photo, video, sound or file. `auto` loads it at once; otherwise it
  * waits for a click, as the server it's on sees who loads it. Photos open in a lightbox. A file
  * is loaded once per page (`fileUrl`): a row made again shows it without loading it again.
  * Parts: `media`, `button`.
  */
 
-import { NpElement, npStyles } from '@nostr-post/ui/web';
-import '@nostr-post/ui/web/lightbox';
-import type { NpLightbox } from '@nostr-post/ui/web/lightbox';
+import { StrElement, strStyles } from '@stufftr/ui/web';
+import '@stufftr/ui/web/lightbox';
+import type { StrLightbox } from '@stufftr/ui/web/lightbox';
 import { css, html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { fileUrl } from '../browser/sendFile';
@@ -15,10 +15,10 @@ import type { Chat } from '../chat';
 import type { Attachment, ChatMessage } from '../types';
 import { type ChatMessages, DEFAULT_CHAT_MESSAGES } from './chatMessages';
 
-@customElement('np-chat-file')
-export class NpChatFile extends NpElement {
+@customElement('str-chat-file')
+export class StrChatFile extends StrElement {
   static override styles = [
-    ...npStyles,
+    ...strStyles,
     css`
       :host {
         display: block;
@@ -28,7 +28,7 @@ export class NpChatFile extends NpElement {
         display: block;
         max-width: 100%;
         max-height: 20rem;
-        border-radius: var(--np-radius-md);
+        border-radius: var(--str-radius-md);
       }
       .photo {
         padding: 0;
@@ -47,7 +47,7 @@ export class NpChatFile extends NpElement {
 
   @state() _url?: string;
   @state() _state: 'idle' | 'loading' | 'failed' = 'idle';
-  @query('np-lightbox') _lightbox?: NpLightbox;
+  @query('str-lightbox') _lightbox?: StrLightbox;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -78,7 +78,7 @@ export class NpChatFile extends NpElement {
     if (!url) {
       return html`<button
         type="button"
-        class="np-button np-tonal"
+        class="str-button str-tonal"
         part="button"
         title=${m.loadHint}
         ?disabled=${this._state === 'loading'}
@@ -96,7 +96,7 @@ export class NpChatFile extends NpElement {
         >
           <img part="media" src=${url} alt=${attachment.name ?? ''} />
         </button>
-        <np-lightbox .slides=${[{ url, media: 'image' as const }]}></np-lightbox>`;
+        <str-lightbox .slides=${[{ url, media: 'image' as const }]}></str-lightbox>`;
     }
     if (attachment.type.startsWith('video/')) {
       return html`<video part="media" src=${url} controls playsinline></video>`;
@@ -104,7 +104,7 @@ export class NpChatFile extends NpElement {
     if (attachment.type.startsWith('audio/')) {
       return html`<audio part="media" src=${url} controls></audio>`;
     }
-    return html`<a class="np-button np-tonal" part="button" href=${url} download=${name}
+    return html`<a class="str-button str-tonal" part="button" href=${url} download=${name}
       >${m.download(name)}</a
     >`;
   }
@@ -112,6 +112,6 @@ export class NpChatFile extends NpElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'np-chat-file': NpChatFile;
+    'str-chat-file': StrChatFile;
   }
 }

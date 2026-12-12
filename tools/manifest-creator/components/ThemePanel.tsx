@@ -1,12 +1,12 @@
 'use client';
 
 /**
- * Theme: try @nostr-post/ui's customization live on the previews, and copy the CSS.
+ * Theme: try @stufftr/ui's customization live on the previews, and copy the CSS.
  * The three levels: tokens (a few variables), ::part() rules, and registerStyles overrides.
  * Below them, every shared primitive, as the visual reference.
  */
 
-import { overridesCss, registerStyles, unstyled } from '@nostr-post/ui';
+import { overridesCss, registerStyles, unstyled } from '@stufftr/ui';
 import { useEffect, useState } from 'react';
 
 const DEFAULTS = { primary: '#4f46e5', fontSize: 14, radius: 8 };
@@ -21,11 +21,11 @@ const applyPageCss = (css: string) => {
   if (!existing) document.head.append(style);
 };
 
-const EXAMPLE_PARTS = `nostr-post-view::part(card) {
-  border-left: 4px solid var(--np-color-primary);
+const EXAMPLE_PARTS = `str-post-view::part(card) {
+  border-left: 4px solid var(--str-color-primary);
 }`;
 
-const EXAMPLE_OVERRIDE = `.np-button {
+const EXAMPLE_OVERRIDE = `.str-button {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }`;
@@ -62,25 +62,25 @@ export function ThemePanel() {
   };
 
   return (
-    <details className="np-card np-outlined theme-panel">
-      <summary className="np-title">Theme and styling</summary>
-      <p className="np-hint">
+    <details className="str-card str-outlined theme-panel">
+      <summary className="str-title">Theme and styling</summary>
+      <p className="str-hint">
         How a page restyles the components: changes here apply to the previews on this page.
       </p>
 
       <section className="theme-level">
-        <h3 className="np-label">1. Tokens</h3>
-        <div className="np-toolbar">
-          <label className="np-field theme-control">
-            <span className="np-label">Primary color</span>
+        <h3 className="str-label">1. Tokens</h3>
+        <div className="str-toolbar">
+          <label className="str-field theme-control">
+            <span className="str-label">Primary color</span>
             <input
               type="color"
               value={primary ?? DEFAULTS.primary}
               onChange={(e) => setPrimary(e.target.value)}
             />
           </label>
-          <label className="np-field theme-control">
-            <span className="np-label">Font size: {fontSize}px</span>
+          <label className="str-field theme-control">
+            <span className="str-label">Font size: {fontSize}px</span>
             <input
               type="range"
               min={12}
@@ -89,8 +89,8 @@ export function ThemePanel() {
               onChange={(e) => setFontSize(Number(e.target.value))}
             />
           </label>
-          <label className="np-field theme-control">
-            <span className="np-label">Corner radius: {radius}px</span>
+          <label className="str-field theme-control">
+            <span className="str-label">Corner radius: {radius}px</span>
             <input
               type="range"
               min={0}
@@ -101,7 +101,7 @@ export function ThemePanel() {
           </label>
           <button
             type="button"
-            className="np-button np-text np-small"
+            className="str-button str-text str-small"
             onClick={() => {
               setPrimary(undefined);
               setFontSize(DEFAULTS.fontSize);
@@ -114,9 +114,9 @@ export function ThemePanel() {
       </section>
 
       <section className="theme-level">
-        <h3 className="np-label">2. Parts</h3>
+        <h3 className="str-label">2. Parts</h3>
         <textarea
-          className="np-input theme-code"
+          className="str-input theme-code"
           rows={3}
           placeholder={EXAMPLE_PARTS}
           value={parts}
@@ -124,7 +124,7 @@ export function ThemePanel() {
         />
         <button
           type="button"
-          className="np-button np-text np-small"
+          className="str-button str-text str-small"
           onClick={() => setParts(EXAMPLE_PARTS)}
         >
           Try the example
@@ -132,23 +132,23 @@ export function ThemePanel() {
       </section>
 
       <section className="theme-level">
-        <h3 className="np-label">3. Full override (registerStyles)</h3>
+        <h3 className="str-label">3. Full override (registerStyles)</h3>
         <textarea
-          className="np-input theme-code"
+          className="str-input theme-code"
           rows={3}
           placeholder={EXAMPLE_OVERRIDE}
           value={override}
           onChange={(e) => setOverride(e.target.value)}
         />
-        <div className="np-toolbar">
+        <div className="str-toolbar">
           <button
             type="button"
-            className="np-button np-text np-small"
+            className="str-button str-text str-small"
             onClick={() => setOverride(EXAMPLE_OVERRIDE)}
           >
             Try the example
           </button>
-          <label className="np-checkbox">
+          <label className="str-checkbox">
             <input type="checkbox" checked={bare} onChange={(e) => setBare(e.target.checked)} />
             Unstyled components
           </label>
@@ -156,10 +156,10 @@ export function ThemePanel() {
       </section>
 
       <section className="theme-level">
-        <div className="np-toolbar">
-          <h3 className="np-label">Your CSS</h3>
-          <span className="np-spacer" />
-          <button type="button" className="np-button np-small" onClick={copy}>
+        <div className="str-toolbar">
+          <h3 className="str-label">Your CSS</h3>
+          <span className="str-spacer" />
+          <button type="button" className="str-button str-small" onClick={copy}>
             {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
@@ -167,39 +167,39 @@ export function ThemePanel() {
       </section>
 
       <section className="theme-level">
-        <h3 className="np-label">Primitives</h3>
-        <div className="np-toolbar">
-          <button type="button" className="np-button np-filled">
+        <h3 className="str-label">Primitives</h3>
+        <div className="str-toolbar">
+          <button type="button" className="str-button str-filled">
             Filled
           </button>
-          <button type="button" className="np-button np-tonal">
+          <button type="button" className="str-button str-tonal">
             Tonal
           </button>
-          <button type="button" className="np-button">
+          <button type="button" className="str-button">
             Outlined
           </button>
-          <button type="button" className="np-button np-text">
+          <button type="button" className="str-button str-text">
             Text
           </button>
-          <button type="button" className="np-button np-text np-danger">
+          <button type="button" className="str-button str-text str-danger">
             Delete
           </button>
         </div>
-        <label className="np-field">
-          <span className="np-label np-required">Text field</span>
-          <input className="np-input" placeholder="Placeholder" />
-          <span className="np-hint">A hint below the field</span>
+        <label className="str-field">
+          <span className="str-label str-required">Text field</span>
+          <input className="str-input" placeholder="Placeholder" />
+          <span className="str-hint">A hint below the field</span>
         </label>
-        <div className="np-toolbar">
-          <span className="np-chip">Chip</span>
-          <span className="np-chip np-selected">Selected</span>
-          <span className="np-badge np-success">Success</span>
-          <span className="np-badge np-warning">Warning</span>
-          <span className="np-badge np-error">Error</span>
-          <span className="np-badge np-info">Info</span>
+        <div className="str-toolbar">
+          <span className="str-chip">Chip</span>
+          <span className="str-chip str-selected">Selected</span>
+          <span className="str-badge str-success">Success</span>
+          <span className="str-badge str-warning">Warning</span>
+          <span className="str-badge str-error">Error</span>
+          <span className="str-badge str-info">Info</span>
         </div>
-        <div className="np-message np-info">An info message</div>
-        <div className="np-message np-error">An error message</div>
+        <div className="str-message str-info">An info message</div>
+        <div className="str-message str-error">An error message</div>
       </section>
     </details>
   );
